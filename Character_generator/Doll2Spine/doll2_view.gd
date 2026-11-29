@@ -194,6 +194,9 @@ var model = null
 # The sex-scene pose set for `character` - see set_sex_pose - or null for the idle.
 var sex_pose = null
 var sex_grip_offsets = {}
+var _hand_up_rng = RandomNumberGenerator.new()
+var _hand_up_pose_key = ""
+var _hand_up_enabled = false
 # how fast that pose plays; see set_sex_pose_speed
 var sex_pose_speed = 1.0
 # false while the sex scene redraws a chest it has already seen swing
@@ -231,6 +234,7 @@ signal hair_menu_toggled(open)
 
 
 func _ready():
+	_hand_up_rng.randomize()
 	# The frame clips, not the doll.  The character still cannot draw outside its
 	# box - the frame is that box - but the corner menu is no longer inside it, so
 	# on a screen with room beside the doll the menu can open into it instead of
@@ -314,6 +318,8 @@ func rebuild(character_to_build, clothing_level = null, outfit_override = null, 
 		_stop_emotes()
 		# and a pose is what that somebody was doing
 		sex_pose = null
+		_hand_up_pose_key = ""
+		_hand_up_enabled = false
 		_store_sex_grip_offsets({})
 	character = character_to_build
 	preview_outfit = outfit_override
@@ -1652,7 +1658,7 @@ func _apply(keep_pose = false):
 	stats["beast"] = _beast()
 
 	var doll_id = _doll_id(stats)
-	keep_pose = keep_pose and doll_id == model.doll_id and (model._anatomy_animation_active() or !model._tithand_take().empty() or model.cum_enabled)
+	keep_pose = keep_pose and doll_id == model.doll_id and (model._anatomy_animation_active() or !model._tithand_take().empty() or model._hand_up_active() or model.cum_enabled)
 	# Fit a new figure standing. Clothing changes during a pose keep the current
 	# framing and playback so the doll continues moving at the same phase.
 	if !keep_pose and model.stop_poses(true):
@@ -2089,7 +2095,20 @@ func _apply_sex_pose():
 		elif attachments_changed:
 			model._rebuild_model()
 	model.set_chest_touch(bool(pose.get("chest_touch", false)))
+	_apply_random_hand_up(name if !name.empty() else model._tithand_take())
 	_hold_still()
+
+
+func _apply_random_hand_up(take):
+	if !model.can_play_hand_up_with(take):
+		_hand_up_pose_key = ""
+		_hand_up_enabled = false
+	elif take != _hand_up_pose_key:
+		# Roll once per new compatible take, not for appearance refreshes or
+		# updates to the same pose. Keep the cosmetic draw off the gameplay RNG.
+		_hand_up_pose_key = take
+		_hand_up_enabled = _hand_up_rng.randf() < 0.5
+	model.set_hand_up(_hand_up_enabled)
 
 
 # A partner's penis drawn as theirs: a strap-on as the dildo, a canine or feline
