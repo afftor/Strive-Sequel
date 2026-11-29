@@ -36,6 +36,18 @@ const MISSIONARY_CUM_RESIDUE = "00_semen/semen_hole2"
 const PERSISTENT_SEMEN_SLOTS = ["semen_ahole", "semen_vhole", "semen_body", "semen_face", "semen_lips"]
 const UNDERWEAR_STOCKINGS = ["legl_underwear2", "legl_underwear2_beastkin", "legr_armor_underwear2", "legr_armor_underwear2_beastkin"]
 const TITHAND_ANIMATIONS = ["tithand1", "tithand2"]
+const HAND_UP_ANIMATION = "hand_up"
+const HAND_UP_FINGERS = {"fingL": "00_body_nude_female/fingL", "fingR": "00_body_nude_female/fingR"}
+# Only the arm groups move in hand_up's draw-order key. Leave the base pose's
+# order for the hands, head, body, and other overlays intact.
+const HAND_UP_DRAW_ORDER = [
+	{"slot": "arm_left", "after": "equip_shoulder_left"},
+	{"slot": "race_arm_left", "after": "arm_left"},
+	{"slot": "equip_arm_left", "after": "race_arm_left"},
+	{"slot": "arm_right", "after": "equip_shoulder_right"},
+	{"slot": "race_arm_right", "after": "arm_right"},
+	{"slot": "equip_arm_right", "after": "race_arm_right"},
+]
 const HAND_GRIP_TAKES = {
 	"handjobside1": {"bone8": "hand_l"},
 	"handjobside2": {"bone16": "hand_r"},
@@ -507,10 +519,11 @@ func _advance_animation_times(delta):
 		if animation_states[animation_name]:
 			var duration = float(animation_durations.get(animation_name, 0.0))
 			var previous = float(animation_times.get(animation_name, 0.0))
-			var rate = pose_speed if _is_anatomy_animation(animation_name) or _is_sex_side_animation(animation_name) else 1.0
+			var side = _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION
+			var rate = pose_speed if _is_anatomy_animation(animation_name) or side else 1.0
 			var step = _pose_start_delta(animation_name, delta) * rate
 			var next = fmod(previous + step, duration) if duration > 0.0 else 0.0
-			if cum_enabled and (_cum_controls_pose(animation_name) or _is_sex_side_animation(animation_name)) and duration > 0.0:
+			if cum_enabled and (_cum_controls_pose(animation_name) or side) and duration > 0.0:
 				next = _cum_pose_time(animation_name, delta, duration)
 			animation_times[animation_name] = next
 			changed = next != previous or changed
@@ -566,7 +579,7 @@ func _pose_start_delta(animation_name, delta):
 
 
 func _cum_controls_pose(animation_name):
-	return !_is_emotion_animation(animation_name) and !_is_sex_side_animation(animation_name) and !(animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION, BLINK_ANIMATION, SAY_ANIMATION]) and _poses_the_skeleton(animation_name)
+	return !_is_emotion_animation(animation_name) and !_is_sex_side_animation(animation_name) and !(animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION, BLINK_ANIMATION, SAY_ANIMATION, HAND_UP_ANIMATION]) and _poses_the_skeleton(animation_name)
 
 
 func _cum_has_finished():
@@ -2607,6 +2620,7 @@ func _build_interface():
 	# checkboxes that can appear to allow impossible combinations.
 	_add_animation_select(box, "Poses", _pose_animations(), "pose", false)
 	_add_animation_select(box, "sex_side", _sex_side_animations(), "sex_side", true)
+	_add_animation_toggle(box, "", HAND_UP_ANIMATION)
 	_add_animation_select(box, "Emotions", _emotion_animations(), "emotion", true)
 	if skeleton.get("animations", {}).has(CUM_ANIMATION) and skeleton.get("animations", {}).has(CUM_FACE_ANIMATION):
 		var cum_toggle = CheckButton.new()
@@ -2843,7 +2857,7 @@ func _pose_animations():
 	for animation_name in _sorted_animations():
 		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
 			continue
-		if _is_sex_side_animation(animation_name):
+		if _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION:
 			continue
 		if !_is_emotion_animation(animation_name) and _poses_the_skeleton(animation_name):
 			result.append(animation_name)
@@ -2858,7 +2872,7 @@ func _ordered_active_animations():
 	var emotions = []
 	var side = []
 	for animation_name in animation_states.keys():
-		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
+		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, HAND_UP_ANIMATION]:
 			continue # reserved for the independent Cum channel
 		if !animation_states[animation_name]:
 			continue
@@ -2879,6 +2893,8 @@ func _ordered_active_animations():
 	# Emotions and the scoped Cum overlay retain their existing higher priority.
 	side.sort()
 	ordinary.append_array(side)
+	if _hand_up_active():
+		ordinary.append(HAND_UP_ANIMATION)
 	# Authored reactions are overlays on the pose. Apply them after the idle so
 	# its keys cannot overwrite a moving ear or tail; emotion remains the final
 	# channel wherever it deliberately addresses the same control.
@@ -2901,7 +2917,7 @@ func _cum_visible_slots():
 	for animation_name in _ordered_active_animations():
 		if !_poses_the_skeleton(animation_name) or _is_emotion_animation(animation_name):
 			continue
-		if animation_name in [TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
+		if animation_name in [TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION, HAND_UP_ANIMATION]:
 			continue
 		var pose = composed_info.get(animation_name, {})
 		var standing_anal = "anal" in pose.get("slots", {}).values()
@@ -2993,9 +3009,13 @@ func _on_animation_selected(_item_index, channel, select):
 # either.  Overlays are not - `eyesmove` only swaps attachments and has no bone
 # timeline of its own, so it rides along with any pose.
 func _on_animation_toggled(enabled, animation_name):
+	if enabled and animation_name == HAND_UP_ANIMATION and _handjob_active():
+		_sync_hand_up_toggle()
+		return
 	var previous_tithand = _tithand_take()
 	var is_emotion = _is_emotion_animation(animation_name)
 	var is_side = _is_sex_side_animation(animation_name)
+	var is_hand_up = animation_name == HAND_UP_ANIMATION
 	var transitions_pose = _poses_the_skeleton(animation_name) and !is_emotion
 	if _cum_controls_pose(animation_name) or is_side:
 		_remember_visible_semen()
@@ -3004,6 +3024,10 @@ func _on_animation_toggled(enabled, animation_name):
 	var previous_emotion_colours = _capture_animated_slot_colours() if is_emotion else {}
 	var previous_emotion_deforms = _capture_animated_attachment_deforms() if is_emotion else {}
 	var previous_setup_slots = _active_emotion_setup_slots() if is_emotion else []
+	if enabled and _hand_up_active() and _uses_handjob(animation_name):
+		animation_states[HAND_UP_ANIMATION] = false
+		animation_times[HAND_UP_ANIMATION] = 0.0
+		cum_pose_playback.erase(HAND_UP_ANIMATION)
 	if !enabled:
 		pose_start_ramps.erase(animation_name)
 	elif !bool(animation_states.get(animation_name, false)) and _pose_has_partner_attachment(animation_name):
@@ -3011,13 +3035,13 @@ func _on_animation_toggled(enabled, animation_name):
 	animation_states[animation_name] = enabled
 	if cum_enabled and _cum_controls_pose(animation_name):
 		cum_pose_playback.clear()
-	elif is_side:
+	elif is_side or is_hand_up:
 		cum_pose_playback.erase(animation_name)
 	if !enabled:
 		animation_times[animation_name] = 0.0
-	elif is_emotion or _poses_the_skeleton(animation_name):
+	elif !is_hand_up and (is_emotion or _poses_the_skeleton(animation_name)):
 		for other_name in animation_states.keys():
-			if other_name == animation_name or !animation_states[other_name]:
+			if other_name in [animation_name, HAND_UP_ANIMATION] or !animation_states[other_name]:
 				continue
 			if is_emotion != _is_emotion_animation(other_name):
 				continue
@@ -3958,6 +3982,7 @@ func _select_ui_value(key, value):
 func _rebuild_model():
 	if !skeleton:
 		return
+	_sync_hand_up_toggle()
 	_sync_pose_offsets()
 	var authored_animation_attachments = _animation_attachments()
 	animation_signature = _animation_signature().hash()
@@ -4156,6 +4181,48 @@ func play_pose(animation_name):
 	_on_animation_toggled(true, animation_name)
 
 
+func _uses_handjob(animation_name):
+	for take in composed_info.get(animation_name, {}).get("takes", [animation_name]):
+		# The standalone combo also contains both handjob tracks.
+		if "handjob" in str(take) or take == "test_combo":
+			return true
+	return false
+
+
+func _handjob_active():
+	for take in animation_states:
+		if animation_states[take] and _uses_handjob(take):
+			return true
+	return false
+
+
+func _hand_up_active():
+	return bool(animation_states.get(HAND_UP_ANIMATION, false))
+
+
+func can_play_hand_up_with(take):
+	return !str(take).empty() and animation_states.has(HAND_UP_ANIMATION) and !_uses_handjob(take)
+
+
+func set_hand_up(enabled):
+	if !animation_states.has(HAND_UP_ANIMATION) or _hand_up_active() == bool(enabled):
+		return
+	if enabled:
+		play_pose(HAND_UP_ANIMATION)
+	else:
+		_on_animation_toggled(false, HAND_UP_ANIMATION)
+
+
+func _sync_hand_up_toggle():
+	var toggle = ui.get("animation_" + HAND_UP_ANIMATION, null)
+	if !is_instance_valid(toggle):
+		return
+	toggle.set_block_signals(true)
+	toggle.pressed = _hand_up_active()
+	toggle.disabled = _handjob_active()
+	toggle.set_block_signals(false)
+
+
 func set_chest_touch(enabled):
 	if enabled:
 		play_pose("tithand2")
@@ -4170,7 +4237,7 @@ func stop_poses(include_side = false):
 	for animation_name in animation_states.keys():
 		if !animation_states[animation_name]:
 			continue
-		if str(animation_name).begins_with(COMPOSED_PREFIX) or (include_side and _is_sex_side_animation(animation_name)):
+		if str(animation_name).begins_with(COMPOSED_PREFIX) or (include_side and (_is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION)):
 			animation_states[animation_name] = false
 			animation_times[animation_name] = 0.0
 			pose_start_ramps.erase(animation_name)
@@ -4209,10 +4276,13 @@ func set_partner_penises(styles):
 # Use the selected body's counterpart, including attachment names that do not
 # contain a beastkin suffix. The catalogue routes them by their source folder.
 func _match_animated_body(authored):
-	if !_anatomy_animation_active():
+	var anatomy_active = _anatomy_animation_active()
+	if !anatomy_active and !_hand_up_active():
 		return authored
 	var result = authored.duplicate()
 	for slot_name in ANATOMY_SLOTS:
+		if !anatomy_active and !HAND_UP_FINGERS.has(slot_name):
+			continue
 		if !result.has(slot_name) or str(result[slot_name]).empty():
 			continue
 		if slot_name in SHARED_ANATOMY_SLOTS:
@@ -4275,6 +4345,8 @@ func _current_draw_order():
 			insertion += 1
 	if _has_animal_lower_body():
 		order = _apply_animal_back_draw_order(order)
+	if _hand_up_active():
+		order = _apply_draw_order_fixes(order, HAND_UP_DRAW_ORDER)
 	return order
 
 
@@ -4346,7 +4418,7 @@ func _apply_selected_ear_draw_order(order):
 func _draw_order_timeline(animation_name):
 	# Keep the base take's draw order. The tithand/handjob rule above moves
 	# just the hand and arm slots that need to cross in that combination.
-	if _is_sex_side_animation(animation_name):
+	if _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION:
 		return []
 	var timeline = _animation_data(animation_name).get("drawOrder", [])
 	# Small/flat chests keep titjob's endpoint order throughout the take
@@ -4688,6 +4760,7 @@ func _resolve_attachment(slot):
 	if !helper.empty():
 		return helper
 	var anatomy_active = _anatomy_animation_active()
+	var hand_up_fingers = HAND_UP_FINGERS.has(slot_name) and _hand_up_active()
 	# The rear clothing cut belongs only to the alternate ass mesh. Keep the
 	# selected outfit (not the export's setup item), and never leave it floating
 	# in ordinary poses or after an attachment key hides the body underneath.
@@ -4697,14 +4770,14 @@ func _resolve_attachment(slot):
 	if anatomy_active and bool(animation_states.get("deepthroat", false)) and slot_name in ["ShinL", "ShinR", "ShinL_muscle", "ShinR_muscle"]:
 		return {}
 	if slot_name in ANATOMY_SLOTS:
-		if !anatomy_active:
+		if !anatomy_active and !hand_up_fingers:
 			return {}
 		# Honour setup visibility and delayed keys instead of showing every
 		# catalogue body part. A setup attachment needs the selected race too.
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if anatomy_active and retained_semen.empty() and animation_attachments.has(slot_name):
+	if (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5365,11 +5438,17 @@ func _attachment_deform(slot, attachment, active = null):
 		if !attachment_timelines.has(skin_name):
 			continue
 		var skin_timelines = attachment_timelines[skin_name]
-		if !skin_timelines.has(slot_name) or !skin_timelines[slot_name].has(attachment_name):
+		if !skin_timelines.has(slot_name):
 			continue
-		var timeline = skin_timelines[slot_name][attachment_name].get("deform", [])
+		var cuts = skin_timelines[slot_name]
 		var time = float(animation_times.get(animation_name, 0.0))
-		var sampled = _sample_deform_timeline(timeline, time, _deform_length(attachment))
+		var sampled = []
+		if cuts.has(attachment_name):
+			sampled = _sample_deform_timeline(cuts[attachment_name].get("deform", []), time, _deform_length(attachment))
+		elif animation_name == HAND_UP_ANIMATION and HAND_UP_FINGERS.has(slot_name):
+			sampled = _hand_up_finger_offset(skin_name, slot_name, cuts, time, attachment)
+		if sampled.empty():
+			continue
 		if slot_name == "equip_leg_right" and attachment_name in ["legr_armor1", "legr_armor1_beastkin"]:
 			_match_maid_stocking_motion(sampled, animation_name, skin_name, attachment_name, time)
 		# `emote_horny` is now an authored static face-mesh deformation rather
@@ -5380,7 +5459,7 @@ func _attachment_deform(slot, attachment, active = null):
 		if animation_name == BLINK_ANIMATION:
 			blink_overlay = sampled
 			continue
-		if result.empty() or _is_emotion_animation(animation_name) or _is_sex_side_animation(animation_name) or animation_name == CUM_ANIMATION:
+		if result.empty() or _is_emotion_animation(animation_name) or _is_sex_side_animation(animation_name) or animation_name in [CUM_ANIMATION, HAND_UP_ANIMATION]:
 			result = sampled
 		else:
 			for i in range(min(result.size(), sampled.size())):
@@ -5409,6 +5488,27 @@ func _attachment_deform(slot, attachment, active = null):
 				eased[i] = lerp(first_value, second_value, amount)
 			result = eased
 	return result
+
+
+# hand_up's human finger keys are a uniform local translation. Only that
+# translation can be copied to the other skin, whose triangle layout differs.
+func _hand_up_finger_offset(skin_name, slot_name, cuts, time, target):
+	var source_name = HAND_UP_FINGERS[slot_name]
+	var source = skin_map.get(skin_name, {}).get("attachments", {}).get(slot_name, {}).get(source_name, {})
+	var frames = cuts.get(source_name, {}).get("deform", [])
+	if source.empty() or frames.empty():
+		return []
+	var sample = _sample_deform_timeline(frames, time, _deform_length(source))
+	if sample.size() < 2:
+		return []
+	for i in range(2, sample.size(), 2):
+		if !is_equal_approx(sample[i], sample[0]) or !is_equal_approx(sample[i + 1], sample[1]):
+			return []
+	var offset = []
+	for i in range(0, _deform_length(target), 2):
+		offset.append(sample[0])
+		offset.append(sample[1])
+	return offset
 
 
 # These takes omit an early key present in double_pen/test_combo. Borrow the
