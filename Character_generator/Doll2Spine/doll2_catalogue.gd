@@ -405,7 +405,8 @@ static func compose_textures(selections):
 # ZONE_HUES.  Measured from the art by the build, so the UI can offer exactly the
 # colours a part can take instead of a picker per zone on every row.
 static func part_zones(part_id):
-	return part(part_id).get("zones", [])
+	var chosen = part(part_id)
+	return [] if bool(chosen.get("unpainted", false)) else chosen.get("zones", [])
 
 
 # The zones the whole selection can paint for one channel, so a channel's pickers

@@ -405,6 +405,7 @@ func _build_parts(records, slot_order):
 	_build_option_parts(option_records, parts)
 	_build_set_parts(set_records, parts)
 	_build_part_variants(parts)
+	_build_set_cuts(parts)
 	# Carried into the catalogue so the doll can see it without the overrides.
 	# The list is shared by both rigs and they do not hold the same sets - the
 	# maid dress is the male doll's `outfit_servant` - so a name this doll has
@@ -414,7 +415,6 @@ func _build_parts(records, slot_order):
 			parts[part_id]["unpainted"] = true
 		else:
 			_line("  UNPAINTED_PARTS: this doll has no `%s`" % part_id)
-	_build_set_cuts(parts)
 	_build_pose_parts(parts)
 
 	var groups = {}

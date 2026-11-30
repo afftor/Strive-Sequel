@@ -91,6 +91,10 @@ const PART_HIDES = {
 	"body_male_beastkin": ["noses"],
 }
 
+# Servant is finished black-and-white art, not a hue-coded set. Fine highlights
+# in the shirt can otherwise be read as gear dye and turn into colored specks.
+const UNPAINTED_PARTS = ["outfit_servant", "outfit_servant_legs"]
+
 # Extra selectable combinations using the male export's short attachment key.
 const PART_VARIANTS = {
 	"hair_base_bobcut_monofringe": {
