@@ -3478,6 +3478,7 @@ const PARTS = {
 			"equip_shoulder_right": "shoulderr_armor_m1",
 			"equip_torso": "torso_armor_m1",
 		},
+		"unpainted": true,
 	},
 	"outfit_servant_legs": {
 		"display": "Servant set (legs)",
@@ -3500,6 +3501,7 @@ const PARTS = {
 			},
 			"equip_pelvis": "pelvis_armor_m1",
 		},
+		"unpainted": true,
 	},
 	"outfit_slave": {
 		"display": "Slave set",
