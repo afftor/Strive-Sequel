@@ -248,72 +248,6 @@ var data = {
 		}, ]
 	},
 
-	cali_act4_merchant_1 = {
-		image = null, tags = ['dialogue_scene', 'master_translate'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_1", reqs = []}],
-		options = [ {
-			code = 'cali_act4_merchant_2_1', text = "CALI_ACT4_MERCHANT_1_OPTION_1", reqs = [], dialogue_argument = 1,
-		}, {
-			 code = 'cali_act4_merchant_3', text = "CALI_ACT4_MERCHANT_1_OPTION_2", reqs = [], dialogue_argument = 2, type = 'next_dialogue',
-		}, ]
-	},
-
-	cali_act4_merchant_2_1 = {
-		image = null, tags = ['dialogue_scene', 'master_translate'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_2_1", reqs = []}],
-		options = [ {
-			 code = 'cali_act4_merchant_3', text = "CALI_ACT4_MERCHANT_1_OPTION_2", reqs = [], dialogue_argument = 2, type = 'next_dialogue',
-		}, ]
-	},
-
-	cali_act4_merchant_3 = {
-		image = null, tags = ['dialogue_scene'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_3", reqs = []}],
-		options = [ {
-			code = 'cali_act4_merchant_4_1', text = "CALI_ACT4_MERCHANT_3_OPTION_1", reqs = [{type = 'has_money', value = 50}], dialogue_argument = 1, type = 'next_dialogue',
-		}, {
-			code = 'cali_act4_merchant_4_2', text = "CALI_ACT4_MERCHANT_3_OPTION_2", reqs = [], dialogue_argument = 2,
-		}, ]
-	},
-
-	cali_act4_merchant_4_1 = {
-		image = null, tags = ['dialogue_scene'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_4_1", reqs = []}],
-		options = [ {
-			code = 'cali_act4_merchant_6', text = "DIALOGUECONTINUE", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-			bonus_effects = [{code = 'money_change', operant = '-', value = 50}]
-		}, ]
-	},
-
-	cali_act4_merchant_5 = {
-		image = null, tags = ['dialogue_scene'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_5", reqs = []}],
-		options = [ {
-			code = 'cali_act4_merchant_4_1', text = "CALI_ACT4_MERCHANT_3_OPTION_1", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-		}, {
-			code = 'cali_act4_merchant_4_2', text = "CALI_ACT4_MERCHANT_3_OPTION_2", reqs = [], dialogue_argument = 2,
-		}, ]
-	},
-
-	cali_act4_merchant_6 = {
-		image = null, tags = ['dialogue_scene'],
-		reqs = [],
-		text = [{text = "CALI_ACT4_MERCHANT_6", reqs = []}],
-		options = [ {
-			code = 'close', text = "DIALOGUECLOSE", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-			bonus_effects = [
-				{code = 'add_timed_event', value = "cali_act4_mast_1", args = [{type = 'add_to_date', date = [1,1], hour = 4}]},
-				{code = 'progress_quest', value = 'cali_taming_quest', stage = 'stage14'},
-				{code = 'update_city'}
-			]
-		}, ]
-	},
-
 	cali_act4_mast_1 = {
 		image = null, music = "intimate",  tags = ['dialogue_scene', 'master_translate'],
 		reqs = [{type = 'unique_character_checks', name = 'cali', value = [{code = 'is_free', check = true}], negative = 'repeat_next_day'}],
@@ -431,43 +365,6 @@ var data = {
 		options = [ {
 			code = 'close', text = "DIALOGUECLOSE", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
 			bonus_effects = [{code = 'progress_quest', value = 'cali_taming_quest', stage = 'stage15'}]
-		}, ],
-	},
-
-	cali_act5_pet_3 = {
-		image = null, music = "intimate_dark", tags = ['dialogue_scene', 'master_translate'],
-		reqs = [], character = "$cali",
-		text = [{text = "CALI_ACT5_PET_3", reqs = [], }],
-		options = [ {
-			code = 'cali_act5_pet_4', text = "CALI_ACT5_PET_3_OPTION_1", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-		}, {
-			code = 'cali_act5_pet_4', text = "CALI_ACT5_PET_3_OPTION_2", reqs = [], dialogue_argument = 2, type = 'next_dialogue',
-		}, ],
-	},
-
-	cali_act5_pet_4 = {
-		image = null, tags = ['dialogue_scene', 'master_translate'],
-		reqs = [], character = "$cali",
-		text = [{text = "CALI_ACT5_PET_4", reqs = [], }],
-		options = [ {
-			code = 'cali_act5_pet_5', text = "CALI_ACT5_PET_4_OPTION_1", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-			bonus_effects = [{code = "affect_unique_character", name = "cali", type = "stat", stat = "affection", value = -10}],
-		}, {
-			code = 'cali_act5_pet_5', text = "CALI_ACT5_PET_4_OPTION_2", reqs = [], dialogue_argument = 2, type = 'next_dialogue',
-			bonus_effects = [{code = "affect_unique_character", name = "cali", type = "stat", stat = "affection", value = -5}],
-		}, {
-			code = 'cali_act5_pet_5_3', text = "CALI_ACT5_PET_4_OPTION_3", reqs = [], dialogue_argument = 3, type = 'next_dialogue',
-			bonus_effects = [{code = "affect_unique_character", name = "cali", type = "stat", stat = "affection", value = -25}],
-		}, ],
-	},
-
-	cali_act5_pet_5 = {
-		image = null, tags = ['dialogue_scene', 'master_translate'],
-		reqs = [], character = "$cali",
-		text = [{text = "CALI_ACT5_PET_5_1", reqs = [], previous_dialogue_option = 1},
-		{text = "CALI_ACT5_PET_5_2", reqs = [], previous_dialogue_option = 2}],
-		options = [ {
-			code = 'cali_act5_pet_6', text = "DIALOGUECONTINUE", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
 		}, ],
 	},
 

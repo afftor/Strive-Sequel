@@ -2585,21 +2585,6 @@ var data = {
 		],
 		options = [
 			{
-				code = "daisy_consensual_1",
-				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'false'}],
-				dialogue_argument = 1,
-				type = "next_dialogue",
-				bonus_effects = [
-					{code = "complete_quest", value = "daisy_lost"},
-					{code = "decision", value = "DaisyQuestlineFinished"},
-					{code = "remove_quest_location", value = "quest_daisy_admirer_location"},
-					{code = "make_loot", pool = [["ramont_axe_reward", 1]]},
-					{code = "open_loot"},
-					{code = "set_faction_factor", faction = "obsidian", value = 0.15},
-				]
-			},
-			{
 				code = "close",
 				text = "DIALOGUECONTINUE",
 				reqs = [{type = 'censor_mode', check = 'true'}],
@@ -2626,21 +2611,6 @@ var data = {
 			{code = "affect_unique_character", name = "daisy", type = "set_availability", value = true}
 		],
 		options = [
-			{
-				code = "daisy_consensual_1",
-				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'false'}],
-				dialogue_argument = 1,
-				type = "next_dialogue",
-				bonus_effects = [
-					{code = "complete_quest", value = "daisy_lost"},
-					{code = "decision", value = "DaisyQuestlineFinished"},
-					{code = "remove_quest_location", value = "quest_daisy_admirer_location"},
-					{code = "make_loot", pool = [["ramont_axe_reward", 1]]},
-					{code = "open_loot"},
-					{code = "set_faction_factor", faction = "obsidian", value = 0.15},
-				]
-			},
 			{
 				code = "close",
 				text = "DIALOGUECONTINUE",

@@ -1,21 +1,5 @@
 extends Reference
 var data = {
-	goblin_quest_14 = {
-		image = null, tags = ['dialogue_scene', 'master_translate'],
-		reqs = [], character = "white_stag",
-		text = [{text = "GOBLIN_QUEST_14", reqs = [], previous_dialogue_option = 0},
-		{text = "", reqs = [], previous_dialogue_option = 3}],
-		options = [ {
-			code = 'goblin_quest_15', text = "GOBLIN_QUEST_14_OPTION_1", reqs = [], dialogue_argument = 1, type = 'next_dialogue',
-			bonus_effects = [{code = 'money_change', operant = '+', value = 5000}]
-		}, {
-			code = 'goblin_quest_15', text = "GOBLIN_QUEST_14_OPTION_2", reqs = [], dialogue_argument = 2, type = 'next_dialogue',
-
-		}, {
-			code = 'goblin_quest_15', text = "GOBLIN_QUEST_14_OPTION_3", reqs = [], dialogue_argument = 3, type = 'next_dialogue',
-		} ]
-	},
-
 	goblin_quest_15 = {
 		image = null, tags = ['dialogue_scene', 'master_translate'],
 		reqs = [], character = "white_stag",
