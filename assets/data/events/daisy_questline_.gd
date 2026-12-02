@@ -633,7 +633,7 @@ var data = {
 			{
 				code = "daisy_consensual_1",
 				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'false'}],
+				reqs = [{type = 'censor_mode', check = false}],
 				dialogue_argument = 1,
 				type = "next_dialogue",
 				bonus_effects = [
@@ -648,7 +648,7 @@ var data = {
 			{
 				code = "close",
 				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'true'}],
+				reqs = [{type = 'censor_mode', check = true}],
 				dialogue_argument = 1,
 				type = "next_dialogue",
 				bonus_effects = [
@@ -675,7 +675,7 @@ var data = {
 			{
 				code = "daisy_consensual_1",
 				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'false'}],
+				reqs = [{type = 'censor_mode', check = false}],
 				dialogue_argument = 1,
 				type = "next_dialogue",
 				bonus_effects = [
@@ -690,7 +690,7 @@ var data = {
 			{
 				code = "close",
 				text = "DIALOGUECONTINUE",
-				reqs = [{type = 'censor_mode', check = 'true'}],
+				reqs = [{type = 'censor_mode', check = true}],
 				dialogue_argument = 1,
 				type = "next_dialogue",
 				bonus_effects = [

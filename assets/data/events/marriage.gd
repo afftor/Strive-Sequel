@@ -260,7 +260,7 @@ var data = {
 			# we check if our spouse has unique event from wedding_events
 			reqs = [
 				{type = 'spouse_has_event'},
-				{type = 'censor_mode', check = 'false'},
+				{type = 'censor_mode', check = false},
 				],
 			image = null,
 			tags = ['dialogue_scene', 'master_translate', 'blackscreen_transition_common'],
@@ -295,7 +295,7 @@ var data = {
 			# we check if our spouse has unique event from wedding_events
 			reqs = [
 				{type = 'spouse_has_event'},
-				{type = 'censor_mode', check = 'false'},
+				{type = 'censor_mode', check = false},
 			],
 			image = null,
 			tags = ['dialogue_scene', 'master_translate'],
