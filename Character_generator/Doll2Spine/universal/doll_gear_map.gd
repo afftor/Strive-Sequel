@@ -125,7 +125,7 @@ const ITEM_COLOURS = {
 # Every catalogue group gear can fill, which is what a naked character has none
 # of.  The screens strip a character by level, but the test preview picks parts
 # by hand and needs to know which of them are clothing.
-const WORN_GROUPS = ["outfit", "outfit_legs", "outfit_hands", "collar", "headgear", "mask", "weapon_belt", "weapon_back"]
+const WORN_GROUPS = ["outfit", "outfit_legs", "outfit_hands", "outfit_pelvis", "collar", "headgear", "mask", "weapon_belt", "weapon_back"]
 
 # Worn when nothing is equipped and the character is not on nudity duty.  The old
 # doll put underwear on anyone not told to go naked; the slave set is what that

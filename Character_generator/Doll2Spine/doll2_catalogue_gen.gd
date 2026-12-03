@@ -9,12 +9,12 @@ const SCHEMA_VERSION = 2
 
 const SOURCE = {
 	"atlas": "Doll2_spine4.2_female.atlas",
-	"attachment_count": 808,
+	"attachment_count": 809,
 	"bone_count": 360,
 	"contract": "doll2_v1",
 	"skeleton": "Doll2_spine4.2_female.json",
-	"skeleton_hash": "VWJ/ROwrJoM",
-	"slot_count": 126,
+	"skeleton_hash": "FidRnUdb+Ts",
+	"slot_count": 127,
 	"spine_version": "4.2.43",
 }
 
@@ -139,6 +139,7 @@ const SLOT_ORDER = [
 	"gg_hand",
 	"gg_hand2",
 	"gg_hand3",
+	"belt of loyalty",
 	"minet",
 	"penis_minet",
 	"semen_pm1",
@@ -268,6 +269,7 @@ const DRAW_ORDER = [
 	"gg_hand",
 	"gg_hand2",
 	"gg_hand3",
+	"belt of loyalty",
 	"minet",
 	"penis_minet",
 	"semen_pm1",
@@ -335,6 +337,7 @@ const GROUP_ORDER = [
 	"outfit",
 	"outfit_legs",
 	"outfit_hands",
+	"outfit_pelvis",
 	"collar",
 	"headgear",
 	"mask",
@@ -1560,6 +1563,15 @@ const GROUPS = {
 		],
 		"slots": ["ass_eq", "equip_leg_left", "equip_leg_right", "equip_pelvis", "equip_pregnancy_low"],
 	},
+	"outfit_pelvis": {
+		"default": "",
+		"kind": "options",
+		"label": "Pelvis equipment",
+		"optional": true,
+		"order": 22.5,
+		"parts": ["belt_of_loyalty"],
+		"slots": ["equip_pelvis"],
+	},
 	"piercing_belly": {
 		"default": "",
 		"kind": "options",
@@ -2000,6 +2012,14 @@ const PARTS = {
 			"lips": "beastkin_lips_smile",
 		},
 		"tags": ["beastkin"],
+	},
+	"belt_of_loyalty": {
+		"folders": [""],
+		"group": "outfit_pelvis",
+		"slots": {
+			"equip_pelvis": "belt of loyalty",
+		},
+		"zones": [0, 1],
 	},
 	"blush": {
 		"folders": ["01_heads"],

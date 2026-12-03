@@ -42,6 +42,10 @@ func _initialize():
 		doll_options["contract_id"] = doll.contract_id
 		print("========== %s ==========" % doll_id.to_upper())
 		var result = BUILDER.new().build(doll_options)
+		if typeof(result) != TYPE_DICTIONARY:
+			printerr("Catalogue build failed for %s; see the preceding script error." % doll_id)
+			ok = false
+			continue
 		print(result.report)
 		ok = ok and result.ok
 	quit(0 if ok else 1)

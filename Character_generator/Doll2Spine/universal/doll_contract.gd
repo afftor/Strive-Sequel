@@ -493,6 +493,7 @@ const SLOTS = [
 	"gg_hand",
 	"gg_hand2",
 	"gg_hand3",
+	"belt of loyalty",
 	"minet",
 	"penis_minet",
 	"semen_pm1",

@@ -58,6 +58,7 @@ const GROUP_DEFS = {
 	# and the pair of hands, so a set's paws or gauntlets can be worn over any
 	# clothes rather than instead of them
 	"outfit_hands": {"kind": "set", "optional": true, "order": 22, "label": "DOLL2_PREVIEW_OUTFIT_HANDS"},
+	"outfit_pelvis": {"kind": "options", "optional": true, "order": 22.5, "label": "Pelvis equipment"},
 	"collar": {"kind": "options", "optional": true, "order": 23, "label": "DOLL2_PREVIEW_COLLAR"},
 	"headgear": {"kind": "options", "optional": true, "order": 24, "label": "DOLL2_PREVIEW_HEADGEAR"},
 	"mask": {"kind": "options", "optional": true, "order": 25, "label": "DOLL2_PREVIEW_MASK"},
@@ -116,6 +117,11 @@ const SLOT_ROUTES = {
 	"equip_masks": "mask",
 	"race_head": "face_markings",
 	"freckles": "freckles",
+}
+
+# Standalone equipment sharing a slot with pieces that belong to full outfits.
+const ATTACHMENT_ROUTES = {
+	"equip_pelvis/belt of loyalty": "outfit_pelvis",
 }
 
 # Slots that never produce a part of their own: they are driven by FIXED_SLOTS
