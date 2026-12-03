@@ -27,9 +27,14 @@ extends Reference
 #	broken - starts unavailable. Has to be repaired into an empty slot before use; that
 #	         conversion is a mechanic for later, the model just carries the state.
 #
-#Floor flag, optional:
-#	locked - starts shut: in the save but not in the house - the staircase does not lead there
-#	         and nothing is put up on it - until mansion_layout.unlock_floors() opens it.
+#Floor flags, optional:
+#	locked      - starts shut: in the save but not in the house - the staircase does not lead there
+#	              and nothing is put up on it - until mansion_layout.unlock_floors() opens it.
+#	storey      - where the floor stands in the house, 0 for the ground floor; the staircase walks
+#	              the floors in this order, not in list order. Missing, the list place stands in.
+#	underground - the dungeon: shut until the ground floor's staircase has 'dungeon_access' built
+#	              (mansion_layout.dungeon_open()), only prison rooms go there and only there, and
+#	              the screen sinks the house's picture into darkness while it is on show.
 
 #The coordinate field every floor is expressed in. Wider than the house needs to be: a tile is
 #a fixed nine pixels (mansion_floor_grid.TILE_PX), so a larger field spaces the rooms out rather
@@ -68,6 +73,7 @@ const LIST = {
 			#room in the left wing and one bare room in the right. The other six are rubble.
 			{
 				code = '1F',
+				storey = 0,
 				#The floor is a picture of itself: the manor seen from above, rooms drawn as outlined
 				#squares of tiling in one continuous floor. 'yard' is the box the rooms fill inside
 				#that picture, as shares of it; 'over' is the tiles that box is laid on. Every slot
@@ -107,6 +113,7 @@ const LIST = {
 			#rest is rubble.
 			{
 				code = '2F',
+				storey = 1,
 				#Its own picture, with holes where nothing is built - the wings are roofs up here - drawn
 				#over the floor beneath, which shows through them dimmed and cooled so it reads as below.
 				#It is the 2F layer of backdrop/mansion_backdrop.tscn, drawn over the 1F one; the two
@@ -161,6 +168,7 @@ const LIST = {
 			#grounds would be paired with the grounds in every older save and rebuilt over them.
 			{
 				code = '3F',
+				storey = 2,
 				locked = true,
 				backdrop = {
 					layer = '2F',
@@ -185,6 +193,7 @@ const LIST = {
 			},
 			{
 				code = '4F',
+				storey = 3,
 				locked = true,
 				backdrop = {
 					layer = '2F',
@@ -209,6 +218,7 @@ const LIST = {
 			},
 			{
 				code = '5F',
+				storey = 4,
 				locked = true,
 				backdrop = {
 					layer = '2F',
@@ -228,6 +238,37 @@ const LIST = {
 					{code = 'c2', rect = [50.73, 88.4, 18.08, 17.79], broken = true},
 					{code = 'c4', rect = [91.25, 88.4, 18.08, 17.79], broken = true},
 					{code = 'c5', rect = [111.71, 88.4, 18.08, 17.79], broken = true},
+				],
+				prebuilt = {b3 = 'stairs'},
+			},
+			#The dungeon under the house: eight cells about the foot of the staircase, all clear from the
+			#day the descent is dug. It has no picture of its own - it stands on the ground floor's, sunk
+			#into darkness by the screen - and the cells, having no marks there, are drawn where their
+			#tiles put them, on the upper floors' grid; the staircase keeps the ground floor's mark, so
+			#it is right under the one above. Last in the list for the same reason as the storeys over
+			#the second: every older save gains it at the end.
+			{
+				code = 'B1',
+				storey = -1,
+				underground = true,
+				backdrop = {
+					layer = '1F',
+					yard = [0.2018, 0.3969, 0.6055, 0.3629],
+					over = [13, 53, 134, 54],
+				},
+				areas = [
+					{state = 'floor', rect = [13, 53, 134, 54]},
+				],
+				slots = [
+					{code = 'p1', rect = [30.27, 53.58, 18.08, 17.73]},
+					{code = 'p2', rect = [50.73, 53, 18.08, 18.37]},
+					{code = 'p3', rect = [91.25, 53.52, 18.08, 17.84]},
+					{code = 'p4', rect = [111.71, 53.58, 18.08, 17.79]},
+					{code = 'b3', rect = [68.52, 73.05, 23.19, 17.38]},
+					{code = 'p5', rect = [30.27, 88.4, 18.08, 17.73]},
+					{code = 'p6', rect = [50.73, 88.4, 18.08, 17.79]},
+					{code = 'p7', rect = [91.25, 88.4, 18.08, 17.79]},
+					{code = 'p8', rect = [111.71, 88.4, 18.08, 17.79]},
 				],
 				prebuilt = {b3 = 'stairs'},
 			},
@@ -275,6 +316,18 @@ static func slot_starts_broken(slot_plan):
 
 static func floor_starts_locked(floor_plan):
 	return bool(floor_plan.get('locked', false))
+
+
+#Where a floor stands in the house: 0 the ground floor, below zero under it. A floor that does
+#not say stands where its place in the list puts it.
+static func floor_storey(floor_plan, index):
+	if floor_plan == null:
+		return int(index)
+	return int(floor_plan.get('storey', index))
+
+
+static func floor_is_underground(floor_plan):
+	return floor_plan != null and bool(floor_plan.get('underground', false))
 
 
 #Stable text form of a floor's slots, so a layout loaded from a save can tell whether the

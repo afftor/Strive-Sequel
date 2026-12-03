@@ -486,10 +486,12 @@ func apply_status(data):
 		remove_all_temp_effects_tag('flight')
 #		_:
 #			var effect = Effectdata.effect_table[Effectdata.get_effect_for_status(eff_id)]
-	
-	if check_status_immunity(eff_id):
+
+	#a tree copy of a status (a shorter curse, a confusion with turns) is resisted as the status it copies
+	var resist_id = Effectdata.effect_table.get(eff_id, {}).get('resist_as', eff_id)
+	if check_status_immunity(resist_id):
 		if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
-			input_handler.combat_node.combatlogadd(Effectdata.get_immune_message(parent.get_ref(), eff_id))
+			input_handler.combat_node.combatlogadd(Effectdata.get_immune_message(parent.get_ref(), resist_id))
 			parent.get_ref().play_sfx('resist')
 		return
 	if data.chance > 1.0:
@@ -497,9 +499,9 @@ func apply_status(data):
 #		if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
 #			input_handler.combat_node.combatlogadd("\n%s is affected by %s." % [parent.get_ref().get_short_name(), eff_id])
 	elif globals.rng.randf() <= data.chance:
-		if check_status_resist(eff_id):
+		if check_status_resist(resist_id):
 			if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
-				input_handler.combat_node.combatlogadd(Effectdata.get_resist_message(parent.get_ref(), eff_id))
+				input_handler.combat_node.combatlogadd(Effectdata.get_resist_message(parent.get_ref(), resist_id))
 				parent.get_ref().play_sfx('resist')
 			return
 		else:

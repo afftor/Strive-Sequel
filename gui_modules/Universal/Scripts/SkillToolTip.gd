@@ -11,6 +11,9 @@ onready var sec_cont = $Side/V/cont
 onready var cells = $Main/V/Band/Cells
 enum {MODE_ADVANCED, MODE_DEFAULT}
 var mode = MODE_DEFAULT
+#{mas, node, icon} while the tooltip stands for a skill tree node (showup_tree); skill is then the node's
+#skill as the character has it, or null for a passive
+var tree_info = null
 var tips = {
 	ability_type = {
 		title = "TOOLTIP_TYPE",
@@ -109,9 +112,42 @@ func _diag_box(bg, border = null):
 
 func showup(node, skillcode, ch):
 	if _setup(node):
+		tree_info = null
 		character = ch
 		skill = Skilldata.get_template(skillcode, ch)
 		no_advanced = skill.has("type") and skill.type == 'social'
+
+
+func showup_tree(node, ch, mas, node_id, icon):
+	if _setup(node):
+		_set_tree(ch, mas, node_id, icon)
+
+
+#the page rebuilt its buttons after a rank was learned: a tooltip open for that node moves to the new button
+#and shows the new rank instead of closing with the old one
+func refresh_tree(node, ch, mas, node_id, icon):
+	if state == STATE_HIDE or tree_info == null or tree_info.node != node_id:
+		return
+	parentnode = node
+	_set_tree(ch, mas, node_id, icon)
+	if state == STATE_OPEN:
+		update()
+
+
+func _set_tree(ch, mas, node_id, icon):
+	character = ch
+	tree_info = {mas = mas, node = node_id, icon = icon}
+	var fx = Skilldata.get_tree_node(node_id).fx
+	var code = fx.get('skill', fx.get('explore', ''))
+	skill = null
+	if Skilldata.Skilllist.has(code):
+		#not learned yet: the skill as rank 1 makes it, so the band shows what rank 1 costs
+		if ch.get_tree_rank(node_id) == 0:
+			ch.set_meta('tree_rank_preview', [node_id, 1])
+		skill = Skilldata.get_template(code, ch)
+		if ch.has_meta('tree_rank_preview'):
+			ch.remove_meta('tree_rank_preview')
+	no_advanced = true
 
 
 func _input(event):
@@ -145,6 +181,9 @@ func get_live_kind():
 
 
 func update():
+	if tree_info != null:
+		update_tree()
+		return
 	live_kind = get_live_kind()
 	var head = main_node.get_node("V/Header/H")
 	head.get_node("IconBox/Icon").texture = skill.icon
@@ -172,6 +211,7 @@ func update():
 		fill_details()
 
 	var foot = main_node.get_node('V/Foot/H')
+	foot.get_node('TreeState').visible = false
 	foot.get_node('Shift').text = tr("INFOHOLDSHIFT")
 	foot.get_node('Shift').visible = !no_advanced and !advanced
 	foot.get_node('Rmb').text = tr("TOOLTIPRIGHTCLICKABILITY")
@@ -179,7 +219,10 @@ func update():
 	main_node.get_node('V/Foot').visible = foot.get_node('Shift').visible or foot.get_node('Rmb').visible
 
 	fill_side()
+	finish_layout()
 
+
+func finish_layout():
 	#containers keep their old height until told to shrink; rich text measures itself a frame later
 	for i in range(2):
 		main_node.rect_size = Vector2(main_node.rect_min_size.x, 0)
@@ -193,6 +236,106 @@ func update():
 
 	place()
 	emit_signal("update_completed")
+
+
+#a skill tree node: name, rank and kind, the rank lines, what keeps it locked; a learned skill node also
+#shows its cost, cooldown, targets and statuses as the skill tooltip does
+func update_tree():
+	live_kind = ''
+	var mas = tree_info.mas
+	var node_id = tree_info.node
+	var node = Skilldata.get_tree_node(node_id)
+	var key = 'STREE_' + node_id.to_upper()
+	var rank = character.get_tree_rank(node_id)
+	var check = character.tree_learn_check(mas, node_id)
+	var learned = skill != null and rank > 0
+
+	var head = main_node.get_node("V/Header/H")
+	head.get_node("IconBox/Icon").texture = tree_info.icon
+	head.get_node("T/Name").text = tr(key)
+	var row = head.get_node("T/Type")
+	var kind_text = tr("SKILLTREE_KIND_" + node.kind.to_upper())
+	if skill != null:
+		fill_type_line(row)
+		kind_text = row.get_node('Kind').text
+	else:
+		for part in ['Dot', 'DmgIcon', 'DmgName']:
+			row.get_node(part).visible = false
+	var rank_text = globals._report_text("SKILLTREE_RANK", [rank, node.ranks])
+	row.get_node('Kind').text = rank_text + ("  ·  " + kind_text if kind_text != '' else '')
+
+	#mana and cooldown of the current rank, or of rank 1 before the first one (see _set_tree)
+	if skill != null:
+		fill_band(get_costs(), get_cooldown())
+	else:
+		fill_band([], null)
+
+	var meta = main_node.get_node('V/Meta/H')
+	var target = meta.get_node('Target')
+	target.visible = learned and fill_target(target)
+	if learned:
+		paint_diag(meta.get_node('Diag'), target.visible)
+	else:
+		meta.get_node('Diag').visible = false
+	meta.get_node('State').visible = false
+	main_node.get_node('V/Meta').visible = target.visible
+
+	var text = ''
+	if tr(key + '_DESC') != key + '_DESC':
+		text += tr(key + '_DESC') + "\n"
+	for r in range(1, node.ranks + 1):
+		var line = globals._report_text("SKILLTREE_RANK_LINE", [r, tr(key + '_R' + str(r))])
+		if r == rank:
+			line = "{color=yellow|" + line + "}"
+		elif r > rank:
+			line = "{color=gray|" + line + "}"
+		text += line + "\n"
+	if node.fx.get('todo', false):
+		text += "{color=gray|" + tr("SKILLTREE_TODO") + "}\n"
+	main_node.get_node('V/Desc/Text').bbcode_text = globals.TextEncoder(text.strip_edges())
+
+	var why = tree_lock_text(mas, node, check)
+	var reqs = main_node.get_node('V/Reqs')
+	reqs.visible = why != ''
+	if reqs.visible:
+		reqs.get_node('Text').bbcode_text = globals.TextEncoder(why)
+	main_node.get_node('V/Details').visible = false
+	#whether the next rank can be had goes at the very bottom; a maxed node has nothing to say there
+	var state_data = [tr("SKILLTREE_LOCKED"), 'bad']
+	if check == '':
+		state_data = [tr("SKILLTREE_CLICK"), 'ok']
+	var foot = main_node.get_node('V/Foot/H')
+	foot.get_node('Shift').visible = false
+	foot.get_node('Rmb').visible = false
+	paint_state(foot.get_node('TreeState'), state_data)
+	foot.get_node('TreeState').visible = check != 'maxed'
+	main_node.get_node('V/Foot').visible = check != 'maxed'
+
+	if learned:
+		fill_side()
+	else:
+		input_handler.ClearContainer(sec_cont, ['entry'])
+		sec_node.hide()
+	finish_layout()
+
+
+#everything that keeps the next rank locked, one line a reason: tree_learn_check stops at the first one,
+#this lists the tier's points, every required node still short of its rank and a missing mastery point
+func tree_lock_text(mas, node, check):
+	if check in ['', 'maxed']:
+		return ''
+	if check == 'disabled':
+		return tr("SKILLTREE_DISABLED")
+	var lines = []
+	var need = Skilldata.skill_trees[mas].gate * node.tier
+	if character.tree_points_spent(mas) < need:
+		lines.append(globals._report_text("SKILLTREE_NEED_POINTS", [need]))
+	for rec in node.req:
+		if character.get_tree_rank(rec.node) < rec.rank:
+			lines.append(globals._report_text("SKILLTREE_REQ", [tr('STREE_' + rec.node.to_upper()), rec.rank]))
+	if character.tree_points_free(mas) <= 0:
+		lines.append(tr("SKILLTREE_NO_POINTS"))
+	return PoolStringArray(lines).join("\n")
 
 
 func place():
@@ -413,23 +556,33 @@ func fill_meta(costs, cooldown):
 	var meta = main_node.get_node('V/Meta')
 	var row = meta.get_node('H')
 	var target = row.get_node('Target')
-	var social = skill.get('type', '') == 'social'
-	target.visible = !social and skill.has('target_number')
-	if target.visible:
-		var parts = []
-		if skill.get('target') == 'self':
-			parts.append(tr("TOOLTIP_TARGET_SELF"))
-		else:
-			parts.append(get_tip('target_number'))
-			if skill.has('target'):
-				parts.append(get_tip('target'))
-			if skill.get('target_range', 'any') != 'any':
-				parts.append(get_tip('target_range'))
-		target.text = PoolStringArray(parts).join(" · ")
+	target.visible = fill_target(target)
 	paint_diag(row.get_node('Diag'), target.visible)
 
 	var state_label = row.get_node('State')
 	var state_data = get_state(costs, cooldown)
+	paint_state(state_label, state_data)
+	meta.visible = target.visible or state_label.visible
+
+
+#the target line; false when the skill has none to show
+func fill_target(target):
+	if skill.get('type', '') == 'social' or !skill.has('target_number'):
+		return false
+	var parts = []
+	if skill.get('target') == 'self':
+		parts.append(tr("TOOLTIP_TARGET_SELF"))
+	else:
+		parts.append(get_tip('target_number'))
+		if skill.has('target'):
+			parts.append(get_tip('target'))
+		if skill.get('target_range', 'any') != 'any':
+			parts.append(get_tip('target_range'))
+	target.text = PoolStringArray(parts).join(" · ")
+	return true
+
+
+func paint_state(state_label, state_data):
 	state_label.visible = state_data != null
 	if state_data != null:
 		state_label.text = state_data[0]
@@ -437,7 +590,6 @@ func fill_meta(costs, cooldown):
 		style.bg_color = state_colors[state_data[1]][1]
 		state_label.add_stylebox_override('normal', style)
 		state_label.set('custom_colors/font_color', state_colors[state_data[1]][0])
-	meta.visible = target.visible or state_label.visible
 
 
 #[text, 'ok' / 'bad' / 'wait'] or null when nothing is to be said

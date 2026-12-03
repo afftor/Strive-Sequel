@@ -36,6 +36,16 @@ export(float, 0.0, 1.0) var lamps_evening = 0.8
 export(float, 0.0, 1.0) var lamps_night = 1.0
 #What the floors beneath the one on screen are seen through.
 export(Color) var below_shade = Color(0.6, 0.64, 0.76)
+#What everything here sinks to while the dungeon is on show - the house overhead, its grounds, the
+#sky and the lanterns all at once - see go_to_depth().
+export(Color) var depth_shade = Color(0.07, 0.07, 0.09)
+#How far down the dungeon takes the screen, on the 0..1 way to depth_shade. Short of the bottom on
+#purpose: the house overhead stays readable, and its lamps, mist and sun shafts are dimmed rather
+#than put out (the user's pick, 2026-12-01).
+export(float, 0.0, 1.0, 0.01) var dungeon_depth = 0.75
+
+#how long the screen takes to sink into the dungeon, or to come back up out of it
+const DEPTH_SECONDS = 0.5
 
 #The light layers lanterns shine on, one a floor from this bit up. Everything in a floor is put
 #on that floor's layer and nothing else on the mansion screen is on any of them, so a lantern
@@ -63,6 +73,11 @@ var skies = []
 #the mists under Sky, and whether mansion_view's FogOverRooms draws them over the rooms - see draw_fog_over_rooms()
 var fogs = []
 var fog_over_rooms = false
+#How far down the screen is: 0 up in the house, 1 at the bottom of the dungeon, in between while it
+#goes. It is its own value beside the hour, so the clock turning while it fades leaves it alone.
+var depth = 0.0 setget set_depth
+var depth_target = -1.0
+var depth_tween = null
 
 
 func _ready():
@@ -193,6 +208,36 @@ func set_hour(hour):
 	set_hour_blend(float(hour))
 
 
+#Down into the dungeon (dungeon_depth) or back up into the house (0). Faded while the screen is up; the first
+#call, and any while nothing is shown, sets it outright - a save loaded down there opens dark.
+func go_to_depth(target):
+	target = clamp(float(target), 0.0, 1.0)
+	if is_equal_approx(depth_target, target):
+		return
+	var first = depth_target < 0.0
+	depth_target = target
+	if depth_tween != null and depth_tween.is_valid():
+		depth_tween.kill()
+	depth_tween = null
+	if first or !is_visible_in_tree() or is_equal_approx(depth, target):
+		set_depth(target)
+		return
+	depth_tween = create_tween()
+	depth_tween.tween_property(self, 'depth', target, DEPTH_SECONDS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func set_depth(value):
+	depth = clamp(float(value), 0.0, 1.0)
+	if is_inside_tree():
+		apply()
+
+
+#How far the lanterns burn at this hour and this depth - none at the bottom of the dungeon.
+func lamps_lit():
+	return lamp_level * (1.0 - depth)
+
+
 func set_hour_blend(value):
 	hour_blend = value
 	var from = int(floor(value))
@@ -212,19 +257,31 @@ func apply():
 	for i in range(layers.size()):
 		layers[i].visible = i <= at
 		layers[i].modulate = tint * below_shade if i < at else tint
+	#The dungeon darkens all of it at once, on this root: the floors, the sky, and - since they
+	#multiply in every modulate above them - the glows and lamps redrawn over the rooms. The rooms
+	#themselves stand beside this scene, not in it, so the cells keep their light.
+	modulate = Color(1, 1, 1, 1).linear_interpolate(Color(depth_shade.r, depth_shade.g, depth_shade.b, 1.0), depth)
+	var down = depth >= 0.999
 	for lamp in lamps:
 		if is_instance_valid(lamp):
-			lamp.glow_elsewhere = glows_over_rooms and lamp_floor.get(lamp, -1) == at
-			lamp.set_lamp(lamp_level, tint)
+			#at the bottom the lamps go back under the cards rather than be drawn black over them
+			lamp.glow_elsewhere = glows_over_rooms and lamp_floor.get(lamp, -1) == at and !down
+			#the hour's tint as it is, so the night's make-up for it does not light the glow back up
+			lamp.set_lamp(lamps_lit(), tint)
 	#the sky falls over every floor, so it goes over the rooms whenever the glows do
+	#no sun reaches the dungeon: the shafts are gone by the time the screen is down there
+	var sun = 1.0 - clamp(depth / max(dungeon_depth, 0.01), 0.0, 1.0)
 	for sky in skies:
 		if is_instance_valid(sky):
-			sky.visible = !overcast
+			sky.visible = !overcast and !down
 			sky.drawn_elsewhere = glows_over_rooms
+			sky.depth_fade = sun
 			sky.set_sky_hour(hour_blend)
 	for fog in fogs:
 		if is_instance_valid(fog):
 			fog.drawn_elsewhere = fog_over_rooms
+			#drawn over the rooms with its own material, outside this root's modulate
+			fog.depth_fade = 1.0 - depth
 			fog.set_fog_hour(hour_blend)
 
 

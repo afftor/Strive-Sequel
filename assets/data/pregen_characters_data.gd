@@ -1242,7 +1242,7 @@ var pregen_characters = {
 		respect = 0,
 		food_like = 'fish',
 		classes = ['scholar'],
-		mastery = {water = 1, fire = 1},
+		mastery = {water = 1, fire = 1, earth = 1},
 		eyeshape = "face1",
 		eye_tex = "eyes5",
 		eyebrows = "style3",

@@ -314,6 +314,16 @@ func roster_members():
 	return list
 
 
+#Whoever the rail would put on top: the first of the earliest state in ROSTER_STATES.
+func first_roster_member():
+	var members = roster_members()
+	for state in ROSTER_STATES:
+		for t_person in members:
+			if roster_state(t_person) == state:
+				return t_person
+	return null
+
+
 #The card's Training button asks the same questions in the same order
 #(MansionSlaveListModule._get_training_availability). Test mode lifts the day limit and the rebel
 #block, as it does on the training page.

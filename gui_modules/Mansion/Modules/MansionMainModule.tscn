@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=2]
+[gd_scene load_steps=39 format=2]
 
 [ext_resource path="res://assets/Themes_v2/UNIVERSAL/HintTooltip.tres" type="Theme" id=1]
 [ext_resource path="res://assets/Fonts_v2/FontThemes/MainMiddle.tres" type="DynamicFont" id=2]
@@ -24,7 +24,6 @@
 [ext_resource path="res://assets/Textures_v2/MANSION/Tutorial/button_tutorquestion_pressed.png" type="Texture" id=32]
 [ext_resource path="res://gui_modules/Mansion/Modules/TutorialIntro.tscn" type="PackedScene" id=33]
 [ext_resource path="res://gui_modules/Map/map.tscn" type="PackedScene" id=34]
-[ext_resource path="res://gui_modules/Mansion/Modules/MansionJobModule.tscn" type="PackedScene" id=36]
 [ext_resource path="res://assets/images/backgrounds/mansion_noon.png" type="Texture" id=37]
 [ext_resource path="res://assets/images/backgrounds/mansion_night.png" type="Texture" id=38]
 [ext_resource path="res://assets/images/backgrounds/mansion_evening.png" type="Texture" id=39]
@@ -96,6 +95,7 @@ script = ExtResource( 4 )
 __meta__ = {
 "_edit_vertical_guides_": [ 0.575684 ]
 }
+test_mode = true
 
 [node name="BGHolder" type="Control" parent="."]
 anchor_right = 1.0
@@ -275,9 +275,6 @@ margin_left = 717.34
 margin_top = 411.782
 margin_right = -702.661
 margin_bottom = -408.218
-
-[node name="MansionJobModule2" parent="." instance=ExtResource( 36 )]
-visible = false
 
 [node name="map_test" type="Button" parent="." groups=["test_obsolete"]]
 visible = false

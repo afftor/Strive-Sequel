@@ -28,13 +28,7 @@ var skills = {
 		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
 		value = [['caster.matk', '*0.6'], ['caster.matk']],
 		damagestat = ['no_stat','-damage_hp'],
-		variations = [
-			{
-				reqs = [{code = 'stat', stat = 'mastery_water', value = 4, operant = 'gte'}],
-				set = {target_number = 'row'},
-				add = {descript = '_2'}
-			}
-		]
+		#more targets by mastery level is now the Water tree's Tidal Reach node (skill_tree_effects.gd)
 	},
 	water_edge = {
 		code = 'water_edge',
@@ -85,17 +79,8 @@ var skills = {
 		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
 		value = [['0']],
 		damagestat = ['no_stat'],
+		#more targets by mastery level is now the Water tree's Tidal Reach node
 		variations = [
-			{
-				reqs = [{code = 'stat', stat = 'mastery_water', value = 4, operant = 'eq'}],
-				set = {target_number = 'line'},
-				add = {descript = '_1'}
-			},
-			{
-				reqs = [{code = 'stat', stat = 'mastery_water', value = 5, operant = 'gte'}],
-				set = {target_number = 'all'},
-				add = {descript = '_2'}
-			},
 			{
 				reqs = [{code = 'stat', stat = 'combatgroup', value = 'enemy', operant = 'eq'}],
 				set = {targetreqs = [{code = 'has_status', status = 'shield', check = false}],} #to prevent overuse of long-duration buffs
@@ -232,8 +217,8 @@ var skills = {
 		ability_type = 'spell',
 		tags = ['damage', 'debuf', 'water', 'aoe'],
 		reqs = [
-			{code = 'stat', stat = 'mastery_water', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 12},
 		],
 		targetreqs = [],
 		effects = [], 
@@ -286,8 +271,8 @@ var skills = {
 		ability_type = 'spell',
 		tags = ['damage', 'aoe', 'ads', 'water'],
 		reqs = [
-			{code = 'stat', stat = 'mastery_water', value = 1, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_earth', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 3},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 9},
 		],
 		targetreqs = [],
 		effects = [Effectdata.rebuild_template({effect = 'poison', duration = 3})], 

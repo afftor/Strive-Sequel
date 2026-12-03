@@ -83,6 +83,8 @@ func setup(view_node):
 		$Body/Columns/LeftScroll/LeftColumn/BodyModButton.connect("pressed", self, "on_body_mod")
 	if has_node("Body/Columns/LeftScroll/LeftColumn/BodyRitesButton"):
 		$Body/Columns/LeftScroll/LeftColumn/BodyRitesButton.connect("pressed", self, "on_body_rites")
+	if has_node("Body/Columns/LeftScroll/LeftColumn/ExpeditionsButton"):
+		$Body/Columns/LeftScroll/LeftColumn/ExpeditionsButton.connect("pressed", view, "open_expeditions")
 	autobuy_panel().get_node("CloseButton").connect("pressed", self, "close_autobuy_panel")
 	autobuy_panel().get_node("Body/AddRow/AddButton").connect(
 		"pressed", self, "add_autobuy_rule")
@@ -290,6 +292,8 @@ func rebuild():
 		$Body/Columns/LeftScroll/LeftColumn/BodyModButton.visible = false
 	if has_node("Body/Columns/LeftScroll/LeftColumn/BodyRitesButton"):
 		$Body/Columns/LeftScroll/LeftColumn/BodyRitesButton.visible = false
+	if has_node("Body/Columns/LeftScroll/LeftColumn/ExpeditionsButton"):
+		$Body/Columns/LeftScroll/LeftColumn/ExpeditionsButton.visible = false
 	if has_node("Body/Columns/LeftScroll/LeftColumn/PreparationBar"):
 		$Body/Columns/LeftScroll/LeftColumn/PreparationBar.visible = false
 	#The help mark is down unless build_help_mark() has rules to explain. It used to open a panel
@@ -458,7 +462,8 @@ func build_for_empty():
 	$Body/BuildList.visible = true
 
 	input_handler.ClearContainer($Body/BuildList, ['Row'])
-	for code in RoomTypes.get_buildable_codes(MansionLayout.is_grounds(view.layout(), view.floor_index())):
+	for code in RoomTypes.get_buildable_codes(MansionLayout.is_grounds(view.layout(), view.floor_index()),
+			MansionLayout.is_underground(view.layout(), view.floor_index())):
 		var check = MansionLayout.can_build(view.layout(), view.floor_index(), slot_code, code)
 		#A room the estate already has as many of as it may is not a choice, it is a fact.
 		#Offering it greyed out only asks the player to work out why they cannot press it.
@@ -562,6 +567,7 @@ func build_for_room(current):
 	build_tattoo_button(current)
 	build_body_mod_button(current)
 	build_body_rites_button(current)
+	build_expeditions_button(current)
 	build_inventory_button(current)
 	build_autobuy_button(current)
 
@@ -738,6 +744,16 @@ func build_help_mark(current):
 
 func on_body_rites():
 	view.open_body_rites()
+
+
+func build_expeditions_button(current):
+	var path = "Body/Columns/LeftScroll/LeftColumn/ExpeditionsButton"
+	if !has_node(path):
+		return
+	var button = get_node(path)
+	button.visible = MansionLayout.upgrade_level(current, 'map_table') > 0
+	if button.visible:
+		button.text = tr("MANSIONVIEW_EXPEDITIONS")
 
 
 #Each button opens its own window. The card goes first: the Overlay is a CanvasLayer that wins
@@ -1184,7 +1200,9 @@ func build_upgrade_list(current):
 	if build != null:
 		$Body/Columns/LeftScroll/LeftColumn/CancelButton.text = tr("MANSIONVIEW_CANCELBUILD")
 	input_handler.ClearContainer(detail("UpgradeList"), ['Row'])
-	var codes = RoomTypes.get_type(current.type).upgrades
+	#what this room offers where it stands - the ground floor's staircase holds the repair and the
+	#descent, the flights above and below hold nothing
+	var codes = MansionLayout.offered_upgrades(view.layout(), view.floor_index(), current)
 	detail("UpgradeHeader").visible = !codes.empty()
 	detail("UpgradeHeader").text = tr("MANSIONVIEW_ROOMUPGRADES")
 	detail("UpgradeList").visible = !codes.empty()
@@ -1242,9 +1260,13 @@ func setup_upgrade_row(row, current, code, build):
 	#explained by the row, not by the button - see the note in setup_build_row().  A maxed
 	#improvement gets no tooltip at all: it would only repeat the level and the bonus the
 	#row is already showing, and there is no next step left to describe.
+	var needed = RoomTypes.upgrade_requires(code, current.type)
 	if !maxed and ResourceScripts.game_res.upgrade_locked(code):
 		globals.connecttexttooltip(row, tr("MANSIONVIEW_UPGRADELOCKED"), true,
 			view.get_node("Overlay/TextTooltip"))
+	elif !maxed and needed != '' and MansionLayout.upgrade_level(current, needed) <= 0:
+		globals.connecttexttooltip(row, tr("MANSIONVIEW_ERR_NEEDSUPGRADE") + "\n"
+			+ tr(RoomTypes.get_upgrade_name_key(needed)), true, view.get_node("Overlay/TextTooltip"), details())
 	elif !maxed:
 		#an improvement with nothing left to add says nothing rather than opening an empty panel
 		var hint = upgrade_hint(code, level, next_level, current.type)
@@ -1900,6 +1922,8 @@ func bed_candidate(character, current, master_room):
 	if view.is_pinned(character.id):
 		return false
 	if master_room and !ResourceScripts.game_res.shares_master_bed(character):
+		return false
+	if view.cell_refusal(current, character) != '':
 		return false
 	return true
 

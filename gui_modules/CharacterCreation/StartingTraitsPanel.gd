@@ -139,6 +139,10 @@ func toggled(list, code):
 	if res.has(code):
 		res.erase(code)
 		return trim(res)
+	#a second slot would otherwise hold both sides of a conflict
+	for other in list:
+		if Traitdata.traits_conflict(code, other):
+			res.erase(other)
 	res.append(code)
 	return trim(res, code)
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=2]
+[gd_scene load_steps=63 format=2]
 
 [ext_resource path="res://gui_modules/mansion_view/mansion_view.gd" type="Script" id=1]
 [ext_resource path="res://gui_modules/mansion_view/mansion_floor_grid.gd" type="Script" id=2]
@@ -38,10 +38,13 @@
 [ext_resource path="res://gui_modules/mansion_view/body_rites_panel.tscn" type="PackedScene" id=40]
 [ext_resource path="res://gui_modules/mansion_view/enchant_panel.tscn" type="PackedScene" id=46]
 [ext_resource path="res://gui_modules/mansion_view/craft_panel.tscn" type="PackedScene" id=47]
+[ext_resource path="res://gui_modules/mansion_view/expeditions_panel.tscn" type="PackedScene" id=48]
 [ext_resource path="res://gui_modules/mansion_view/backdrop/fog_over_rooms.gd" type="Script" id=42]
 [ext_resource path="res://gui_modules/mansion_view/backdrop/lamps_over_rooms.gd" type="Script" id=43]
 [ext_resource path="res://gui_modules/mansion_view/garden/garden_rain.tscn" type="PackedScene" id=44]
 [ext_resource path="res://assets/images/iconstraits/bed.png" type="Texture" id=45]
+[ext_resource path="res://gui_modules/mansion_view/backdrop/depth_vignette.gd" type="Script" id=49]
+[ext_resource path="res://gui_modules/mansion_view/garden/garden_vignette.shader" type="Shader" id=50]
 
 [sub_resource type="StyleBoxFlat" id=1]
 bg_color = Color( 0.0470588, 0.027451, 0.0196078, 0.92 )
@@ -246,6 +249,14 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="ShaderMaterial" id=19]
+shader = ExtResource( 50 )
+shader_param/tint = Vector3( 0.01, 0.01, 0.015 )
+shader_param/inner = 0.25
+shader_param/span = 0.75
+shader_param/strength = 0.0
+shader_param/curve = 1.4
+
 [node name="MansionView" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -279,6 +290,14 @@ margin_right = 3546.45
 margin_bottom = 2505.47
 rect_scale = Vector2( 0.52313, 0.52313 )
 
+[node name="DepthVignette" type="ColorRect" parent="GridViewport/FloorGrid"]
+visible = false
+material = SubResource( 19 )
+margin_right = 900.0
+margin_bottom = 900.0
+mouse_filter = 2
+script = ExtResource( 49 )
+
 [node name="Button" type="Button" parent="GridViewport/FloorGrid"]
 visible = false
 margin_right = 162.0
@@ -311,6 +330,16 @@ margin_bottom = -3.0
 mouse_filter = 2
 expand = true
 stretch_mode = 1
+
+[node name="CraftIcon" type="TextureRect" parent="GridViewport/FloorGrid/Button"]
+visible = false
+margin_left = 40.0
+margin_top = 44.0
+margin_right = 120.0
+margin_bottom = 124.0
+mouse_filter = 2
+expand = true
+stretch_mode = 6
 
 [node name="HeaderShade" type="ColorRect" parent="GridViewport/FloorGrid/Button"]
 anchor_top = 1.0
@@ -444,16 +473,6 @@ custom_fonts/font = ExtResource( 9 )
 align = 1
 valign = 1
 clip_text = true
-
-[node name="CraftIcon" type="TextureRect" parent="GridViewport/FloorGrid/Button"]
-visible = false
-margin_left = 61.0
-margin_top = 60.0
-margin_right = 101.0
-margin_bottom = 100.0
-mouse_filter = 2
-expand = true
-stretch_mode = 6
 
 [node name="Progress" type="ProgressBar" parent="GridViewport/FloorGrid/Button"]
 visible = false
@@ -1331,6 +1350,18 @@ size_flags_horizontal = 3
 custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
 custom_fonts/font = ExtResource( 9 )
 text = "Body upgrades"
+
+[node name="ExpeditionsButton" type="Button" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn"]
+visible = false
+margin_top = 346.0
+margin_right = 428.0
+margin_bottom = 390.0
+rect_min_size = Vector2( 0, 44 )
+mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 9 )
+text = "Expeditions"
 
 [node name="SalvageButton" type="Button" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn"]
 visible = false
@@ -3017,6 +3048,9 @@ visible = false
 visible = false
 
 [node name="CraftPanel" parent="Overlay" instance=ExtResource( 47 )]
+visible = false
+
+[node name="ExpeditionsPanel" parent="Overlay" instance=ExtResource( 48 )]
 visible = false
 
 [node name="PickPreview" type="TextureRect" parent="Overlay"]

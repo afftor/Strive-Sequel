@@ -56,6 +56,8 @@ func load_mods():
 	process_modules_mods()
 	#run load_translation on .gd modules
 	input_handler.gather_skills_effects()
+	#before fix_eff_data, which also has to fix the effects the trees add
+	Skilldata.setup_skill_trees()
 	modding_core.process_translation_mods()
 	#load CEScripts, extend scripts in ResourceScripts.scriptdict
 	process_script_extensions_mods()

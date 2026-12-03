@@ -75,7 +75,7 @@ func blocked_reason():
 	#portrait left over from before they were sent - and it is the last portrait that should be
 	#draggable, since dropping it on work is what takes the tutelage away from a child.
 	if view.busy_elsewhere(person):
-		return "ONQUESTLABEL"
+		return view.busy_reason(person)
 	if !person.is_worker():
 		#is_worker() refuses for two quite different reasons, and "they will not work for you"
 		#answers neither of them. A slave without a trainer is a thing the player can go and

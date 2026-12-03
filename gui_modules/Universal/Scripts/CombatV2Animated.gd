@@ -1780,6 +1780,9 @@ func CalculateTargets(skill, target, finale = false):
 					if tchar.defeated: continue
 					if !tchar.can_be_damaged(skill) and !finale: continue
 					array.append(tchar)
+			#Twin Flames' extra flame looks for someone other than the target it is cast at
+			if skill.tags.has('random_other'):
+				array.erase(target)
 			if finale:
 				while array.size() > skill.number_rnd_targets:
 					var tmp = globals.rng.randi_range(0, array.size() - 1)

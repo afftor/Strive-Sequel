@@ -203,6 +203,9 @@ func update_characters():
 			if vow_ban != '':
 				newbutton.disabled = true
 				globals.connecttexttooltip(newbutton, vow_ban)
+			if ch.is_imprisoned():
+				newbutton.disabled = true
+				globals.connecttexttooltip(newbutton, ch.translate(tr("MANSIONVIEW_ERR_IMPRISONED")))
 		if newbutton.disabled == true && selected_job != null:
 			newbutton.get_node('Name').set("custom_colors/font_color", variables.hexcolordict['red'])
 		newbutton.set_meta('slave', ch)

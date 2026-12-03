@@ -118,8 +118,8 @@ var skills = {
 		tags = ['damage', 'aoe', 'ads', 'mind'],
 #		new_syntax = true,
 		reqs = [
-			{code = 'stat', stat = 'mastery_mind', value = 6, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 4, operant = 'gte'},],
+			{code = 'tree_points', school = 'mind', operant = 'gte', value = 18},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 12},],
 		targetreqs = [],
 		effects = [Effectdata.rebuild_template({effect = 'stun', duration = 2})],
 		cost = {mp = 12},

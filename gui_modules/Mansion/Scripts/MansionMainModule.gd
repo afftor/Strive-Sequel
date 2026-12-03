@@ -11,7 +11,6 @@ onready var MenuModule = $MansionBottomLeftModule
 #onready var UpgradesModule = $MansionUpgradesModule
 #onready var NavModule = $NavigationModule
 onready var CraftModule = $MansionCraftModule
-onready var JobModule = $MansionJobModule2
 onready var SexSelect = $SexSelectMenu
 onready var Journal = $MansionJournalModule
 onready var TurnProductionOverlay = $TurnProductionOverlay
@@ -557,6 +556,7 @@ func match_state():
 	#the rail is built once and the craft icon depends on what stands on the plan, so it is
 	#asked again whenever the screen is looked at rather than only when a room goes up
 	MenuModule.refresh_craft_button()
+	MenuModule.refresh_training_button()
 	match mansion_state:
 		"default":
 			reset_vars()
@@ -570,9 +570,8 @@ func match_state():
 				if show_legacy_character_panels:
 					ResourceScripts.core_animations.UnfadeAnimation($MansionSkillsModule, 0.3)
 				ResourceScripts.core_animations.UnfadeAnimation($MansionSlaveListModule, 0.3)
-				$MansionJobModule2.close_job_pannel()
-				
-				
+
+
 		"skill":
 			$MansionSlaveListModule.show()
 			$MansionSlaveListModule.rebuild()
@@ -580,17 +579,8 @@ func match_state():
 				if show_legacy_character_panels:
 					ResourceScripts.core_animations.UnfadeAnimation($MansionSkillsModule, 0.3)
 				ResourceScripts.core_animations.UnfadeAnimation($MansionSlaveListModule, 0.3)
-				$MansionJobModule2.close_job_pannel()
 		"travels":
 			$map.open()
-		"occupation":
-			$MansionSlaveListModule.rebuild()
-			if mansion_state != mansion_prev_state:
-				$MansionJobModule2.show()
-				$MansionJobModule2.rebuild()
-				ResourceScripts.core_animations.UnfadeAnimation($MansionJobModule2, 0.3)
-				gui_controller.clock.hide()
-				ResourceScripts.core_animations.FadeAnimation(gui_controller.clock, 0.3)
 		"char_info":
 			open_char_info()
 		"craft":
@@ -1063,10 +1053,6 @@ func slave_list_manager():
 				chars_for_upgrades.append(active_person)
 			SlaveListModule.rebuild()
 			#UpgradesModule.open_queue()
-		'occupation':
-			pass
-			#$MansionSlaveListModule.rebuild()
-#			$MansionJobModule.open_jobs_window()
 		'sex':
 			if !sex_participants.has(active_person) && active_person != null:
 				sex_participants.append(active_person)
@@ -1563,6 +1549,8 @@ func test_mode():
 		globals.AddItemToInventory(globals.CreateGearItem("handcuffs", {}))
 		globals.AddItemToInventory(globals.CreateUsableItem("corruptive_essence"))
 		globals.AddItemToInventory(globals.CreateUsableItem("map_bandit_fort", 4))
+		globals.AddItemToInventory(globals.CreateUsableItem("map_goblin_cave", 2))
+		globals.AddItemToInventory(globals.CreateUsableItem("map_fire_depths", 1))
 		globals.AddItemToInventory(globals.CreateUsableItem("writ_of_exemption", 3))
 		globals.AddItemToInventory(globals.CreateUsableItem("soul_stone", 3))
 		globals.AddItemToInventory(globals.CreateUsableItem("sparklingpowder", 5))

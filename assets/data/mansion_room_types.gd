@@ -91,8 +91,20 @@ const LIST = {
 			stairs_repair = {
 				code = 'stairs_repair',
 				icon = 'rooms',
+				floors = ['1F'],
 				levels = {
 					1: {cost = {woodmagic = 10, steel = 5}, progress = 15, effect = {}},
+				},
+			},
+			#Digging the flight down from the ground floor, which is what opens the dungeon (B1) -
+			#mansion_layout.dungeon_open() reads it. Only once the stairs themselves are sound.
+			dungeon_access = {
+				code = 'dungeon_access',
+				icon = 'tortureroom',
+				floors = ['1F'],
+				requires = 'stairs_repair',
+				levels = {
+					1: {cost = {stone = 120, iron = 30, gold = 500}, progress = 25, effect = {}},
 				},
 			},
 		},
@@ -436,6 +448,16 @@ const LIST = {
 					1: {cost = {clothmagic = 60, woodancient = 5, gold = 5000}, progress = 50, effect = {}},
 				},
 			},
+			#each level is one more expedition party out at a time (src/core/expeditions.gd)
+			map_table = {
+				code = 'map_table',
+				icon = 'stables',
+				levels = {
+					1: {cost = {wood = 60, cloth = 30, gold = 1000}, progress = 25, effect = {}},
+					2: {cost = {woodiron = 30, leatherthick = 20, gold = 3000}, progress = 40, effect = {}},
+					3: {cost = {woodmagic = 40, mithril = 10, gold = 6000}, progress = 55, effect = {}},
+				},
+			},
 		},
 		master_only = false,
 		tags = ['office'],
@@ -775,6 +797,33 @@ const LIST = {
 		icon = 'tattoo',
 		color = '6b3f5c',
 	},
+
+	#The dungeon's only room, and only the dungeon's. A cell is somewhere to sleep, so whoever is
+	#put in one is housed; while there they cannot run away, take whatever food they are given, and
+	#are locked up - no work, no road, no expedition, no quest (game_res.is_imprisoned()).
+	#Nobody is ever put in one without being asked: autohouse passes them by.
+	prison_cells = {
+		code = 'prison_cells',
+		help = true,
+		slots = {sleep = 2},
+		work_job = null,
+		upkeep = 0,
+		build_cost = {stone = 80, iron = 40},
+		build_progress = 20,
+		upgrades = {
+			prison_cells_expansion = {
+				code = 'prison_cells_expansion',
+				icon = 'tortureroom',
+				levels = {
+					1: {cost = {stone = 150, iron = 60, steel = 20, gold = 800}, progress = 35, effect = {sleep_slots = 2}},
+				},
+			},
+		},
+		master_only = false,
+		tags = ['prison'],
+		icon = 'tortureroom',
+		color = '3b3f47',
+	},
 }
 
 
@@ -800,8 +849,8 @@ static func get_descript_key(code):
 
 #What may be put in a slot. "outdoor" says whether the slot is on the estate grounds: a barn
 #does not go in a bedroom corridor and a bedroom does not go in a field, so each list offers
-#only its own half.
-static func get_buildable_codes(outdoor = false):
+#only its own half. "underground" does the same for the dungeon, which takes cells and nothing else.
+static func get_buildable_codes(outdoor = false, underground = false):
 	var res = []
 	for code in LIST:
 		#structure is not on the list of things to put in a slot, and neither is anything the
@@ -809,6 +858,8 @@ static func get_buildable_codes(outdoor = false):
 		if is_fixed(code) or is_hidden(code):
 			continue
 		if has_tag(code, 'outdoor') != outdoor:
+			continue
+		if has_tag(code, 'prison') != underground:
 			continue
 		res.append(code)
 	return res
@@ -896,6 +947,22 @@ static func get_upgrade(code, room_code = null):
 
 static func has_upgrade(code):
 	return get_upgrade(code) != null
+
+
+#Whether a room of this kind offers the upgrade on this floor. Every staircase is one room type,
+#so 'floors' is what keeps the ground floor's repair and descent off the flights above and below.
+static func upgrade_offered_on(code, room_code, floor_code):
+	var data = get_upgrade(code, room_code)
+	if data == null:
+		return false
+	var floors = data.get('floors', null)
+	return !(floors is Array) or floors.has(str(floor_code))
+
+
+#The upgrade of the same room that has to be built first, or ''.
+static func upgrade_requires(code, room_code = null):
+	var data = get_upgrade(code, room_code)
+	return '' if data == null else str(data.get('requires', ''))
 
 
 static func get_upgrade_name_key(code):

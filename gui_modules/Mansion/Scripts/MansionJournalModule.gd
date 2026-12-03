@@ -212,6 +212,9 @@ func SelectCharacters():
 
 var selected_character
 func event_person_selected(character):
+	if character != null and character.is_imprisoned():
+		input_handler.SystemMessage(character.translate(tr("MANSIONVIEW_ERR_IMPRISONED")))
+		return
 	selected_character = character
 	input_handler.get_spec_node(input_handler.NODE_YESNOPANEL, [self, 'event_person_selected_confirm', tr('SENDCHARTOQUESTCONFIRM')])
 

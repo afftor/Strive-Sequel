@@ -2105,7 +2105,7 @@ var training_actions = {
 		result_text = {},
 		bonus_changes = [{type = 'always', effect = {loyalty_mul = 0, training_points_mul = 0}},],
 		reqs = [],
-		reqs_trainer = [{code = 'stat', stat = 'mastery_mind', operant = 'gte', value = 1}],
+		reqs_trainer = [{code = 'tree_rank', node = 'mindread', operant = 'gte', value = 1}],
 		cost = {mana = 3},
 	},
 	influence = {
@@ -2120,7 +2120,7 @@ var training_actions = {
 		result_text = {},
 		bonus_changes = [{type = 'always', chance = {resist_add = -30}},],
 		reqs = [],
-		reqs_trainer = [{code = 'stat', stat = 'mastery_mind', operant = 'gte', value = 2}],
+		reqs_trainer = [{code = 'tree_rank', node = 'influence', operant = 'gte', value = 1}],
 		cost = {mana = 5},
 		disposition_affects = [['positive', 'physical', 'humiliation', 'social', 'sexual']]
 	},
@@ -2136,7 +2136,7 @@ var training_actions = {
 		result_text = {},
 		bonus_changes = [{type = 'always', chance = {success_mul = 2, resist_add = -60}},],
 		reqs = [],
-		reqs_trainer = [{code = 'stat', stat = 'mastery_mind', operant = 'gte', value = 4}],
+		reqs_trainer = [{code = 'tree_rank', node = 'stronginfluence', operant = 'gte', value = 1}],
 		cost = {mana = 10},
 	},
 	mindcontrol = {
@@ -2154,7 +2154,7 @@ var training_actions = {
 			{type = 'always', effect = {loyalty_mul = 2, training_points_mul = 2}},
 			],
 		reqs = [],
-		reqs_trainer = [{code = 'stat', stat = 'mastery_mind', operant = 'gte', value = 6}],
+		reqs_trainer = [{code = 'tree_rank', node = 'hypnosis', operant = 'gte', value = 1}],
 		cost = {mana = 25},
 	},
 }
@@ -2429,6 +2429,123 @@ var masteries = {
 }
 
 
+#Skill trees replace the level lists of the masteries named here. Layout comes from skill_tree_layout.gd
+#(exported from the tree editor), what each node does from skill_tree_effects.gd; setup_skill_trees() merges
+#them once the skilldata modules are loaded: node.fx is the node's entry from the effects file.
+var skill_trees = {}
+var skill_tree_of_node = {}
+#combat or exploration skill -> the tree node that teaches it
+var tree_node_of_skill = {}
+#points to spend in a tree for every level of its mastery: each mastery point put in, each free level
+#(class, race, character data, an old save's bought levels)
+const TREE_POINTS_PER_LEVEL = 3
+#stacks of tree statuses that ride on another status, are invisible flags or come back after every cast
+#(Guiding Winds): no combat log line for them
+const TREE_QUIET_STACKS = ['blood_loss', 'crippling', 'relentless_again', 'tree_marker_second_wind', 'tree_marker_undying',
+	'sixth_sense_cd', 'focus_fire', 'tree_ember', 'tree_fireshield_ignite', 'tree_glacial', 'tree_undertow', 'tree_spikes',
+	'tree_quake_slow', 'tree_reflexes', 'tree_wind_avatar', 'guiding_winds']
+
+
+func setup_skill_trees():
+	for stack in TREE_QUIET_STACKS:
+		if !Effectdata.effect_nolog.has(stack):
+			Effectdata.effect_nolog.push_back(stack)
+	#basic-attack copies the tree's answering strikes use, so their ranks can change them: Retaliation's
+	#counter (Menace adds fear) and Sidestep's strike
+	for code in ['stree_counter', 'stree_sidestep']:
+		var copy = Skilllist.attack.duplicate(true)
+		copy.code = code
+		copy.erase('name')
+		copy.tags.erase('basic')
+		Skilllist[code] = copy
+	skill_trees = load("res://assets/data/skill_tree_layout.gd").new().trees
+	var fx_all = load("res://assets/data/skill_tree_effects.gd").new().nodes
+	skill_tree_of_node.clear()
+	var mods = []
+	for tree_id in skill_trees:
+		var tree = skill_trees[tree_id]
+		tree.total = 0
+		for node_id in tree.nodes:
+			var node = tree.nodes[node_id]
+			node.fx = fx_all.get(node_id, {todo = true})
+			skill_tree_of_node[node_id] = tree_id
+			tree.total += node.ranks
+			var rank_list = node.fx.get('ranks', [])
+			for i in range(rank_list.size()):
+				var trait_id = 'stree_%s_%d' % [node_id, i + 1]
+				var eff_ids = []
+				var effects = rank_list[i].get('effects', [])
+				for j in range(effects.size()):
+					if effects[j] is String:
+						eff_ids.push_back(effects[j])
+					else:
+						var eff_id = '%s_%d' % [trait_id, j]
+						Effectdata.effect_table[eff_id] = effects[j]
+						eff_ids.push_back(eff_id)
+				Traitdata.traits[trait_id] = {
+					code = trait_id,
+					name = 'STREE_' + node_id.to_upper(),
+					descript = '',
+					visible = false,
+					icon = null,
+					effects = eff_ids,
+					tags = ['skill_tree'],
+					bonusstats = rank_list[i].get('stats', {}),
+				}
+			if node.fx.has('skill_ranks'):
+				var data = node.fx.skill_ranks
+				for rank in data.ranks:
+					var line = data.ranks[rank].duplicate(true)
+					line.reqs = [{code = 'tree_rank', node = node_id, operant = 'eq', value = rank, own = true}]
+					_add_tree_variation(data.skill, line)
+			#mod: {skill, rank, op = 'gte'|'eq', reqs = [more checks], set/add/append}
+			for mod in node.fx.get('mods', []):
+				var line = mod.duplicate(true)
+				for key in ['skill', 'rank', 'op']:
+					line.erase(key)
+				line.reqs = [{code = 'tree_rank', node = node_id, operant = mod.get('op', 'gte'), value = mod.rank}] + mod.get('reqs', [])
+				mods.push_back([mod.skill, line])
+	#other nodes' changes go after every skill's own ranks, so a rank's 'set' cannot undo them
+	for rec in mods:
+		_add_tree_variation(rec[0], rec[1])
+	tree_node_of_skill.clear()
+	for tree_id in skill_trees:
+		for node_id in skill_trees[tree_id].nodes:
+			var fx = skill_trees[tree_id].nodes[node_id].fx
+			for key in ['skill', 'explore']:
+				if fx.has(key):
+					tree_node_of_skill[fx[key]] = node_id
+
+
+#a skill's description ends with the line of the rank its tree node has; the description itself says only
+#what does not change with the rank
+func tree_rank_line(code, caster):
+	if caster == null or !tree_node_of_skill.has(code) or !caster.has_method('get_tree_rank'):
+		return ''
+	var node_id = tree_node_of_skill[code]
+	var node = get_tree_node(node_id)
+	var rank = caster.get_tree_rank(node_id, true)
+	if node == null or node.ranks < 2 or rank <= 0:
+		return ''
+	var line = tr('STREE_%s_R%d' % [node_id.to_upper(), rank])
+	return "\n{color=yellow|%s}: %s" % [globals._report_text("SKILLTREE_RANK", [rank, node.ranks]), line]
+
+
+func _add_tree_variation(skill, line):
+	if !Skilllist.has(skill):
+		print("skill tree: no skill %s" % skill)
+		return
+	if !Skilllist[skill].has('variations'):
+		Skilllist[skill].variations = []
+	Skilllist[skill].variations.push_back(line)
+
+
+func get_tree_node(node_id):
+	if !skill_tree_of_node.has(node_id):
+		return null
+	return skill_trees[skill_tree_of_node[node_id]].nodes[node_id]
+
+
 #true when nothing get_template does can give the skill this tag - lets a tag filter skip the
 #~0.6 ms template build; template_reqs and caster reqs are ignored, so it errs towards false
 func tag_ruled_out(id, tag):
@@ -2503,7 +2620,7 @@ func get_template(id, caster):
 	#load icon
 	if tres.icon is String:
 		tres.icon = input_handler.loadimage(tres.icon, 'icons') #not get_icon or load for the sake of user: pathes
-	tres.descript = tr(tres.descript)
+	tres.descript = tr(tres.descript) + tree_rank_line(id, caster)
 	if tres.has("eff_descript"):
 		var tr_eff_descript = []
 		for eff_desc in tres.eff_descript:
@@ -2566,7 +2683,7 @@ func get_template_combat(id, caster):
 	#load icon
 	if tres.icon is String:
 		tres.icon = input_handler.loadimage(tres.icon, 'icons') #not get_icon or load for the sake of user: pathes
-	tres.descript = tr(tres.descript)
+	tres.descript = tr(tres.descript) + tree_rank_line(id, caster)
 	if tres.cost.has('mp'):
 		tres.cost.mp = caster.get_manacost_for_skill(tres)
 	if tres.has('reqs') and !caster.checkreqs(tres.reqs):

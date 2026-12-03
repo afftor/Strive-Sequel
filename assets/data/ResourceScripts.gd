@@ -56,6 +56,7 @@ var scriptdict = {
 	#sex_scenes = "res://assets/data/SexScenes.gd"
 	char_events = "res://src/core/char_events.gd",
 	slave_quests = "res://src/core/slave_quests.gd",
+	expeditions = "res://src/core/expeditions.gd",
 	hard_tutorial = "res://gui_modules/Universal/Scripts/hard_tutorial.gd",
 	}
 
@@ -132,7 +133,7 @@ onready var node_data = {
 }
 
 
-var singletones = ['descriptions','custom_effects', "core_animations", "world_gen", "custom_text", "gallery", "event_validator", "effect_validator", 'rnd_main', "char_events", "slave_quests"]
+var singletones = ['descriptions','custom_effects', "core_animations", "world_gen", "custom_text", "gallery", "event_validator", "effect_validator", 'rnd_main', "char_events", "slave_quests", "expeditions"]
 #singletones
 var descriptions
 var custom_effects
@@ -145,6 +146,7 @@ var effect_validator
 var rnd_main
 var char_events
 var slave_quests
+var expeditions
 
 var gamestate = ['game_globals', 'game_party', 'game_progress', 'game_res', 'game_world']
 #gamestate

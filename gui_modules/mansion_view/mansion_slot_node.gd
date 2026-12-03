@@ -45,6 +45,7 @@ const ROOM_ART = {
 	masters_office = 'masters office',
 	ritual_room = 'ritual room',
 	beauty_parlor = 'beauty parlor',
+	prison_cells = 'prison cell',
 }
 
 var art_cache = {}
@@ -147,7 +148,7 @@ func update_slot():
 #While rooms are being carried it stays pressable too, so refusing to move it can be said out
 #loud rather than by nothing happening.
 func update_pressability():
-	var quiet = is_stairs() and view.mode != 'rearrange' and view.stairs_repaired()
+	var quiet = is_stairs() and view.mode != 'rearrange' and view.stairs_settled()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if quiet else Control.MOUSE_FILTER_STOP
 
 
@@ -621,6 +622,10 @@ func refusal_for(data):
 	var free_kind = first_free_kind()
 	if free_kind == 'sleep' and view.is_pinned(data.char_id):
 		return 'MANSIONVIEW_ERR_MASTERPINNED'
+	if free_kind == 'sleep':
+		var refusal = view.cell_refusal_at(slot_code, data.char_id)
+		if refusal != '':
+			return refusal
 	if free_kind != null:
 		return ''
 	if !takes_people_in_mode():

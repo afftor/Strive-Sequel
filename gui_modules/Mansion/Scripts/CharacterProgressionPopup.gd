@@ -26,6 +26,20 @@ func _ready():
 	input_handler.register_btn_source("progression_classes_tab", self, "tut_get_classes_tab")
 	input_handler.register_btn_source("progression_masteries_tab", self, "tut_get_masteries_tab")
 	input_handler.register_btn_source("progression_close_button", self, "tut_get_close_button")
+	input_handler.register_btn_source("mastery_invest_point", self, "tut_get_invest_point")
+	for pool in POOLS:
+		get_footer_points(pool).connect("pressed", progression, "invest_point", [pool])
+
+
+const POOLS = ['combat', 'magic', 'universal']
+
+#the footer button a mastery point for the shown tree would come from: its own pool first, then universal
+func tut_get_invest_point():
+	var person = progression.person
+	if person == null:
+		return null
+	var pool = person.dyn_stats.tree_point_pool(progression.selected_mastery)
+	return get_footer_points(pool) if pool != '' else null
 
 
 func tut_get_classes_tab():
@@ -91,10 +105,13 @@ func _custom_gui_controller_close():
 
 
 func open_tab(tab, animate = true):
+	#a click on the tab already shown keeps it as it is, without playing the switch again
+	var already_open = progression.active_tab == tab
 	progression.set_active_tab(tab)
 	$Popup/ClassesSelector.pressed = tab == "classes"
 	$Popup/MasteriesSelector.pressed = tab == "masteries"
-	if animate and visible:
+	update_invest_buttons()
+	if animate and visible and !already_open:
 		_play_tab_animation(tab)
 
 
@@ -117,11 +134,26 @@ func update_footer():
 	$Popup/Footer/Combat/Icon.texture = images.get_icon("mastery_point_combat")
 	$Popup/Footer/Magic/Icon.texture = images.get_icon("mastery_point_magic")
 	$Popup/Footer/Universal/Icon.texture = images.get_icon("mastery_point_universal")
-	globals.connecttexttooltip($Popup/Footer/Combat, tr("STATMASTERY_POINT_COMBAT"))
-	globals.connecttexttooltip($Popup/Footer/Magic, tr("STATMASTERY_POINT_MAGIC"))
-	globals.connecttexttooltip($Popup/Footer/Universal, tr("STATMASTERY_POINT_UNIVERSAL"))
+	for pool in POOLS:
+		globals.connecttexttooltip(get_footer_points(pool), tr("STATMASTERY_POINT_" + pool.to_upper()) + "\n" + tr("SKILLTREE_INVEST_HINT_" + pool.to_upper()))
+	update_invest_buttons()
 	update_learned_classes(person)
 	update_learned_masteries(person)
+
+
+#on the Masteries tab a point that can go into the shown tree lights up and puts it in when clicked
+func update_invest_buttons():
+	var person = progression.person
+	for pool in POOLS:
+		var button = get_footer_points(pool)
+		var can = person != null and progression.active_tab == 'masteries' and person.can_invest_tree_point(progression.selected_mastery, pool)
+		button.disabled = !can
+		button.get_node('Glow').visible = can
+
+
+#the footer counter of a mastery point pool ('combat', 'magic', 'universal'); the skill tree page animates it
+func get_footer_points(pool):
+	return get_node_or_null("Popup/Footer/" + pool.capitalize())
 
 
 func update_learned_classes(person):

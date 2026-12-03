@@ -2160,7 +2160,14 @@ func get_starting_traits():
 	var res = []
 	if codes is Array:
 		for code in codes:
-			if code is String and Traitdata.traits.has(code) and !res.has(code):
+			if !(code is String) or !Traitdata.traits.has(code) or res.has(code):
+				continue
+			#a template saved before conflicts were checked may hold both sides of one
+			var fits = true
+			for other in res:
+				if Traitdata.traits_conflict(code, other):
+					fits = false
+			if fits:
 				res.append(code)
 	return res
 

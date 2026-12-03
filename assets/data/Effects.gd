@@ -956,7 +956,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'burn_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'burn_damage'},
-			src = {obj = 'self', func = 'src', src = 'fire'}
+			src = {obj = 'self', func = 'src', src = 'fire'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [
 			rebuild_status_tick('burn'),
@@ -980,7 +981,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'poison_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'poison_damage'},
-			src = {obj = 'self', func = 'src', src = 'true'}
+			src = {obj = 'self', func = 'src', src = 'true'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [rebuild_status_tick('poison'), 'e_dot_new'],
 	},
@@ -996,7 +998,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'bleed_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'bleed_damage'},
-			src = {obj = 'self', func = 'src', src = 'true'}
+			src = {obj = 'self', func = 'src', src = 'true'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [rebuild_status_tick('bleed'), 'e_dot_new'],
 	},
@@ -1027,18 +1030,21 @@ var effect_table = {
 		args = {
 			mod = {obj = 'parent', func = 'arg', arg = 'mod'},
 			src = {obj = 'parent', func = 'arg', arg = 'src'},
-			mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'}, 
+			mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'},
+			caster_id = {obj = 'parent', func = 'arg', arg = 'caster_id'},
 		},
 		sub_effects = [{
 				type = 'oneshot',
 				target = 'owner',
 				args = {
-					mod = {obj = 'parent', func = 'arg', arg = 'mod'}, 
-					src = {obj = 'parent', func = 'arg', arg = 'src'}, 
-					mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'}, 
-					value = {obj = 'owner', func = 'stat', stat = 'hpmax'}, 
+					mod = {obj = 'parent', func = 'arg', arg = 'mod'},
+					src = {obj = 'parent', func = 'arg', arg = 'src'},
+					mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'},
+					value = {obj = 'owner', func = 'stat', stat = 'hpmax'},
+					caster_id = {obj = 'parent', func = 'arg', arg = 'caster_id'},
 				},
-				atomic = ['a_dot_new'],
+				#the tick's author counts as the last to hurt it (Wildfire)
+				atomic = [{type = 'tree_mark_hit', value = ['parent_args', 'caster_id']}, 'a_dot_new'],
 			}
 		]
 	},
@@ -1091,6 +1097,8 @@ var effect_table = {
 		tick_event = [variables.TR_TURN_F],
 		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
 		duration = 'arg',
+		#who frightened it (Night Terror, CharacterClass.is_frightened_by)
+		args = {caster_id = {obj = 'caster', func = 'get', arg = 'id'}},
 		tags = ['affliction', 'fear'],
 		statchanges = {damage_mod_all = -0.25},
 		buffs = ['b_fear'],
@@ -2493,7 +2501,8 @@ func fix_eff_data():
 			for teff in eff.sub_effects:
 				if teff is String:
 					continue
-				if teff.type == 'trigger':
+				#{status, overload_target} (rebuild_template's retargeting form) has no type
+				if teff.get('type') == 'trigger':
 					if !teff.has('conditions'):
 						teff.conditions = []
 				if teff.has('req_skill'):

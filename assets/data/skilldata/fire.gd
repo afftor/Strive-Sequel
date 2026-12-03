@@ -27,21 +27,7 @@ var skills = {
 			{code = 'cast_fire', target = 'caster', period = 'windup', is_cast = true}], 
 		sounddata = {initiate = 'firebolt', strike = null, hit = 'firehit', hittype = 'static'},
 		value = 1.0,
-		variations = [
-			{
-				reqs = [
-					{code = 'stat', stat = 'mastery_fire', value = 3, operant = 'gte'},
-					{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'lt'},
-				],
-				set = {effects = [Effectdata.rebuild_template({effect = 'burn', chance = 0.6, duration = 2})]},
-				add = {descript = '_1'}
-			},
-			{
-				reqs = [{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'gte'}],
-				set = {effects = [Effectdata.rebuild_template({effect = 'burn', duration = 2})]},
-				add = {descript = '_2'}
-			},
-		]
+		#burn chance by mastery level is now the Fire tree's Conflagration node (skill_tree_effects.gd)
 	},
 	bloodboil = {
 		code = 'bloodboil',
@@ -104,19 +90,8 @@ var skills = {
 		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
 		value = [['0']],
 		damagestat = ['no_stat'],
+		#more targets by mastery level is now the Fire tree's Ring of Fire node
 		variations = [
-			{
-				reqs = [
-					{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'eq'},
-					],
-				set = {target_number = 'line'},
-				add = {descript = '_1'}
-			},
-			{
-				reqs = [{code = 'stat', stat = 'mastery_fire', value = 6, operant = 'gte'}],
-				set = {target_number = 'all'},
-				add = {descript = '_2'}
-			},
 			{
 				reqs = [{code = 'stat', stat = 'combatgroup', value = 'enemy', operant = 'eq'}],
 				set = {targetreqs = [{code = 'has_status', status = 'shield', check = false}],} #to prevent overuse of long-duration buffs
@@ -188,8 +163,8 @@ var skills = {
 		ability_type = 'spell',
 		tags = ['damage','ads','fire', 'damage_spot'],
 		reqs = [
-			{code = 'stat', stat = 'mastery_fire', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_earth', value = 5, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 15},
 		],
 		targetreqs = [],
 		effects = [Effectdata.rebuild_template({effect = 'burn', duration = 4})], 
@@ -247,8 +222,8 @@ var skills = {
 		ability_type = 'spell',
 		tags = ['ads', 'fire'],
 		reqs = [
-			{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 15},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 9},
 		],
 		targetreqs = [
 			{code = 'has_status', status = 'burn', check = true},

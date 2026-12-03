@@ -20,6 +20,7 @@ var person
 var new_code
 var free_slot = '' #the category's stand-in (Worldly) put up as the slot a confirm_first trait takes
 var picked = '' #the current trait Replace writes over
+var clash = [] #held traits the new one conflicts with: they are the only ones shown, and all of them go
 var pick_cards = {} #code: card, for the current traits the player clicks between when more than one can give way
 var card_style
 var picked_style
@@ -103,11 +104,14 @@ func open_for(p, code):
 	var texts = current.get('texts', {})
 	var category = person.get_trait_category(code)
 	free_slot = ''
-	if current.get('confirm', false) and person.dyn_stats.get_free_trait_slots(category) > 0:
+	clash = person.dyn_stats.get_conflicting_traits(code)
+	if clash.empty() and current.get('confirm', false) and person.dyn_stats.get_free_trait_slots(category) > 0:
 		free_slot = Traitdata.catalogue.defaults.get(category, '')
 	var shown = []
 	if free_slot != '':
 		shown.append(free_slot)
+	elif !clash.empty():
+		shown = clash.duplicate()
 	else:
 		for item in person.get_category_traits(category):
 			if Traitdata.traits[item].get('visible', true):
@@ -118,7 +122,10 @@ func open_for(p, code):
 	title_after.text = title[1] if title.size() > 1 else ""
 	var many = shown.size() > 1
 	var category_name = tr("TRAITCATEGORYNAME_" + category.to_upper()).to_lower()
-	var lead_key = texts.get('lead', "TRAITREPLACE_LEAD_MANY" if many else "TRAITREPLACE_LEAD_ONE")
+	var lead_key = "TRAITREPLACE_LEAD_MANY" if many else "TRAITREPLACE_LEAD_ONE"
+	if !clash.empty():
+		lead_key = "TRAITREPLACE_LEAD_CONFLICT_MANY" if many else "TRAITREPLACE_LEAD_CONFLICT"
+	lead_key = texts.get('lead', lead_key)
 	lead.text = person.translate(tr(lead_key)).replace("{category}", category_name)
 	var color = globals.get_trait_category_color(category)
 	cat_head.get_node("LineL").color = color
@@ -144,17 +151,18 @@ func open_for(p, code):
 		if can_give_way(item):
 			replaceable.append(item)
 	#a single trait that can give way is the one Replace takes; with several the player clicks one first
-	picked = replaceable[0] if replaceable.size() == 1 else ''
+	picked = replaceable[0] if replaceable.size() == 1 or !clash.empty() else ''
 	pick_cards.clear()
 	input_handler.ClearContainer(cards, ['Card'])
 	for item in shown:
 		var card = input_handler.DuplicateContainerTemplate(cards, 'Card')
 		fill_card(card, item, true)
 		if replaceable.size() > 1 and replaceable.has(item):
-			card.mouse_filter = MOUSE_FILTER_STOP
-			card.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-			card.connect("gui_input", self, "card_input", [item])
 			pick_cards[item] = card
+			if clash.empty():
+				card.mouse_filter = MOUSE_FILTER_STOP
+				card.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+				card.connect("gui_input", self, "card_input", [item])
 	show_picked()
 
 	keep_button.get_node("Label").text = tr(texts.get('keep', "TRAITREPLACE_KEEP"))
@@ -210,7 +218,7 @@ func show_picked():
 	replace_button.disabled = picked == ''
 	replace_button.modulate = LOCKED_TINT if picked == '' else Color(1, 1, 1)
 	for code in pick_cards:
-		pick_cards[code].add_stylebox_override("panel", picked_style if code == picked else card_style)
+		pick_cards[code].add_stylebox_override("panel", picked_style if code == picked or clash.has(code) else card_style)
 
 
 func replace():

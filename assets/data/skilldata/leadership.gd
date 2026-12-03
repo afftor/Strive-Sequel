@@ -103,8 +103,84 @@ var skills = {
 		value = [['target.hpmax','*0.30']],
 		damagestat = ['-damage_hp']
 	},
+	#Skill tree actives. Values here are rank 2; skill_tree_effects.gd sets rank 1.
+	direct_order = {
+		code = 'direct_order',
+		descript = '',
+		icon = "res://assets/images/iconsskills/Authority.png",
+		type = 'combat',
+		ability_type = 'skill',
+		tags = ['buff', 'support', 'instant'],
+		reqs = [],
+		targetreqs = [],
+		effects = [Effectdata.rebuild_template({effect = 'e_s_direct_order', duration = 2})],
+		cost = {mp = 4},
+		charges = 0,
+		combatcooldown = 2,
+		cooldown = 0,
+		catalysts = {},
+		target = 'ally',
+		target_number = 'single',
+		target_range = 'not_caster',
+		damage_type = 'weapon',
+		sfx = [{code = 'inspire', target = 'target', period = 'predamage'}],
+		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
+		value = [['0']],
+		damagestat = 'no_stat'
+	},
+	snap_out = {
+		code = 'snap_out',
+		descript = '',
+		icon = "res://assets/images/iconsskills/Command.png",
+		type = 'combat',
+		ability_type = 'skill',
+		tags = ['support', 'instant'],
+		reqs = [],
+		targetreqs = [],
+		effects = [
+			Effectdata.rebuild_template({effect = Effectdata.rebuild_remove_effect('fear')}),
+			Effectdata.rebuild_template({effect = Effectdata.rebuild_remove_effect('sleep')}),
+			Effectdata.rebuild_template({effect = Effectdata.rebuild_remove_effect('confuse')}),
+			Effectdata.rebuild_template({effect = Effectdata.rebuild_remove_effect('stun')}),
+		],
+		cost = {mp = 5},
+		charges = 0,
+		combatcooldown = 3,
+		cooldown = 0,
+		catalysts = {},
+		target = 'ally',
+		target_number = 'single',
+		target_range = 'any',
+		damage_type = 'weapon',
+		sfx = [{code = 'inspire', target = 'target', period = 'predamage'}],
+		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
+		value = [['0']],
+		damagestat = 'no_stat'
+	},
 }
 var effects = {
+	e_s_direct_order_1 = {
+		type = 'temp_s',
+		target = 'target',
+		stack = 'direct_order',
+		tick_event = variables.TR_TURN_S,
+		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
+		duration = 'arg',
+		tags = ['buff'],
+		statchanges = {speed = 10, damage_mod_all = 0.10},
+		buffs = [{icon = "res://assets/images/iconsskills/Authority.png", description = "TRAITEFFECTDIRECTORDER1"}],
+	},
+	e_s_direct_order = {
+		type = 'temp_s',
+		target = 'target',
+		stack = 'direct_order',
+		tick_event = variables.TR_TURN_S,
+		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
+		duration = 'arg',
+		tags = ['buff'],
+		statchanges = {speed = 15, damage_mod_all = 0.15},
+		buffs = [{icon = "res://assets/images/iconsskills/Authority.png", description = "TRAITEFFECTDIRECTORDER"}],
+	},
 	e_t_inspire = {
 		type = 'temp_s',
 		target = 'target',
@@ -149,4 +225,5 @@ var buffs = {}
 var stacks = {
 	inspire = {},#st 1
 	huntersmark = {},#st 1
+	direct_order = {},#st 1
 }

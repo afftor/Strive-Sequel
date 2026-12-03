@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=2]
+[gd_scene load_steps=73 format=2]
 
 [ext_resource path="res://assets/Themes_v2/UNIVERSAL/NS_42.tres" type="DynamicFont" id=2]
 [ext_resource path="res://assets/Themes_v2/UNIVERSAL/NS_24.tres" type="DynamicFont" id=4]
@@ -58,6 +58,9 @@
 [ext_resource path="res://assets/Textures_v2/CHAR_CREATION/Buttons/buttonsquare_pressed.png" type="Texture" id=128]
 [ext_resource path="res://assets/Textures_v2/CHAR_CREATION/Buttons/buttonsquare.png" type="Texture" id=129]
 [ext_resource path="res://assets/Textures_v2/CHAR_CREATION/Buttons/buttondeco_disabled.png" type="Texture" id=130]
+[ext_resource path="res://gui_modules/Mansion/Scripts/SkillTreeView.gd" type="Script" id=131]
+[ext_resource path="res://gui_modules/Mansion/Scripts/SkillTreeShade.gd" type="Script" id=132]
+[ext_resource path="res://gui_modules/Mansion/Scripts/SkillTreeFx.gd" type="Script" id=133]
 
 [sub_resource type="StyleBoxTexture" id=38]
 texture = ExtResource( 103 )
@@ -113,6 +116,9 @@ fallback/0 = ExtResource( 91 )
 [sub_resource type="StyleBoxTexture" id=9]
 texture = ExtResource( 103 )
 region_rect = Rect2( 0, 0, 1920, 1080 )
+
+[sub_resource type="CanvasItemMaterial" id=51]
+blend_mode = 1
 
 [sub_resource type="StyleBoxTexture" id=10]
 texture = ExtResource( 87 )
@@ -625,12 +631,32 @@ expand = true
 stretch_mode = 5
 
 [node name="TextureRect" type="TextureRect" parent="MasteryPanel/mastery"]
+self_modulate = Color( 1, 1, 1, 0.505882 )
 margin_left = -2.0
 margin_top = -117.0
 margin_right = 691.0
 margin_bottom = 728.0
 texture = ExtResource( 54 )
 stretch_mode = 7
+
+[node name="OldBackground" type="TextureRect" parent="MasteryPanel/mastery"]
+visible = false
+self_modulate = Color( 1, 1, 1, 0.505882 )
+margin_left = -2.0
+margin_top = -117.0
+margin_right = 691.0
+margin_bottom = 728.0
+mouse_filter = 2
+stretch_mode = 7
+
+[node name="TierShade" type="Control" parent="MasteryPanel/mastery"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = -5.0
+margin_right = 5.0
+margin_bottom = 12.0
+mouse_filter = 2
+script = ExtResource( 132 )
 
 [node name="Label" type="Label" parent="MasteryPanel/mastery"]
 margin_left = 7.0
@@ -642,6 +668,21 @@ custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
 custom_fonts/font = ExtResource( 8 )
 text = "Mastery"
 align = 1
+
+[node name="TreePoints" type="Label" parent="MasteryPanel/mastery"]
+visible = false
+margin_left = 430.0
+margin_top = 12.0
+margin_right = 672.0
+margin_bottom = 46.0
+rect_pivot_offset = Vector2( 200, 17 )
+mouse_filter = 1
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_fonts/font = ExtResource( 110 )
+text = "Points to spend: 0"
+align = 2
+valign = 1
 
 [node name="RowsViewport" type="Control" parent="MasteryPanel/mastery"]
 anchor_right = 1.0
@@ -721,6 +762,96 @@ visible = false
 margin_right = 672.0
 margin_bottom = 4.0
 custom_styles/separator = SubResource( 10 )
+
+[node name="TreeView" type="Control" parent="MasteryPanel/mastery/RowsViewport"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource( 131 )
+
+[node name="tier" type="TextureRect" parent="MasteryPanel/mastery/RowsViewport/TreeView"]
+visible = false
+margin_right = 52.0
+margin_bottom = 52.0
+rect_pivot_offset = Vector2( 26, 26 )
+mouse_filter = 2
+texture = ExtResource( 46 )
+expand = true
+stretch_mode = 6
+
+[node name="lvl" type="Label" parent="MasteryPanel/mastery/RowsViewport/TreeView/tier"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+custom_fonts/font = ExtResource( 4 )
+text = "IV"
+align = 1
+valign = 1
+
+[node name="node" type="TextureButton" parent="MasteryPanel/mastery/RowsViewport/TreeView"]
+visible = false
+margin_right = 60.0
+margin_bottom = 60.0
+rect_pivot_offset = Vector2( 30, 30 )
+texture_normal = ExtResource( 76 )
+expand = true
+stretch_mode = 5
+
+[node name="icon" type="TextureRect" parent="MasteryPanel/mastery/RowsViewport/TreeView/node"]
+show_behind_parent = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource( 80 )
+expand = true
+stretch_mode = 6
+
+[node name="flash" type="TextureRect" parent="MasteryPanel/mastery/RowsViewport/TreeView/node"]
+modulate = Color( 1, 0.92, 0.68, 0 )
+show_behind_parent = true
+material = SubResource( 51 )
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="ring" type="TextureRect" parent="MasteryPanel/mastery/RowsViewport/TreeView/node"]
+modulate = Color( 1, 1, 1, 0 )
+anchor_right = 1.0
+anchor_bottom = 1.0
+rect_pivot_offset = Vector2( 30, 30 )
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="rank" type="Label" parent="MasteryPanel/mastery/RowsViewport/TreeView/node"]
+anchor_right = 1.0
+margin_left = -10.0
+margin_top = 58.0
+margin_right = 10.0
+margin_bottom = 82.0
+rect_pivot_offset = Vector2( 40, 12 )
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_fonts/font = ExtResource( 110 )
+text = "0/3"
+align = 1
+
+[node name="separator" type="HSeparator" parent="MasteryPanel/mastery/RowsViewport/TreeView"]
+visible = false
+margin_right = 672.0
+margin_bottom = 4.0
+mouse_filter = 2
+custom_styles/separator = SubResource( 10 )
+
+[node name="TreeFx" type="Control" parent="MasteryPanel/mastery/RowsViewport"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource( 133 )
+
+[node name="TreeTween" type="Tween" parent="MasteryPanel"]
 
 [node name="TextureRect2" type="Panel" parent="MasteryPanel"]
 anchor_right = 1.0
@@ -913,12 +1044,10 @@ __meta__ = {
 }
 
 [node name="SkillBookButton" type="TextureButton" parent="MasteryPanel"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 605.0
-margin_top = -108.0
-margin_right = 685.0
-margin_bottom = -28.0
+margin_left = 638.0
+margin_top = 2.0
+margin_right = 690.0
+margin_bottom = 54.0
 hint_tooltip = "CHARINFO_SET_ABILITIES_TOOLTIP"
 texture_normal = ExtResource( 22 )
 texture_pressed = ExtResource( 86 )
@@ -926,6 +1055,16 @@ texture_hover = ExtResource( 84 )
 texture_disabled = ExtResource( 21 )
 expand = true
 stretch_mode = 5
+
+[node name="ResetTrees" type="Button" parent="MasteryPanel"]
+margin_left = 478.0
+margin_top = 2.0
+margin_right = 628.0
+margin_bottom = 54.0
+theme = ExtResource( 18 )
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 111 )
+text = "SKILLTREE_RESET"
 
 [node name="blocked" type="TextureRect" parent="MasteryPanel"]
 self_modulate = Color( 0, 0, 0, 0.784314 )

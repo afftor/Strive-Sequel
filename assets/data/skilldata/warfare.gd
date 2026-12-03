@@ -234,8 +234,8 @@ var skills = {
 		tags = ['damage','aoe'],
 		reqs = [
 			{code = 'gear_equiped', param = 'geartype', value = 'spear', check = true},
-			{code = 'stat', stat = 'mastery_warfare', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'warfare', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 9},
 		],
 		targetreqs = [],
 		effects = ['e_unseen_fist'],

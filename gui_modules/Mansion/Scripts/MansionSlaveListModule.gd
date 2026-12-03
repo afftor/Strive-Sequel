@@ -1584,15 +1584,26 @@ func tut_get_service_mode():
 func off_mass_select_effect():
 	mass_select_press_effect = null
 
+#The work screen for wherever they stand: the estate's plan in work mode at home, that place's
+#work anywhere else. The old Occupation window is gone.
 func OpenJobModule(person = null):
 	_close_expanded_character_immediate()
-	input_handler.ActivateTutorial('TUTORIALLIST4')
+	var mansion = get_parent()
+	var rooms = mansion.RoomsModule
+	var code = rooms.LocationTasks.MANSION_CODE
 	if person != null:
-		get_parent().get_node("MansionJobModule2").selected_location = person.get_location()
-		get_parent().active_person = person
-	get_parent().remove_hovered_person()
-	get_parent().mansion_state_set("occupation")
-	get_parent().get_node("MansionJobModule2").focus_on_person_task(person)
+		mansion.active_person = person
+		if person.get_location() != 'mansion':
+			code = person.get_location()
+	mansion.remove_hovered_person()
+	mansion.mansion_state_set("default")
+	if code == rooms.LocationTasks.MANSION_CODE:
+		rooms.set_local_tasks(false)
+		rooms.set_place(code)
+		mansion.set_rooms_mode('work')
+	else:
+		rooms.set_place(code)
+		mansion.show_plan(true)
 
 
 #Unfolding the list on one character: what the player would do by opening the list and pressing
