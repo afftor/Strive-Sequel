@@ -182,7 +182,7 @@ var effects = {
 	},
 	e_boss = {
 		type = 'simple',
-		statchanges = {bleed_damage = 0.33, poison_damage = 0.33, burn_damage = 0.33, darkflame_damage = 0.33},
+		statchanges = {bleed_damage = 0.33, poison_damage = 0.33, burn_damage = 0.33, darkflame_damage = 0.33, resist_knock_prone_set = 200},
 		buffs = [
 			{
 				icon = "res://assets/images/iconsskills/Authority.png",

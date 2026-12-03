@@ -231,6 +231,11 @@ func refusal_for(data):
 	#refusing those told him he sleeps elsewhere when he was being put to work.
 	if kind == 'sleep' and view.is_pinned(data.char_id):
 		return 'MANSIONVIEW_ERR_MASTERPINNED'
+	#a cell only takes somebody who is here and free to be locked up
+	if kind == 'sleep':
+		var refusal = view.cell_refusal_at(holder, data.char_id)
+		if refusal != '':
+			return refusal
 	#Every occupied place gives way: the two trade, and whoever was here takes the place the
 	#newcomer came from. Dropping somebody onto the person you mean to replace is the obvious
 	#gesture, and workplaces used to refuse it unless their holder was out of the house.

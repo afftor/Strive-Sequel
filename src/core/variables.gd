@@ -805,6 +805,7 @@ var fame_rise_events = {#and max fame
 	craft_legend = 4,
 	arena_win = 4,
 	arena_win_inrow = 5,
+	expedition_lead = 4,
 	story = 6
 }
 const fame_rise_chance_service = 0.05

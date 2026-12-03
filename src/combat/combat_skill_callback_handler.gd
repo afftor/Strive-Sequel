@@ -23,6 +23,7 @@ var next_target = variables.NT_MELEE
 #var damagesrc
 var repeat
 var iterations_played = 0
+var struck = [] #targets of this use so far; tag 'fresh_extra_N' makes the last N repeats skip them
 
 var follow_up = null
 var parent = null
@@ -476,7 +477,12 @@ func invoke_instancing():
 	elif iterations_played < repeat:
 		#refine target
 		combatnode.UpdateSkillTargets(caster, template, true)
-		last_target = refine_target(self, caster, last_target)
+		if iterations_played >= repeat - fresh_extra_shots():
+			last_target = fresh_target()
+		else:
+			last_target = refine_target(self, caster, last_target)
+		if last_target != null:
+			struck.push_back(last_target)
 		#nobody left to hit - the sandbox never ends the fight, and NT_BACK can come up empty
 		#as well: close the repeat loop the way a won fight does, so skillfinish still runs
 		#(devastation's return among others) instead of queueing an instance with no target
@@ -503,6 +509,25 @@ func invoke_instancing():
 		step += 1
 	combatnode.turns += 1
 	queuenode.call_deferred('invoke_resume')
+
+
+#Barrage (skill tree) adds repeats tagged 'fresh_extra_N': they only go to enemies this use has not hit yet,
+#and end the use when none is left
+func fresh_extra_shots():
+	for tag in tags:
+		if tag is String and tag.begins_with('fresh_extra_'):
+			return int(tag.trim_prefix('fresh_extra_'))
+	return 0
+
+
+func fresh_target():
+	var options = []
+	for fighter in combatnode.get_enemy_targets_all(caster):
+		if !struck.has(fighter):
+			options.push_back(fighter)
+	if options.empty():
+		return null
+	return input_handler.random_from_array(options)
 
 
 func invoke_skillfinish():

@@ -436,6 +436,8 @@ func candidates():
 			continue
 		if character.is_on_quest() or character.is_unavaliable() or !view.is_present(character):
 			continue
+		if character.is_imprisoned():
+			continue
 		res.append(id)
 	res.sort_custom(self, "by_skill")
 	return res
@@ -1851,9 +1853,13 @@ func queue_timeline():
 		if task == null:
 			continue
 		var state = {status = 'waiting', days = null}
-		if task.status == 'stopped':
+		var status = task.status
+		#the stock may have been taken since the last work tick, which is when the order restarts
+		if status == 'stopped' and task.has('cap_up') and game_res().keep_order_restarts(task):
+			status = 'init'
+		if status == 'stopped':
 			state.status = 'stocked'
-		elif task.status == 'no_resources' or (task.status == 'init' and game_res().check_recipe_amount(task) <= 0):
+		elif status == 'no_resources' or (status == 'init' and game_res().check_recipe_amount(task) <= 0):
 			state.status = wait_status(task)
 		elif pw <= 0:
 			state.status = 'noworkers'

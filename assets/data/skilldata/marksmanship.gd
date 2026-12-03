@@ -38,6 +38,34 @@ var skills = {
 			}
 		]
 	},
+	#Skill tree active. Values here are rank 2; skill_tree_effects.gd sets the other ranks.
+	#armor_p replaces the caster's penetration for the shot, so the bonus is written on top of it.
+	aimed_shot = {
+		code = 'aimed_shot',
+		descript = '',
+		icon = "res://assets/images/iconsskills/Aimed-strike.png",
+		type = 'combat',
+		ability_type = 'skill',
+		tags = ['damage', 'damage_spot'],
+		reqs = [{code = 'gear_equiped', param = 'geartype', value = 'bow', check = true}],
+		targetreqs = [],
+		effects = [],
+		cost = {mp = 5},
+		charges = 0,
+		combatcooldown = 3,
+		cooldown = 0,
+		catalysts = {},
+		target = 'enemy',
+		target_number = 'single',
+		target_range = 'any',
+		damage_type = 'weapon',
+		armor_p = ['caster.armorpenetration', '+20'],
+		sfx = [
+			{code = 'projectile_arrow', target = 'target', period = 'predamage', duration = 0.4, queue_duration = 0.4, speed = 2.0, size = 1.5},
+			{code = 'at_arch', target = 'caster', period = 'predamage', queue_duration = 0.0, is_cast = true}],
+		sounddata = {initiate = null, strike = 'bow', hit = null},
+		value = 1.2,
+	},
 	ensnare = {
 		code = 'ensnare',
 		descript = '',
@@ -311,7 +339,8 @@ var effects = {
 		req_skill = true,
 		trigger = [variables.TR_POSTDAMAGE],
 		conditions = [
-			{type = 'caster', value = [{code = 'stat', stat = 'mastery_marksmanship', value = 4, operant = 'gte'}]}, 
+			#was mastery level 4; with the skill tree the level counts points, and shred belongs to Elemental Quiver
+			{type = 'caster', value = [{code = 'tree_rank', node = 'elemental_quiver', operant = 'gte', value = 1}]},
 			{type = 'skill', value = ['tags', 'has', 'damage']},
 			{type = 'skill', value = ['ability_type', 'eq', 'skill']},
 			{type = 'skill', value = ['target_range', 'eq', 'any']},

@@ -3888,8 +3888,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'hyperborea', check = false},
-			{code = 'stat', stat = 'mastery_water', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true},
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3911,8 +3911,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'holy_lance', check = false},
-			{code = 'stat', stat = 'mastery_warfare', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'warfare', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 9},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3934,8 +3934,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'poison_vapors', check = false},
-			{code = 'stat', stat = 'mastery_earth', value = 3, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_water', value = 1, operant = 'gte'},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 9},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 3},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3957,8 +3957,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'meteor', check = false},
-			{code = 'stat', stat = 'mastery_earth', value = 5, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_fire', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 15},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3980,8 +3980,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'abyss_gaze', check = false},
-			{code = 'stat', stat = 'mastery_mind', value = 6, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'mind', operant = 'gte', value = 18},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -4003,8 +4003,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'dark_flame', check = false},
-			{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 15},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 9},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -4026,7 +4026,7 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'forbidden_sun', check = false},
-			{code = 'stat', stat = 'mastery_fire', value = 10, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 18},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",

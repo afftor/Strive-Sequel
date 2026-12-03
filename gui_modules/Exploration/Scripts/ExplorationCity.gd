@@ -67,6 +67,8 @@ func _ready():
 	$TestButton.connect("pressed", self, "test")
 	$TestButton.visible = gui_controller.mansion.in_test_mode
 	$JournalButton.connect("pressed", self, "open_journal")
+	$SelectWorkers.connect("pressed", self, "select_workers")
+	$SelectWorkers.text = tr("SELECT_WORKERS_LABEL")
 	gui_controller.win_btn_connections_handler(true, $MansionJournalModule, $JournalButton)
 	gui_controller.windows_opened.clear()
 	#input_handler.connect("update_itemlist", $AreaShop, 'update_sell_list')
@@ -132,6 +134,7 @@ func open_city(city = null):
 		active_location = ResourceScripts.world_gen.get_location_from_code(selected_location)
 		selected_area = ResourceScripts.game_world.areas[ResourceScripts.game_world.location_links[selected_location].area]
 	self.current_pressed_area_btn = null
+	$SelectWorkers.show()
 	
 	if selected_area.has('capital_background_noise'):
 		input_handler.PlayBackgroundSound(selected_area.capital_background_noise)
@@ -296,6 +299,11 @@ func build_area_menu(area_actions):
 			newbutton.texture_pressed = load("res://assets/Textures_v2/CITY/Buttons/buttonviolet_pressed.png")
 			newbutton.toggle_mode = false
 
+#The city's work on the mansion screen, the same page the navigation strip opens for it.
+func select_workers():
+	nav.open_location_work(selected_location)
+
+
 var action_type
 var active_skill
 var previous_guild = ''
@@ -396,6 +404,7 @@ func enter_guild(guild):
 		market_mode = "guild_slaves"
 		input_handler.active_faction = guild
 		update_guild_actions(guild)
+		$SelectWorkers.hide()
 
 		# Visuals
 		$GuildBG.texture = images.get_background(guild.background)

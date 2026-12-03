@@ -1,3 +1,54 @@
+0.16.6
+Masteries are now skill trees: 12 trees with 206 nodes and 21 new skills
+Expeditions: parties sent from the new Map Table clear treasure maps on their own
+The mansion gets a dungeon with prison cells
+
+Skill trees:
+	Masteries no longer grant passive bonus stats. Each mastery point graned by race/class now grant 3 points that you can put into a specific mastery tree.
+	Skill books adjusted accordingly
+
+Expeditions:
+	New Map Table improvement in the Master's Office: 1, 2 or 3 parties out at a time
+	A dungeon map can be sent with a party instead of being marked on the world map: up to 6 fighters (the first one leads) and up to 3 gatherers
+	The party's strength decides how long it is away, and a party too weak for the map cannot go. The leader's Authority multiplies the party's strength and gathering, the master cannot go on expeditions
+
+Mansion dungeon:
+	New improvement on the ground floor staircase: Descent to the Dungeon (needs the stairs repaired) opens a floor under the house
+	Prison Cells can be built only in the dungeon: 2 places, 4 with Expansion
+	A character in a cell never runs away, eats the cheapest food without complaining about food or lodging, and cannot work, travel, fight, go on expeditions or take quests
+
+Mansion:
+	New Training button in the left menu (hotkey R) opens the training window on the first slave in training
+	The old Occupation window is removed: the work button on a character card opens the mansion plan in work mode, or the work screen of the place the character is at
+	New Select Workers button in cities opens the city's work screen
+	Loyalty from Training is now Training Compliance: each point moves 3% chance from Fail to Critical Success in training instead of adding loyalty. Alcohol no longer lowers it
+	When a new trait conflicts with traits a character has, the replacement window offers to replace exactly those
+	Several characters sleeping without a bed are folded into one activity log entry
+
+Sex scenes:
+	Cum on the paperdoll stays on each character for the rest of the encounter, also after switching portraits
+	New poses for double dildo, tribadism and frottage; arms are raised in missionary, doggy and lotus
+	Hair, capes and skirts fall correctly over lamia, centaur, scylla and arachna bodies
+	Fixed clipping of sleeves in handjob poses, stockings at the knee and bras on small breasts
+	The male paperdoll can show the playboy collar and freckles; the servant outfit no longer shows coloured specks
+	Updated art for Cali's scenes
+
+Balance:
+	Bosses are immune to Knock Prone
+
+Performance:
+	Spell effects no longer stutter on their first cast: their shaders are prepared when combat starts
+	Faster turn start in combat and faster skill tooltips and location panels
+
+Fixes:
+	Fixed Knock Prone not making the affected character's spells miss
+	Fixed characters getting stuck on the road when their work was changed while travelling
+	Slaves who cannot be put to work on their first turn can no longer be given a trainer either
+	Fixed "Keep in stock" craft orders with a lower limit of 0 never restarting
+	Fixed starting trait templates that held two conflicting traits; picking a trait in character creation now replaces a conflicting one
+	Fixed the succubus' other form sometimes getting a skin colour the paperdoll draws as white
+	Fixed the mansion task panel replaying its fade-in on every refresh and not updating gold and material counts right away
+
 0.16.5
 Sex scenes now show animated poses on the female paperdoll
 Sex scene interface reworked

@@ -16,6 +16,9 @@ var professions = {}
 var masteries = {} #{magic = [], combat = [], universal = [], passive = [], enable = true},
 var bonuses_stored = {}
 var info_bonus_mastery = {}
+#skill tree masteries keep their points in masteries[school] like the rest; this lists the node each point
+#bought, a node once per rank, oldest first. A school without a key here is a save made before the trees.
+var tree_nodes = {}
 
 #rebuildable
 var traits_real = {}
@@ -27,6 +30,7 @@ var e_skills_real = []
 var stat_bonuses = {}
 var buffs = []
 var masteries_sources = {}
+var tree_ranks_real = {} #node id -> rank in effect
 #transient: the trait each offer writes over, picked before the skill, item or temple rite behind it was paid
 #(ch_skills, TraitReplacePanel.confirm_first); offer_trait spends a pick on the one offer it was made for
 var trait_choices = {}
@@ -45,6 +49,8 @@ func deserialize(savedict):
 	body_upgrades = savedict.body_upgrades.duplicate(true)
 	professions = savedict.professions.duplicate(true)
 	masteries = savedict.masteries.duplicate(true)
+	if savedict.has('tree_nodes'):
+		tree_nodes = savedict.tree_nodes.duplicate(true)
 	if savedict.has('traits_revealed'):
 		traits_revealed = savedict.traits_revealed.duplicate()
 	if savedict.has('trait_progress'):
@@ -94,6 +100,7 @@ func fix_serialize():
 #					add_stored_effect(eff)
 		else:
 			professions.erase(prof)
+	convert_legacy_trees()
 	generate_data(variables.DYN_STATS_FULL, true)
 
 
@@ -376,10 +383,13 @@ func process_trait_add(id, timestamp, second_pass = false):
 
 
 func update_masteries(process_skills = true):
+	tree_ranks_real.clear()
 	for mas in masteries_real:
 		masteries_real[mas].passive = masteries_real[mas].passive + get_stat_timestamps('mastery_%s' % mas)
 		masteries_real[mas].enable = get_stat_data('mastery_%s_enable' % mas, variables.DYN_STATS_REBUILD).result
-		if masteries_real[mas].enable:
+		if masteries_real[mas].enable and Skilldata.skill_trees.has(mas):
+			update_tree_mastery(mas, process_skills)
+		elif masteries_real[mas].enable:
 			var mas_data = Skilldata.masteries[mas]
 			var mas_full = masteries_real[mas].passive + masteries_real[mas].universal + masteries_real[mas].combat + masteries_real[mas].magic
 			mas_full.sort()
@@ -1191,6 +1201,28 @@ func get_replaceable_traits(category):
 	return res
 
 
+func get_conflicting_traits(tr_code):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	var res = []
+	for code in traits_real.keys() + traits_2_real.keys():
+		if !res.has(code) and Traitdata.traits_conflict(tr_code, code):
+			res.push_back(code)
+	return res
+
+
+#What tr_code may be written over. A held trait it conflicts with is the only choice, even with a slot free
+#(Unnatural Constitution); a locked one leaves nothing.
+func get_traits_giving_way(tr_code):
+	var clash = get_conflicting_traits(tr_code)
+	if clash.empty():
+		return get_replaceable_traits(get_trait_category(tr_code))
+	for code in clash:
+		if is_trait_locked(code):
+			return []
+	return clash
+
+
 #What offer_trait would do, without doing it: 'add', 'replace', 'ask' or 'skip'.
 #Modes: 'ask' puts a full slot to the player, 'force' replaces the oldest trait in the way,
 #'free_only' takes an empty slot or nothing.
@@ -1205,9 +1237,11 @@ func preview_trait_offer(tr_code, mode = 'ask'):
 	if faith != '' and (get_god_faith(faith) != '' or has_status('no_faith')):
 		return 'skip'
 	#Undead takes its whole category: it always comes in, and add_trait clears the rest
-	if category == '' or get_free_trait_slots(category) > 0 or Traitdata.traits[tr_code].tags.has('clears_category'):
+	if Traitdata.traits[tr_code].tags.has('clears_category'):
 		return 'add'
-	if mode == 'free_only' or get_replaceable_traits(category).empty():
+	if get_conflicting_traits(tr_code).empty() and (category == '' or get_free_trait_slots(category) > 0):
+		return 'add'
+	if mode == 'free_only' or get_traits_giving_way(tr_code).empty():
 		return 'skip'
 	if mode == 'force':
 		return 'replace'
@@ -1234,7 +1268,7 @@ func offer_trait(tr_code, mode = 'ask'):
 #The trait already picked to give way for tr_code, '' with no pick or one that can no longer be replaced.
 func get_trait_choice(tr_code):
 	var picked = trait_choices.get(tr_code, '')
-	if picked != '' and get_replaceable_traits(get_trait_category(tr_code)).has(picked):
+	if picked != '' and get_traits_giving_way(tr_code).has(picked):
 		return picked
 	return ''
 
@@ -1250,7 +1284,7 @@ func set_trait_choice(tr_code, old_code):
 
 #The trait a forced offer writes over when its category is full.
 func get_forced_replacement(tr_code):
-	return get_oldest_trait(get_replaceable_traits(get_trait_category(tr_code)))
+	return get_oldest_trait(get_traits_giving_way(tr_code))
 
 
 func get_oldest_trait(codes):
@@ -1261,10 +1295,18 @@ func get_oldest_trait(codes):
 	return res
 
 
+#Every held trait the new one conflicts with goes with the one replaced.
 func replace_trait(old_code, new_code):
 	if is_trait_locked(old_code) or owns_trait(new_code):
 		return
+	var clash = get_conflicting_traits(new_code)
+	clash.erase(old_code)
+	for code in clash:
+		if is_trait_locked(code):
+			return
 	swap_in_place(old_code, new_code)
+	for code in clash:
+		remove_trait(code)
 
 
 #The new trait takes the old one's slot age, so trimming an extra slot still finds the trait that came last.
@@ -1795,6 +1837,9 @@ func process_chardata(chardata):
 			add_trait(i)
 	if chardata.has("mastery"):
 		for school in chardata.mastery:
+			if Skilldata.skill_trees.has(school):
+				grant_tree_levels(school, chardata.mastery[school])
+				continue
 			for i in range(chardata.mastery[school]):
 				upgrade_mastery(school, true)
 
@@ -1804,6 +1849,8 @@ func reset_mastery():
 	for school in masteries:
 		for i in ['combat', 'universal', 'magic']:
 			masteries[school][i].clear()
+	for school in tree_nodes:
+		tree_nodes[school].clear()
 
 
 func upgrade_mastery_cost(school, force_universal = false):
@@ -1833,6 +1880,13 @@ func can_upgrade_mastery(school, force_universal = false):
 	var data = Skilldata.masteries[school]
 	if !masteries_real[school].enable:
 		return false
+	#a tree can grow when it has a point to spend or a mastery point can be put into it
+	if Skilldata.skill_trees.has(school):
+		var node_id = tree_auto_pick(school)
+		if node_id != null and tree_learn_check(school, node_id) == '':
+			return true
+		var own = 'magic' if data.type == 'spell' else 'combat'
+		return can_invest_tree_point(school, 'universal' if force_universal else own)
 	if masteries_real[school].magic.size() + masteries_real[school].combat.size() + masteries_real[school].universal.size() >= variables.mastery_train_limit:
 		return false
 	var cost = upgrade_mastery_cost(school, force_universal)
@@ -1842,7 +1896,13 @@ func can_upgrade_mastery(school, force_universal = false):
 	return true
 
 
+#on a tree: one mastery point put in (the school's own pool first) and its points spent for the character
 func upgrade_mastery(school, force_universal = false):
+	if Skilldata.skill_trees.has(school):
+		var pool = tree_point_pool(school, force_universal)
+		if pool != '' and invest_tree_point(school, pool):
+			auto_allocate_tree(school)
+		return
 	rebuild = variables.DYN_STATS_REBUILD
 	var data = Skilldata.masteries[school]
 	var cost = upgrade_mastery_cost(school, force_universal)
@@ -1902,6 +1962,198 @@ func get_used_mastery_points(category):
 	for rec in masteries.values():
 		res += rec[category].size()
 	return res
+
+
+#skill trees (Skilldata.skill_trees)
+#Budget = Skilldata.TREE_POINTS_PER_LEVEL points for every level of the school: bought ones (combat/magic/
+#universal mastery points put in) and free ones (passive - class and race levels, character data). Only the
+#first `budget` entries of tree_nodes count; a lost level switches off the last nodes bought, and the next
+#purchase drops those switched-off entries.
+func update_tree_mastery(mas, process_skills):
+	var tree = Skilldata.skill_trees[mas]
+	var list = tree_nodes.get(mas, [])
+	var ranks = {}
+	for i in range(min(tree_budget(mas), list.size())):
+		if tree.nodes.has(list[i]):
+			ranks[list[i]] = ranks.get(list[i], 0) + 1
+	for node_id in ranks:
+		var node = tree.nodes[node_id]
+		var rank = min(ranks[node_id], node.ranks)
+		tree_ranks_real[node_id] = rank
+		var fx = node.fx
+		if process_skills and fx.has('skill') and !c_skills_real.has(fx.skill):
+			c_skills_real.push_back(fx.skill)
+		if process_skills and fx.has('explore') and !e_skills_real.has(fx.explore):
+			e_skills_real.push_back(fx.explore)
+		if fx.has('trait'):
+			process_trait_add(fx.trait, 0, true)
+		var rank_trait = 'stree_%s_%d' % [node_id, rank]
+		if Traitdata.traits.has(rank_trait):
+			process_trait_add(rank_trait, 0, true)
+
+
+func tree_budget(school):
+	var rec = masteries_real[school]
+	return Skilldata.TREE_POINTS_PER_LEVEL * (rec.passive.size() + rec.combat.size() + rec.magic.size() + rec.universal.size())
+
+
+func tree_points_spent(school):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	return int(min(tree_budget(school), tree_nodes.get(school, []).size()))
+
+
+func tree_points_free(school):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	return int(max(tree_budget(school) - tree_nodes.get(school, []).size(), 0))
+
+
+func get_tree_rank(node_id):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	return tree_ranks_real.get(node_id, 0)
+
+
+#the pool an automatic investment takes a mastery point from: the school's own, then universal; '' when none
+#has one left
+func tree_point_pool(school, force_universal = false):
+	var person = parent.get_ref()
+	if !force_universal:
+		var own = 'magic' if Skilldata.masteries[school].type == 'spell' else 'combat'
+		if person.get_stat('mastery_point_' + own) >= 1:
+			return own
+	if person.get_stat('mastery_point_universal') >= 1:
+		return 'universal'
+	return ''
+
+
+#combat points go to combat schools, magic points to spell schools, universal ones anywhere
+func tree_pool_fits(school, pool):
+	if pool == 'universal':
+		return true
+	return pool == ('magic' if Skilldata.masteries[school].type == 'spell' else 'combat')
+
+
+#One mastery point from `pool` put into the school: Skilldata.TREE_POINTS_PER_LEVEL more points to spend in
+#its tree. A school takes any number of them.
+func can_invest_tree_point(school, pool):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	if !Skilldata.skill_trees.has(school) or !masteries_real[school].enable or !tree_pool_fits(school, pool):
+		return false
+	return parent.get_ref().get_stat('mastery_point_' + pool) >= 1
+
+
+func invest_tree_point(school, pool):
+	if !can_invest_tree_point(school, pool):
+		return false
+	masteries[school][pool].push_back(get_timestamp())
+	rebuild = variables.DYN_STATS_REBUILD
+	return true
+
+
+#'' when the next rank of the node can be learned, else why not: missing, disabled, maxed, tier, req, points
+func tree_learn_check(school, node_id, force_universal = false):
+	if rebuild < variables.DYN_STATS_PREAREA:
+		generate_data(variables.DYN_STATS_PREAREA)
+	var tree = Skilldata.skill_trees.get(school)
+	if tree == null or !tree.nodes.has(node_id):
+		return 'missing'
+	var node = tree.nodes[node_id]
+	if !masteries_real[school].enable:
+		return 'disabled'
+	if tree_ranks_real.get(node_id, 0) >= node.ranks:
+		return 'maxed'
+	if tree_points_spent(school) < tree.gate * node.tier:
+		return 'tier'
+	for rec in node.req:
+		if tree_ranks_real.get(rec.node, 0) < rec.rank:
+			return 'req'
+	if tree_points_free(school) <= 0:
+		return 'points'
+	return ''
+
+
+#a rank costs one of the tree's own points; mastery points become tree points only through invest_tree_point
+func learn_tree_node(school, node_id, force_universal = false):
+	if tree_learn_check(school, node_id, force_universal) != '':
+		return false
+	if !tree_nodes.has(school):
+		tree_nodes[school] = []
+	var list = tree_nodes[school]
+	var budget = tree_budget(school)
+	if list.size() > budget:
+		list.resize(budget)
+	list.push_back(node_id)
+	rebuild = variables.DYN_STATS_REBUILD
+	check_trait_growth()
+	return true
+
+
+#the node an automatic point goes to: unlearned nodes that teach something, then unlearned working passives,
+#then more ranks of working nodes, then anything the tree still allows - each pass in layout order
+func tree_auto_pick(school):
+	var tree = Skilldata.skill_trees.get(school)
+	if tree == null:
+		return null
+	for step in range(4):
+		for node_id in tree.nodes:
+			var check = tree_learn_check(school, node_id)
+			if check != '' and check != 'points':
+				continue
+			var fx = tree.nodes[node_id].fx
+			var teaches = fx.has('skill') or fx.has('explore') or fx.has('trait') or fx.has('action')
+			var works = !fx.get('todo', false)
+			var learned = tree_ranks_real.get(node_id, 0) > 0
+			match step:
+				0: if !learned and teaches: return node_id
+				1: if !learned and works: return node_id
+				2: if learned and works: return node_id
+				3: return node_id
+	return null
+
+
+#free levels for a tree (character data): their points are spent at once on tree_auto_pick's choices
+func grant_tree_levels(school, level):
+	if !tree_nodes.has(school):
+		tree_nodes[school] = []
+	var ts = get_timestamp()
+	for i in range(level):
+		masteries[school].passive.push_back(ts)
+	rebuild = variables.DYN_STATS_REBUILD
+	auto_allocate_tree(school)
+
+
+func auto_allocate_tree(school):
+	while tree_points_free(school) > 0:
+		var node_id = tree_auto_pick(school)
+		if node_id == null or !learn_tree_node(school, node_id):
+			break
+
+
+#a save from before the trees: its bought levels stay bought (each one worth a level's tree points) and the
+#points are spent for the player
+func convert_legacy_trees():
+	for school in Skilldata.skill_trees:
+		if tree_nodes.has(school) or !masteries.has(school):
+			continue
+		tree_nodes[school] = []
+		var level = 0
+		for cat in ['combat', 'magic', 'universal']:
+			level += masteries[school][cat].size()
+		if level == 0:
+			continue
+		rebuild = variables.DYN_STATS_REBUILD
+		auto_allocate_tree(school)
+
+
+#refund every point bought in the tree; free points stay with it, unspent
+func reset_tree(school):
+	for cat in ['combat', 'magic', 'universal']:
+		masteries[school][cat].clear()
+	tree_nodes[school] = []
+	rebuild = variables.DYN_STATS_REBUILD
 
 
 #Stats that decide a contest between two fighters rather than add to one of them.

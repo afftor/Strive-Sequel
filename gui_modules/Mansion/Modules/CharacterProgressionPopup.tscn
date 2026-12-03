@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=2]
+[gd_scene load_steps=13 format=2]
 
 [ext_resource path="res://gui_modules/Mansion/Scripts/CharacterProgressionPopup.gd" type="Script" id=1]
 [ext_resource path="res://assets/Fonts_v2/FontThemes/MainMiddle.tres" type="DynamicFont" id=4]
@@ -10,6 +10,7 @@
 
 [ext_resource path="res://Character_generator/Doll2Spine/Doll2View.tscn" type="PackedScene" id=10]
 [ext_resource path="res://gui_modules/Mansion/Scripts/char_portrait_band.gd" type="Script" id=11]
+[ext_resource path="res://assets/images/mansion_garden/garden_glow.png" type="Texture" id=12]
 [sub_resource type="StyleBoxFlat" id=1]
 bg_color = Color( 0.0470588, 0.027451, 0.0196078, 0.98 )
 border_width_left = 2
@@ -256,14 +257,27 @@ custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
 custom_fonts/font = ExtResource( 4 )
 valign = 1
 
-[node name="Combat" type="Control" parent="Popup/Footer"]
+[node name="Combat" type="TextureButton" parent="Popup/Footer"]
 margin_left = 440.0
-margin_right = 540.0
+margin_right = 570.0
 margin_bottom = 48.0
+
+[node name="Glow" type="TextureRect" parent="Popup/Footer/Combat"]
+visible = false
+modulate = Color( 1, 0.82, 0.4, 1 )
+margin_left = -46.0
+margin_top = -46.0
+margin_right = 94.0
+margin_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource( 12 )
+expand = true
+stretch_mode = 1
 
 [node name="Icon" type="TextureRect" parent="Popup/Footer/Combat"]
 margin_right = 48.0
 margin_bottom = 48.0
+mouse_filter = 2
 expand = true
 stretch_mode = 6
 
@@ -276,14 +290,27 @@ custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
 custom_fonts/font = ExtResource( 5 )
 valign = 1
 
-[node name="Magic" type="Control" parent="Popup/Footer"]
+[node name="Magic" type="TextureButton" parent="Popup/Footer"]
 margin_left = 580.0
-margin_right = 680.0
+margin_right = 710.0
 margin_bottom = 48.0
+
+[node name="Glow" type="TextureRect" parent="Popup/Footer/Magic"]
+visible = false
+modulate = Color( 1, 0.82, 0.4, 1 )
+margin_left = -46.0
+margin_top = -46.0
+margin_right = 94.0
+margin_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource( 12 )
+expand = true
+stretch_mode = 1
 
 [node name="Icon" type="TextureRect" parent="Popup/Footer/Magic"]
 margin_right = 48.0
 margin_bottom = 48.0
+mouse_filter = 2
 expand = true
 stretch_mode = 6
 
@@ -296,14 +323,27 @@ custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
 custom_fonts/font = ExtResource( 5 )
 valign = 1
 
-[node name="Universal" type="Control" parent="Popup/Footer"]
+[node name="Universal" type="TextureButton" parent="Popup/Footer"]
 margin_left = 720.0
-margin_right = 820.0
+margin_right = 850.0
 margin_bottom = 48.0
+
+[node name="Glow" type="TextureRect" parent="Popup/Footer/Universal"]
+visible = false
+modulate = Color( 1, 0.82, 0.4, 1 )
+margin_left = -46.0
+margin_top = -46.0
+margin_right = 94.0
+margin_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource( 12 )
+expand = true
+stretch_mode = 1
 
 [node name="Icon" type="TextureRect" parent="Popup/Footer/Universal"]
 margin_right = 48.0
 margin_bottom = 48.0
+mouse_filter = 2
 expand = true
 stretch_mode = 6
 

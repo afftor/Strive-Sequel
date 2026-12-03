@@ -121,6 +121,12 @@ var slave_quests = {
 	bought = [],
 }
 
+var expeditions = {
+	next_id = 0,
+	active = [],
+	reports = [],
+}
+
 
 func _init():
 	globals.connect("hour_tick", self, 'check_timed_events')
@@ -240,6 +246,7 @@ func fix_serialization():
 		globals.common_effects([{code = "add_timed_event", value = "emp_city_init", args = [{type = "add_to_hour", hour = [1, 1]}]}])
 	
 	ResourceScripts.slave_quests.fix_serialization()
+	ResourceScripts.expeditions.fix_serialization()
 
 
 func fix_import():#this is the most questionable fix

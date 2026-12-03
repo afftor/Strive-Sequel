@@ -332,6 +332,9 @@ func slave_position_selected(pos, character):
 	if character.has_status('no_combat'):
 		input_handler.SystemMessage(character.translate(tr("CHAR_NO_COMBAT")))
 		return
+	elif character.is_imprisoned():
+		input_handler.SystemMessage(character.translate(tr("MANSIONVIEW_ERR_IMPRISONED")))
+		return
 	elif !character.is_combatant():
 		input_handler.SystemMessage(character.get_noncombatant_report())
 		return
@@ -898,13 +901,7 @@ func fade(window, time = 0.5):
 
 
 func select_workers():
-	var MANSION = gui_controller.mansion
-	MANSION.SlaveListModule.selected_location = active_location.id
-	MANSION.SlaveListModule.show_location_characters()
-	nav.return_to_mansion()
-	yield(get_tree().create_timer(0.6), 'timeout')
-	MANSION.get_node("MansionJobModule2").selected_location = active_location.id
-	MANSION.SlaveListModule.OpenJobModule()
+	nav.open_location_work(active_location.id)
 
 
 func toggle_res(value):
@@ -1339,7 +1336,8 @@ func reset_active_location(arg = null):
 		input_handler.active_location = active_location
 
 
-func reveal_map(caster):
+#deep = Far Whispers (Air tree): rooms also tell which enemies wait in them (room.gd)
+func reveal_map(caster, deep = false):
 #	globals.common_effects([{code = "reveal_active_dungeon"}])
 	var dungeon
 	if !active_location.tags.has('infinite'):
@@ -1351,6 +1349,8 @@ func reveal_map(caster):
 		var rdata = ResourceScripts.game_world.rooms[room_id]
 		if rdata.status in ['obscured', 'hidden']:
 			rdata.status = 'scouted'
+		if deep:
+			rdata.whispered = true
 	input_handler.active_character = caster
 	globals.start_fixed_event('reveal_map')
 	update_map()

@@ -366,6 +366,9 @@ func assign_to_task(task):
 	#journey - and only work == 'travel' moves a traveller along
 	if work == 'travel':
 		return
+	#nobody works from a cell
+	if parent.get_ref().is_imprisoned():
+		return
 	var tdata = find_worktask(task)
 	if tdata.has('max_workers') and tdata.max_workers <= tdata.workers.size():
 		return
@@ -497,6 +500,9 @@ func get_quest_time_remains():
 
 
 func get_unaval_string():
+	var expedition = ResourceScripts.expeditions.status_text(parent.get_ref())
+	if expedition != '':
+		return expedition
 	if unaval_time_remains <= 0:
 		return tr("CHAR_UNAVALIABLE")
 	

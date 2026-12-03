@@ -2944,6 +2944,9 @@ func get_sex_trait_conflicts(code):
 			res.append(other)
 	return res
 
+func traits_conflict(a, b):
+	return traits[a].get('conflicts', []).has(b) or traits[b].get('conflicts', []).has(a)
+
 var catalogue
 
 func _ready():

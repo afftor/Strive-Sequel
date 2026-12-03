@@ -38,6 +38,9 @@ var drawn_elsewhere = false setget set_drawn_elsewhere
 #clock turns; see mansion_backdrop.hour_blend.
 var hour_blend = 1.0
 var clock = 0.0
+#Set by the backdrop: 1 up in the house, 0 at the bottom of the dungeon, where no mist is seen. It
+#thins the mist and darkens it on the way down, since FogOverRooms draws it outside the backdrop's tint.
+var depth_fade = 1.0
 
 
 func _ready():
@@ -126,7 +129,8 @@ func shown_hour():
 func density_now():
 	var hour = shown_hour()
 	var from = int(floor(hour))
-	return lerp(hour_density(from), hour_density(from + 1), hour - from)
+	var density = lerp(hour_density(from), hour_density(from + 1), hour - from)
+	return density if Engine.editor_hint else density * clamp(depth_fade, 0.0, 1.0)
 
 
 func color_now():
@@ -162,6 +166,8 @@ func apply_look():
 	if !(material is ShaderMaterial):
 		return
 	var colour = color_now()
+	if !Engine.editor_hint:
+		colour = colour.linear_interpolate(Color(0, 0, 0), 1.0 - clamp(depth_fade, 0.0, 1.0))
 	material.set_shader_param("fog_color", Color(colour.r, colour.g, colour.b, 1.0))
 	material.set_shader_param("density", density_now())
 	material.set_shader_param("coverage", coverage)

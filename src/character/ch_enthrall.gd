@@ -243,6 +243,7 @@ func set_alt_form(value):
 func fix_old_save():
 	fix_succubus_exp()
 	fix_thrall_points()
+	fix_alt_skin()
 	if !alt_form or parent.get_ref().get_stat('race') != 'Demon':
 		return
 	var person = parent.get_ref()
@@ -258,6 +259,16 @@ func fix_old_save():
 		changed = true
 	if changed:
 		person.set_stat('portrait_update', true)
+
+#The other form once rolled red4, red5 and grey2, old paperdoll shades the doll has no colour for.
+func fix_alt_skin():
+	if !(alt_appearance.get('body_color_skin', '') in ['red4', 'red5', 'grey2']):
+		return
+	alt_appearance.body_color_skin = roll_alt_skin()
+	if alt_form:
+		parent.get_ref().set_stat('body_color_skin', alt_appearance.body_color_skin)
+		parent.get_ref().set_stat('portrait_update', true)
+
 
 #Thrall slots once came from the factors: a succubus saved before levels starts at the level that keeps
 #every thrall she already holds.
@@ -329,12 +340,19 @@ func cleanup():
 	set_thrall_master(null)
 
 
+#only shades the doll's palette has: anything else is drawn as unpainted white skin
+func roll_alt_skin():
+	if parent.get_ref().get_stat('race') == 'Demon':
+		return input_handler.random_from_array(['human1', 'human2', 'human3', 'human4', 'human5'])
+	return input_handler.random_from_array(['red1', 'red2', 'red3'])
+
+
 func gather_alt_appearance():
 	match parent.get_ref().get_stat('race'):
 		'Demon':
 			revert_appearance.body_color_skin = parent.get_ref().get_stat('body_color_skin')
 			if !alt_appearance.has('body_color_skin'):
-				alt_appearance.body_color_skin = input_handler.random_from_array(['human1', 'grey2', 'human3', 'human4', 'human5'])
+				alt_appearance.body_color_skin = roll_alt_skin()
 			revert_appearance.horns = parent.get_ref().get_stat('horns')
 			if !alt_appearance.has('horns'):
 				alt_appearance.horns = ''
@@ -350,7 +368,7 @@ func gather_alt_appearance():
 		_:
 			revert_appearance.body_color_skin = parent.get_ref().get_stat('body_color_skin')
 			if !alt_appearance.has('body_color_skin'):
-				alt_appearance.body_color_skin = input_handler.random_from_array(['red1', 'red2', 'red3', 'red4', 'red5'])
+				alt_appearance.body_color_skin = roll_alt_skin()
 			if parent.get_ref().get_stat('horns') in [null, '']:
 				revert_appearance.horns = ''
 				if !alt_appearance.has('horns'):

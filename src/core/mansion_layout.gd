@@ -361,45 +361,90 @@ static func upgrade_level(room, upgrade_code):
 #one repair opens the whole staircase, so this is asked of the ground floor's set and answers
 #for every floor - the way up and the way back down are the same stairs.
 static func stairs_repaired(layout):
+	return upgrade_level(ground_stairs(layout), 'stairs_repair') > 0
+
+
+#The ground floor's staircase room, or null. The repair and the descent are both bought on it.
+static func ground_stairs(layout):
 	var floor_data = get_floor(layout, 0)
 	if floor_data == null:
-		return false
+		return null
 	for slot_code in floor_data.slots:
 		var room = floor_data.slots[slot_code].room
 		if room != null and RoomTypes.has_tag(room.type, 'stairs'):
-			return upgrade_level(room, 'stairs_repair') > 0
-	return false
+			return room
+	return null
 
 
 #Mends the stairs without them being paid for. Test mode wants both floors to look at rather
 #than a repair to buy first, the same reasoning as max_out_upgrades() on the master's room.
 static func open_stairs(layout):
-	var floor_data = get_floor(layout, 0)
-	if floor_data == null:
+	var room = ground_stairs(layout)
+	if room == null:
 		return false
-	for slot_code in floor_data.slots:
-		var room = floor_data.slots[slot_code].room
-		if room != null and RoomTypes.has_tag(room.type, 'stairs'):
-			room.upgrades['stairs_repair'] = RoomTypes.max_level('stairs_repair', 'stairs')
-			return true
-	return false
+	room.upgrades['stairs_repair'] = RoomTypes.max_level('stairs_repair', 'stairs')
+	return true
+
+
+#Whether the flight down to the dungeon has been dug - what opens every underground floor.
+static func dungeon_open(layout):
+	return upgrade_level(ground_stairs(layout), 'dungeon_access') > 0
+
+
+#The plan's entry for a floor of this layout, found by its code - see realign_floors() for why a
+#place in the list is not trusted on its own.
+static func floor_plan_of(layout, floor_index):
+	var floor_data = get_floor(layout, floor_index)
+	if floor_data == null:
+		return null
+	var plan = FloorPlans.get_plan(layout.get('plan', 'default_manor'))
+	for floor_plan in plan.floors:
+		if floor_plan.code == floor_data.get('code', null):
+			return floor_plan
+	return FloorPlans.get_floor_plan(layout.get('plan', 'default_manor'), floor_index)
+
+
+static func is_underground(layout, floor_index):
+	return FloorPlans.floor_is_underground(floor_plan_of(layout, floor_index))
+
+
+static func floor_storey(layout, floor_index):
+	return FloorPlans.floor_storey(floor_plan_of(layout, floor_index), floor_index)
+
+
+#The ground floor - where the house is looked at from when nowhere else will do.
+static func ground_floor(layout):
+	for floor_index in house_floors(layout):
+		if floor_storey(layout, floor_index) == 0:
+			return floor_index
+	var house = house_floors(layout)
+	return house[0] if !house.empty() else 0
 
 
 #Whether a floor is shut. A shut floor is in the save but not in the house: the staircase does not
 #lead to it, nothing handed to the estate is put up on it, and no room is carried to or from it. It
 #is kept on the floor rather than read off the plan, because opening one is something that happens
-#to an estate - validate() is where the two are reconciled.
+#to an estate - validate() is where the two are reconciled. The dungeon keeps no flag at all: it is
+#shut for exactly as long as the descent to it has not been dug.
 static func is_floor_locked(layout, floor_index):
 	var floor_data = get_floor(layout, floor_index)
-	return floor_data != null and bool(floor_data.get('locked', false))
+	if floor_data == null:
+		return false
+	if is_underground(layout, floor_index):
+		return !dungeon_open(layout)
+	return bool(floor_data.get('locked', false))
 
 
 #Opens every shut floor and answers how many that was - none for an estate that already had them.
+#The dungeon is not one of them: only digging the descent opens it.
 static func unlock_floors(layout):
 	var opened = 0
 	if !(layout is Dictionary) or !(layout.get('floors') is Array):
 		return opened
-	for floor_data in layout.floors:
+	for floor_index in range(layout.floors.size()):
+		var floor_data = layout.floors[floor_index]
+		if is_underground(layout, floor_index):
+			continue
 		if bool(floor_data.get('locked', false)):
 			floor_data.locked = false
 			opened += 1
@@ -506,6 +551,11 @@ static func can_start_upgrade(layout, floor_index, slot_code, upgrade_code):
 		return {ok = false, reason = 'MANSIONVIEW_ERR_BUILDING'}
 	if !RoomTypes.get_type(slot.room.type).upgrades.has(upgrade_code):
 		return {ok = false, reason = 'MANSIONVIEW_ERR_VOID'}
+	if !upgrade_offered(layout, floor_index, slot.room, upgrade_code):
+		return {ok = false, reason = 'MANSIONVIEW_ERR_VOID'}
+	var needed = RoomTypes.upgrade_requires(upgrade_code, slot.room.type)
+	if needed != '' and upgrade_level(slot.room, needed) <= 0:
+		return {ok = false, reason = 'MANSIONVIEW_ERR_NEEDSUPGRADE'}
 	var next_level = upgrade_level(slot.room, upgrade_code) + 1
 	if RoomTypes.get_level_data(upgrade_code, next_level, slot.room.type) == null:
 		return {ok = false, reason = 'MANSIONVIEW_ERR_MAXLEVEL'}
@@ -514,6 +564,34 @@ static func can_start_upgrade(layout, floor_index, slot_code, upgrade_code):
 
 static func next_upgrade_level(room, upgrade_code):
 	return upgrade_level(room, upgrade_code) + 1
+
+
+#Whether this room, standing on this floor, offers the upgrade at all - see 'floors' on an upgrade.
+static func upgrade_offered(layout, floor_index, room, upgrade_code):
+	var floor_data = get_floor(layout, floor_index)
+	if room == null or floor_data == null:
+		return false
+	return RoomTypes.upgrade_offered_on(upgrade_code, room.type, floor_data.get('code', ''))
+
+
+#The upgrades this room offers where it stands, in the type's own order.
+static func offered_upgrades(layout, floor_index, room):
+	var res = []
+	if room == null:
+		return res
+	for code in RoomTypes.get_type(room.type).upgrades:
+		if upgrade_offered(layout, floor_index, room, code):
+			res.append(code)
+	return res
+
+
+#Whether there is nothing left to buy on this room where it stands - the staircase above the ground
+#floor offers nothing, so it never has anything to open its card for.
+static func offered_upgrades_maxed(layout, floor_index, room):
+	for code in offered_upgrades(layout, floor_index, room):
+		if upgrade_level(room, code) < RoomTypes.max_level(code, room.type):
+			return false
+	return true
 
 
 #"paid" is what the caller deducted, kept so cancelling can hand it straight back.
@@ -629,6 +707,9 @@ static func can_build(layout, floor_index, slot_code, type_code):
 		return {ok = false, reason = 'MANSIONVIEW_ERR_BROKEN'}
 	if slot.room != null:
 		return {ok = false, reason = 'MANSIONVIEW_ERR_OCCUPIED'}
+	#cells go in the dungeon and nothing else does
+	if is_underground(layout, floor_index) != RoomTypes.has_tag(type_code, 'prison'):
+		return {ok = false, reason = 'MANSIONVIEW_ERR_DUNGEONFLOOR'}
 	#'unique' is this same rule said for one, so both go through max_count()
 	var cap = RoomTypes.max_count(type_code)
 	if cap > 0 and count_planned_of_type(layout, type_code) >= cap:
@@ -689,6 +770,9 @@ static func can_swap(layout, floor_a, code_a, floor_b, code_b):
 	#a shut floor is nowhere anybody can get to, so nothing is carried to it or out of it
 	if is_floor_locked(layout, floor_a) or is_floor_locked(layout, floor_b):
 		return {ok = false, reason = 'MANSIONVIEW_ERR_VOID'}
+	#a cell is not carried up into the house, nor a room of the house down into the dungeon
+	if is_underground(layout, floor_a) != is_underground(layout, floor_b):
+		return {ok = false, reason = 'MANSIONVIEW_ERR_DUNGEONFLOOR'}
 	if slot_a.broken or slot_b.broken:
 		return {ok = false, reason = 'MANSIONVIEW_ERR_BROKEN'}
 	#scaffolding does not travel: a room in the middle of something stays where it is
@@ -746,6 +830,29 @@ static func lives_in_room_with_tag(layout, char_id, tag):
 	return RoomTypes.has_tag(placed.room.type, tag)
 
 
+#Whether somebody is held in a cell. Asked at every meal, so it walks the slots directly rather
+#than building each_room()'s list.
+static func is_imprisoned(layout, char_id):
+	if !(layout is Dictionary) or !(layout.get('floors') is Array):
+		return false
+	for floor_data in layout.floors:
+		for slot_code in floor_data.slots:
+			var room = floor_data.slots[slot_code].room
+			if room != null and room.occupants.has(char_id):
+				return RoomTypes.has_tag(room.type, 'prison')
+	return false
+
+
+#Empty beds, cells counted or not - a cell is somewhere nobody is put without being asked.
+static func free_beds(layout, with_cells = true):
+	var res = 0
+	for entry in each_room(layout):
+		if !with_cells and RoomTypes.has_tag(entry.room.type, 'prison'):
+			continue
+		res += max(0, sleep_capacity(entry.room) - entry.room.occupants.size())
+	return res
+
+
 #The master never leaves his own room, so nothing may take him out of it.
 static func is_pinned(layout, char_id, is_master):
 	if !is_master:
@@ -772,6 +879,9 @@ static func autohouse(layout, char_id, is_master = false, master_id = null, cons
 		#early in this walk, so without this buying Bed size quietly filled it with whoever
 		#happened to need a bed that turn - and handed them the affection that goes with it.
 		if RoomTypes.get_type(entry.room.type).master_only:
+			continue
+		#nor is anybody put in a cell for want of a bed - that is always the player's doing
+		if RoomTypes.has_tag(entry.room.type, 'prison'):
 			continue
 		if assign_character(layout, entry.floor, entry.slot, char_id, false, master_id, consents).ok:
 			return true
@@ -849,14 +959,20 @@ static func is_grounds(layout, floor_index):
 	return int(floor_index) == grounds_floor(layout)
 
 
-#Floors of the house proper, in order - everything the staircase walks between. A shut floor is not
-#one of them until it is opened.
+#Floors of the house proper, in order - everything the staircase walks between, bottom to top by
+#their storey, so the dungeon at the end of the plan comes out under the ground floor. A shut floor
+#is not one of them until it is opened.
 static func house_floors(layout):
 	var res = []
 	var grounds = grounds_floor(layout)
 	for index in range(layout.floors.size()):
-		if index != grounds and !is_floor_locked(layout, index):
-			res.append(index)
+		if index == grounds or is_floor_locked(layout, index):
+			continue
+		var storey = floor_storey(layout, index)
+		var at = res.size()
+		while at > 0 and floor_storey(layout, res[at - 1]) > storey:
+			at -= 1
+		res.insert(at, index)
 	return res
 
 
@@ -1102,9 +1218,9 @@ static func validate(layout, party = null):
 	layout.current_floor = int(clamp(int(layout.get('current_floor', 0)), 0, max(0, layout.floors.size() - 1)))
 	#The grounds are never the floor the house is looked at from - the local tasks screen draws them,
 	#and no staircase leads back from there. Saves made while a grounds card was open kept them here.
-	if is_grounds(layout, layout.current_floor):
-		var house = house_floors(layout)
-		layout.current_floor = house[0] if !house.empty() else 0
+	#Nor is a shut floor, which a save can be left looking at when its opening came undone.
+	if is_grounds(layout, layout.current_floor) or is_floor_locked(layout, layout.current_floor):
+		layout.current_floor = ground_floor(layout)
 	ensure_mandatory_rooms(layout)
 	prune_occupants(layout, party)
 	return true
@@ -1134,9 +1250,11 @@ static func ensure_mandatory_rooms(layout):
 
 
 #The first slot with nothing on it, skipping the grounds - a room the house must have belongs
-#in the house.
+#in the house - and the dungeon, which takes nothing but cells.
 static func first_free_slot(layout):
 	for floor_index in house_floors(layout):
+		if is_underground(layout, floor_index):
+			continue
 		var floor_data = get_floor(layout, floor_index)
 		for slot_code in floor_data.slots:
 			var slot = floor_data.slots[slot_code]
@@ -1168,6 +1286,9 @@ static func free_or_cleared_slot(layout, type_code = null, spare_finds = false):
 	#upstairs while the ground floor still had derelict rooms to open - and the upper floor is
 	#behind a staircase that may not have been mended yet.
 	for floor_index in house_floors(layout):
+		#gifts are rooms of the house; the dungeon takes nothing but cells
+		if is_underground(layout, floor_index):
+			continue
 		var slot = first_free_slot_on(layout, floor_index)
 		if slot != null:
 			slot.cleared = false

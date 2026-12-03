@@ -676,6 +676,16 @@ custom_fonts/font = SubResource( 3 )
 text = "TOOLTIPRIGHTCLICKABILITY"
 autowrap = true
 
+[node name="TreeState" type="Label" parent="Main/V/Foot/H"]
+visible = false
+margin_right = 54.0
+margin_bottom = 23.0
+size_flags_vertical = 4
+custom_colors/font_color = Color( 0.772549, 0.92549, 0.666667, 1 )
+custom_fonts/font = SubResource( 8 )
+custom_styles/normal = SubResource( 16 )
+text = "SKILLTREE_CLICK"
+
 [node name="Side" type="PanelContainer" parent="."]
 margin_left = 490.0
 margin_right = 840.0

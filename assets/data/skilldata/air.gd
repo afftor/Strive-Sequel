@@ -135,19 +135,8 @@ var skills = {
 		sounddata = {initiate = null, strike = 'skill_scene', hit = null},
 		value = [['0']],
 		damagestat = ['no_stat'],
+		#more targets by mastery level is now Air Shield's rank 2 on the Air tree
 		variations = [
-			{
-				reqs = [
-					{code = 'stat', stat = 'mastery_air', value = 5, operant = 'eq'},
-					],
-				set = {target_number = 'line'},
-				add = {descript = '_1'}
-			},
-			{
-				reqs = [{code = 'stat', stat = 'mastery_air', value = 6, operant = 'gte'}],
-				set = {target_number = 'all'},
-				add = {descript = '_2'}
-			},
 			{
 				reqs = [{code = 'stat', stat = 'combatgroup', value = 'enemy', operant = 'eq'}],
 				set = {targetreqs = [{code = 'has_status', status = 'shield', check = false}],} #to prevent overuse of long-duration buffs

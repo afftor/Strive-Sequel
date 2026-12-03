@@ -307,6 +307,13 @@ __meta__ = {
 "_edit_use_anchors_": false
 }
 
+[node name="SelectWorkers" type="Button" parent="."]
+margin_left = 1598.0
+margin_top = 987.0
+margin_right = 1770.0
+margin_bottom = 1039.0
+theme = ExtResource( 42 )
+
 [node name="SlaveMarket" type="Panel" parent="." groups=["pauseprocess"]]
 visible = false
 margin_left = 320.0

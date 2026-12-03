@@ -1,5 +1,5 @@
 extends Node
-const gameversion = '0.16.5'
+const gameversion = '0.16.6 experimental'
 #pure data script, no autoloads of its own - see its header
 const SaveSanitizer = preload("res://src/core/save_sanitizer.gd")
 #same rule as the sanitizer
@@ -462,6 +462,21 @@ func connectskilltooltip(node, skill, character):
 func showskilltooltip(skill, node, character):
 	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP) #input_handler.GetSkillTooltip()
 	skilltooltip.showup(node, skill, character)
+
+#a skill tree node, drawn like the skill tooltips (SkillToolTip.showup_tree)
+func connecttreenodetooltip(node, character, mastery, node_id, icon):
+	if node.is_connected("mouse_entered", self, 'showtreenodetooltip'):
+		node.disconnect("mouse_entered", self, 'showtreenodetooltip')
+	node.connect("mouse_entered", self, 'showtreenodetooltip', [node, character, mastery, node_id, icon])
+
+func showtreenodetooltip(node, character, mastery, node_id, icon):
+	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP)
+	skilltooltip.showup_tree(node, character, mastery, node_id, icon)
+
+#the node's button was rebuilt under the mouse: an open tooltip of that node follows it
+func refreshtreenodetooltip(node, character, mastery, node_id, icon):
+	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP, null, false)
+	skilltooltip.refresh_tree(node, character, mastery, node_id, icon)
 
 func closeskilltooltip():
 	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP) #input_handler.GetSkillTooltip()
