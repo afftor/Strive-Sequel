@@ -622,6 +622,10 @@ func _is_excluded(record):
 
 
 func _route(record):
+	var route_key = record.slot + "/" + record.base
+	var attachment_group = str(_overrides.get("ATTACHMENT_ROUTES", {}).get(route_key, ""))
+	if !attachment_group.empty():
+		return attachment_group
 	if _overrides.SLOT_ROUTES.has(record.slot):
 		return str(_overrides.SLOT_ROUTES[record.slot])
 	var folder_entry = _overrides.FOLDER_MAP.get(record.folder, {})

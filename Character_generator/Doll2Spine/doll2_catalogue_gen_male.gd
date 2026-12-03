@@ -9,12 +9,12 @@ const SCHEMA_VERSION = 2
 
 const SOURCE = {
 	"atlas": "Doll2_spine4.2_male.atlas",
-	"attachment_count": 465,
+	"attachment_count": 464,
 	"bone_count": 269,
 	"contract": "doll2_male_v1",
 	"skeleton": "Doll2_spine4.2_male.json",
-	"skeleton_hash": "re+MQZp7LQA",
-	"slot_count": 65,
+	"skeleton_hash": "Xs9P5J48U20",
+	"slot_count": 64,
 	"spine_version": "4.2.43",
 }
 
@@ -76,7 +76,6 @@ const SLOT_ORDER = [
 	"bread",
 	"eyebrows",
 	"noses",
-	"freckles",
 	"blush",
 	"hairs_base",
 	"ears",
@@ -144,7 +143,6 @@ const DRAW_ORDER = [
 	"bread",
 	"eyebrows",
 	"noses",
-	"freckles",
 	"blush",
 	"hairs_base",
 	"ears",
@@ -190,7 +188,6 @@ const GROUP_ORDER = [
 	"animal_body",
 	"race_overlay",
 	"face_markings",
-	"freckles",
 	"genitals",
 	"tattoo",
 	"piercing_belly",
@@ -198,6 +195,7 @@ const GROUP_ORDER = [
 	"outfit",
 	"outfit_legs",
 	"outfit_hands",
+	"outfit_pelvis",
 	"collar",
 	"headgear",
 	"mask",
@@ -238,6 +236,8 @@ const COLOR_CHANNELS = {
 	"animal": {
 		"anchor": "animal_body",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["animal_body", "animal_frontbody"],
@@ -248,6 +248,8 @@ const COLOR_CHANNELS = {
 	"beard": {
 		"anchor": "beard",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["bread"],
@@ -258,6 +260,8 @@ const COLOR_CHANNELS = {
 	"collar": {
 		"anchor": "collar",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": ["equip_collar"],
@@ -268,6 +272,8 @@ const COLOR_CHANNELS = {
 	"ears": {
 		"anchor": "ears",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["ears"],
@@ -278,6 +284,8 @@ const COLOR_CHANNELS = {
 	"eyebrows": {
 		"anchor": "eyebrows",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["eyebrows"],
@@ -288,6 +296,8 @@ const COLOR_CHANNELS = {
 	"eyes": {
 		"anchor": "eyes",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["eyes", "eyes_hearts"],
@@ -298,6 +308,8 @@ const COLOR_CHANNELS = {
 	"face_markings": {
 		"anchor": "face_markings",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["race_head"],
@@ -308,6 +320,8 @@ const COLOR_CHANNELS = {
 	"hair": {
 		"anchor": "hair",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["hairs_base", "hairs_fringe"],
@@ -318,6 +332,8 @@ const COLOR_CHANNELS = {
 	"hair_assist": {
 		"anchor": "hair_assist",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["hairs_assist"],
@@ -328,6 +344,8 @@ const COLOR_CHANNELS = {
 	"hair_back": {
 		"anchor": "hair_back",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["hairs_back"],
@@ -338,6 +356,8 @@ const COLOR_CHANNELS = {
 	"headgear": {
 		"anchor": "headgear",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": ["equip_head"],
@@ -348,6 +368,8 @@ const COLOR_CHANNELS = {
 	"horns": {
 		"anchor": "horns",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["horns"],
@@ -358,6 +380,8 @@ const COLOR_CHANNELS = {
 	"lips": {
 		"anchor": "lips",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["lips", "lips_say"],
@@ -368,6 +392,8 @@ const COLOR_CHANNELS = {
 	"mask": {
 		"anchor": "mask",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": ["equip_masks"],
@@ -378,9 +404,11 @@ const COLOR_CHANNELS = {
 	"nipples": {
 		"anchor": "body",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
-		"slots": ["freckles", "nipples"],
+		"slots": ["nipples"],
 		"two_tone": false,
 		"zone_defaults": [],
 		"zones": false,
@@ -388,6 +416,8 @@ const COLOR_CHANNELS = {
 	"outfit": {
 		"anchor": "outfit",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": [
@@ -407,6 +437,8 @@ const COLOR_CHANNELS = {
 	"outfit_lower": {
 		"anchor": "outfit",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": ["equip_leg_left", "equip_leg_right", "equip_pelvis"],
@@ -417,6 +449,8 @@ const COLOR_CHANNELS = {
 	"race": {
 		"anchor": "race_overlay",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": [
@@ -437,6 +471,8 @@ const COLOR_CHANNELS = {
 	"skin": {
 		"anchor": "body",
 		"coverage": true,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": [
@@ -444,12 +480,12 @@ const COLOR_CHANNELS = {
 			"face",
 			"head",
 			"head_skull",
+			"leg_left",
+			"leg_right",
 			"noses",
 			"pelvis",
 			"testicle",
 			"torso",
-			"leg_left",
-			"leg_right",
 		],
 		"two_tone": false,
 		"zone_defaults": [],
@@ -459,16 +495,10 @@ const COLOR_CHANNELS = {
 		"anchor": "body",
 		"coverage": true,
 		"coverage_alternate": true,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
-		"slots": [
-			"arm_left",
-			"arm_right",
-			"hand_left",
-			"hand_right",
-			"shoulder_left",
-			"shoulder_right",
-		],
+		"slots": ["arm_left", "arm_right", "hand_left", "hand_right", "shoulder_left", "shoulder_right"],
 		"two_tone": false,
 		"zone_defaults": [],
 		"zones": false,
@@ -476,14 +506,11 @@ const COLOR_CHANNELS = {
 	"skin_alternate_2": {
 		"anchor": "body",
 		"coverage": true,
-		"coverage_alternate": true,
+		"coverage_alternate": false,
+		"coverage_alternate_2": true,
 		"flat": false,
 		"gear": false,
-		"slots": [
-			"breasts_beastkin",
-			"breasts_beastkin_many",
-			"breasts_beastkin_pregnancy",
-		],
+		"slots": [],
 		"two_tone": false,
 		"zone_defaults": [],
 		"zones": false,
@@ -491,6 +518,8 @@ const COLOR_CHANNELS = {
 	"tail": {
 		"anchor": "tails",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["tails"],
@@ -501,6 +530,8 @@ const COLOR_CHANNELS = {
 	"tattoo": {
 		"anchor": "tattoo",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": true,
 		"gear": false,
 		"slots": ["tatoos"],
@@ -511,6 +542,8 @@ const COLOR_CHANNELS = {
 	"weapon": {
 		"anchor": "weapon_belt",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": true,
 		"slots": ["weapon_back", "weapon_belt"],
@@ -521,6 +554,8 @@ const COLOR_CHANNELS = {
 	"wings": {
 		"anchor": "wings",
 		"coverage": false,
+		"coverage_alternate": false,
+		"coverage_alternate_2": false,
 		"flat": false,
 		"gear": false,
 		"slots": ["wings"],
@@ -556,7 +591,6 @@ const SLOT_COLORS = {
 	"eyes": "eyes",
 	"eyes_hearts": "eyes",
 	"face": "skin",
-	"freckles": "nipples",
 	"hairs_assist": "hair_assist",
 	"hairs_back": "hair_back",
 	"hairs_base": "hair",
@@ -789,15 +823,6 @@ const GROUPS = {
 		"parts": ["head_m_dragon", "head_m_dragon2", "kobold_head_kobold", "kobold_head_mask1"],
 		"slots": ["race_head"],
 	},
-	"freckles": {
-		"default": "",
-		"kind": "options",
-		"label": "Freckles",
-		"optional": true,
-		"order": 17.5,
-		"parts": ["f2"],
-		"slots": ["freckles"],
-	},
 	"genitals": {
 		"default": "",
 		"kind": "options",
@@ -864,7 +889,6 @@ const GROUPS = {
 			"hair_back_ponytail_long",
 			"hair_back_straight",
 			"hair_back_verylong1",
-			"hair_back_verylong_wave",
 			"hair_back_wawe",
 		],
 		"slots": ["hairs_back"],
@@ -1063,6 +1087,15 @@ const GROUPS = {
 			"outfit_waiter_legs",
 		],
 		"slots": ["equip_leg_left", "equip_leg_right", "equip_pelvis"],
+	},
+	"outfit_pelvis": {
+		"default": "",
+		"kind": "options",
+		"label": "Pelvis equipment",
+		"optional": true,
+		"order": 22.5,
+		"parts": ["belt_of_loyalty"],
+		"slots": ["equip_pelvis"],
 	},
 	"piercing_belly": {
 		"default": "",
@@ -1569,6 +1602,14 @@ const PARTS = {
 		},
 		"tags": ["beastkin"],
 	},
+	"belt_of_loyalty": {
+		"folders": [""],
+		"group": "outfit_pelvis",
+		"slots": {
+			"equip_pelvis": "belt of loyalty",
+		},
+		"zones": [0, 1],
+	},
 	"blush": {
 		"folders": ["01_heads"],
 		"group": "blush",
@@ -2020,13 +2061,6 @@ const PARTS = {
 		},
 		"slots": {},
 	},
-	"f2": {
-		"folders": ["11_freckles"],
-		"group": "freckles",
-		"slots": {
-			"freckles": "11_freckles/f2",
-		},
-	},
 	"face10": {
 		"folders": ["02_faces"],
 		"group": "face",
@@ -2187,14 +2221,6 @@ const PARTS = {
 		"group": "hair_back",
 		"slots": {
 			"hairs_back": "hair_back_verylong1",
-		},
-		"zones": [0],
-	},
-	"hair_back_verylong_wave": {
-		"folders": ["06_hairs_back"],
-		"group": "hair_back",
-		"slots": {
-			"hairs_back": "06_hairs_back/hair_back_verylong_wave",
 		},
 		"zones": [0],
 	},
@@ -3638,6 +3664,54 @@ const PARTS = {
 		},
 		"zones": [0, 1],
 	},
+	"piercing_belly_1_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_belly",
+		"slots": {
+			"piercing_belly_1_male": "97_piercing/piercing_belly_1_male",
+		},
+		"zones": [0],
+	},
+	"piercing_belly_2_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_belly",
+		"slots": {
+			"piercing_belly_1_male": "97_piercing/piercing_belly_2_male",
+		},
+		"zones": [0],
+	},
+	"piercing_belly_3_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_belly",
+		"slots": {
+			"piercing_belly_1_male": "97_piercing/piercing_belly_3_male",
+		},
+		"zones": [0],
+	},
+	"piercing_nipple_1_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_nipple",
+		"slots": {
+			"piercing_nipple_1_male": "97_piercing/piercing_nipple_1_male",
+		},
+		"zones": [0],
+	},
+	"piercing_nipple_2_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_nipple",
+		"slots": {
+			"piercing_nipple_1_male": "97_piercing/piercing_nipple_2_male",
+		},
+		"zones": [0],
+	},
+	"piercing_nipple_3_male": {
+		"folders": ["97_piercing"],
+		"group": "piercing_nipple",
+		"slots": {
+			"piercing_nipple_1_male": "97_piercing/piercing_nipple_3_male",
+		},
+		"zones": [0],
+	},
 	"pigtails": {
 		"folders": ["05_hairs_assist"],
 		"group": "hair_assist",
@@ -4111,42 +4185,6 @@ const PARTS = {
 			"weapon_belt": "weapon_belt_sword2",
 		},
 		"zones": [0, 1],
-	},
-	"piercing_belly_1_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_belly",
-		"slots": {"piercing_belly_1_male": "97_piercing/piercing_belly_1_male"},
-		"zones": [0],
-	},
-	"piercing_belly_2_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_belly",
-		"slots": {"piercing_belly_1_male": "97_piercing/piercing_belly_2_male"},
-		"zones": [0],
-	},
-	"piercing_belly_3_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_belly",
-		"slots": {"piercing_belly_1_male": "97_piercing/piercing_belly_3_male"},
-		"zones": [0],
-	},
-	"piercing_nipple_1_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_nipple",
-		"slots": {"piercing_nipple_1_male": "97_piercing/piercing_nipple_1_male"},
-		"zones": [0],
-	},
-	"piercing_nipple_2_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_nipple",
-		"slots": {"piercing_nipple_1_male": "97_piercing/piercing_nipple_2_male"},
-		"zones": [0],
-	},
-	"piercing_nipple_3_male": {
-		"folders": ["97_piercing"],
-		"group": "piercing_nipple",
-		"slots": {"piercing_nipple_1_male": "97_piercing/piercing_nipple_3_male"},
-		"zones": [0],
 	},
 	"wings_demon": {
 		"folders": ["09_wings"],

@@ -17,6 +17,7 @@ const SHARED = preload("res://Character_generator/Doll2Spine/doll2_overrides_sha
 # The male bodies and the armour sets cut for them.  Collars are not listed: the
 # slot route sends `equip_collar` to the collar group whatever folder ships it.
 const FOLDER_MAP = {
+	"11_freckles": null,
 	"01_body_nude_male": {"group": "body", "part": "body_male_base"},
 	"01_body_nude_male_femboy": {"group": "body", "part": "body_male_femboy"},
 	"15_beastkin_body_nude_male": {"group": "body", "part": "body_male_beastkin", "tags": ["beastkin"]},
@@ -215,19 +216,24 @@ const PRESETS = {
 # rather than in the shared file because the female rig has no such art; move
 # them across when it grows some.
 const SLOT_ROUTES = {
+	"freckles": null,
 	"bread": "beard",
 	"piercing_belly_1_male": "piercing_belly",
 	"piercing_nipple_1_male": "piercing_nipple",
 }
 
 const GROUP_DEFS = {
+	"freckles": null, # Not present in the male export.
 	"beard": {"kind": "options", "optional": true, "order": 11.5, "label": "DOLL2_PREVIEW_BEARD"},
+	"piercing_belly": {"kind": "options", "optional": true, "order": 19.4, "label": "Belly piercing"},
+	"piercing_nipple": {"kind": "options", "optional": true, "order": 19.5, "label": "Nipple piercing"},
 }
 
 # A beard is hair and takes a colour of its own: the game has carried
 # `hair_facial_color` since the old doll, with nothing to paint until now.
 const COLOR_CHANNELS = {
 	"beard": {"anchor": "beard", "groups": ["beard"]},
+	"nipples": {"anchor": "body", "groups": [], "slots": ["nipples"]},
 	"skin_alternate": {"anchor": "body", "groups": [], "slots": ["arm_left", "arm_right", "hand_left", "hand_right", "shoulder_left", "shoulder_right"], "coverage": true, "coverage_alternate": true},
 	"skin_alternate_2": {"anchor": "body", "groups": [], "slots": ["breasts_beastkin", "breasts_beastkin_many", "breasts_beastkin_pregnancy",], "coverage": true, "coverage_alternate_2": true},
 }
