@@ -23,10 +23,10 @@ Analyzed **3,633 scenes** and **3,771 effective bodies** from `assets/data/scene
 | Group | Meaning | Scenes |
 | --- | --- | ---: |
 | 1 | Ero scenes | 370 |
-| 2 | At least one effective body cannot finish without G1 | 212 |
+| 2 | At least one effective body cannot finish without G1 | 211 |
 | 3 | No effective body can be entered without G1, or bound to a G1-G3-only created location | 32 |
-| 4 | Sex-free entry/exit exists, but a direct hard target leads to G1-G3 | 56 |
-| 5 | Fully sex-independent | 2963 |
+| 4 | Sex-free entry/exit exists, but a direct hard target leads to G1-G3 | 55 |
+| 5 | Fully sex-independent | 2965 |
 | **Total** | | **3,633** |
 
 Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles without merging mutually exclusive bodies.
@@ -512,7 +512,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `training_complete_fucktoy_3_3_3` | [assets/data/events/daisy_questline_.gd:1955](assets/data/events/daisy_questline_.gd#L1955) |
 | `training_complete_fucktoy_3_3_4` | [assets/data/events/daisy_questline_.gd:1991](assets/data/events/daisy_questline_.gd#L1991) |
 | `training_complete_sex_2` | [assets/data/events/daisy_questline_.gd:1387](assets/data/events/daisy_questline_.gd#L1387) |
-| `xari_encounter8` | [assets/data/events/export_mages_quest_.gd:78](assets/data/events/export_mages_quest_.gd#L78) |
+| `xari_encounter8` | [assets/data/events/export_mages_quest_.gd:52](assets/data/events/export_mages_quest_.gd#L52) |
 | `zephyra_bath_3` | [assets/data/events/zephyra_quest_.gd:116](assets/data/events/zephyra_quest_.gd#L116) |
 | `zephyra_bath_4` | [assets/data/events/zephyra_quest_.gd:149](assets/data/events/zephyra_quest_.gd#L149) |
 | `zephyra_bath_5` | [assets/data/events/zephyra_quest_.gd:174](assets/data/events/zephyra_quest_.gd#L174) |
@@ -741,7 +741,6 @@ Qualifying locations: **0**; added scenes: **0**.
 | `ritual_start` | [assets/data/events/act2_ritual_.gd:3](assets/data/events/act2_ritual_.gd#L3) |
 | `training_complete_fucktoy_4` | [assets/data/events/daisy_questline_.gd:2037](assets/data/events/daisy_questline_.gd#L2037) |
 | `training_complete_sex_3` | [assets/data/events/daisy_questline_.gd:1438](assets/data/events/daisy_questline_.gd#L1438) |
-| `xari_encounter7` | [assets/data/events/export_mages_quest_.gd:37](assets/data/events/export_mages_quest_.gd#L37) |
 | `zephyra_bath_2` | [assets/data/events/zephyra_quest_.gd:77](assets/data/events/zephyra_quest_.gd#L77) |
 | `zephyra_bath_6` | [assets/data/events/zephyra_quest_.gd:209](assets/data/events/zephyra_quest_.gd#L209) |
 | `zephyra_disappearance_ketch_10` | [assets/data/events/zephyra_disappearance_.gd:132](assets/data/events/zephyra_disappearance_.gd#L132) |
@@ -846,8 +845,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `training_complete_fucktoy_1` | [assets/data/events/daisy_questline_.gd:373](assets/data/events/daisy_questline_.gd#L373) |
 | `training_complete_sex_1` | [assets/data/events/daisy_questline_.gd:250](assets/data/events/daisy_questline_.gd#L250) |
 | `training_complete_sex_4` | [assets/data/events/daisy_questline_.gd:333](assets/data/events/daisy_questline_.gd#L333) |
-| `xari_encounter5` | [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3) |
-| `xari_encounter6` | [assets/data/events/export_mages_quest_.gd:22](assets/data/events/export_mages_quest_.gd#L22) |
+| `xari_encounter7` | [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3) |
 | `zephyra_bath_1` | [assets/data/events/zephyra_quest_.gd:3](assets/data/events/zephyra_quest_.gd#L3) |
 | `zephyra_disappearance_ketch_6` | [assets/data/events/zephyra_disappearance_.gd:3](assets/data/events/zephyra_disappearance_.gd#L3) |
 | `zephyra_disappearance_ketch_7_1` | [assets/data/events/zephyra_disappearance_.gd:17](assets/data/events/zephyra_disappearance_.gd#L17) |
@@ -3688,13 +3686,15 @@ Qualifying locations: **0**; added scenes: **0**.
 | `xari_clothes_5_234` | [assets/data/events/lilia_starting.gd:289](assets/data/events/lilia_starting.gd#L289) |
 | `xari_clothes_6` | [assets/data/events/lilia_starting.gd:274](assets/data/events/lilia_starting.gd#L274) |
 | `xari_clothes_7` | [assets/data/events/lilia_starting.gd:352](assets/data/events/lilia_starting.gd#L352) |
-| `xari_ecnounter_apprentice` | [assets/data/events/export_mages_quest.gd:276](assets/data/events/export_mages_quest.gd#L276) |
+| `xari_ecnounter_apprentice` | [assets/data/events/export_mages_quest.gd:301](assets/data/events/export_mages_quest.gd#L301) |
 | `xari_encounter1` | [assets/data/events/export_mages_quest.gd:181](assets/data/events/export_mages_quest.gd#L181) |
-| `xari_encounter10` | [assets/data/events/export_mages_quest.gd:305](assets/data/events/export_mages_quest.gd#L305) |
+| `xari_encounter10` | [assets/data/events/export_mages_quest.gd:330](assets/data/events/export_mages_quest.gd#L330) |
 | `xari_encounter2` | [assets/data/events/export_mages_quest.gd:197](assets/data/events/export_mages_quest.gd#L197) |
 | `xari_encounter3` | [assets/data/events/export_mages_quest.gd:212](assets/data/events/export_mages_quest.gd#L212) |
 | `xari_encounter4` | [assets/data/events/export_mages_quest.gd:228](assets/data/events/export_mages_quest.gd#L228) |
-| `xari_encounter9` | [assets/data/events/export_mages_quest.gd:288](assets/data/events/export_mages_quest.gd#L288) |
+| `xari_encounter5` | [assets/data/events/export_mages_quest.gd:244](assets/data/events/export_mages_quest.gd#L244) |
+| `xari_encounter6` | [assets/data/events/export_mages_quest.gd:263](assets/data/events/export_mages_quest_.gd#L263) |
+| `xari_encounter9` | [assets/data/events/export_mages_quest.gd:313](assets/data/events/export_mages_quest.gd#L313) |
 | `zephyra_brush_1` | [assets/data/events/zephyra_disappearance.gd:587](assets/data/events/zephyra_disappearance.gd#L587) |
 | `zephyra_brush_10` | [assets/data/events/zephyra_disappearance.gd:725](assets/data/events/zephyra_disappearance.gd#L725) |
 | `zephyra_brush_11` | [assets/data/events/zephyra_disappearance.gd:735](assets/data/events/zephyra_disappearance.gd#L735) |
@@ -181081,7 +181081,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_ecnounter_apprentice`
 
-- **File:** [assets/data/events/export_mages_quest.gd:276](assets/data/events/export_mages_quest.gd#L276)
+- **File:** [assets/data/events/export_mages_quest.gd:301](assets/data/events/export_mages_quest.gd#L301)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -181168,7 +181168,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter10`
 
-- **File:** [assets/data/events/export_mages_quest.gd:305](assets/data/events/export_mages_quest.gd#L305)
+- **File:** [assets/data/events/export_mages_quest.gd:330](assets/data/events/export_mages_quest.gd#L330)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -181388,9 +181388,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter5`
 
-- **File:** [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
-- **Baseline group:** 4
+- **File:** [assets/data/events/export_mages_quest.gd:244](assets/data/events/export_mages_quest_.gd#L244)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `xari_ecnounter_apprentice`, `xari_encounter5`, `xari_encounter6`, `xari_encounter7`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = True
@@ -181503,9 +181503,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter6`
 
-- **File:** [assets/data/events/export_mages_quest_.gd:22](assets/data/events/export_mages_quest_.gd#L22)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
-- **Baseline group:** 4
+- **File:** [assets/data/events/export_mages_quest.gd:263](assets/data/events/export_mages_quest.gd#L263)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `xari_ecnounter_apprentice`, `xari_encounter6`, `xari_encounter7`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = True
@@ -181588,15 +181588,16 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter7`
 
-- **File:** [assets/data/events/export_mages_quest_.gd:37](assets/data/events/export_mages_quest_.gd#L37)
-- **Group:** 2 — At least one effective body cannot finish without G1
-- **Baseline group:** 2
+- **File:** [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3)
+- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **Baseline group:** 4
 - **Hard targets:** `xari_encounter8`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = False, reach G1 = True
-- **Variation 2 outcomes:** exit without G1 = False, reach G1 = True
+- **Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Variation 2 outcomes:** exit without G1 = True, reach G1 = True
 - **Variation 3 outcomes:** exit without G1 = True, reach G1 = False
 - **Variation 4 outcomes:** exit without G1 = True, reach G1 = False
+- **Manual edit:** Actually variation outcomes are wrong for v1-2, safe options are incompartible with variation conditions, but were added for classification sake.
 
 #### Variation 1
 
@@ -181631,7 +181632,11 @@ Qualifying locations: **0**; added scenes: **0**.
           "value": "female"
         }
       ]
-    }
+    },
+	{
+		"type": "censor_mode",
+		"check": false
+	}
   ],
   "options": [
     {
@@ -181641,6 +181646,26 @@ Qualifying locations: **0**; added scenes: **0**.
       "type": "next_dialogue",
       "dialogue_argument": 1,
       "change_dialogue_type": 2
+    },
+	{
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [
+		{
+			"type": "censor_mode",
+			"check": true
+		}
+	  ],
+      "bonus_effects": [
+        {
+          "code": "progress_quest",
+          "value": "mages_election_quest",
+          "stage": "stage1"
+        },
+        {
+          "code": "update_location"
+        }
+      ]
     }
   ]
 }
@@ -181676,7 +181701,11 @@ Qualifying locations: **0**; added scenes: **0**.
           "value": "female"
         }
       ]
-    }
+    },
+	{
+		"type": "censor_mode",
+		"check": false
+	}
   ],
   "options": [
     {
@@ -181686,6 +181715,26 @@ Qualifying locations: **0**; added scenes: **0**.
       "type": "next_dialogue",
       "dialogue_argument": 1,
       "change_dialogue_type": 2
+    },
+	{
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [
+		{
+			"type": "censor_mode",
+			"check": true
+		}
+	  ],
+      "bonus_effects": [
+        {
+          "code": "progress_quest",
+          "value": "mages_election_quest",
+          "stage": "stage1"
+        },
+        {
+          "code": "update_location"
+        }
+      ]
     }
   ]
 }
@@ -181780,7 +181829,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter8`
 
-- **File:** [assets/data/events/export_mages_quest_.gd:78](assets/data/events/export_mages_quest_.gd#L78)
+- **File:** [assets/data/events/export_mages_quest_.gd:52](assets/data/events/export_mages_quest_.gd#L52)
 - **Group:** 1 — Ero scenes
 - **Baseline group:** 1
 - **Hard targets:** None.
@@ -181863,7 +181912,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter9`
 
-- **File:** [assets/data/events/export_mages_quest.gd:288](assets/data/events/export_mages_quest.gd#L288)
+- **File:** [assets/data/events/export_mages_quest.gd:313](assets/data/events/export_mages_quest.gd#L313)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `xari_encounter10`
