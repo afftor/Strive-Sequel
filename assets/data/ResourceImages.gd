@@ -116,8 +116,8 @@ var backgrounds = {
 	servants_guild = "res://assets/images/backgrounds/servants_guild.png",
 	workers_guild = "res://assets/images/backgrounds/workers_guild.png",
 	#events
-	anastasia_event_alive = "res://assets/images/fullscreen scenes/AnastasiaCG009.png",
-	anastasia_event_dead = "res://assets/images/fullscreen scenes/AnastasiaCG010.png",
+	anastasia_event_alive = "res://assets/images/fullscreen scenes safe/AnastasiaCG009.png",
+	anastasia_event_dead = "res://assets/images/fullscreen scenes safe/AnastasiaCG010.png",
 	anastasia_execution1 = "res://assets/images/fullscreen scenes/AnastasiaCG006.png",
 	anastasia_execution2 = "res://assets/images/fullscreen scenes/AnastasiaCG007.png",
 	anastasia_execution3 = "res://assets/images/fullscreen scenes/AnastasiaCG008.png",
@@ -426,7 +426,7 @@ var backgrounds = {
 	lilith_wedding_4 = "res://assets/images/fullscreen scenes/LilithCG009.png",
 	lilith_wedding_5 = "res://assets/images/fullscreen scenes/LilithCG010.png",
 	
-	kuro_book_0_0 = "res://assets/images/fullscreen scenes/kuro_book_0.png",
+	kuro_book_0_0 = "res://assets/images/fullscreen scenes safe/kuro_book_0.png",
 	kuro_book_0_1 = "res://assets/images/fullscreen scenes/kuro_book_0_1.png",
 	kuro_book_0_2 = "res://assets/images/fullscreen scenes/kuro_book_0_2.png",
 	kuro_book_0_3 = "res://assets/images/fullscreen scenes/kuro_book_0_3.png",
