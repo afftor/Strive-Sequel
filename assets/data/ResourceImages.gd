@@ -121,12 +121,12 @@ var backgrounds = {
 	anastasia_execution1 = "res://assets/images/fullscreen scenes/AnastasiaCG006.png",
 	anastasia_execution2 = "res://assets/images/fullscreen scenes/AnastasiaCG007.png",
 	anastasia_execution3 = "res://assets/images/fullscreen scenes/AnastasiaCG008.png",
-	act1_art = "res://assets/images/fullscreen scenes/splash_pure_act1.png",
-	act2_art = "res://assets/images/fullscreen scenes/splash_pure_act2.png",
-	act3_art = "res://assets/images/fullscreen scenes/splash_act3.png",
-	elven_temple_scene = "res://assets/images/fullscreen scenes/Scene_Elven_Temple.png",
+	act1_art = "res://assets/images/fullscreen scenes safe/splash_pure_act1.png",
+	act2_art = "res://assets/images/fullscreen scenes safe/splash_pure_act2.png",
+	act3_art = "res://assets/images/fullscreen scenes safe/splash_act3.png",
+	elven_temple_scene = "res://assets/images/fullscreen scenes safe/Scene_Elven_Temple.png",
 	
-	christmas25 = "res://assets/images/fullscreen scenes/seasonal/Christmass 2025.png",
+	christmas25 = "res://assets/images/fullscreen scenes safe/seasonal/Christmass 2025.png",
 	christmas25_1 = "res://assets/images/fullscreen scenes/seasonal/Christmass 2025_1.png",
 	
 	
@@ -453,8 +453,8 @@ var backgrounds = {
 	kuro_wedding_5 = "res://assets/images/fullscreen scenes/Kuro_wed5.png",
 	kuro_wedding_6 = "res://assets/images/fullscreen scenes/Kuro_wed6.png",
 
-	beach_day = "res://assets/images/fullscreen scenes/seasonal/beach_day.png",
-	beach_evening = "res://assets/images/fullscreen scenes/seasonal/beach_evening.png",
+	beach_day = "res://assets/images/fullscreen scenes safe/seasonal/beach_day.png",
+	beach_evening = "res://assets/images/fullscreen scenes safe/seasonal/beach_evening.png",
 	
 	ana_blow_1 = "res://assets/images/fullscreen scenes/AnaBJCG001.png",
 	ana_blow_2 = "res://assets/images/fullscreen scenes/AnaBJCG002.png",

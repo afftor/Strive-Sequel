@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/AnastasiaCG010.png-a5d4abb10a82f326566fd24cf6edebca.stex"
+path="res://.import/kuro_book_0.png-bf26e6d7a589b2da404ebfbf324d92dd.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/AnastasiaCG010.png"
-dest_files=[ "res://.import/AnastasiaCG010.png-a5d4abb10a82f326566fd24cf6edebca.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/kuro_book_0.png"
+dest_files=[ "res://.import/kuro_book_0.png-bf26e6d7a589b2da404ebfbf324d92dd.stex" ]
 
 [params]
 
