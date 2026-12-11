@@ -1,5 +1,55 @@
 extends Reference
 var data = {
+	ritual_start = { #censored version
+		image = null,
+		music = "intimate_dark",
+		tags = ["dialogue_scene", "master_translate"],
+		reqs = [],
+		text = "RITUAL_PLACEHOLDER", #2add
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUELEAVE",
+				reqs = [],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{code = "make_story_character", value = "Mae", recruit_from_location = true},
+					{code = "progress_quest", value = "sword_artifact_quest", stage = "stage8"},
+					{code = "update_city"},
+					{
+						code = "add_timed_event",
+						value = "canVisitLeon",
+						args = [
+							{
+								type = "action_to_date",
+								date = [
+									1,
+									1
+								],
+								hour = 1,
+								action = "decision"
+							}
+						]
+					},
+					{
+						code = "add_timed_event",
+						value = "mae_initiate_start",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									3,
+									3
+								],
+								hour = 1
+							}
+						]
+					}
+				]
+			},
+		]
+	},
 	leon_visit_start = {
 		image = null,
 		tags = [

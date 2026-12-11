@@ -2044,16 +2044,6 @@ var data = {
 				],
 				dialogue_argument = 5,
 				type = "next_dialogue",
-				bonus_effects = [
-					{
-						code = "progress_quest",
-						value = "sword_artifact_quest",
-						stage = "stage5"
-					},
-					{
-						code = "update_city"
-					}
-				]
 			}
 		]
 	},
