@@ -62,6 +62,8 @@ var penis
 var clit
 var breast
 var feet
+var hand_left
+var hand_right
 var acc1
 var acc2
 var acc3
@@ -388,22 +390,23 @@ func orgasm(custom_text = null, show_text = true):
 					penistext = tr("INTERACTION_ORGASM_PENIS_GIVER_FEEL")
 				else:
 					penistext = tr("INTERACTION_ORGASM_PENIS_GIVER_THRUST")
-				if scene.scene.takerpart == '':
+				var parts = sceneref.get_taker_parts(scene.scene)
+				var taker_part = '' if parts.empty() else parts[min(scene.givers.find(self), parts.size() - 1)]
+				if taker_part == '':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_FLOOR")
-				elif ['anus','vagina','mouth'].has(scene.scene.takerpart):
-					if scene.scene.get('takerpart2') && scene.scene.givers[1] == self:
-						temptext = scene.scene.takerpart2.replace('anus', '[anus2]').replace('vagina','[pussy2]')
-					else:
-						temptext = scene.scene.takerpart.replace('anus', '[anus2]').replace('vagina','[pussy2]')
+				elif taker_part in ['anus','vagina','mouth']:
+					temptext = taker_part.replace('anus', '[anus2]').replace('vagina','[pussy2]')
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_INTO") % temptext
-					if scene.scene.takerpart == 'vagina':
+					if taker_part == 'vagina':
 						for i in scene.takers:
 							if sceneref.impregnationcheck(person,i.person) == true:
 								globals.impregnate(person, i.person)
 								penistext += impregnation_text(i, false)
-				elif scene.scene.takerpart == 'nipples':
+				elif taker_part in ['hand_left', 'hand_right']:
+					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_HAND")
+				elif taker_part == 'nipples':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_NIPPLES")
-				elif scene.scene.takerpart == 'penis':
+				elif taker_part == 'penis':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_ON_PENIS")
 				penistext = sceneref.decoder(penistext, [self], scene.takers)
 			#penis in taker slot

@@ -984,7 +984,7 @@ func is_frightened_by(char_id):
 			return true
 	return false
 
-#Overflow (Water tree): a spell's healing past full HP raises the healed fighter's max HP for the rest of the fight
+#Overflow (Water tree): keep the largest max HP bonus from overhealing for the rest of the fight.
 func tree_overflow(caster, ability_type, excess):
 	if excess < 1 or input_handler.combat_node == null or ability_type != 'spell' or caster == null:
 		return
@@ -994,14 +994,21 @@ func tree_overflow(caster, ability_type, excess):
 	var gain = round(excess * [0.1, 0.2, 0.3][rank - 1])
 	if gain < 1:
 		return
+	var increase = gain
 	var found = find_temp_effect_tag('tree_overflow')
 	if found.empty():
 		apply_effect_code('stree_s_overflow', {value = gain})
 	else:
 		var eff = effects_pool.get_effect_by_id(found[0])
-		eff.args.value = eff.args.get('value', 0) + gain
+		var previous_gain = eff.args.get('value', 0)
+		if gain <= previous_gain:
+			return
+		increase -= previous_gain
+		eff.args.value = gain
+		#The stat resolver replaces the formula with a number on first use.
+		eff.template.statchanges.hpmax = gain
 	reset_rebuild()
-	self.hp = hp + gain
+	self.hp = hp + increase
 
 func tree_learn_check(school, node_id):
 	return dyn_stats.tree_learn_check(school, node_id)

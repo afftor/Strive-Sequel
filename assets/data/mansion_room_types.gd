@@ -135,7 +135,7 @@ const LIST = {
 				levels = {
 					1: {cost = {wood = 100, cloth = 50, gold = 500}, progress = 20, effect = {sex_slots = 1}},
 					2: {cost = {woodmagic = 50, clothsilk = 30, gold = 2500}, progress = 35, effect = {sex_slots = 2}},
-					3: {cost = {woodiron = 25, clothethereal = 15, gold = 5000}, progress = 55, effect = {sex_slots = 3}},
+					3: {cost = {woodiron = 25, clothethereal = 15, gold = 5000}, progress = 55, effect = {sex_slots = 4}},
 				},
 			},
 			#Extra beds beside the master's own, which is never freed.

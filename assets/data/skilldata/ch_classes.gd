@@ -1498,7 +1498,7 @@ var effects = {
 				target = 'owner',
 				args = {value = {obj = 'owner', func = 'stat', stat = 'mpmax'}},
 				atomic = [
-					{type = 'mana', value = [['parent_args', 'value'], '*', 0.1]},
+					{type = 'mana', value = [['parent_args', 'value'], '*', 0.06]},
 					],
 			},
 		]

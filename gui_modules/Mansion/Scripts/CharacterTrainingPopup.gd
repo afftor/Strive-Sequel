@@ -63,7 +63,6 @@ onready var roster_list = $Roster/Scroll/List
 var person
 var current_tab = ""
 var current_size = DEFAULT_SIZE
-var clock_was_visible = false
 var popup_target_position = Vector2.ZERO
 var pages_target_position = Vector2.ZERO
 var open_sequence = 0
@@ -154,8 +153,7 @@ func open(t_person, tab = null):
 	_build_header()
 	show()
 	raise()
-	if !switching:
-		_hide_clock()
+	_cover_clock()
 	portrait_slot.show()
 	if tab == null or !(tab in available_tabs()):
 		tab = default_tab()
@@ -176,11 +174,10 @@ func close():
 	hide()
 	portrait_slot.hide()
 	roster.hide()
-	set_process(false)
 	#an open thrall-type drawer is forgotten, so the succubus page opens on its slots next time
 	succubus_page.reset_drawer()
 	gui_controller.windows_opened.erase(self)
-	_restore_clock()
+	_uncover_clock()
 	#trainings and upgrades bought in here move stats, traits and availability, all of which the
 	#mansion card reads - see CharacterProgressionPopup.close()
 	gui_controller.request_screen_refresh()
@@ -588,19 +585,11 @@ func _reset_popup_visuals():
 	pages.modulate = Color.white
 
 
-func _hide_clock():
-	clock_was_visible = gui_controller.clock != null and gui_controller.clock.visible
-	if gui_controller.clock != null:
-		gui_controller.clock.hide()
-	set_process(true)
+func _cover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.cover_with(self)
 
 
-func _restore_clock():
-	if clock_was_visible and gui_controller.clock != null:
-		gui_controller.clock.show()
-	clock_was_visible = false
-
-
-func _process(_delta):
-	if visible and gui_controller.clock != null and gui_controller.clock.visible:
-		gui_controller.clock.hide()
+func _uncover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.uncover_from(self)

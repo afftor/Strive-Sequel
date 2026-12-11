@@ -807,6 +807,7 @@ margin_left = 469.0
 margin_top = 1.0
 margin_right = 708.0
 margin_bottom = 201.0
+mouse_filter = 2
 custom_styles/panel = ExtResource( 38 )
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Panel2"]
@@ -814,6 +815,7 @@ margin_left = 10.0
 margin_top = 17.0
 margin_right = 230.0
 margin_bottom = 166.0
+mouse_filter = 2
 bbcode_text = "HG1
 HG2
 HG3

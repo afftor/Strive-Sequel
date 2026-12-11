@@ -1,10 +1,42 @@
+0.16.6a
+Sex scenes:
+	New group actions: Triple Penetration and Quintuple Penetration 
+	The level 3 bedroom furnishing now allows 6 participants in a scene instead of 5
+	Group actions take virginity correctly: anal virginity goes to the partner in the anus, partners using a hand or without a penis keep theirs
+	New orgasm line for finishing into a hand
+	The chastity belt is drawn on the paperdoll when the character is in underwear or wears nothing on the legs
+
+Classes:
+	The classes tab is redesigned
+	Classes sold by a guild show as locked and name the guild; classes unlocked elsewhere in the world show as "?"
+
+Mansion:
+	The clock stays visible, dimmed, under the progression, training, beauty parlor and body modification windows instead of disappearing; while they are open it takes no clicks and the turn hotkeys do nothing
+	Staircase buttons on the mansion plan no longer cover the builders on the stairs
+	The character tooltip in the expedition panel no longer covers the hovered button with the charges panel
+
+Balance:
+	Caster trait: mana restored after combat lowered from 10% to 6%
+	Overflow (Water tree): only the largest max HP bonus from a single heal applies, instead of all overhealing adding up
+
+Fixes:
+	Regroup no longer restores mana to its caster, only to the other fighters
+	Psychobaric Explosion now ignores half of the target's magic defense as intended
+	Kuro's recruitment: the "Is this a quiz?" answer no longer ends the conversation on placeholder text
+	Capitals no longer show as a black frame in saves made in the web version
+	Fixed a crash when an event teleported characters from a location that no longer exists
+	With mods that change the character class, characters created before the mod can be dragged again and their effects work
+	Arrow buttons of an open character card in the mansion list keep working after the list is rebuilt
+	Returning to the mansion no longer rebuilds the character list twice
+	Corrected descriptions of skills
+
 0.16.6
 Masteries are now skill trees: 12 trees with 206 nodes and 21 new skills
 Expeditions: parties sent from the new Map Table clear treasure maps on their own
 The mansion gets a dungeon with prison cells
 
 Skill trees:
-	Masteries no longer grant passive bonus stats. Each mastery point graned by race/class now grant 3 points that you can put into a specific mastery tree.
+	Masteries no longer grant passive bonus stats. Each mastery point granted by race/class now grant 3 points that you can put into a specific mastery tree.
 	Skill books adjusted accordingly
 
 Expeditions:

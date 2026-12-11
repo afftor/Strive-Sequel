@@ -1,10 +1,31 @@
 extends Panel
 #warning-ignore-all:return_value_discarded
 
+#the class card opened or closed; the popup slides its left edge out to make room for it
+signal class_card_toggled(open, animate)
 
-var category = 'all'
+#a class sits in the band of the first of its categories in this order
+const BAND_PRIORITY = ['magic', 'sexual', 'social', 'labor', 'combat']
+const BANDS = ['social', 'labor', 'sexual', 'combat', 'magic']
+const TILE_SIZE = 70
+const TILE_GAP = 5
+#the card plus the gap between it and the learned-classes strip
+const CARD_WIDTH = 455
+const CARD_GAP = 7
+const BAND_LABEL_MIN_FONT = 11
+const BAND_LABEL_THICKNESS = 34
+const GOLD_FRAME = preload("res://assets/Textures_v2/CLASS_INFO/skill_frames/skill_frame_gold_square.png")
+const GREY = preload("res://assets/sfx/bw_shader.tres")
+const DIM_ICON = Color(0.6, 0.6, 0.6)
+const NOBLE_LOCK = Color(1.0, 0.8, 0.35)
+const DIM_STATES = ['locked', 'guild', 'noble', 'conflict']
+const LEARNED_COLOR = Color(0.95, 0.78, 0.36)
+const OPEN_COLOR = Color(0.37, 0.83, 0.35)
+const LOCKED_COLOR = Color(1.0, 0.42, 0.42)
+
 var person
 var current_class
+var card_open = false
 var selected_mastery = 'warfare'
 
 var mastery_category = "combat"
@@ -12,15 +33,22 @@ var mastery_category = "combat"
 var active_tab = "classes"
 var popup_owner
 
+#class code -> its tile and its state on the board
+var tiles = {}
+var board_states = {}
+var class_depths = {}
+var hovered_class = null
+#band label fonts by size, for names longer than their band
+var band_fonts = {}
+
+onready var class_panel = $CardClip/ClassPanel
+onready var bands = $ScrollContainer/Bands
+
 func _ready():
-	for i in $categories.get_children():
-		i.connect("pressed",self,'class_category', [i.name])
 	for i in $MasteryPanel/Categories.get_children():
 		i.connect("pressed", self, 'pick_mastery_category', [i.name])
-	$ClassPanel/HBoxContainer2/Unlock.connect('pressed', self, 'unlock_class')
-	$ClassPanel/HBoxContainer2/Close.connect('pressed', self, 'close_class_panel')
-	for ch in $categories.get_children():
-		globals.connecttexttooltip(ch, tr("CAT_" + str(ch.name).to_upper() + "_DESC"))
+	class_panel.get_node("HBoxContainer2/Unlock").connect('pressed', self, 'unlock_class')
+	class_panel.get_node("CloseCard").connect('pressed', self, 'close_class_panel')
 	$CheckBox.connect("pressed", self, "checkbox_locked")
 	$MasteryPanel/AddPoint.connect("pressed", self, 'add_mastery_prompt')
 	$MasteryPanel/AddPoint2.connect("pressed", self, 'add_mastery_prompt_1')
@@ -38,12 +66,12 @@ func _ready():
 	input_handler.register_btn_source('mastery_tree_node', self, 'tut_get_tree_node')
 
 func tut_get_class_fighter():
-	for btn in $ScrollContainer/GridContainer.get_children():
-		if btn.get_meta('class_code', '') == 'fighter':
-			return btn
+	var tile = tiles.get('fighter')
+	if tile != null and is_instance_valid(tile):
+		return tile
 
 func tut_get_unlock():
-	return $ClassPanel/HBoxContainer2/Unlock
+	return class_panel.get_node("HBoxContainer2/Unlock")
 
 func tut_get_leadership():
 	return tut_get_school('leadership')
@@ -77,10 +105,6 @@ func SkillBookButtonPress():
 		popup_owner.open_skill_loadout(person)
 
 
-func close_tooltip():
-	globals.closeclasstooltip()
-
-
 func open(tempperson):
 	person = tempperson
 	current_class = null
@@ -89,14 +113,11 @@ func open(tempperson):
 
 func reset_popup_state():
 	current_class = null
-	category = "all"
 	mastery_category = "combat"
 	selected_mastery = "warfare"
 	active_tab = "classes"
-	$ClassPanel.hide()
+	_set_card_open(false, false)
 	$MasteryPanel.hide()
-	for button in $categories.get_children():
-		button.pressed = button.name == category
 	for button in $MasteryPanel/Categories.get_children():
 		button.pressed = button.name == mastery_category
 	reset_popup_scrolls()
@@ -105,7 +126,7 @@ func reset_popup_state():
 
 func reset_popup_scrolls():
 	$ScrollContainer.scroll_vertical = 0
-	$ClassPanel/scroll.scroll_vertical = 0
+	class_panel.get_node("scroll").scroll_vertical = 0
 	$MasteryPanel/mastery/RowsViewport/VBoxContainer.rect_position.y = 0
 
 
@@ -121,129 +142,405 @@ func set_active_tab(tab):
 
 func _apply_active_tab():
 	var show_classes = active_tab == "classes"
-	var show_class_browser = show_classes and !$ClassPanel.visible
-	for node_name in ["Background", "categories", "ScrollContainer", "Label", "CheckBox"]:
+	for node_name in ["Background", "ScrollContainer", "Label", "CheckBox"]:
 		var node = get_node_or_null(node_name)
 		if node != null:
-			node.visible = show_class_browser
-	if !show_classes:
-		$ClassPanel.hide()
+			node.visible = show_classes
+	if !show_classes and card_open:
+		close_class_panel(false)
 	$MasteryPanel.visible = !show_classes
 
 
 func update():
 	if person == null:
-		 return
-	$ClassPanel.hide()
+		return
 	change_mastery_category(mastery_category)
-	input_handler.ClearContainer($ScrollContainer/GridContainer)
-	var array = []
-	for i in classesdata.professions.values():
-		if !ResourceScripts.game_globals.unlock_all_classes:
-			if (!i.categories.has(category) && category != 'all') || !person.checkreqs(i.showupreqs, true) || person.has_profession(i.code):
-				continue
-			if !$CheckBox.pressed && (person.checkreqs(i.reqs, true) == false or person.is_noble_blocked(i.code)):
-				continue
-		array.append(i)
-	
-	array.sort_custom(self, 'sort_by_name')
-	
-	for i in array:
-		var newbutton = input_handler.DuplicateContainerTemplate($ScrollContainer/GridContainer)
-		newbutton.get_node('icon').texture = i.icon
-		var name = i.name
-		if !ResourceScripts.game_globals.unlock_all_classes:
-			if i.has('altname') && person.checkreqs(i.altnamereqs):
-				name = i.altname
-			var f = person.checkreqs(i.reqs, true) and !person.is_noble_blocked(i.code)
-			for prof in i.conflict_classes:
-				f = f and !person.has_profession(prof)
-			if  f == false:
-				newbutton.texture_normal = load("res://assets/images/gui/universal/skill_frame_diabled.png")
-				newbutton.texture_hover = load("res://assets/images/gui/universal/skill_frame_diabled.png")
-				newbutton.texture_pressed = load("res://assets/images/gui/universal/skill_frame_diabled.png")
-			#a noble class wears a gold frame; when it is out of reach the lock frame turns gold
-			if i.tags.has('noble'):
-				if f:
-					newbutton.texture_normal = load("res://assets/Textures_v2/CLASS_INFO/skill_frames/skill_frame_gold_square.png")
-				else:
-					newbutton.self_modulate = Color(1.0, 0.8, 0.35, newbutton.self_modulate.a)
-		newbutton.get_node('name').text = tr(name)
-		newbutton.connect('pressed',self,"open_class", [i.code])
-		newbutton.set_meta('class_code', i.code)
-		globals.connectclasstooltip(newbutton, person, i.code)
-		newbutton.connect('mouse_exited', self, 'close_tooltip')
+	_fill_board()
+	if card_open and current_class != null:
+		_fill_card(current_class)
 	_apply_active_tab()
 	_update_popup_footer()
+
+
+#Learned classes on top in the order they were taken, the rest in bands by category with the classes
+#needing fewer others first
+func _fill_board():
+	input_handler.ClearContainer(bands, ['Band'])
+	tiles.clear()
+	board_states.clear()
+	class_depths.clear()
+	hovered_class = null
+	var learned = []
+	for code in person.get_professions():
+		if classesdata.professions.has(code):
+			learned.append(classesdata.professions[code])
+			board_states[code] = 'learned'
+	var grouped = {}
+	for band in BANDS:
+		grouped[band] = []
+	for data in classesdata.professions.values():
+		if board_states.has(data.code):
+			continue
+		var state = class_state(data)
+		if state == 'hidden' or (!$CheckBox.pressed and state != 'open'):
+			continue
+		board_states[data.code] = state
+		grouped[_band_of(data)].append(data)
+	var first = true
+	if !learned.empty():
+		_add_band("CLASSPANEL_LEARNED", learned, first)
+		first = false
+	for band in BANDS:
+		var list = grouped[band]
+		if list.empty():
+			continue
+		for data in list:
+			_class_depth(data.code, [])
+		list.sort_custom(self, '_sort_band')
+		_add_band("CAT_" + band.to_upper(), list, first)
+		first = false
+
+
+#learned, open, locked, noble, conflict; guild - sold by a guild and not bought yet; unknown - unlocked
+#somewhere else in the world, a question mark until then; hidden - never shown to this character
+func class_state(data):
+	var code = data.code
+	if person.has_profession(code):
+		return 'learned'
+	if ResourceScripts.game_globals.unlock_all_classes:
+		return 'open'
+	if !person.checkreqs(data.showupreqs, true):
+		return _unreleased_state(data)
+	if person.is_noble_blocked(code):
+		return 'noble'
+	if !_conflicting_classes(data).empty():
+		return 'conflict'
+	if !person.checkreqs(data.reqs, true):
+		return 'locked'
+	return 'open'
+
+
+#a class still waiting to be unlocked for the whole game shows all the same when the rest of its
+#conditions fit this character
+func _unreleased_state(data):
+	var rest = []
+	var waits_unlock = false
+	for req in data.showupreqs:
+		if req.get('code') == 'class_unlocked':
+			waits_unlock = true
+		else:
+			rest.append(req)
+	if !waits_unlock or ResourceScripts.game_progress.unlocked_classes.has(data.code) or !person.checkreqs(rest, true):
+		return 'hidden'
+	return 'guild' if !_guilds_selling(data.code).empty() else 'unknown'
+
+
+func _guilds_selling(code):
+	var names = []
+	for guild in worlddata.factiondata.values():
+		if guild.has('reputation_shop') and guild.reputation_shop.has('classes') and guild.reputation_shop.classes.has(code):
+			names.append(tr(str(guild.code).to_upper()))
+	return names
+
+
+func _conflicting_classes(data):
+	var res = []
+	for req in data.reqs:
+		if req.get('code') == 'has_profession' and !req.get('check', true) and person.has_profession(req.profession):
+			res.append(req.profession)
+	return res
+
+
+func _band_of(data):
+	for band in BAND_PRIORITY:
+		if data.categories.has(band):
+			return band
+	return 'combat'
+
+
+#the classes a class asks for, one group per requirement: any one class of a group will do
+func _required_groups(data):
+	var groups = []
+	for req in data.reqs:
+		if req.get('code') == 'has_profession' and req.get('check', true):
+			groups.append([req.profession])
+		elif req.get('code') == 'has_any_profession':
+			groups.append(req.value)
+	return groups
+
+
+func _class_depth(code, visiting):
+	if class_depths.has(code):
+		return class_depths[code]
+	if visiting.has(code) or !classesdata.professions.has(code):
+		return 0
+	visiting.append(code)
+	var depth = 0
+	for group in _required_groups(classesdata.professions[code]):
+		var best = 99
+		for other in group:
+			best = min(best, _class_depth(other, visiting))
+		depth = max(depth, best + 1)
+	visiting.erase(code)
+	class_depths[code] = depth
+	return depth
+
+
+#question marks go last in their band, so the order gives nothing away
+func _sort_band(first, second):
+	var first_unknown = board_states[first.code] == 'unknown'
+	if first_unknown != (board_states[second.code] == 'unknown'):
+		return !first_unknown
+	if class_depths[first.code] != class_depths[second.code]:
+		return class_depths[first.code] < class_depths[second.code]
+	return tr(_class_name(first)) < tr(_class_name(second))
+
+
+func _class_name(data):
+	return ResourceScripts.descriptions.get_class_name(data, person)
+
+
+func _add_band(key, list, first):
+	var band = input_handler.DuplicateContainerTemplate(bands, 'Band')
+	band.get_node('Divider').visible = !first
+	var grid = band.get_node('Row/Grid')
+	var rows = int(ceil(list.size() / float(grid.columns)))
+	var height = rows * TILE_SIZE + (rows - 1) * TILE_GAP
+	var title = tr(key)
+	_fit_band_label(band.get_node('Row/Side/Label'), title, height)
+	#the label may be shrunk or cut, so the name also shows on hover
+	globals.connecttexttooltip(band.get_node('Row/Side'), title)
+	for data in list:
+		_add_tile(grid, data)
+
+
+#The band's name runs up its left side, centred on the band. A name longer than the band gets a smaller
+#size, down to BAND_LABEL_MIN_FONT, and past that it is cut. Chinese stands upright, a character a line.
+func _fit_band_label(label, title, height):
+	var upright = _is_cjk(title)
+	var base = label.get_font("font")
+	label.text = _stacked(title) if upright else title
+	label.rect_rotation = 0.0 if upright else -90.0
+	label.clip_text = false
+	label.align = Label.ALIGN_CENTER
+	var need = _band_label_length(label, upright)
+	var size = base.size if base is DynamicFont else BAND_LABEL_MIN_FONT
+	while need > height and size > BAND_LABEL_MIN_FONT:
+		size = max(BAND_LABEL_MIN_FONT, min(size - 1, floor(size * height / need)))
+		label.add_font_override("font", _band_font(base, size))
+		need = _band_label_length(label, upright)
+	if need > height:
+		label.clip_text = true
+		label.align = Label.ALIGN_LEFT
+		need = height
+	var length = max(height, need)
+	if upright:
+		label.rect_size = Vector2(BAND_LABEL_THICKNESS, length)
+		label.rect_position = Vector2(0, (height - length) / 2.0)
+	else:
+		label.rect_size = Vector2(length, BAND_LABEL_THICKNESS)
+		label.rect_position = Vector2(0, (height + length) / 2.0)
+
+
+func _band_label_length(label, upright):
+	var size = label.get_minimum_size()
+	return size.y if upright else size.x
+
+
+func _band_font(base, size):
+	if !band_fonts.has(size):
+		var font = base.duplicate()
+		font.size = size
+		#at small sizes the outline smears the letters
+		if size < 15:
+			font.outline_size = 0
+		band_fonts[size] = font
+	return band_fonts[size]
+
+
+#CJK ideographs and kana read upright in a column, not turned on their side
+func _is_cjk(text):
+	for i in text.length():
+		var code = ord(text[i])
+		if (code >= 0x2E80 and code <= 0x9FFF) or (code >= 0xF900 and code <= 0xFAFF):
+			return true
+	return false
+
+
+func _stacked(text):
+	var chars = []
+	for i in text.length():
+		chars.append(text[i])
+	return PoolStringArray(chars).join("\n")
+
+
+func _add_tile(grid, data):
+	var code = data.code
+	var state = board_states[code]
+	var tile = input_handler.DuplicateContainerTemplate(grid, 'Tile')
+	tiles[code] = tile
+	tile.set_meta('class_code', code)
+	if state == 'unknown':
+		tile.get_node('question').show()
+		globals.connecttexttooltip(tile, tr("CLASSPANEL_UNKNOWN"))
+		return
+	var dim = state in DIM_STATES
+	var icon = tile.get_node('icon')
+	icon.texture = data.icon
+	if dim:
+		icon.material = GREY
+		icon.modulate = DIM_ICON
+	if state == 'learned' or (data.tags.has('noble') and !dim):
+		tile.texture_normal = GOLD_FRAME
+		tile.self_modulate.a = 1.0
+	var lock = tile.get_node('lock')
+	lock.visible = state in ['locked', 'guild', 'noble']
+	if state == 'noble':
+		lock.modulate = NOBLE_LOCK
+	tile.get_node('conflict').visible = state == 'conflict'
+	tile.get_node('check').visible = state == 'learned'
+	tile.connect('pressed', self, 'open_class', [code])
+	tile.connect('mouse_entered', self, '_hover_class', [code])
+	tile.connect('mouse_exited', self, '_unhover_class', [code])
+	globals.connecttexttooltip(tile, tr(_class_name(data)))
+
+
+func _hover_class(code):
+	hovered_class = code
+	_paint_rings()
+
+
+func _unhover_class(code):
+	if hovered_class == code:
+		hovered_class = null
+		_paint_rings()
+
+
+#blue round the classes the hovered one asks for (dashed: any one of the group will do), gold round the
+#class whose card is open. The card itself never follows the mouse.
+func _paint_rings():
+	var need = {}
+	if hovered_class != null and board_states.get(hovered_class) != 'learned':
+		for group in _required_groups(classesdata.professions[hovered_class]):
+			for code in group:
+				need[code] = 'all' if group.size() == 1 else 'any'
+	for code in tiles:
+		var tile = tiles[code]
+		if !is_instance_valid(tile):
+			continue
+		var mode = need.get(code, '')
+		if mode == '' and card_open and code == current_class:
+			mode = 'pin'
+		tile.get_node('ring').set_mode(mode)
+
 
 func checkbox_locked():
 	update()
 
 
-func class_category(name):
-	category = name
-	set_active_tab("classes")
-	for i in $categories.get_children():
-		i.pressed = i.name == category
-	update()
-
-
-func sort_by_name(first,second):
-	return first.name < second.name
-
-
 func open_class(classcode):
-	var tempclass = classesdata.professions[classcode]
-	var class_locked = true
-	if !ResourceScripts.game_globals.unlock_all_classes:
-		class_locked = !person.checkreqs(tempclass.reqs, true) or person.is_noble_blocked(classcode)
-	else:
-		class_locked = false
 	current_class = classcode
 	set_active_tab("classes")
-	$ClassPanel/scroll._open_panel(person, classcode)
-	if person.has_profession(tempclass.code):
-		$ClassPanel/HBoxContainer2/Unlock.hide()
+	_fill_card(classcode)
+	class_panel.get_node("scroll").scroll_vertical = 0
+	_set_card_open(true)
+	_paint_rings()
+
+
+func _fill_card(classcode):
+	var data = classesdata.professions[classcode]
+	var state = class_state(data)
+	class_panel.get_node("scroll")._open_panel(person, classcode)
+	var head = class_panel.get_node("scroll/VBoxContainer/HBoxContainer")
+	var dim = state in DIM_STATES
+	var icon = head.get_node("TextureRect2/ClassIcon")
+	icon.material = GREY if dim else null
+	icon.modulate = DIM_ICON if dim else Color.white
+	head.get_node("Info/Name").text = tr(_class_name(data))
+	var status = head.get_node("Info/Status")
+	status.text = _state_text(data, state)
+	status.set("custom_colors/font_color", LEARNED_COLOR if state == 'learned' else (OPEN_COLOR if state == 'open' else LOCKED_COLOR))
+	var categories = []
+	for category in data.categories:
+		categories.append(tr("CAT_" + str(category).to_upper()))
+	head.get_node("Info/Cats").text = PoolStringArray(categories).join(" · ")
+	var cost = person.get_next_class_exp()
+	var can_pay = person.get_stat('base_exp') >= cost
+	var unlock = class_panel.get_node("HBoxContainer2/Unlock")
+	unlock.visible = state != 'learned'
+	unlock.disabled = state != 'open' or !can_pay
+	var hint = class_panel.get_node("HBoxContainer2/Hint")
+	if state == 'learned':
+		_set_hint(hint, tr("CLASSPANEL_ALREADY_LEARNED"), LEARNED_COLOR)
+	elif state != 'open':
+		_set_hint(hint, tr("CLASSPANEL_REQS_UNMET"), LOCKED_COLOR)
+	elif !can_pay:
+		_set_hint(hint, tr("CLASSPANEL_NO_EXP"), LOCKED_COLOR)
 	else:
-		$ClassPanel/HBoxContainer2/Unlock.show()
-	$ClassPanel/HBoxContainer2/Unlock.disabled = class_locked || (person.get_stat('base_exp') < person.get_next_class_exp())
-	update_class_buttons(classcode)
-	$ClassPanel.visible = true
-	$MasteryPanel.hide()
-	_apply_active_tab()
+		_set_hint(hint, "%s: %d" % [tr("CLASSPANEL_COST"), cost], OPEN_COLOR)
 
 
-func close_class_panel():
+func _state_text(data, state):
+	match state:
+		'learned':
+			return tr("CLASSPANEL_LEARNED")
+		'open':
+			return tr("CLASSPANEL_AVAILABLE")
+		'guild':
+			return tr("CLASSPANEL_GUILD") + ": " + PoolStringArray(_guilds_selling(data.code)).join(", ")
+		'noble':
+			return tr("TAGNOBLE")
+		'conflict':
+			var names = []
+			for code in _conflicting_classes(data):
+				names.append(tr(_class_name(classesdata.professions[code])) if classesdata.professions.has(code) else code)
+			return tr("CLASSPANEL_CONFLICT") + ": " + PoolStringArray(names).join(", ")
+	return tr("CLASSPANEL_LOCKED")
+
+
+func _set_hint(label, text, color):
+	label.text = text
+	label.set("custom_colors/font_color", color)
+
+
+func close_class_panel(animate = true):
 	current_class = null
-	$ClassPanel.hide()
-	$ClassPanel/scroll.scroll_vertical = 0
-	update_class_buttons("")
-	_apply_active_tab()
+	_set_card_open(false, animate)
+	_paint_rings()
 
 
-func update_class_buttons(classcode):
-	for button in $ScrollContainer/GridContainer.get_children():
-		if button == $ScrollContainer/GridContainer.get_child($ScrollContainer/GridContainer.get_children().size()-1):
-			continue
-		button.pressed = (button.get_meta("class_code") == classcode)
+func _set_card_open(open, animate = true):
+	if open == card_open:
+		return
+	card_open = open
+	emit_signal("class_card_toggled", open, animate)
+
+
+#the popup calls this as its left edge slides out: the card shows in the room opened beside the board
+func set_card_reveal(shift):
+	$CardClip.visible = shift > CARD_GAP
+	$CardClip.margin_left = -shift
+	$CardClip.margin_right = -CARD_GAP
 
 
 func unlock_class():
+	var code = current_class
+	if code == null:
+		return
+	class_panel.get_node("HBoxContainer2/Unlock").disabled = true
 	var args = {}
-	args["current_class"] = current_class
+	args["current_class"] = code
 	args["person"] = person
 	input_handler.play_animation("class_aquired", args)
-	$ClassPanel.hide()
-	$MasteryPanel.show()
 	gui_controller.windows_opened.clear()
 	#the popup itself stays open behind the animation - keep it on the window stack, or
 	#RMB/ESC would no longer close it
 	_restore_popup_window()
 	yield(get_tree().create_timer(0.2),"timeout")
 	person.add_stat('base_exp', -person.get_next_class_exp())
-	person.unlock_class(current_class)
+	person.unlock_class(code)
 	yield(get_tree().create_timer(0.2),"timeout")
-	globals.text_log_add("char", person.translate(tr("CLASSNEWACQUIREDLOG") % tr(classesdata.professions[current_class].name)))
+	globals.text_log_add("char", person.translate(tr("CLASSNEWACQUIREDLOG") % tr(classesdata.professions[code].name)))
 	update()
 
 func change_mastery_category(cat):

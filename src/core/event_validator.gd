@@ -168,6 +168,8 @@ var req_types = {
 	"unique_character_checks": true,
 	"master_is_beast": true,
 	"unique_character_at_mansion": true,
+	"unique_character_exists": true,
+	"unique_character_at_location": true,
 	"has_money_for_scene_slave": true,
 	"random": true,
 	"dialogue_seen": true,

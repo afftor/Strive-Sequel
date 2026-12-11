@@ -134,10 +134,19 @@ func update_slot():
 		'built':
 			draw_room(room_data())
 	build_people()
+	place_stairs_row()
 	update_fill()
 	update_craft()
 	update_progress()
 	apply_mode_highlight()
+
+
+#Builder places on the staircase stand where its way-buttons appear on hover, so the buttons step below them.
+func place_stairs_row():
+	var top = 8.0
+	if $People.visible:
+		top = $People.rect_position.y + $People.get_combined_minimum_size().y + 4.0
+	$Stairs.margin_top = top
 
 
 #A mended staircase is not a room, it is two buttons on a wall. Left as a button of its own it

@@ -121,6 +121,10 @@ func fix_serialization():
 			for option in worlddata.lands[i.code].capital_options:
 				if !(option in i.capital_options):
 					i.capital_options.append(option)
+		#Saves made in the web version have no video background for the capitals; without it the
+		#VideoPlayer covers the city with a black frame.
+		if worlddata.lands.has(i.code) and worlddata.lands[i.code].has('capital_dynamic_background') and !i.has('capital_dynamic_background'):
+			i.capital_dynamic_background = worlddata.lands[i.code].capital_dynamic_background
 		if i.code == 'plains':
 			i.capital.aliron.difficulty = 'infinite'
 #	for area in areas.values():

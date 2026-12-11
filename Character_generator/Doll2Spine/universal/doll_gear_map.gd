@@ -100,6 +100,7 @@ const OUTFIT_PRIORITY = ["chest", "legs", "underwear"]
 # set and nothing looks different.
 const LOWER_GROUP = "outfit_legs"
 const LOWER_SUFFIX = "_legs"
+const PELVIS_GROUP = "outfit_pelvis"
 # and the pair of hands, which is worn over whatever the body has on rather than
 # instead of it - see `SET_CUTS` in the overrides
 const HANDS_SUFFIX = "_hands"
@@ -125,7 +126,7 @@ const ITEM_COLOURS = {
 # Every catalogue group gear can fill, which is what a naked character has none
 # of.  The screens strip a character by level, but the test preview picks parts
 # by hand and needs to know which of them are clothing.
-const WORN_GROUPS = ["outfit", "outfit_legs", "outfit_hands", "outfit_pelvis", "collar", "headgear", "mask", "weapon_belt", "weapon_back"]
+const WORN_GROUPS = ["outfit", "outfit_legs", "outfit_hands", PELVIS_GROUP, "collar", "headgear", "mask", "weapon_belt", "weapon_back"]
 
 # Worn when nothing is equipped and the character is not on nudity duty.  The old
 # doll put underwear on anyone not told to go naked; the slave set is what that
@@ -184,6 +185,7 @@ const ITEM_PARTS = {
 	"legs_adv_metal": "outfit_plate2",
 
 	"underwear": "outfit_underwear1",
+	"chastity_belt": "belt_of_loyalty",
 	# lace is the gipure cut and the plainer second set is what shows through
 	"lacy_underwear": "outfit_gipure1",
 	"seethrough_underwear": "outfit_underwear2",
@@ -317,9 +319,9 @@ static func selections_for(equipped, level = DRESSED, doll_id = "female"):
 	# is what the character wears under it: the outfit the underwear level shows.
 	# An item that fills both slots, a dress or a suit, is the same set in each and
 	# stays whole.
+	var legs_item = str(equipped.get("legs", ""))
 	if !outfit.empty() and "legs" in dresses:
 		var lower = ""
-		var legs_item = str(equipped.get("legs", ""))
 		if !legs_item.empty():
 			lower = _part_for(legs_item, doll_id)
 			if lower.empty():
@@ -328,6 +330,11 @@ static func selections_for(equipped, level = DRESSED, doll_id = "female"):
 			lower = str(selections_for(equipped, UNDERWEAR, doll_id).get("outfit", ""))
 		if !lower.empty() and lower != outfit:
 			result[LOWER_GROUP] = lower + LOWER_SUFFIX
+	# The belt takes the pelvis slot only when the lower half is in underwear.
+	if shown == UNDERWEAR or (shown == DRESSED and legs_item.empty()):
+		var pelvis = _part_for(str(equipped.get("crotch", "")), doll_id)
+		if !pelvis.empty():
+			result[PELVIS_GROUP] = pelvis
 	# and everything worn on top of it
 	for slot_name in SLOT_GROUPS.keys():
 		if slot_name in OUTFIT_PRIORITY:

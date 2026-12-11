@@ -1797,6 +1797,20 @@ func _ensure_selected_container_entries():
 		else:
 			_build_row_entry(person, person_id)
 	SlaveContainer.set_meta("built_rows_signature", signature)
+	_hand_expanded_card_to_new_entry()
+
+
+#the arrows step from the entry an open card stands for, so recreated entries must not leave it on a freed one
+func _hand_expanded_card_to_new_entry():
+	if expanded_card == null:
+		return
+	var person = expanded_card.get_meta("slave", null) if is_instance_valid(expanded_card) else null
+	var card = card_of_person(person) if person != null else null
+	if card == null or card.get_parent() != SlaveContainer or !_is_card_entry(card):
+		_close_expanded_character_immediate()
+		return
+	_release_expanded_card_source()
+	_claim_expanded_card_source(card)
 
 
 func _setup_card(newbutton, person):
@@ -2619,7 +2633,7 @@ func flush_queued_task_refresh():
 		return
 	if gui_controller.clock != null and is_instance_valid(gui_controller.clock) and gui_controller.clock.turn_in_progress:
 		return
-	if build_rows_signature() != rows_signature:
+	if !get_parent().visible or build_rows_signature() != rows_signature:
 		rebuild()
 	else:
 		update()
@@ -2627,8 +2641,10 @@ func flush_queued_task_refresh():
 
 #Covers everything that changes the cached entries themselves. The view mode only changes
 #which already-built container and columns are visible, so it deliberately is not included.
+#Only the states _apply_mansion_state_to_entry builds for count: "hidden" made every trip home rebuild twice.
 func build_rows_signature():
-	var res = str(get_parent().mansion_state)
+	var state = str(get_parent().mansion_state)
+	var res = state if state in ["skill", "sex"] else ""
 	for id in ResourceScripts.game_party.character_order:
 		res += "|" + str(id)
 	return res
@@ -2643,7 +2659,8 @@ func refresh_after_turn(spread = false):
 	expanded_paperdoll_cache_person_id = ""
 	#The old non-default-mode clause forced a full unsliced rebuild every time a turn ended
 	#from the job or craft panel; the cached lists only need their values refreshed.
-	if build_rows_signature() != rows_signature:
+	#Away from the screen it waits for the rebuild on return (on_mansion_shown).
+	if !get_parent().visible or build_rows_signature() != rows_signature:
 		rebuild()
 		return
 	update_dislocations()

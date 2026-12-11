@@ -2598,6 +2598,8 @@ func get_template(id, caster):
 				if line.has('set'):
 					for arg in line.set:
 						tres[arg] = line.set[arg]
+	if tres.code == id:
+		refresh_eff_descript(tres, Skilllist[id])
 	if tres.tags.has('refine_targetreqs'):
 		for rec in tres.targetreqs:
 			for key in rec:
@@ -2610,7 +2612,7 @@ func get_template(id, caster):
 					if rec[key] is Array:
 						rec[key] = input_handler.calculate_number_from_string_array(rec[key], caster, null)
 	#process type_change
-	if !(tres.has('new_syntax') and tres.new_syntax == true): 
+	if !(tres.has('new_syntax') and tres.new_syntax == true):
 		var ss = ResourceScripts.scriptdict.class_sskill_legacy.new()
 		ss.createfromskill(tres)
 		tres = ss.convert_to_new_template()
@@ -2622,6 +2624,8 @@ func get_template(id, caster):
 		tres.icon = input_handler.loadimage(tres.icon, 'icons') #not get_icon or load for the sake of user: pathes
 	tres.descript = tr(tres.descript) + tree_rank_line(id, caster)
 	if tres.has("eff_descript"):
+		#the status ids, in the same order, for readers that match them to the effects (skill tooltip)
+		tres.eff_descript_ids = tres.eff_descript.duplicate()
 		var tr_eff_descript = []
 		for eff_desc in tres.eff_descript:
 			tr_eff_descript.append(Effectdata.ready_status_desc(eff_desc))
@@ -2635,6 +2639,30 @@ func get_template(id, caster):
 	if tres.has('combatcooldown') and tres.combatcooldown > 1 and caster.has_status('short_cooldowns'):
 		tres.combatcooldown -= 1
 	return tres
+
+
+#eff_descript is filled at load from the base skill's effects; a variation that swaps the effects (a tree rank)
+#needs the list of what it applies now. Entries written by hand in the skill data are kept.
+func refresh_eff_descript(tres, base):
+	if !tres.has('effects') or tres.effects.hash() == base.get('effects', []).hash():
+		return
+	var base_auto = []
+	for eff in base.get('effects', []):
+		base_auto.append_array(modding_core.get_eff_desc_list(eff))
+	var list = []
+	for desc in base.get('eff_descript', []):
+		if base_auto.has(desc):
+			base_auto.erase(desc)
+		elif !list.has(desc):
+			list.append(desc)
+	for eff in tres.effects:
+		for desc in modding_core.get_eff_desc_list(eff):
+			if !list.has(desc):
+				list.append(desc)
+	if list.empty():
+		tres.erase('eff_descript')
+	else:
+		tres.eff_descript = list
 
 
 func get_template_combat(id, caster):

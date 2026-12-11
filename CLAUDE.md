@@ -25,8 +25,12 @@ tree on 2026-08-19; anything that could not be verified was left out rather than
 - Before adding new behaviour, check whether an existing helper already does it.
 - Keep changes scoped to the request. Do not rewrite unrelated systems for cleanup.
 - Preserve user edits and uncommitted work — the working tree often differs substantially from `HEAD`.
-- When writing or extending narrative drafts in `helper stuff/*.txt`, first read
+- When writing or extending narrative drafts in `helper stuff/*.txt` or the Act 5 pages, first read
   `.agents/helper-event-writing-style.md` for the local drafting style.
+- Act 5 is edited as Obsidian pages in `helper stuff/Act 5/` (`NN - Title.md`; `00 - Карта акта.md` is the map). On a
+  page, `###` is a scene (`=`), `- ` an option (`>`), `_(…)_` a note, `##` an editorial section that is not part of
+  the event. `helper stuff/act5.txt` is a frozen snapshot from the move, never a working copy. The local
+  `tools/Export-Act5.ps1` checks the pages against it; with `-OutputPath <new file>` it writes the flat draft format.
 
 ## Load the matching skill before editing
 

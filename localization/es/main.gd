@@ -126,6 +126,7 @@ Las teclas de la mansión y del combate son independientes: la misma tecla puede
 	HOTKEY_MANSION_INVENTORY = """Inventario""",
 	HOTKEY_MANSION_CRAFT = """Fabricación""",
 	HOTKEY_MANSION_JOURNAL = """Diario""",
+	HOTKEY_MANSION_TRAINING = """Training""", # MISSING TRANSLATION
 	HOTKEY_MANSION_MENU = """Menú del juego""",
 	HOTKEY_MANSION_CHAR_INFO = """Información del personaje""",
 	HOTKEY_MANSION_TUTORIAL = """Panel del tutorial""",
@@ -459,6 +460,8 @@ pero conservarás todos tus personajes, objetos e inventario. Usa este modo para
 	LMMCRAFT = "Elaborar",
 	LMMCRAFTNOROOM = """Requires a workshop on the estate.""", # MISSING TRANSLATION
 	LMMJOURNAL = "Diario",
+	LMMTRAINING = """Training""", # MISSING TRANSLATION
+	LMMTRAININGNONE = """No slave is in training right now.""", # MISSING TRANSLATION
 	LMMOPTIONS = """Menu""", # MISSING TRANSLATION
 	LMMWORK = "Trabajar",
 	BTNLEVELING = """Leveling""", # MISSING TRANSLATION
@@ -528,6 +531,7 @@ pero conservarás todos tus personajes, objetos e inventario. Usa este modo para
 	FACTORDESCRIPTS5 = "Alto",
 	FACTORDESCRIPTS6 = "Maestro",
 	REQORHIGHER = "o superior",
+	REQTREEPOINTS = """Points spent in the %s tree: %d""", # MISSING TRANSLATION
 	REQORLOWER = "o inferior",
 	REQHASCLASS = "Tiene clase",
 	REQCONFLICTCLASS = "Clase en conflicto",
@@ -1542,6 +1546,8 @@ The first {color=green|positive} trait is free. {color=red|Negative} traits can 
 	TRAITREPLACE_TITLE = """{name} can gain a new trait""", # MISSING TRANSLATION
 	TRAITREPLACE_LEAD_ONE = """[His] {category} slot is full. Pick a trait to replace, or keep the current one.""", # MISSING TRANSLATION
 	TRAITREPLACE_LEAD_MANY = """[His] {category} slots are full. Pick a trait to replace, or keep the current ones.""", # MISSING TRANSLATION
+	TRAITREPLACE_LEAD_CONFLICT = """[He] can't have both traits at once. Replace the current one, or keep it.""", # MISSING TRANSLATION
+	TRAITREPLACE_LEAD_CONFLICT_MANY = """[He] can't have the new trait together with the current ones. Replace them, or keep them.""", # MISSING TRANSLATION
 	TRAITREPLACE_NEW = """New""", # MISSING TRANSLATION
 	TRAITREPLACE_REPLACE = """Replace""", # MISSING TRANSLATION
 	TRAITREPLACE_KEEP = """Mantener""",
@@ -2847,6 +2853,14 @@ Elimina toda la {color=aqua|Masa creciente} de sí mismo.""",
 	STATUSDESC_CURSED = """Maldición: todas las resistencias salvo la neutral se reducen en 40.""",
 	STATUSDESC_STUN = """Aturdido: no puede actuar""",
 	STATUSDESC_SHATTER = """Quebrado: la MDEF se reduce un 50%. Acumulable hasta 2 veces.""",
+	STATUSDESC_STREE_SHRED_ONE = """Shredded: DEF is reduced by 25%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_FORTIFIED_15 = """Fortified: Incoming Damage is reduced by 15%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_FORTIFIED_20 = """Fortified: Incoming Damage is reduced by 20%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_HIDE = """In The Shadows: Single-target attack spells against you get -50 Hit chance. Using a skill that cannot be used from the shadows ends it.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_MARKED_10 = """Marked: Target takes 10% more damage.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_CURSED_20 = """Cursed: Elemental and Mind resistances are lowered by 20.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_CURSED_30 = """Cursed: Elemental and Mind resistances are lowered by 30.""", # MISSING TRANSLATION
+	STATUSDESC_KNOCK_PRONE = """Knocked Down: -50 Hit chance and Evasion, -40 Earth resistance. Its attack spells get -30 Hit chance.""", # MISSING TRANSLATION
 	TRAITVIGORDESCRIPT = "Aumenta la regeneración de salud en un 30%.",
 	TRAITMEDITATIONDESCRIPT = "Aumenta la regeneración de maná en un 30%.",
 	MASTERYBLOCKSRC = "Bloqueado por %s: %s",
@@ -3267,6 +3281,7 @@ Mejora la disposición hacia acciones de {color=yellow|Aleatorio}. Costs 5 Mana.
 	MANSION_ACTIVITY_AUTOBUY = """%s came back from the market with %s, for %d gold.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_RITES_PREPARED = """The Ritual Room's preparation is complete: a flesh rite can be performed.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_SLEPTROUGH = """Had no place to sleep at: %s.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_SLEPTROUGH_REPORT = """[color=#e8963c]%d[/color] of the household had no place to sleep.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_NOBED_ESCAPE = """Ran away for want of a bed: %s.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_NOBED_BREAKDOWN = """Broke down for want of a bed: %s.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_CRAFT_COMPLETE = """%s ha terminado de fabricar %s.""",
@@ -3288,6 +3303,7 @@ Mejora la disposición hacia acciones de {color=yellow|Aleatorio}. Costs 5 Mana.
 	MANSION_ACTIVITY_SERVICE_EXHAUSTED = """There are no more clients in %s who can afford service for now. Until the week is out, service there pays only a tenth of its usual rate.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_PRODUCTION_REPORT = """Work brought in [color=#6fc0b0]%d[/color] resource(s), of %d kind(s).""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_UPKEEP_REPORT = """Weekly upkeep cost the estate [color=#d05f5f]%d[/color] gold, over %d charge(s).""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_RELATIONSHIP_REPORT = """Relationships changed for %d pairs: %s.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_UPKEEP_CHARACTER = """%s: [color=#d05f5f]%d[/color] gold (%d fame + %d value).""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_UPKEEP_UPGRADES = """Taxes on upgrades: [color=#d05f5f]%d[/color] gold.""", # MISSING TRANSLATION
 	MANSION_ACTIVITY_SERVICE_EXPAND = """Expand""", # MISSING TRANSLATION
@@ -7214,6 +7230,7 @@ Forces target to orgasm against their will with slight impact over consent. 7 Ma
 	INTERACTION_ORGASM_PENIS_GIVER_FLOOR = """ {^semen:seed:cum} {^pours onto:shoots onto:falls to} the {^ground:floor} as [he1] ejaculate[s/1].""", # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_GIVER_INTO = """ {^semen:seed:cum} {^pours:shoots:pumps:sprays} into [names2] %s as [he1] ejaculate[s/1].""", # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_GIVER_NIPPLES = """ {^semen:seed:cum} fills [names2] hollow nipples. """, # MISSING TRANSLATION
+	INTERACTION_ORGASM_PENIS_GIVER_HAND = """ seed spills over [names2] hand.""", # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_GIVER_ON_PENIS = """ {^semen:seed:cum} {^pours:shoots:sprays}, covering [names2] [penis2]. """, # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_TAKER_FEEL = """[name2] feel[s/2] {^a wave of:an intense} {^pleasure:euphoria} {^run through:course through:building in} [his2] [penis2] and [his2]""", # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_TAKER_THRUST = """[name2] {^thrust:jerk}[s/2] [his2] hips forward and a {^thick :hot :}{^jet:load:batch} of""", # MISSING TRANSLATION
@@ -7605,8 +7622,22 @@ and can only act on [him]. """, # MISSING TRANSLATION
 	INTERACTION_FINISH = """Finish""", # MISSING TRANSLATION
 	INTERACTION_ACTION_VIS = """Action Visibility""", # MISSING TRANSLATION
 	INTERACTION_ONLY_WATCH = """Only Watch""", # MISSING TRANSLATION
+	INTERACTION_ANIM_SPEED = """Speed""", # MISSING TRANSLATION
+	INTERACTION_ANIM_SPEED_TOOLTIP = """How fast the character on screen moves.""", # MISSING TRANSLATION
+	INTERACTION_TEST_CATEGORY = """Test""", # MISSING TRANSLATION
+	INTERACTION_TEST_CATEGORY_TOOLTIP = """Preview clothing and animations on the displayed character.""", # MISSING TRANSLATION
+	INTERACTION_TEST_EQUIPPED_OUTFIT = """Character's outfit""", # MISSING TRANSLATION
+	INTERACTION_TEST_TRIGGER_ORGASM = """Trigger orgasm""", # MISSING TRANSLATION
+	INTERACTION_TEST_SELECT_PARTICIPANT = """Select a participant.""", # MISSING TRANSLATION
+	INTERACTION_TEST_ORGASM_ON_HOLD = """Resolve the current orgasm choice first.""", # MISSING TRANSLATION
+	INTERACTION_TEST_NO_DOLL = """Select a participant with a paperdoll.""", # MISSING TRANSLATION
+	INTERACTION_TEST_NO_ORGASM = """This model has no orgasm animation.""", # MISSING TRANSLATION
 	INTERACTION_ACTORS = """Actors""", # MISSING TRANSLATION
 	INTERACTION_RECEIVERS = """Receivers""", # MISSING TRANSLATION
+	INTERACTION_SWAP_SIDES = """Swap actors and receivers""", # MISSING TRANSLATION
+	INTERACTION_PIN_PORTRAIT = """Keep this character in the portrait""", # MISSING TRANSLATION
+	INTERACTION_STRIP_SLOT_HINT = """Left click: move to the other group
+Right click: remove from the selection""", # MISSING TRANSLATION
 	INTERACTION_HIDE_ACTIONS_HINT = """You can hide unwanted actions by unchecking them.""", # MISSING TRANSLATION
 	INTERACTION_SELECTION_TO = """will do it ... to """, # MISSING TRANSLATION
 	INTERACTION_INTERRUPT = """Interrupt""", # MISSING TRANSLATION
@@ -9440,6 +9471,14 @@ Pheromones were used on %s, but they had no effect on [him]. """, # MISSING TRAN
 	SEXACTION_DOUBLE_DILDO = """Double Dildo""", # MISSING TRANSLATION
 	SEXACTION_DOUBLE_KISS = """Double Kiss""", # MISSING TRANSLATION
 	SEXACTION_DOUBLE_PENETRATE = """Double Penetrate""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN = """Triple Penetration""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_INITIATE_1 = """[name2] take[s/2] [name1_1] in [his2] [pussy2], [name1_2] in [his2] [anus2] and [name1_3] in [his2] mouth{^ all at once: at the same time:}.""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_ONGOING_1 = """[name2] with [name1_1] in [his2] pussy, [name1_2] in [his2] ass and [name1_3] in [his2] mouth.""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_ONGOING_DESC_1 = """With [name2] between them, [name1_1] keep[s/1_1] {^pounding:thrusting into} [his2] [pussy2], [name1_2] [his2] [anus2] and [name1_3] [his2] mouth.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN = """Quintuple Penetration""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_INITIATE_1 = """[name2] take[s/2] [name1_1] in [his2] [pussy2], [name1_2] in [his2] [anus2] and [name1_3] in [his2] mouth, then reach[es/2] for [name1_4] with [his2] left hand and [name1_5] with [his2] right.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_ONGOING_1 = """[name2] with [name1_1] in [his2] pussy, [name1_2] in [his2] ass, [name1_3] in [his2] mouth, [name1_4] and [name1_5] in [his2] hands.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_ONGOING_DESC_1 = """With [name2] in the middle, [name1_1] keep[s/1_1] {^pounding:thrusting into} [his2] [pussy2], [name1_2] [his2] [anus2] and [name1_3] [his2] mouth, while [he2] stroke[s/2] [name1_4] with [his2] left hand and [name1_5] with [his2] right.""", # MISSING TRANSLATION
 	SEXACTION_EARJOB = """Earjob""", # MISSING TRANSLATION
 	SEXACTION_EMPATHIC_INSIGHT = """Empathic Insight""", # MISSING TRANSLATION
 	SEXACTION_ENEMA_PLUG = """Enema + Plug""", # MISSING TRANSLATION
@@ -11135,6 +11174,7 @@ Cierra este menú.""",
 	TUTORIAL_LEVELING9 = """No hay límite al número de clases que puede tener un personaje, pero cada clase adicional requiere más experiencia. Suele ser mejor especializarse pronto y añadir clases secundarias después.""",
 	TUTORIAL_LEVELING10 = """Queda una cosa más por hacer en la pestaña de Progresión.""",
 	TUTORIAL_LEVELING11 = """Desbloquear la clase Luchador otorga puntos de maestría. Úsalos para desbloquear maestrías de combate o magia que proporcionan habilidades. Desbloquea la maestría de Liderazgo.""",
+	TUTORIAL_LEVELING12_0 = """Mastery points are at the bottom of the window. Click the glowing one to put it into Warfare: every mastery point gives 3 points to spend in the tree. Combat points go to combat masteries, magic points to magic ones, universal points to either.""", # MISSING TRANSLATION
 	TUTORIAL_LEVELING12 = """Hay dos tipos de puntos de maestría. Los universales pueden usarse en maestrías de combate o magia, mientras que los especializados se limitan a un solo tipo.""",
 	TUTORIAL_LEVELING13 = """Las maestrías también proporcionan pequeñas bonificaciones pasivas de estadísticas, tenlo en cuenta.""",
 	TUTORIAL_COMBAT0 = """Ahora salgamos de la mansión.""",
@@ -24307,6 +24347,7 @@ You'll get between %s and %s of %s.""", # MISSING TRANSLATION
 	SKILLTIP_CHARGES = """charges""", # MISSING TRANSLATION
 	SKILLTIP_BACK_IN = """back in""", # MISSING TRANSLATION
 	SKILLTIP_APPLIES = """Applies""", # MISSING TRANSLATION
+	SKILLTIP_FROM_RANK = """Rank %d""", # MISSING TRANSLATION
 	SKILLTIP_PROPERTIES = """Properties""", # MISSING TRANSLATION
 	SKILLTIP_PROP_INSTANT = """Instant: does not end the turn""", # MISSING TRANSLATION
 	SKILLTIP_PROP_STEALTH = """Does not break stealth""", # MISSING TRANSLATION
@@ -24345,6 +24386,16 @@ You'll get between %s and %s of %s.""", # MISSING TRANSLATION
 	SKILLS_CAT_HEAL_DESC = "Curacion",
 	UNLOCK_REQS = "Requisitos para desbloquear",
 	CLASSES_LABEL = "Clases",
+	CLASSPANEL_LEARNED = """Learned""", # MISSING TRANSLATION
+	CLASSPANEL_AVAILABLE = """Available""", # MISSING TRANSLATION
+	CLASSPANEL_LOCKED = """Locked""", # MISSING TRANSLATION
+	CLASSPANEL_CONFLICT = """Conflicts with""", # MISSING TRANSLATION
+	CLASSPANEL_GUILD = """Sold by the guild""", # MISSING TRANSLATION
+	CLASSPANEL_UNKNOWN = """Unknown class. It is unlocked somewhere in the world.""", # MISSING TRANSLATION
+	CLASSPANEL_ALREADY_LEARNED = """Already learned""", # MISSING TRANSLATION
+	CLASSPANEL_REQS_UNMET = """Requirements not met""", # MISSING TRANSLATION
+	CLASSPANEL_NO_EXP = """Not enough experience""", # MISSING TRANSLATION
+	CLASSPANEL_COST = """Experience cost""", # MISSING TRANSLATION
 	CHARINFO_PROGRESSION = """Character Progression""", # MISSING TRANSLATION
 	CHARINFO_MASTERIES_TAB = """Masteries""", # MISSING TRANSLATION
 	SKILLS_LABEL = "habilidades",
@@ -24862,6 +24913,7 @@ Después de unos minutos todavía no pasa nada y [name] decide seguir adelante."
 	POWER_PLACE_CLAIM_PROMPT = """Who will take {trait}?""", # MISSING TRANSLATION
 	POWER_PLACE_CLAIM_PROMPT_EXP = """Who will take the power?""", # MISSING TRANSLATION
 	POWER_PLACE_PURGE_CHOOSE_OPTION = """Let it burn away a flaw instead""", # MISSING TRANSLATION
+	POWER_PLACE_DECLINED = """[name] steps back out of the ring without taking the power. Left unclaimed, the hum above the pale stone thins out until there is nothing left of it.""", # MISSING TRANSLATION
 	POWER_PLACE_PURGE_PROMPT = """Whose flaw will the power burn away?""", # MISSING TRANSLATION
 	POWER_PLACE_PURGE_PICK = """[name] steps into the ring, and the power closes around [him], hot enough to burn. It could take away something [he] would be better off without.""", # MISSING TRANSLATION
 	POWER_PLACE_FLED = """You pull [name] out of the ring and the group hurries back the way it came. Behind you the light dies down, and by the time the footsteps fade there is nothing left of the ring to return to.""", # MISSING TRANSLATION
@@ -33876,6 +33928,14 @@ You leave her in the shade and return to the others, carrying with you the stran
 	MANSIONROOM_HUNTING_CABINDESCRIPT = """1 work slot on the estate's meat, up to 5 with Larger Cabin. Butchery adds leather, then bone.""", # MISSING TRANSLATION
 	MANSIONROOM_BEAUTY_PARLOR = """Beauty Parlor""", # MISSING TRANSLATION
 	MANSIONROOM_BEAUTY_PARLORDESCRIPT = """Inks, needles and mirrors. Tattoos are applied here with inks brewed in the alchemy room; with Body modifications a body can be reshaped as well.""", # MISSING TRANSLATION
+	MANSIONROOM_PRISON_CELLS = """Prison Cells""", # MISSING TRANSLATION
+	MANSIONROOM_PRISON_CELLSDESCRIPT = """Bare stone, straw and iron bars. 2 places, up to 4 with Expansion. Built only in the dungeon.""", # MISSING TRANSLATION
+	MANSIONROOM_PRISON_CELLSHELP = """A cell counts as somewhere to sleep, but nobody is put here unless you do it yourself.
+While in a cell a character:
+- never runs away;
+- eats whatever is cheapest and never complains about food or lodging;
+- does not work, travel, go on expeditions or take quests, and is taken off any work when locked up.
+Only someone who is at the mansion and free of other business can be locked up. Move them to a bed to let them out.""", # MISSING TRANSLATION
 	MANSIONUPG_FARM_HANDS = """Farm Hands""", # MISSING TRANSLATION
 	MANSIONUPG_FARM_HANDSDESCRIPT = """More work slots at this farm.""", # MISSING TRANSLATION
 	MANSIONUPG_FARM_HANDSBONUS1 = """+1 work slot""", # MISSING TRANSLATION
@@ -33883,6 +33943,12 @@ You leave her in the shade and return to the others, carrying with you the stran
 	MANSIONUPG_STAIRS_REPAIR = """Repair the Stairs""", # MISSING TRANSLATION
 	MANSIONUPG_STAIRS_REPAIRDESCRIPT = """The staircase is rotted through. Until it is mended the upper floor cannot be reached.""", # MISSING TRANSLATION
 	MANSIONUPG_STAIRS_REPAIRBONUS1 = """Opens the upper floor""", # MISSING TRANSLATION
+	MANSIONUPG_DUNGEON_ACCESS = """Descent to the Dungeon""", # MISSING TRANSLATION
+	MANSIONUPG_DUNGEON_ACCESSDESCRIPT = """Dig a flight of steps down from the ground floor into the old cellars under the house, where cells can be built.""", # MISSING TRANSLATION
+	MANSIONUPG_DUNGEON_ACCESSBONUS1 = """Opens the dungeon""", # MISSING TRANSLATION
+	MANSIONUPG_PRISON_CELLS_EXPANSION = """Expansion""", # MISSING TRANSLATION
+	MANSIONUPG_PRISON_CELLS_EXPANSIONDESCRIPT = """More places in this cell block.""", # MISSING TRANSLATION
+	MANSIONUPG_PRISON_CELLS_EXPANSIONBONUS1 = """+2 places""", # MISSING TRANSLATION
 	MANSIONUPG_GATHER_HANDS = """More Hands""", # MISSING TRANSLATION
 	MANSIONUPG_GATHER_HANDSDESCRIPT = """More work slots at this building.""", # MISSING TRANSLATION
 	MANSIONUPG_GATHER_HANDSBONUS1 = """+1 work slot""", # MISSING TRANSLATION
@@ -33957,6 +34023,64 @@ You leave her in the shade and return to the others, carrying with you the stran
 	MANSIONUPG_HEIR_TUTORS = """Heir's Tutors""", # MISSING TRANSLATION
 	MANSIONUPG_HEIR_TUTORSDESCRIPT = """Private tutors fit to raise a successor. Heirs born on the estate can receive Heir Education.""", # MISSING TRANSLATION
 	MANSIONUPG_HEIR_TUTORSBONUS1 = """Unlocks Heir Education for newborns""", # MISSING TRANSLATION
+	MANSIONUPG_MAP_TABLE = """Map Table""", # MISSING TRANSLATION
+	MANSIONUPG_MAP_TABLEDESCRIPT = """A broad table for charts and campaign plans. From here treasure maps are handed to parties of fighters and gatherers, who clear the place on their own and bring back what they find.""", # MISSING TRANSLATION
+	MANSIONUPG_MAP_TABLEBONUS1 = """Unlocks expeditions: 1 party out at a time""", # MISSING TRANSLATION
+	MANSIONUPG_MAP_TABLEBONUS2 = """2 parties out at a time""", # MISSING TRANSLATION
+	MANSIONUPG_MAP_TABLEBONUS3 = """3 parties out at a time""", # MISSING TRANSLATION
+	MANSIONVIEW_EXPEDITIONS = """Expeditions""", # MISSING TRANSLATION
+	EXPEDITION_TITLE = """Expeditions""", # MISSING TRANSLATION
+	EXPEDITION_MAPS = """Treasure Maps""", # MISSING TRANSLATION
+	EXPEDITION_NO_MAPS = """You have no treasure maps. They turn up in chests and as rewards.""", # MISSING TRANSLATION
+	EXPEDITION_TIER_EASY = """Easy""", # MISSING TRANSLATION
+	EXPEDITION_TIER_MEDIUM = """Medium""", # MISSING TRANSLATION
+	EXPEDITION_TIER_HARD = """Hard""", # MISSING TRANSLATION
+	EXPEDITION_FIGHTERS = """Fighters""", # MISSING TRANSLATION
+	EXPEDITION_GATHERERS = """Gatherers""", # MISSING TRANSLATION
+	EXPEDITION_EMPTY_SLOT = """empty""", # MISSING TRANSLATION
+	EXPEDITION_PICK_LEADER = """pick a leader""", # MISSING TRANSLATION
+	EXPEDITION_HOUSEHOLD = """Household""", # MISSING TRANSLATION
+	EXPEDITION_SORT_STRENGTH = """Strength""", # MISSING TRANSLATION
+	EXPEDITION_SORT_GATHERING = """Gathering""", # MISSING TRANSLATION
+	EXPEDITION_SORT_NAME = """Name""", # MISSING TRANSLATION
+	EXPEDITION_STRENGTH = """Party strength""", # MISSING TRANSLATION
+	EXPEDITION_GATHERING = """Gathering""", # MISSING TRANSLATION
+	EXPEDITION_TOO_WEAK = """Party too weak""", # MISSING TRANSLATION
+	EXPEDITION_TOO_WEAK_HINT = """Add fighters or gear them better.""", # MISSING TRANSLATION
+	EXPEDITION_AUTHORITY = """Leader's Authority""", # MISSING TRANSLATION
+	EXPEDITION_AUTHORITY_TIP = """The leader's Authority Factor multiplies the strength and gathering of the whole party: ×0.7 at Terrible, ×1.0 at Good, ×1.2 at Excellent.""", # MISSING TRANSLATION
+	EXPEDITION_DURATION = """Expedition Duration""", # MISSING TRANSLATION
+	EXPEDITION_MIN = """min""", # MISSING TRANSLATION
+	EXPEDITION_DURATION_HINT = """A stronger party comes back sooner.""", # MISSING TRANSLATION
+	EXPEDITION_HELP = """[center]{color=yellow|Expeditions}[/center]
+A treasure map can be cleared by a party sent on its own instead of being marked on the world map. The map is spent when the party leaves.
+{color=yellow|Fighters} - up to six. Their strength sets how long the party is away; the first one leads, and the leader's Authority multiplies the strength and gathering of everyone sent.
+{color=yellow|Gatherers} - up to three. They bring back the place's materials, up to twice its stock.
+The party returns with about four fifths of the loot a clear by hand would give. Everyone gains experience, the leader may gain fame, and the party rests for a day before it can work again.""", # MISSING TRANSLATION
+	EXPEDITION_MONSTER_LOOT = """Monster Loot""", # MISSING TRANSLATION
+	EXPEDITION_GATHERED = """Gathered Materials""", # MISSING TRANSLATION
+	EXPEDITION_UNKNOWN_FINDS = """Potions, gear and other finds""", # MISSING TRANSLATION
+	EXPEDITION_SEND = """Send Expedition""", # MISSING TRANSLATION
+	EXPEDITION_NEED_MAP = """Pick a map""", # MISSING TRANSLATION
+	EXPEDITION_NEED_LEADER = """Pick a leader""", # MISSING TRANSLATION
+	EXPEDITION_WEAK = """The party is too weak for this map""", # MISSING TRANSLATION
+	EXPEDITION_LIMIT = """Every party the Map Table can send is out""", # MISSING TRANSLATION
+	EXPEDITION_BUSY = """Someone in the party is not free""", # MISSING TRANSLATION
+	EXPEDITION_UNDERWAY = """Underway""", # MISSING TRANSLATION
+	EXPEDITION_LEFT = """left""", # MISSING TRANSLATION
+	EXPEDITION_DAY_SHORT = """d""", # MISSING TRANSLATION
+	EXPEDITION_HOUR_SHORT = """h""", # MISSING TRANSLATION
+	EXPEDITION_RETURNED = """Expedition Returned""", # MISSING TRANSLATION
+	EXPEDITION_AWAY = """Away""", # MISSING TRANSLATION
+	EXPEDITION_LOOT = """Loot""", # MISSING TRANSLATION
+	EXPEDITION_COLLECT = """Collect""", # MISSING TRANSLATION
+	EXPEDITION_XP = """XP""", # MISSING TRANSLATION
+	EXPEDITION_FAME_UP = """Fame up""", # MISSING TRANSLATION
+	EXPEDITION_NOTHING_GATHERED = """No gatherers went, so nothing was gathered.""", # MISSING TRANSLATION
+	EXPEDITION_ON_EXPEDITION = """On an expedition""", # MISSING TRANSLATION
+	EXPEDITION_RESTING = """Resting after an expedition""", # MISSING TRANSLATION
+	EXPEDITION_LOG_SENT = """An expedition set out""", # MISSING TRANSLATION
+	EXPEDITION_LOG_RETURNED = """An expedition returned""", # MISSING TRANSLATION
 	MANSIONUPG_LEDGERS = """Ledgers""", # MISSING TRANSLATION
 	MANSIONUPG_LEDGERSDESCRIPT = """This room's crafters follow its own order of work instead of the estate's queue.""", # MISSING TRANSLATION
 	MANSIONUPG_LEDGERSBONUS1 = """This room keeps its own order of work""", # MISSING TRANSLATION
@@ -34374,6 +34498,9 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONVIEW_ERR_FIXEDROOM = """The staircase is part of the house itself.""", # MISSING TRANSLATION
 	MANSIONVIEW_ERR_NOTUTOR = """[name] is no trainer, and that place asks for one.""", # MISSING TRANSLATION
 	MANSIONVIEW_ERR_TUTORTAKEN = """Somebody is already teaching here.""", # MISSING TRANSLATION
+	MANSIONVIEW_ERR_IMPRISONED = """[name] is locked in a cell.""", # MISSING TRANSLATION
+	MANSIONVIEW_ERR_DUNGEONFLOOR = """Only prison cells belong in the dungeon, and they belong nowhere else.""", # MISSING TRANSLATION
+	MANSIONVIEW_ERR_NEEDSUPGRADE = """Has to be finished first:""", # MISSING TRANSLATION
 	MANSIONVIEW_SWAPHINT = """Drop here and they swap slots.""", # MISSING TRANSLATION
 	MANSIONVIEW_TESTQUESTAWAY = """Word From The Road""", # MISSING TRANSLATION
 	MANSIONVIEW_TESTQUESTAWAYDESCRIPT = """Somebody out of town has been asking after the estate.""", # MISSING TRANSLATION
@@ -34864,6 +34991,1414 @@ She marks [name]'s brow with a drop of sap and whispers a short prayer in the ol
 For a long moment [name] stares into the fire. Something stirs at the edge of [his] senses — a rustle, a distant howl, a presence gone as soon as [he] turns toward it.
 
 {color=yellow|Savra: — They heard you. From now on you hunt with them, not only for yourself. Now eat — a rite isn't done until the feast is.}""", # MISSING TRANSLATION
+	SKILLTREE_SPENT = """Points spent: %d""", # MISSING TRANSLATION
+	SKILLTREE_FREE_POINTS = """Points to spend: %d""", # MISSING TRANSLATION
+	SKILLTREE_FREE_POINTS_TIP = """Points of this tree. Every rank of a node costs one. A mastery point put into the mastery with the glowing buttons at the bottom gives 3.""", # MISSING TRANSLATION
+	SKILLTREE_INVEST_HINT_COMBAT = """Click on the Masteries tab: put one into the combat mastery on screen for 3 points to spend in its tree.""", # MISSING TRANSLATION
+	SKILLTREE_INVEST_HINT_MAGIC = """Click on the Masteries tab: put one into the magic mastery on screen for 3 points to spend in its tree.""", # MISSING TRANSLATION
+	SKILLTREE_INVEST_HINT_UNIVERSAL = """Click on the Masteries tab: put one into the mastery on screen, combat or magic, for 3 points to spend in its tree.""", # MISSING TRANSLATION
+	SKILLTREE_TIER = """Tier %s opens at %d points spent in this tree.""", # MISSING TRANSLATION
+	SKILLTREE_RANK = """Rank %d/%d""", # MISSING TRANSLATION
+	SKILLTREE_RANK_LINE = """%d: %s""", # MISSING TRANSLATION
+	SKILLTREE_TODO = """Not in the game yet: the rank can be learned but does nothing so far.""", # MISSING TRANSLATION
+	SKILLTREE_CLICK = """Click to learn the next rank""", # MISSING TRANSLATION
+	SKILLTREE_MAXED = """Fully learned""", # MISSING TRANSLATION
+	SKILLTREE_NEED_POINTS = """Needs %d points spent in this tree.""", # MISSING TRANSLATION
+	SKILLTREE_REQ = """Requires %s rank %d.""", # MISSING TRANSLATION
+	SKILLTREE_NO_POINTS = """No points to spend in this tree. Put a mastery point into it with the glowing buttons at the bottom.""", # MISSING TRANSLATION
+	SKILLTREE_DISABLED = """This mastery is blocked.""", # MISSING TRANSLATION
+	SKILLTREE_RESET = """Reset""", # MISSING TRANSLATION
+	SKILLTREE_RESET_CONFIRM = """Reset every skill tree? Every node is unlearned and the mastery points put into the trees come back to you. Levels from classes stay with their trees, their points ready to be spent again.""", # MISSING TRANSLATION
+	SKILLTREE_RESET_TIP = """Unlearn every skill tree and get back the mastery points put into them.""", # MISSING TRANSLATION
+	SKILLTREE_LOCKED = """Locked""", # MISSING TRANSLATION
+	SKILLTREE_KIND_ACTIVE = """Active""", # MISSING TRANSLATION
+	SKILLTREE_KIND_PASSIVE = """Passive""", # MISSING TRANSLATION
+	SKILLTREE_KIND_UTILITY = """Unlock""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_WARFARE = """Melee damage: bleeding, armor breaking, critical hits and finishing blows.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_PROTECTION = """The tank: toughness, counterattacks, shaking off debuffs and weakening enemies.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_STEALTH = """Hiding, poisons and traps, evasion and strikes from the shadows.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_MARKSMANSHIP = """Bows: aimed shots, volleys, arrows with poison or fire and the back line.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_LEADERSHIP = """Support: healing, orders and the leader's mark, removing control, mana for the party.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_FIRE = """Burning damage and keeping enemies on fire; Blood Boil and fire shields for allies.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_WATER = """Healing and cold: shields, wet and frozen enemies, cheaper spells.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_EARTH = """Shields and control, a mage in the front line; gathering and teleport outside of combat.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_AIR = """Lightning, shock and speed; dodging after every spell and scouting dungeons.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_LIGHT = """Healing and light: resurrection, blessings, elemental protection and damage to the undead and demons.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_DARK = """Curses and control: blinding, nets, silence and fear; draining life and mana.""", # MISSING TRANSLATION
+	SKILLTREE_SCHOOL_MIND = """The mind: sleep, confusion and stun, protection from control, and training actions.""", # MISSING TRANSLATION
+	SKILLTREE_ADD_CONFIRM = """Spend a mastery point on the next suggested node of this tree?""", # MISSING TRANSLATION
+	SKILLTREE_ADD_CONFIRM_UNIVERSAL = """Spend a universal point on the next suggested node of this tree?""", # MISSING TRANSLATION
+	SKILLBLINDING_BLOW = """Blinding Blow""", # MISSING TRANSLATION
+	SKILLBLINDING_BLOWDESCRIPT = """Strike an enemy and Blind it: -50 Hit chance, so its physical attacks miss more often.""", # MISSING TRANSLATION
+	SKILLSHAKE_OFF = """Shake It Off""", # MISSING TRANSLATION
+	SKILLSHAKE_OFFDESCRIPT = """Remove Disarm, Blind, Ensnare, Shred or Shatter from yourself. Works while Disarmed and does not take your turn.""", # MISSING TRANSLATION
+	SKILLAIMED_SHOT = """Aimed Shot""", # MISSING TRANSLATION
+	SKILLAIMED_SHOTDESCRIPT = """A careful shot at one enemy in any line, with extra armor penetration. Needs a bow.""", # MISSING TRANSLATION
+	SKILLDIRECT_ORDER = """Direct Order""", # MISSING TRANSLATION
+	SKILLDIRECT_ORDERDESCRIPT = """Give an ally (not you) an order: more Speed and damage for 2 turns. Does not take your turn.""", # MISSING TRANSLATION
+	SKILLSNAP_OUT = """Snap Out of It""", # MISSING TRANSLATION
+	SKILLSNAP_OUTDESCRIPT = """Free an ally or yourself from control effects. Does not take your turn.""", # MISSING TRANSLATION
+	TRAITEFFECTDIRECTORDER = """Direct Order: +15 Speed, +15% Damage""", # MISSING TRANSLATION
+	TRAITEFFECTDIRECTORDER1 = """Direct Order: +10 Speed, +10% Damage""", # MISSING TRANSLATION
+	STREE_DRAW_BLOOD = """Draw Blood""", # MISSING TRANSLATION
+	STREE_DRAW_BLOOD_R1 = """90% ATK, cooldown 4""", # MISSING TRANSLATION
+	STREE_DRAW_BLOOD_R2 = """100% ATK, cooldown 3""", # MISSING TRANSLATION
+	STREE_DRAW_BLOOD_R3 = """110% ATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_DRAW_BLOOD_DESC = """A strike that makes the target bleed (10% of its max HP per turn). Bleeding lasts 1 turn.""", # MISSING TRANSLATION
+	STREE_SUNDER = """Sunder""", # MISSING TRANSLATION
+	STREE_SUNDER_R1 = """Up to 1 stack of Shred""", # MISSING TRANSLATION
+	STREE_SUNDER_R2 = """Up to 2 stacks""", # MISSING TRANSLATION
+	STREE_SUNDER_DESC = """85% ATK and Shred for 2 turns: -25% DEF per stack.""", # MISSING TRANSLATION
+	STREE_HARDENED = """Hardened""", # MISSING TRANSLATION
+	STREE_HARDENED_R1 = """+8 HP""", # MISSING TRANSLATION
+	STREE_HARDENED_R2 = """+16 HP""", # MISSING TRANSLATION
+	STREE_HARDENED_DESC = """Raises your max HP.""", # MISSING TRANSLATION
+	STREE_WEAK_POINTS = """Weak Points""", # MISSING TRANSLATION
+	STREE_WEAK_POINTS_R1 = """+1 turn to Bleeding from Draw Blood and Shred from Sunder""", # MISSING TRANSLATION
+	STREE_WEAK_POINTS_R2 = """+2 turns""", # MISSING TRANSLATION
+	STREE_WEAK_POINTS_DESC = """Bleeding from Draw Blood and Shred from Sunder last longer.""", # MISSING TRANSLATION
+	STREE_OPPORTUNIST = """Opportunist""", # MISSING TRANSLATION
+	STREE_OPPORTUNIST_DESC = """Works for ALL attacks and spells.""", # MISSING TRANSLATION
+	STREE_OPPORTUNIST_R1 = """+10% Crit Chance against Shredded targets""", # MISSING TRANSLATION
+	STREE_PRECISION = """Precision""", # MISSING TRANSLATION
+	STREE_PRECISION_DESC = """Works for ALL attacks and spells.""", # MISSING TRANSLATION
+	STREE_PRECISION_R1 = """+8 Hit chance, +2% Crit Chance""", # MISSING TRANSLATION
+	STREE_PRECISION_R2 = """+16 Hit chance, +4% Crit Chance""", # MISSING TRANSLATION
+	STREE_PRECISION_R3 = """+25 Hit chance, +6% Crit Chance""", # MISSING TRANSLATION
+	STREE_SERRATED_EDGE = """Serrated Edge""", # MISSING TRANSLATION
+	STREE_SERRATED_EDGE_R1 = """Basic attacks cause Bleeding for 1 turn with 30% chance""", # MISSING TRANSLATION
+	STREE_SERRATED_EDGE_DESC = """Your basic attacks can cause Bleeding.""", # MISSING TRANSLATION
+	STREE_CLEAVE = """Cleave""", # MISSING TRANSLATION
+	STREE_CLEAVE_R1 = """70% ATK""", # MISSING TRANSLATION
+	STREE_CLEAVE_R2 = """80% ATK, +15% against bleeding targets""", # MISSING TRANSLATION
+	STREE_CLEAVE_R3 = """90% ATK, +15% against bleeding targets, 50% chance of Bleeding for 1 turn""", # MISSING TRANSLATION
+	STREE_CLEAVE_DESC = """Strikes the enemy front line.""", # MISSING TRANSLATION
+	STREE_STRIKE_THROUGH = """Strike Through""", # MISSING TRANSLATION
+	STREE_STRIKE_THROUGH_R1 = """5 MP, 95% ATK""", # MISSING TRANSLATION
+	STREE_STRIKE_THROUGH_R2 = """4 MP, 105% ATK, blinds the back target if the front one is shredded""", # MISSING TRANSLATION
+	STREE_STRIKE_THROUGH_R3 = """3 MP, 110% ATK, blinds the back target""", # MISSING TRANSLATION
+	STREE_STRIKE_THROUGH_DESC = """Hits a column: the target and the enemy behind it.""", # MISSING TRANSLATION
+	STREE_WARCRY = """Warcry""", # MISSING TRANSLATION
+	STREE_WARCRY_R1 = """Removes Fear""", # MISSING TRANSLATION
+	STREE_WARCRY_R2 = """Removes Fear and Silence""", # MISSING TRANSLATION
+	STREE_WARCRY_DESC = """Instant, on self. Works while disarmed.""", # MISSING TRANSLATION
+	STREE_RIPOSTE = """Riposte""", # MISSING TRANSLATION
+	STREE_RIPOSTE_R1 = """+1 counterattack per round""", # MISSING TRANSLATION
+	STREE_RIPOSTE_R2 = """+2 counterattacks per round""", # MISSING TRANSLATION
+	STREE_RIPOSTE_DESC = """Raises the counterattack limit. Needs a counterattack source: Retaliation, a shieldbearer with a shield or Fire-Forged.""", # MISSING TRANSLATION
+	STREE_RUPTURE = """Rupture""", # MISSING TRANSLATION
+	STREE_RUPTURE_R1 = """Cooldown 4: +20% ATK per turn of Bleeding on the target (up to 3)""", # MISSING TRANSLATION
+	STREE_RUPTURE_R2 = """Cooldown 3: +30% ATK per turn (up to 3)""", # MISSING TRANSLATION
+	STREE_RUPTURE_DESC = """6 MP: 100% ATK to one target, stronger the longer it keeps bleeding.""", # MISSING TRANSLATION
+	STREE_EXECUTION = """Execution""", # MISSING TRANSLATION
+	STREE_EXECUTION_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_EXECUTION_DESC = """225% ATK, 8 MP, cooldown 4. A kill frightens all enemies for 1 turn.""", # MISSING TRANSLATION
+	STREE_BLOOD_LOSS = """Blood Loss""", # MISSING TRANSLATION
+	STREE_BLOOD_LOSS_DESC = """ALL your hits on a bleeding enemy weaken it for 1 turn.""", # MISSING TRANSLATION
+	STREE_BLOOD_LOSS_R1 = """A bleeding enemy you hit deals 10% less damage""", # MISSING TRANSLATION
+	STREE_BLOOD_LOSS_R2 = """A bleeding enemy you hit deals 15% less damage""", # MISSING TRANSLATION
+	STREE_BLOODLUST = """Bloodlust""", # MISSING TRANSLATION
+	STREE_BLOODLUST_DESC = """ALL your hits count, attacks and spells alike.""", # MISSING TRANSLATION
+	STREE_BLOODLUST_R1 = """Hits on bleeding targets heal you for 10% of the damage dealt""", # MISSING TRANSLATION
+	STREE_RELENTLESS = """Relentless""", # MISSING TRANSLATION
+	STREE_RELENTLESS_DESC = """ALL kills count, and the next hit can be an attack or a spell.""", # MISSING TRANSLATION
+	STREE_RELENTLESS_R1 = """After a kill your next hit is a guaranteed critical hit""", # MISSING TRANSLATION
+	STREE_RELENTLESS_R2 = """The cooldown of the finishing skill also resets""", # MISSING TRANSLATION
+	STREE_RELENTLESS_R3 = """Guaranteed crits for the next 2 hits""", # MISSING TRANSLATION
+	STREE_EXECUTIONER = """Executioner""", # MISSING TRANSLATION
+	STREE_EXECUTIONER_R1 = """+10% crit damage; +10% Crit Chance against targets below 30% HP""", # MISSING TRANSLATION
+	STREE_EXECUTIONER_R2 = """+20% crit damage; +15% Crit Chance against targets below 40% HP""", # MISSING TRANSLATION
+	STREE_EXECUTIONER_R3 = """+30% crit damage; +20% Crit Chance against targets below 50% HP""", # MISSING TRANSLATION
+	STREE_EXECUTIONER_DESC = """Works for ALL attacks and spells.""", # MISSING TRANSLATION
+	STREE_IRON_SKIN = """Iron Skin""", # MISSING TRANSLATION
+	STREE_IRON_SKIN_R1 = """+4 DEF, +4% max HP""", # MISSING TRANSLATION
+	STREE_IRON_SKIN_R2 = """+8 DEF, +7% max HP""", # MISSING TRANSLATION
+	STREE_IRON_SKIN_R3 = """+12 DEF, +10% max HP""", # MISSING TRANSLATION
+	STREE_IRON_SKIN_DESC = """Raises DEF and max HP.""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW = """Blinding Blow""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW_R1 = """90% ATK, Blind for 1 turn, cooldown 3""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW_R2 = """100% ATK, Blind for 1 turn, cooldown 2""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW_R3 = """110% ATK, Blind for 2 turns, cooldown 2""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW_DESC = """4 MP, melee. Blind: -50 Hit chance, the target misses physical attacks more often; spells are not affected.""", # MISSING TRANSLATION
+	STREE_TAUNT = """Taunt""", # MISSING TRANSLATION
+	STREE_TAUNT_R1 = """5 MP, cooldown 3""", # MISSING TRANSLATION
+	STREE_TAUNT_R2 = """4 MP, cooldown 2""", # MISSING TRANSLATION
+	STREE_TAUNT_DESC = """Every enemy has to attack you for 2 turns.""", # MISSING TRANSLATION
+	STREE_WARD = """Ward""", # MISSING TRANSLATION
+	STREE_WARD_R1 = """+10 MDEF""", # MISSING TRANSLATION
+	STREE_WARD_R2 = """+20 MDEF""", # MISSING TRANSLATION
+	STREE_WARD_DESC = """Raises MDEF.""", # MISSING TRANSLATION
+	STREE_LAST_STAND = """Last Stand""", # MISSING TRANSLATION
+	STREE_LAST_STAND_R1 = """1 turn""", # MISSING TRANSLATION
+	STREE_LAST_STAND_R2 = """2 turns""", # MISSING TRANSLATION
+	STREE_LAST_STAND_DESC = """5 MP, cooldown 6, instant: your HP cannot drop below 10%.""", # MISSING TRANSLATION
+	STREE_DISARM = """Disarm""", # MISSING TRANSLATION
+	STREE_DISARM_R1 = """110% ATK, 2 turns, cooldown 3""", # MISSING TRANSLATION
+	STREE_DISARM_R2 = """120% ATK, 2 turns, cooldown 2""", # MISSING TRANSLATION
+	STREE_DISARM_R3 = """130% ATK, 3 turns, cooldown 2""", # MISSING TRANSLATION
+	STREE_DISARM_DESC = """4 MP, melee. A disarmed enemy cannot use skills.""", # MISSING TRANSLATION
+	STREE_PROVOCATION = """Provocation""", # MISSING TRANSLATION
+	STREE_PROVOCATION_R1 = """60% ATK, cooldown 3""", # MISSING TRANSLATION
+	STREE_PROVOCATION_R2 = """70% ATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_PROVOCATION_R3 = """80% ATK, cooldown 2, Fear for 1 turn (-25% damage)""", # MISSING TRANSLATION
+	STREE_PROVOCATION_DESC = """5 MP. The target attacks only you and only with single-target skills.""", # MISSING TRANSLATION
+	STREE_STONEWALL = """Stonewall""", # MISSING TRANSLATION
+	STREE_STONEWALL_R1 = """-15% damage taken for 3 turns, heals 10% HP, cooldown 5""", # MISSING TRANSLATION
+	STREE_STONEWALL_R2 = """-20% for 4 turns, heals 15% HP, cooldown 4""", # MISSING TRANSLATION
+	STREE_STONEWALL_R3 = """-25% for 5 turns, heals 15% HP, cooldown 4""", # MISSING TRANSLATION
+	STREE_STONEWALL_DESC = """10 MP, on self: damage reduction and healing.""", # MISSING TRANSLATION
+	STREE_SECOND_WIND = """Second Wind""", # MISSING TRANSLATION
+	STREE_SECOND_WIND_R1 = """Heals 20% of max HP""", # MISSING TRANSLATION
+	STREE_SECOND_WIND_DESC = """Once per combat, when your HP drops below 40%.""", # MISSING TRANSLATION
+	STREE_WIDE_SWING = """Wide Swing""", # MISSING TRANSLATION
+	STREE_WIDE_SWING_R1 = """Blinding Blow hits the whole enemy column (up to 3 targets), -20% damage""", # MISSING TRANSLATION
+	STREE_WIDE_SWING_DESC = """Blinding Blow hits the whole enemy column, but weaker.""", # MISSING TRANSLATION
+	STREE_BULWARK = """Bulwark""", # MISSING TRANSLATION
+	STREE_BULWARK_R1 = """2 turns, cooldown 5""", # MISSING TRANSLATION
+	STREE_BULWARK_R2 = """3 turns, cooldown 4""", # MISSING TRANSLATION
+	STREE_BULWARK_DESC = """6 MP, on self. Single-target attacks against allies in the back line hit you instead. Area attacks are not redirected; it does not work while you are stunned.""", # MISSING TRANSLATION
+	STREE_SHAKE_OFF = """Shake It Off""", # MISSING TRANSLATION
+	STREE_SHAKE_OFF_R1 = """Removes one such debuff, cooldown 4""", # MISSING TRANSLATION
+	STREE_SHAKE_OFF_R2 = """Removes all of them, cooldown 3""", # MISSING TRANSLATION
+	STREE_SHAKE_OFF_DESC = """3 MP, instant, on self, works while disarmed. Removes Disarm, Blind, Ensnare, Shred and Shatter.""", # MISSING TRANSLATION
+	STREE_RETALIATION = """Retaliation""", # MISSING TRANSLATION
+	STREE_RETALIATION_R1 = """Only with a shield""", # MISSING TRANSLATION
+	STREE_RETALIATION_R2 = """Also without a shield""", # MISSING TRANSLATION
+	STREE_RETALIATION_DESC = """Answer a melee attack against you, hit or missed, with a basic attack. Uses the counterattack limit (1 per round).""", # MISSING TRANSLATION
+	STREE_UNDYING = """Undying""", # MISSING TRANSLATION
+	STREE_UNDYING_R1 = """Once per combat Last Stand triggers by itself when a hit would kill you, even on cooldown""", # MISSING TRANSLATION
+	STREE_UNDYING_DESC = """Last Stand triggers by itself when a hit would kill you, even on cooldown.""", # MISSING TRANSLATION
+	STREE_UNBREAKABLE = """Unbreakable""", # MISSING TRANSLATION
+	STREE_UNBREAKABLE_R1 = """-6% damage taken""", # MISSING TRANSLATION
+	STREE_UNBREAKABLE_R2 = """-12% damage taken""", # MISSING TRANSLATION
+	STREE_UNBREAKABLE_DESC = """You take less damage from everything.""", # MISSING TRANSLATION
+	STREE_VANGUARD = """Vanguard""", # MISSING TRANSLATION
+	STREE_VANGUARD_R1 = """At the start of combat Bulwark activates by itself for 2 turns""", # MISSING TRANSLATION
+	STREE_VANGUARD_DESC = """The automatic Bulwark does not put the skill on cooldown.""", # MISSING TRANSLATION
+	STREE_MENACE = """Menace""", # MISSING TRANSLATION
+	STREE_MENACE_R1 = """35% chance""", # MISSING TRANSLATION
+	STREE_MENACE_R2 = """70% chance""", # MISSING TRANSLATION
+	STREE_MENACE_R3 = """100% chance""", # MISSING TRANSLATION
+	STREE_MENACE_DESC = """Your Retaliation counterattacks frighten the attacker: Fear (-25% damage) for 1 turn.""", # MISSING TRANSLATION
+	STREE_HIDE = """Hide""", # MISSING TRANSLATION
+	STREE_HIDE_R1 = """2 turns, 5 MP""", # MISSING TRANSLATION
+	STREE_HIDE_R2 = """3 turns, 4 MP""", # MISSING TRANSLATION
+	STREE_HIDE_R3 = """4 turns, 3 MP""", # MISSING TRANSLATION
+	STREE_HIDE_DESC = """Instant, cooldown 1, not in heavy armor. In the shadows single-target spells miss you 50% of the time. A skill that cannot be used from the shadows ends it.""", # MISSING TRANSLATION
+	STREE_DIP_POISON = """Dip Poison""", # MISSING TRANSLATION
+	STREE_DIP_POISON_R1 = """90% ATK, Poison for 2 turns""", # MISSING TRANSLATION
+	STREE_DIP_POISON_R2 = """100% ATK, Poison for 3 turns""", # MISSING TRANSLATION
+	STREE_DIP_POISON_R3 = """100% ATK, Poison for 4 turns""", # MISSING TRANSLATION
+	STREE_DIP_POISON_DESC = """3 MP, no cooldown. Poison deals 10% of the target's max HP per turn.""", # MISSING TRANSLATION
+	STREE_TRAP = """Trap""", # MISSING TRANSLATION
+	STREE_TRAP_R1 = """35% stun chance""", # MISSING TRANSLATION
+	STREE_TRAP_R2 = """50% stun chance""", # MISSING TRANSLATION
+	STREE_TRAP_DESC = """1 MP, cooldown 2, uses a trap. Marks an enemy column for 3 turns: a marked enemy using a skill may be stunned for 2 turns.""", # MISSING TRANSLATION
+	STREE_SHADOW_STRIKE = """Shadow Strike""", # MISSING TRANSLATION
+	STREE_SHADOW_STRIKE_R1 = """+10% physical damage, +10 armor penetration""", # MISSING TRANSLATION
+	STREE_SHADOW_STRIKE_R2 = """+20% physical damage, +15 armor penetration""", # MISSING TRANSLATION
+	STREE_SHADOW_STRIKE_R3 = """+30% physical damage, +20 armor penetration""", # MISSING TRANSLATION
+	STREE_SHADOW_STRIKE_DESC = """While you are in the shadows: ALL physical skills and attacks.""", # MISSING TRANSLATION
+	STREE_TOXICOLOGY = """Toxicology""", # MISSING TRANSLATION
+	STREE_TOXICOLOGY_R1 = """+25% poison damage""", # MISSING TRANSLATION
+	STREE_TOXICOLOGY_R2 = """+50% poison damage""", # MISSING TRANSLATION
+	STREE_TOXICOLOGY_DESC = """ALL Poison you put on, Poison Arrows too.""", # MISSING TRANSLATION
+	STREE_TRAPPER = """Trapper""", # MISSING TRANSLATION
+	STREE_TRAPPER_R1 = """Trap and Bolt Trap keep their trap with 50% chance""", # MISSING TRANSLATION
+	STREE_TRAPPER_DESC = """Trap and Bolt Trap can keep their trap.""", # MISSING TRANSLATION
+	STREE_ELUSIVE = """Elusive""", # MISSING TRANSLATION
+	STREE_ELUSIVE_R1 = """+8 Evasion""", # MISSING TRANSLATION
+	STREE_ELUSIVE_R2 = """+16 Evasion; in the shadows area attacks miss you 20% more often""", # MISSING TRANSLATION
+	STREE_ELUSIVE_DESC = """Raises Evasion. At rank 2 area attacks also miss you more often while you are in the shadows.""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT = """Killer Instinct""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT_DESC = """Works for ALL attacks and spells.""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT_R1 = """+5% Crit Chance while in the shadows""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT_R2 = """+10% Crit Chance while in the shadows""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT_R3 = """+15% Crit Chance while in the shadows""", # MISSING TRANSLATION
+	STREE_BACKKICK = """Back Kick""", # MISSING TRANSLATION
+	STREE_BACKKICK_R1 = """110% ATK, Silence for 2 turns""", # MISSING TRANSLATION
+	STREE_BACKKICK_R2 = """130% ATK, Silence for 3 turns""", # MISSING TRANSLATION
+	STREE_BACKKICK_DESC = """4 MP, melee, silences the target.""", # MISSING TRANSLATION
+	STREE_BOLT_TRAP = """Bolt Trap""", # MISSING TRANSLATION
+	STREE_BOLT_TRAP_R1 = """Triggers for 90% ATK""", # MISSING TRANSLATION
+	STREE_BOLT_TRAP_R2 = """Triggers for 110% ATK""", # MISSING TRANSLATION
+	STREE_BOLT_TRAP_DESC = """4 MP, cooldown 2, uses 2 traps. Marks an enemy column: a marked enemy using a skill takes damage.""", # MISSING TRANSLATION
+	STREE_LIGHT_STEP = """Light Step""", # MISSING TRANSLATION
+	STREE_LIGHT_STEP_R1 = """+15 Speed""", # MISSING TRANSLATION
+	STREE_LIGHT_STEP_DESC = """Raises Speed.""", # MISSING TRANSLATION
+	STREE_SIDESTEP = """Sidestep""", # MISSING TRANSLATION
+	STREE_SIDESTEP_R1 = """20% ATK""", # MISSING TRANSLATION
+	STREE_SIDESTEP_R2 = """35% ATK""", # MISSING TRANSLATION
+	STREE_SIDESTEP_R3 = """50% ATK""", # MISSING TRANSLATION
+	STREE_SIDESTEP_DESC = """After dodging a melee attack you strike back. Not a counterattack, but it does not trigger when a counterattack does.""", # MISSING TRANSLATION
+	STREE_VANISH = """Vanish""", # MISSING TRANSLATION
+	STREE_VANISH_R1 = """After ALL kills you return to the shadows with 50% chance""", # MISSING TRANSLATION
+	STREE_VANISH_R2 = """After ALL kills you return to the shadows""", # MISSING TRANSLATION
+	STREE_VANISH_DESC = """After ALL kills you return to the shadows.""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON = """Crippling Poison""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON_R1 = """-10 Speed""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON_R2 = """-15 Speed, -15% healing received""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON_R3 = """-20 Speed, -30% healing received""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON_DESC = """ALL your hits on a poisoned enemy weaken it for 1 turn.""", # MISSING TRANSLATION
+	STREE_ASSASSINATE = """Assassinate""", # MISSING TRANSLATION
+	STREE_ASSASSINATE_R1 = """170% ATK""", # MISSING TRANSLATION
+	STREE_ASSASSINATE_R2 = """200% ATK""", # MISSING TRANSLATION
+	STREE_ASSASSINATE_R3 = """220% ATK""", # MISSING TRANSLATION
+	STREE_ASSASSINATE_DESC = """Only from the shadows. 8 MP, cooldown 2, 3 charges per day.""", # MISSING TRANSLATION
+	STREE_DEATH_TRAP = """Death Trap""", # MISSING TRANSLATION
+	STREE_DEATH_TRAP_R1 = """75% ATK, Poison for 3 turns""", # MISSING TRANSLATION
+	STREE_DEATH_TRAP_R2 = """90% ATK, Poison for 4 turns and Stun for 1 turn""", # MISSING TRANSLATION
+	STREE_DEATH_TRAP_DESC = """Uses 2 traps, 15 MP, once per combat. Marks the whole enemy side for 3 turns: the first enemy to use a skill is hit and poisoned.""", # MISSING TRANSLATION
+	STREE_DEVASTATION = """Devastation""", # MISSING TRANSLATION
+	STREE_DEVASTATION_R1 = """4 hits""", # MISSING TRANSLATION
+	STREE_DEVASTATION_R2 = """5 hits""", # MISSING TRANSLATION
+	STREE_DEVASTATION_R3 = """6 hits""", # MISSING TRANSLATION
+	STREE_DEVASTATION_DESC = """10 MP, cooldown 5: strikes of 75% ATK at random enemies.""", # MISSING TRANSLATION
+	STREE_STRAFE = """Strafe""", # MISSING TRANSLATION
+	STREE_STRAFE_R1 = """2 x 35% ATK, 4 MP""", # MISSING TRANSLATION
+	STREE_STRAFE_R2 = """2 x 40% ATK, 3 MP""", # MISSING TRANSLATION
+	STREE_STRAFE_R3 = """2 x 45% ATK, 3 MP""", # MISSING TRANSLATION
+	STREE_STRAFE_DESC = """Shots at the target, 3 with Swift Fingers. If it dies, the remaining shots go to random enemies. Needs a bow.""", # MISSING TRANSLATION
+	STREE_AIMED_SHOT = """Aimed Shot""", # MISSING TRANSLATION
+	STREE_AIMED_SHOT_R1 = """110% ATK, +10 armor penetration, cooldown 3""", # MISSING TRANSLATION
+	STREE_AIMED_SHOT_R2 = """120% ATK, +20 armor penetration, cooldown 3""", # MISSING TRANSLATION
+	STREE_AIMED_SHOT_R3 = """130% ATK, +30 armor penetration, cooldown 2""", # MISSING TRANSLATION
+	STREE_AIMED_SHOT_DESC = """5 MP, one target in any line. Needs a bow.""", # MISSING TRANSLATION
+	STREE_VANTAGE = """Vantage Point""", # MISSING TRANSLATION
+	STREE_VANTAGE_R1 = """+10 Hit chance in the back line""", # MISSING TRANSLATION
+	STREE_VANTAGE_R2 = """+25 Hit chance in the back line""", # MISSING TRANSLATION
+	STREE_VANTAGE_R3 = """+40 Hit chance in the back line""", # MISSING TRANSLATION
+	STREE_VANTAGE_DESC = """More Hit chance while you are in the back line.""", # MISSING TRANSLATION
+	STREE_SWIFT_FINGERS = """Swift Fingers""", # MISSING TRANSLATION
+	STREE_SWIFT_FINGERS_R1 = """Strafe fires one more shot""", # MISSING TRANSLATION
+	STREE_SWIFT_FINGERS_DESC = """Strafe fires more shots.""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS = """Poison Arrows""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS_R1 = """45% poison chance""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS_R2 = """55% poison chance""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS_R3 = """65% poison chance""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS_DESC = """Aura, 1 MP per attack. Shots poison for 3 turns.""", # MISSING TRANSLATION
+	STREE_BARRAGE = """Barrage""", # MISSING TRANSLATION
+	STREE_BARRAGE_R1 = """Strafe: +1 shot""", # MISSING TRANSLATION
+	STREE_BARRAGE_R2 = """Strafe: +2 shots""", # MISSING TRANSLATION
+	STREE_BARRAGE_DESC = """The extra shots only fly at enemies this Strafe has not hit yet: against a single target the damage does not grow.""", # MISSING TRANSLATION
+	STREE_ENSNARE = """Ensnare""", # MISSING TRANSLATION
+	STREE_ENSNARE_R1 = """40% ATK, Ensnare for 1 turn, cooldown 3""", # MISSING TRANSLATION
+	STREE_ENSNARE_R2 = """60% ATK, Ensnare for 2 turns, cooldown 2""", # MISSING TRANSLATION
+	STREE_ENSNARE_DESC = """6 MP, an enemy column. Ensnare: -75 Evasion.""", # MISSING TRANSLATION
+	STREE_PIERCING_SHOT = """Piercing Shot""", # MISSING TRANSLATION
+	STREE_PIERCING_SHOT_R1 = """20% of the main shot""", # MISSING TRANSLATION
+	STREE_PIERCING_SHOT_R2 = """30% of the main shot""", # MISSING TRANSLATION
+	STREE_PIERCING_SHOT_R3 = """40% of the main shot""", # MISSING TRANSLATION
+	STREE_PIERCING_SHOT_DESC = """Shrapnel from Aimed Shot deals bonus damage to the enemy back line.""", # MISSING TRANSLATION
+	STREE_KEEP_DISTANCE = """Keep Distance""", # MISSING TRANSLATION
+	STREE_KEEP_DISTANCE_R1 = """+25 Evasion for 3 turns""", # MISSING TRANSLATION
+	STREE_KEEP_DISTANCE_R2 = """+50 Evasion for 3 turns""", # MISSING TRANSLATION
+	STREE_KEEP_DISTANCE_DESC = """Taking physical damage grants evasion for 3 turns.""", # MISSING TRANSLATION
+	STREE_FIRE_ARROWS = """Fire Arrows""", # MISSING TRANSLATION
+	STREE_FIRE_ARROWS_R1 = """15% burn chance, 2 turns""", # MISSING TRANSLATION
+	STREE_FIRE_ARROWS_R2 = """20% burn chance""", # MISSING TRANSLATION
+	STREE_FIRE_ARROWS_R3 = """30% burn chance""", # MISSING TRANSLATION
+	STREE_FIRE_ARROWS_DESC = """Aura, 1 MP per attack, fire damage. Only one arrow aura can be active.""", # MISSING TRANSLATION
+	STREE_CONCUSSIVE_SHOT = """Concussive Shot""", # MISSING TRANSLATION
+	STREE_CONCUSSIVE_SHOT_R1 = """Aimed Shot stuns the target with 25% chance""", # MISSING TRANSLATION
+	STREE_CONCUSSIVE_SHOT_R2 = """50% chance""", # MISSING TRANSLATION
+	STREE_CONCUSSIVE_SHOT_DESC = """Stun for 1 turn.""", # MISSING TRANSLATION
+	STREE_DEADEYE = """Deadeye""", # MISSING TRANSLATION
+	STREE_DEADEYE_R1 = """+5% Crit Chance""", # MISSING TRANSLATION
+	STREE_DEADEYE_R2 = """+10% Crit Chance""", # MISSING TRANSLATION
+	STREE_DEADEYE_DESC = """While you are in the back line. Works for ALL attacks and spells.""", # MISSING TRANSLATION
+	STREE_ARROW_HAIL = """Arrow Hail""", # MISSING TRANSLATION
+	STREE_ARROW_HAIL_R1 = """12 MP, cooldown 2""", # MISSING TRANSLATION
+	STREE_ARROW_HAIL_R2 = """12 MP, cooldown 1""", # MISSING TRANSLATION
+	STREE_ARROW_HAIL_R3 = """9 MP, cooldown 1""", # MISSING TRANSLATION
+	STREE_ARROW_HAIL_DESC = """120% ATK to all enemies.""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_QUIVER = """Elemental Quiver""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_QUIVER_R1 = """Poison Arrows apply Shred, Fire Arrows apply Shatter for 2 turns""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_QUIVER_DESC = """Each arrow aura rolls its status once more on every hit (poison 50%, burn 25%).""", # MISSING TRANSLATION
+	STREE_HEADHUNTER = """Headhunter""", # MISSING TRANSLATION
+	STREE_HEADHUNTER_R1 = """ALL your physical attacks have at least 80% hit chance""", # MISSING TRANSLATION
+	STREE_HEADHUNTER_R2 = """Aimed Shot frightens the target for 3 turns""", # MISSING TRANSLATION
+	STREE_HEADHUNTER_DESC = """ALL your physical attacks get a minimum hit chance. At rank 2 Aimed Shot also frightens its target.""", # MISSING TRANSLATION
+	STREE_SIXTH_SENSE = """Sixth Sense""", # MISSING TRANSLATION
+	STREE_SIXTH_SENSE_R1 = """Once every 4 turns""", # MISSING TRANSLATION
+	STREE_SIXTH_SENSE_DESC = """If your Evasion is higher than your DEF, a magic attack against you, area ones too, misses for sure.""", # MISSING TRANSLATION
+	STREE_FIRST_AID = """First Aid""", # MISSING TRANSLATION
+	STREE_FIRST_AID_R1 = """Heals 20% of max HP, removes Bleeding""", # MISSING TRANSLATION
+	STREE_FIRST_AID_R2 = """Heals 30%, removes Bleeding and Poison""", # MISSING TRANSLATION
+	STREE_FIRST_AID_R3 = """Heals 35%, removes Bleeding, Poison and Burn; uses 2 bandages""", # MISSING TRANSLATION
+	STREE_FIRST_AID_DESC = """Uses a bandage, no mana, cooldown 3.""", # MISSING TRANSLATION
+	STREE_DIRECT_ORDER = """Direct Order""", # MISSING TRANSLATION
+	STREE_DIRECT_ORDER_R1 = """+10 Speed and +10% damage for 2 turns, cooldown 3""", # MISSING TRANSLATION
+	STREE_DIRECT_ORDER_R2 = """+15 Speed and +15% damage for 2 turns, cooldown 2""", # MISSING TRANSLATION
+	STREE_DIRECT_ORDER_DESC = """4 MP, instant, an ally (not you).""", # MISSING TRANSLATION
+	STREE_TRIAGE = """Triage""", # MISSING TRANSLATION
+	STREE_TRIAGE_R1 = """First Aid heals 50% more on targets below 35% HP""", # MISSING TRANSLATION
+	STREE_TRIAGE_R2 = """First Aid heals 100% more on targets below 35% HP""", # MISSING TRANSLATION
+	STREE_TRIAGE_DESC = """First Aid heals badly wounded targets more.""", # MISSING TRANSLATION
+	STREE_FIELD_MEDIC = """Field Medic""", # MISSING TRANSLATION
+	STREE_FIELD_MEDIC_R1 = """The target restores 5% of max HP per turn for 2 more turns""", # MISSING TRANSLATION
+	STREE_FIELD_MEDIC_R2 = """8% for 3 turns""", # MISSING TRANSLATION
+	STREE_FIELD_MEDIC_DESC = """Strengthens First Aid.""", # MISSING TRANSLATION
+	STREE_LEADERSMARK = """Leader's Mark""", # MISSING TRANSLATION
+	STREE_LEADERSMARK_R1 = """+10% damage taken for 3 turns""", # MISSING TRANSLATION
+	STREE_LEADERSMARK_R2 = """+15% damage taken for 3 turns""", # MISSING TRANSLATION
+	STREE_LEADERSMARK_DESC = """3 MP, 70% ATK. The marked target takes more damage.""", # MISSING TRANSLATION
+	STREE_CALMING_TOUCH = """Calming Touch""", # MISSING TRANSLATION
+	STREE_CALMING_TOUCH_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_CALMING_TOUCH_DESC = """Sex scene action: eases the partner's stress from non-consensual acts. 3 mana, once a scene.""", # MISSING TRANSLATION
+	STREE_IRON_WILL = """Iron Will""", # MISSING TRANSLATION
+	STREE_IRON_WILL_R1 = """+10 resistance""", # MISSING TRANSLATION
+	STREE_IRON_WILL_R2 = """+20 resistance""", # MISSING TRANSLATION
+	STREE_IRON_WILL_R3 = """+30 resistance""", # MISSING TRANSLATION
+	STREE_IRON_WILL_DESC = """Resistance to Fear, Sleep and Confusion.""", # MISSING TRANSLATION
+	STREE_QUARTERMASTER = """Quartermaster""", # MISSING TRANSLATION
+	STREE_QUARTERMASTER_R1 = """First Aid keeps its bandage with 33% chance""", # MISSING TRANSLATION
+	STREE_QUARTERMASTER_R2 = """66% chance""", # MISSING TRANSLATION
+	STREE_QUARTERMASTER_DESC = """First Aid can keep its bandage.""", # MISSING TRANSLATION
+	STREE_VETERAN = """Veteran""", # MISSING TRANSLATION
+	STREE_VETERAN_R1 = """+5% max HP and MP""", # MISSING TRANSLATION
+	STREE_VETERAN_R2 = """+10% max HP and MP""", # MISSING TRANSLATION
+	STREE_VETERAN_DESC = """Raises max HP and MP.""", # MISSING TRANSLATION
+	STREE_FOCUS_FIRE = """Focus Fire""", # MISSING TRANSLATION
+	STREE_FOCUS_FIRE_R1 = """Allies get +15 Hit chance against the marked target""", # MISSING TRANSLATION
+	STREE_FOCUS_FIRE_R2 = """The mark also jumps to another enemy when the target dies""", # MISSING TRANSLATION
+	STREE_FOCUS_FIRE_DESC = """Allies hit your Leader's Mark target more easily. At rank 2 the mark jumps to another enemy when the target dies.""", # MISSING TRANSLATION
+	STREE_TACTICS = """Tactics""", # MISSING TRANSLATION
+	STREE_TACTICS_R1 = """+10 HP, +5 MP at the start of combat""", # MISSING TRANSLATION
+	STREE_TACTICS_R2 = """+20 HP, +10 MP at the start of combat""", # MISSING TRANSLATION
+	STREE_TACTICS_DESC = """Restores your HP and MP when a fight begins.""", # MISSING TRANSLATION
+	STREE_SNAP_OUT = """Snap Out of It""", # MISSING TRANSLATION
+	STREE_SNAP_OUT_R1 = """Removes one of Fear, Sleep or Confusion, cooldown 3""", # MISSING TRANSLATION
+	STREE_SNAP_OUT_R2 = """Removes all of them and Stun, cooldown 3""", # MISSING TRANSLATION
+	STREE_SNAP_OUT_DESC = """5 MP, instant, an ally or you.""", # MISSING TRANSLATION
+	STREE_INTIMIDATING = """Intimidating Presence""", # MISSING TRANSLATION
+	STREE_INTIMIDATING_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_INTIMIDATING_DESC = """Exploration: removes an ordinary group of enemies from a dungeon room.""", # MISSING TRANSLATION
+	STREE_REGROUP = """Regroup""", # MISSING TRANSLATION
+	STREE_REGROUP_R1 = """30% of max mana""", # MISSING TRANSLATION
+	STREE_REGROUP_R2 = """50% of max mana""", # MISSING TRANSLATION
+	STREE_REGROUP_R3 = """75% of max mana""", # MISSING TRANSLATION
+	STREE_REGROUP_DESC = """25 MP, once per combat: restores mana to every other fighter in the party.""", # MISSING TRANSLATION
+	STREE_STUN_IMMUNITY = """Stun Immunity""", # MISSING TRANSLATION
+	STREE_STUN_IMMUNITY_R1 = """Unlocks the trait""", # MISSING TRANSLATION
+	STREE_STUN_IMMUNITY_DESC = """Immunity to Stun.""", # MISSING TRANSLATION
+	STREE_RALLY = """Rally""", # MISSING TRANSLATION
+	STREE_RALLY_R1 = """Heals 20% HP, cooldown 6""", # MISSING TRANSLATION
+	STREE_RALLY_R2 = """Heals 30% HP, cooldown 5""", # MISSING TRANSLATION
+	STREE_RALLY_DESC = """15 MP, an ally (not you): resets their cooldowns except Rally and heals them.""", # MISSING TRANSLATION
+	STREE_INSPIRE = """Inspire""", # MISSING TRANSLATION
+	STREE_INSPIRE_R1 = """+10% damage, DEF and MDEF""", # MISSING TRANSLATION
+	STREE_INSPIRE_R2 = """+15% damage, DEF and MDEF""", # MISSING TRANSLATION
+	STREE_INSPIRE_R3 = """+20% damage, DEF and MDEF""", # MISSING TRANSLATION
+	STREE_INSPIRE_DESC = """A spell on the whole party until the end of combat. 3 MP, once per day.""", # MISSING TRANSLATION
+	SKILLRUPTURE = """Rupture""", # MISSING TRANSLATION
+	SKILLRUPTUREDESCRIPT = """Strike one enemy, harder for every turn of Bleed left on it (up to 3).""", # MISSING TRANSLATION
+	SKILLBULWARK = """Bulwark""", # MISSING TRANSLATION
+	SKILLBULWARKDESCRIPT = """Single-target attacks against your allies in the back line hit you instead. Area attacks are not redirected, and it stops while you are stunned.""", # MISSING TRANSLATION
+	SKILLDEATH_TRAP = """Death Trap""", # MISSING TRANSLATION
+	SKILLDEATH_TRAPDESCRIPT = """Mark every enemy for 3 turns: the first one to use a skill takes a hit and is Poisoned. Uses 2 traps, once per combat.""", # MISSING TRANSLATION
+	SKILLREGROUP = """Regroup""", # MISSING TRANSLATION
+	SKILLREGROUPDESCRIPT = """Restore mana to every other fighter in the party. Once per combat.""", # MISSING TRANSLATION
+	SKILLSTREE_SHRAPNEL = """Shrapnel""", # MISSING TRANSLATION
+	SKILLSTREE_SHRAPNELDESCRIPT = """Fragments of an Aimed Shot hit the enemy back line.""", # MISSING TRANSLATION
+	SKILLSTREE_COUNTER = """Counterattack""", # MISSING TRANSLATION
+	SKILLSTREE_COUNTERDESCRIPT = """Strike back at a melee attacker.""", # MISSING TRANSLATION
+	SKILLSTREE_SIDESTEP = """Sidestep""", # MISSING TRANSLATION
+	SKILLSTREE_SIDESTEPDESCRIPT = """Strike back after dodging a melee attack.""", # MISSING TRANSLATION
+	TRAITEFFECTRELENTLESS = """Relentless: the next hit is a critical hit""", # MISSING TRANSLATION
+	TRAITEFFECTKEEPDISTANCE1 = """Keep Distance: +25 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTKEEPDISTANCE2 = """Keep Distance: +50 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSIXTHSENSECD = """Sixth Sense recovers""", # MISSING TRANSLATION
+	EFFECTNAME_SHRED_ONE = """shred""", # MISSING TRANSLATION
+	EFFECTNAME_RELENTLESS = """relentless""", # MISSING TRANSLATION
+	EFFECTNAME_KEEP_DISTANCE = """keep distance""", # MISSING TRANSLATION
+	EFFECTNAME_FIELD_MEDIC = """field medic""", # MISSING TRANSLATION
+	EFFECTNAME_DEATHTRAP_DEBUFF = """death trap""", # MISSING TRANSLATION
+	EFFECTNAME_TREE_OVERFLOW = """overflow""", # MISSING TRANSLATION
+	EFFECTNAME_TREE_MOUNTAIN_HEART = """mountain heart""", # MISSING TRANSLATION
+	ROOM_WHISPERED_ENEMIES = """Enemies:""", # MISSING TRANSLATION
+	SKILLFLASH_FIRE = """Flash Fire""", # MISSING TRANSLATION
+	SKILLFLASH_FIREDESCRIPT = """Deals {color=yellow|Fire} damage in melee. A burning target is also Blinded for 1 turn.""", # MISSING TRANSLATION
+	SKILLSTREE_TWIN_FLAME = """Twin Flame""", # MISSING TRANSLATION
+	SKILLSTREE_TWIN_FLAMEDESCRIPT = """The second flame of a Fire Arrow strikes another enemy.""", # MISSING TRANSLATION
+	SKILLCAUTERIZE = """Cauterize""", # MISSING TRANSLATION
+	SKILLCAUTERIZEDESCRIPT = """Heals an ally and burns their wounds shut.""", # MISSING TRANSLATION
+	SKILLICE_LANCE = """Ice Lance""", # MISSING TRANSLATION
+	SKILLICE_LANCEDESCRIPT = """Deals {color=yellow|Water} damage to one enemy. A Frozen target takes 50% more and thaws.""", # MISSING TRANSLATION
+	SKILLRIPTIDE = """Riptide""", # MISSING TRANSLATION
+	SKILLRIPTIDEDESCRIPT = """Deals {color=yellow|Water} damage to the enemy front line and makes it Wet.""", # MISSING TRANSLATION
+	SKILLSAND_BLAST = """Sand Blast""", # MISSING TRANSLATION
+	SKILLSAND_BLASTDESCRIPT = """Deals {color=yellow|Earth} damage and Blinds the target for 4 turns.""", # MISSING TRANSLATION
+	SKILLSTREE_MOUNTAIN_HEART = """Mountain Heart""", # MISSING TRANSLATION
+	SKILLSTREE_MOUNTAIN_HEARTDESCRIPT = """Part of MATK turns into Armor and ATK for the rest of the fight.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_0 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_0DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_1 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_1DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_2 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_1_2DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_0 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_0DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_1 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_1DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_2 = """Earthquake""", # MISSING TRANSLATION
+	SKILLSTREE_QUAKE_2_2DESCRIPT = """The ground keeps shaking.""", # MISSING TRANSLATION
+	SKILLAIR_DASH = """Air Dash""", # MISSING TRANSLATION
+	SKILLAIR_DASHDESCRIPT = """Frees you from traps and nets. Does not take your turn.""", # MISSING TRANSLATION
+	SKILLTHUNDERCLAP = """Thunderclap""", # MISSING TRANSLATION
+	SKILLTHUNDERCLAPDESCRIPT = """Deals {color=yellow|Air} damage to an enemy column. Shocked targets are Silenced for 1 turn.""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLOODBOIL15 = """Blood Boil: ATK +15%%, immune to Stun, Wet and Fear""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLOODBOIL15FIRE = """Blood Boil: ATK +15%%, Fire damage +20%%, immune to Stun, Wet and Fear""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLOODBOIL25FIRE = """Blood Boil: ATK +25%%, Fire damage +20%%, immune to Stun, Wet and Fear""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_FIRESHIELD30 = """Fire Shield: +30 Water Resistance""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_WATERSHIELD30 = """Water Shield: +30 Fire Resistance""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_CLARITY15 = """Clarity: MATK +15%%, immune to Blind and Sleep""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_OVERFLOW = """Overflow: largest max HP bonus from overhealing lasts until the end of the fight""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_MOUNTAINHEART = """Mountain Heart: Armor and ATK from MATK""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_HASTE15_0 = """Haste: +15 Speed""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_HASTE15_10 = """Haste: +15 Speed, +10 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_HASTE15_20 = """Haste: +15 Speed, +20 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_HASTE25_10 = """Haste: +25 Speed, +10 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_HASTE25_20 = """Haste: +25 Speed, +20 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_GUIDING10 = """Guiding Winds: +10 Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_GUIDING15 = """Guiding Winds: +15 Evasion, +5 Speed""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_GUIDING20 = """Guiding Winds: +20 Evasion, +10 Speed""", # MISSING TRANSLATION
+	STREE_FIREARR = """Fire Arrow""", # MISSING TRANSLATION
+	STREE_FIREARR_R1 = """100% MATK""", # MISSING TRANSLATION
+	STREE_FIREARR_R2 = """115% MATK""", # MISSING TRANSLATION
+	STREE_FIREARR_R3 = """130% MATK""", # MISSING TRANSLATION
+	STREE_FIREARR_DESC = """3 MP: Fire damage to one enemy, 20% chance to set it on fire for 2 turns.""", # MISSING TRANSLATION
+	STREE_IGNITION = """Ignition""", # MISSING TRANSLATION
+	STREE_IGNITION_DESC = """ALL your Fire damage, weapon attacks with a Fire element too.""", # MISSING TRANSLATION
+	STREE_IGNITION_R1 = """+10% Fire damage""", # MISSING TRANSLATION
+	STREE_IGNITION_R2 = """+20% Fire damage""", # MISSING TRANSLATION
+	STREE_IGNITION_R3 = """+30% Fire damage""", # MISSING TRANSLATION
+	STREE_CONFLAGRATION = """Conflagration""", # MISSING TRANSLATION
+	STREE_CONFLAGRATION_R1 = """Fire Arrow sets the target on fire with 50% chance""", # MISSING TRANSLATION
+	STREE_CONFLAGRATION_R2 = """With 100% chance""", # MISSING TRANSLATION
+	STREE_CONFLAGRATION_R3 = """With 100% chance, for 3 turns""", # MISSING TRANSLATION
+	STREE_CONFLAGRATION_DESC = """Fire Arrow sets its target on fire more often (on its own: 20% chance, 2 turns).""", # MISSING TRANSLATION
+	STREE_BLOODBOIL = """Blood Boil""", # MISSING TRANSLATION
+	STREE_BLOODBOIL_R1 = """+15% ATK for 3 turns""", # MISSING TRANSLATION
+	STREE_BLOODBOIL_R2 = """+25% ATK for 4 turns""", # MISSING TRANSLATION
+	STREE_BLOODBOIL_DESC = """4 MP, cooldown 1, an ally: removes Stun, Wet and Fear and makes the ally immune to them.""", # MISSING TRANSLATION
+	STREE_FLASH_FIRE = """Flash Fire""", # MISSING TRANSLATION
+	STREE_FLASH_FIRE_R1 = """90% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_FLASH_FIRE_R2 = """100% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_FLASH_FIRE_R3 = """100% MATK to the whole enemy column (up to 3 targets)""", # MISSING TRANSLATION
+	STREE_FLASH_FIRE_DESC = """4 MP, melee: Fire damage. A burning target is also Blinded for 1 turn.""", # MISSING TRANSLATION
+	STREE_TWIN_FLAMES = """Twin Flames""", # MISSING TRANSLATION
+	STREE_TWIN_FLAMES_R1 = """25% chance""", # MISSING TRANSLATION
+	STREE_TWIN_FLAMES_R2 = """50% chance""", # MISSING TRANSLATION
+	STREE_TWIN_FLAMES_DESC = """A Fire Arrow that hits may send a second flame at another random enemy for half its damage.""", # MISSING TRANSLATION
+	STREE_CAUTERIZE = """Cauterize""", # MISSING TRANSLATION
+	STREE_CAUTERIZE_R1 = """Heals 50% MATK, removes Bleeding""", # MISSING TRANSLATION
+	STREE_CAUTERIZE_R2 = """Heals 70% MATK, removes Bleeding and Poison""", # MISSING TRANSLATION
+	STREE_CAUTERIZE_DESC = """5 MP, cooldown 3, an ally or you: the wound is burned shut.""", # MISSING TRANSLATION
+	STREE_FIRE_SHIELD = """Fire Shield""", # MISSING TRANSLATION
+	STREE_FIRE_SHIELD_R1 = """+30 Water resistance for 4 turns""", # MISSING TRANSLATION
+	STREE_FIRE_SHIELD_R2 = """+40 Water resistance for 5 turns""", # MISSING TRANSLATION
+	STREE_FIRE_SHIELD_R3 = """+40 for 5 turns; a melee attacker of the shielded catches fire with 25% chance""", # MISSING TRANSLATION
+	STREE_FIRE_SHIELD_DESC = """7 MP, an ally: resistance to Water.""", # MISSING TRANSLATION
+	STREE_FLAME_SPHERE = """Flame Sphere""", # MISSING TRANSLATION
+	STREE_FLAME_SPHERE_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_FLAME_SPHERE_DESC = """Exploration: at the start of the next fight a sphere hits the enemies for 25% of their max HP as Fire damage.""", # MISSING TRANSLATION
+	STREE_STOKE = """Stoke the Flames""", # MISSING TRANSLATION
+	STREE_STOKE_R1 = """Adds 1 turn of Burn (up to 4)""", # MISSING TRANSLATION
+	STREE_STOKE_R2 = """Adds 2 turns of Burn (up to 5)""", # MISSING TRANSLATION
+	STREE_STOKE_DESC = """ALL your Fire damage to a burning enemy, weapon attacks with a Fire element too.""", # MISSING TRANSLATION
+	STREE_MAGMA_BLAST = """Magma Blast""", # MISSING TRANSLATION
+	STREE_MAGMA_BLAST_R1 = """130% MATK, Shatter for 3 turns""", # MISSING TRANSLATION
+	STREE_MAGMA_BLAST_R2 = """150% MATK, Shatter for 5 turns""", # MISSING TRANSLATION
+	STREE_MAGMA_BLAST_DESC = """8 MP: Fire damage to one enemy and Shatter: -25% MDEF.""", # MISSING TRANSLATION
+	STREE_EMBER_BLADE = """Ember Blade""", # MISSING TRANSLATION
+	STREE_EMBER_BLADE_R1 = """20% chance""", # MISSING TRANSLATION
+	STREE_EMBER_BLADE_R2 = """35% chance""", # MISSING TRANSLATION
+	STREE_EMBER_BLADE_DESC = """While Blood Boil lasts, the ally's hits may set enemies on fire for 2 turns.""", # MISSING TRANSLATION
+	STREE_FIRE_CIRCLE = """Ring of Fire""", # MISSING TRANSLATION
+	STREE_FIRE_CIRCLE_R1 = """Fire Shield covers a column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_FIRE_CIRCLE_R2 = """Fire Shield covers the whole party""", # MISSING TRANSLATION
+	STREE_FIRE_CIRCLE_DESC = """Fire Shield covers more allies.""", # MISSING TRANSLATION
+	STREE_SPARE_SPHERE = """Spare Sphere""", # MISSING TRANSLATION
+	STREE_SPARE_SPHERE_R1 = """+1 Flame Sphere charge a day""", # MISSING TRANSLATION
+	STREE_SPARE_SPHERE_DESC = """Flame Sphere gets more charges.""", # MISSING TRANSLATION
+	STREE_INFERNO = """Inferno""", # MISSING TRANSLATION
+	STREE_INFERNO_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_INFERNO_DESC = """15 MP, cooldown 5: 160% MATK as Fire damage to all enemies, sets them on fire for 2 turns.""", # MISSING TRANSLATION
+	STREE_SHARED_BLAZE = """Shared Blaze""", # MISSING TRANSLATION
+	STREE_SHARED_BLAZE_R1 = """Blood Boil also works on you""", # MISSING TRANSLATION
+	STREE_SHARED_BLAZE_R2 = """It also gives +20% Fire damage""", # MISSING TRANSLATION
+	STREE_SHARED_BLAZE_DESC = """Improves Blood Boil.""", # MISSING TRANSLATION
+	STREE_WILDFIRE = """Wildfire""", # MISSING TRANSLATION
+	STREE_WILDFIRE_R1 = """To 1 random enemy""", # MISSING TRANSLATION
+	STREE_WILDFIRE_R2 = """To 2 random enemies""", # MISSING TRANSLATION
+	STREE_WILDFIRE_R3 = """To every enemy""", # MISSING TRANSLATION
+	STREE_WILDFIRE_DESC = """When a burning enemy dies from your damage (a hit, or a tick of your burn, poison or bleed), its burning passes to other enemies with every turn it had left.""", # MISSING TRANSLATION
+	STREE_WATER_EDGE = """Water Blade""", # MISSING TRANSLATION
+	STREE_WATER_EDGE_R1 = """90% MATK""", # MISSING TRANSLATION
+	STREE_WATER_EDGE_R2 = """100% MATK""", # MISSING TRANSLATION
+	STREE_WATER_EDGE_DESC = """3 MP: Water damage, makes the target Wet.""", # MISSING TRANSLATION
+	STREE_REJUVENATION = """Rejuvenation""", # MISSING TRANSLATION
+	STREE_REJUVENATION_R1 = """Heals 70% MATK, then 50% MATK a turn""", # MISSING TRANSLATION
+	STREE_REJUVENATION_R2 = """Heals 85% MATK, then 60% MATK a turn""", # MISSING TRANSLATION
+	STREE_REJUVENATION_R3 = """Heals 100% MATK, then 70% MATK a turn""", # MISSING TRANSLATION
+	STREE_REJUVENATION_DESC = """10 MP: a heal and 2 turns of regeneration; removes Burn and Poison.""", # MISSING TRANSLATION
+	STREE_EBB_FLOW = """Ebb and Flow""", # MISSING TRANSLATION
+	STREE_EBB_FLOW_R1 = """-10% mana cost""", # MISSING TRANSLATION
+	STREE_EBB_FLOW_R2 = """-20% mana cost""", # MISSING TRANSLATION
+	STREE_EBB_FLOW_DESC = """Water spells cost less.""", # MISSING TRANSLATION
+	STREE_ICE_LANCE = """Ice Lance""", # MISSING TRANSLATION
+	STREE_ICE_LANCE_R1 = """110% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_ICE_LANCE_R2 = """125% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_ICE_LANCE_R3 = """140% MATK, cooldown 1""", # MISSING TRANSLATION
+	STREE_ICE_LANCE_DESC = """9 MP: Water damage to one enemy. A frozen target takes x1.5 and thaws.""", # MISSING TRANSLATION
+	STREE_UNDERTOW = """Undertow""", # MISSING TRANSLATION
+	STREE_UNDERTOW_R1 = """Wet enemies -10 Speed""", # MISSING TRANSLATION
+	STREE_UNDERTOW_R2 = """Wet enemies -20 Speed""", # MISSING TRANSLATION
+	STREE_UNDERTOW_DESC = """Enemies made Wet by your Water Blade, Riptide or Hailstorm are slowed while they stay wet.""", # MISSING TRANSLATION
+	STREE_WATER_SHIELD = """Water Shield""", # MISSING TRANSLATION
+	STREE_WATER_SHIELD_R1 = """+30 Fire resistance for 4 turns""", # MISSING TRANSLATION
+	STREE_WATER_SHIELD_R2 = """+40 Fire resistance for 5 turns""", # MISSING TRANSLATION
+	STREE_WATER_SHIELD_DESC = """8 MP, an ally: resistance to Fire.""", # MISSING TRANSLATION
+	STREE_FROST_PRISON = """Frost Prison""", # MISSING TRANSLATION
+	STREE_FROST_PRISON_R1 = """110% MATK, 35% chance to Freeze""", # MISSING TRANSLATION
+	STREE_FROST_PRISON_R2 = """130% MATK, 50% chance to Freeze""", # MISSING TRANSLATION
+	STREE_FROST_PRISON_DESC = """6 MP: Water damage to one enemy; Freeze lasts 1 turn.""", # MISSING TRANSLATION
+	STREE_CLARITY = """Clarity""", # MISSING TRANSLATION
+	STREE_CLARITY_R1 = """+15% MATK for 3 turns""", # MISSING TRANSLATION
+	STREE_CLARITY_R2 = """+25% MATK for 4 turns""", # MISSING TRANSLATION
+	STREE_CLARITY_DESC = """7 MP, an ally: removes Blind, Sleep and Charm and makes the ally immune to them.""", # MISSING TRANSLATION
+	STREE_GLACIAL_SHIELD = """Glacial Shield""", # MISSING TRANSLATION
+	STREE_GLACIAL_SHIELD_R1 = """A melee attacker of the Water Shield target gets Wet""", # MISSING TRANSLATION
+	STREE_GLACIAL_SHIELD_R2 = """And is Frozen for its next turn with 20% chance""", # MISSING TRANSLATION
+	STREE_GLACIAL_SHIELD_DESC = """Improves Water Shield.""", # MISSING TRANSLATION
+	STREE_FROSTBITE = """Frostbite""", # MISSING TRANSLATION
+	STREE_FROSTBITE_R1 = """+10% chance to Freeze""", # MISSING TRANSLATION
+	STREE_FROSTBITE_R2 = """+20% chance to Freeze""", # MISSING TRANSLATION
+	STREE_FROSTBITE_R3 = """+30% chance to Freeze""", # MISSING TRANSLATION
+	STREE_FROSTBITE_DESC = """Frost Prison and Blizzard Freeze more often.""", # MISSING TRANSLATION
+	STREE_BLIZZARD = """Blizzard""", # MISSING TRANSLATION
+	STREE_BLIZZARD_R1 = """50% to hit, 20% to Freeze""", # MISSING TRANSLATION
+	STREE_BLIZZARD_R2 = """60% to hit, 25% to Freeze""", # MISSING TRANSLATION
+	STREE_BLIZZARD_R3 = """70% to hit, 30% to Freeze""", # MISSING TRANSLATION
+	STREE_BLIZZARD_DESC = """10 MP, cooldown 2: icicles at all enemies for 90% MATK; Wet and Frozen targets are always hit.""", # MISSING TRANSLATION
+	STREE_RIPTIDE = """Riptide""", # MISSING TRANSLATION
+	STREE_RIPTIDE_R1 = """70% MATK, cooldown 3""", # MISSING TRANSLATION
+	STREE_RIPTIDE_R2 = """85% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_RIPTIDE_DESC = """10 MP: a wave over the enemy front line; makes them Wet.""", # MISSING TRANSLATION
+	STREE_TIDAL_REACH = """Tidal Reach""", # MISSING TRANSLATION
+	STREE_TIDAL_REACH_R1 = """Rejuvenation and Water Shield cover a column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_TIDAL_REACH_R2 = """They cover the whole party""", # MISSING TRANSLATION
+	STREE_TIDAL_REACH_DESC = """Rejuvenation and Water Shield cover more allies.""", # MISSING TRANSLATION
+	STREE_DEEP_CHILL = """Deep Chill""", # MISSING TRANSLATION
+	STREE_DEEP_CHILL_R1 = """+15% damage to Wet and Frozen targets""", # MISSING TRANSLATION
+	STREE_DEEP_CHILL_R2 = """+30% damage to Wet and Frozen targets""", # MISSING TRANSLATION
+	STREE_DEEP_CHILL_DESC = """ALL your damage, attacks and spells alike. Multiplies with other damage bonuses.""", # MISSING TRANSLATION
+	STREE_HAILSTORM = """Hailstorm""", # MISSING TRANSLATION
+	STREE_HAILSTORM_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_HAILSTORM_DESC = """16 MP, cooldown 3: 150% MATK as Water damage to all enemies, more to Wet and Frozen ones; makes them Wet.""", # MISSING TRANSLATION
+	STREE_OVERFLOW = """Overflow""", # MISSING TRANSLATION
+	STREE_OVERFLOW_R1 = """10% of the healing past full HP""", # MISSING TRANSLATION
+	STREE_OVERFLOW_R2 = """20% of the healing past full HP""", # MISSING TRANSLATION
+	STREE_OVERFLOW_R3 = """30% of the healing past full HP""", # MISSING TRANSLATION
+	STREE_OVERFLOW_DESC = """Healing from any of your spells past full HP raises the target's max HP. Only the largest bonus from a single heal applies, and it lasts until the end of the fight.""", # MISSING TRANSLATION
+	STREE_FLUID_CASTING = """Fluid Casting""", # MISSING TRANSLATION
+	STREE_FLUID_CASTING_R1 = """Ebb and Flow's discount works on ALL spells""", # MISSING TRANSLATION
+	STREE_FLUID_CASTING_DESC = """Extends Ebb and Flow.""", # MISSING TRANSLATION
+	STREE_EARTH_SHIELD = """Earth Shield""", # MISSING TRANSLATION
+	STREE_EARTH_SHIELD_R1 = """DEF""", # MISSING TRANSLATION
+	STREE_EARTH_SHIELD_R2 = """DEF and MDEF""", # MISSING TRANSLATION
+	STREE_EARTH_SHIELD_DESC = """5 MP, an ally for 5 turns: DEF (and MDEF) from your MATK.""", # MISSING TRANSLATION
+	STREE_STONESKIN = """Stoneskin""", # MISSING TRANSLATION
+	STREE_STONESKIN_R1 = """+10 HP""", # MISSING TRANSLATION
+	STREE_STONESKIN_R2 = """+20 HP""", # MISSING TRANSLATION
+	STREE_STONESKIN_R3 = """+30 HP""", # MISSING TRANSLATION
+	STREE_STONESKIN_DESC = """Raises max HP.""", # MISSING TRANSLATION
+	STREE_STONE_SPIKES = """Stone Spikes""", # MISSING TRANSLATION
+	STREE_STONE_SPIKES_R1 = """15% of the shield caster's MATK""", # MISSING TRANSLATION
+	STREE_STONE_SPIKES_R2 = """30% of the shield caster's MATK""", # MISSING TRANSLATION
+	STREE_STONE_SPIKES_DESC = """Improves Earth Shield: a melee attacker of the shielded takes Earth damage.""", # MISSING TRANSLATION
+	STREE_IMPALE = """Impale""", # MISSING TRANSLATION
+	STREE_IMPALE_R1 = """75% MATK, -50% healing for 2 turns""", # MISSING TRANSLATION
+	STREE_IMPALE_R2 = """85% MATK, -75% healing for 3 turns, 50% chance to Bleed""", # MISSING TRANSLATION
+	STREE_IMPALE_R3 = """95% MATK, -75% healing for 3 turns, always Bleeds""", # MISSING TRANSLATION
+	STREE_IMPALE_DESC = """4 MP: Earth damage; the target receives less healing.""", # MISSING TRANSLATION
+	STREE_NATURES_GIFT = """Nature's Gift""", # MISSING TRANSLATION
+	STREE_NATURES_GIFT_R1 = """MATK x10, 2 charges a day""", # MISSING TRANSLATION
+	STREE_NATURES_GIFT_DESC = """Exploration: gathers the location's resources at once.""", # MISSING TRANSLATION
+	STREE_BEDROCK = """Bedrock""", # MISSING TRANSLATION
+	STREE_BEDROCK_R1 = """Earth Shield removes Shred""", # MISSING TRANSLATION
+	STREE_BEDROCK_R2 = """And Shatter and traps""", # MISSING TRANSLATION
+	STREE_BEDROCK_DESC = """Earth Shield cleanses its target when cast; it gives no immunity.""", # MISSING TRANSLATION
+	STREE_OVERGROWTH = """Overgrowth""", # MISSING TRANSLATION
+	STREE_OVERGROWTH_R1 = """40% MATK, 20% chance""", # MISSING TRANSLATION
+	STREE_OVERGROWTH_R2 = """50% MATK, 25% chance""", # MISSING TRANSLATION
+	STREE_OVERGROWTH_R3 = """60% MATK, 30% chance""", # MISSING TRANSLATION
+	STREE_OVERGROWTH_DESC = """7 MP, all enemies: Earth damage, may knock them prone for 2 turns (-50 Hit chance and Evasion, -40 Earth resistance).""", # MISSING TRANSLATION
+	STREE_AFTERSHOCK = """Aftershock""", # MISSING TRANSLATION
+	STREE_AFTERSHOCK_R1 = """+20% damage""", # MISSING TRANSLATION
+	STREE_AFTERSHOCK_R2 = """+40% damage""", # MISSING TRANSLATION
+	STREE_AFTERSHOCK_R3 = """+60% damage""", # MISSING TRANSLATION
+	STREE_AFTERSHOCK_DESC = """ALL your Earth damage to undead, golems and constructs, weapon attacks with an Earth element too. Multiplies with other damage bonuses.""", # MISSING TRANSLATION
+	STREE_BOUNTIFUL = """Bountiful Harvest""", # MISSING TRANSLATION
+	STREE_BOUNTIFUL_R1 = """+2 Nature's Gift charges a day""", # MISSING TRANSLATION
+	STREE_BOUNTIFUL_R2 = """+3 Nature's Gift charges a day""", # MISSING TRANSLATION
+	STREE_BOUNTIFUL_R3 = """+5 Nature's Gift charges a day""", # MISSING TRANSLATION
+	STREE_BOUNTIFUL_DESC = """Nature's Gift gets more charges.""", # MISSING TRANSLATION
+	STREE_EARTHQUAKE = """Earthquake""", # MISSING TRANSLATION
+	STREE_EARTHQUAKE_R1 = """30% MATK a turn""", # MISSING TRANSLATION
+	STREE_EARTHQUAKE_R2 = """40% MATK a turn; shaken enemies -10 Speed""", # MISSING TRANSLATION
+	STREE_EARTHQUAKE_DESC = """16 MP: hits all enemies for 3 turns.""", # MISSING TRANSLATION
+	STREE_SAND_BLAST = """Sand Blast""", # MISSING TRANSLATION
+	STREE_SAND_BLAST_R1 = """50% MATK, cooldown 3""", # MISSING TRANSLATION
+	STREE_SAND_BLAST_R2 = """75% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_SAND_BLAST_DESC = """7 MP: Earth damage; Blinds the target for 4 turns.""", # MISSING TRANSLATION
+	STREE_TELEPORT = """Teleport""", # MISSING TRANSLATION
+	STREE_TELEPORT_R1 = """1 charge a day, 25 MP""", # MISSING TRANSLATION
+	STREE_TELEPORT_R2 = """2 charges a day, 20 MP""", # MISSING TRANSLATION
+	STREE_TELEPORT_R3 = """3 charges a day, 20 MP""", # MISSING TRANSLATION
+	STREE_TELEPORT_DESC = """Exploration: the party's next journey is instant.""", # MISSING TRANSLATION
+	STREE_MOUNTAIN_HEART = """Mountain Heart""", # MISSING TRANSLATION
+	STREE_MOUNTAIN_HEART_R1 = """15% of MATK to DEF and ATK""", # MISSING TRANSLATION
+	STREE_MOUNTAIN_HEART_R2 = """25% of MATK to DEF and ATK""", # MISSING TRANSLATION
+	STREE_MOUNTAIN_HEART_R3 = """35% of MATK to DEF and ATK""", # MISSING TRANSLATION
+	STREE_MOUNTAIN_HEART_DESC = """From the start of every fight.""", # MISSING TRANSLATION
+	STREE_BASTION = """Bastion""", # MISSING TRANSLATION
+	STREE_BASTION_R1 = """Earth Shield covers a column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_BASTION_R2 = """Earth Shield covers the whole party""", # MISSING TRANSLATION
+	STREE_BASTION_DESC = """Earth Shield covers more allies.""", # MISSING TRANSLATION
+	STREE_TREMOR = """Tremor""", # MISSING TRANSLATION
+	STREE_TREMOR_R1 = """Each turn of shaking stuns a random enemy with 20% chance""", # MISSING TRANSLATION
+	STREE_TREMOR_R2 = """With 35% chance""", # MISSING TRANSLATION
+	STREE_TREMOR_DESC = """Improves Earthquake. The stun lasts 1 turn.""", # MISSING TRANSLATION
+	STREE_DISINTEGRATE = """Disintegrate""", # MISSING TRANSLATION
+	STREE_DISINTEGRATE_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_DISINTEGRATE_DESC = """12 MP, cooldown 3: 165% MATK and a 3-turn Stun; 275% against golems and constructs; Shred when the target can't be stunned.""", # MISSING TRANSLATION
+	STREE_FERTILE_GROUND = """Fertile Ground""", # MISSING TRANSLATION
+	STREE_FERTILE_GROUND_R1 = """Nature's Gift gathers MATK x15""", # MISSING TRANSLATION
+	STREE_FERTILE_GROUND_R2 = """Nature's Gift gathers MATK x25""", # MISSING TRANSLATION
+	STREE_FERTILE_GROUND_DESC = """Nature's Gift gathers more.""", # MISSING TRANSLATION
+	STREE_WIND_BLADE = """Wind Blade""", # MISSING TRANSLATION
+	STREE_WIND_BLADE_R1 = """2 hits of 50% MATK""", # MISSING TRANSLATION
+	STREE_WIND_BLADE_R2 = """2 hits of 60% MATK""", # MISSING TRANSLATION
+	STREE_WIND_BLADE_DESC = """3 MP: Air damage to the target and a random enemy.""", # MISSING TRANSLATION
+	STREE_GUIDING_WINDS = """Guiding Winds""", # MISSING TRANSLATION
+	STREE_GUIDING_WINDS_R1 = """+10 Evasion""", # MISSING TRANSLATION
+	STREE_GUIDING_WINDS_R2 = """+15 Evasion, +5 Speed""", # MISSING TRANSLATION
+	STREE_GUIDING_WINDS_R3 = """+20 Evasion, +10 Speed""", # MISSING TRANSLATION
+	STREE_GUIDING_WINDS_DESC = """After an Air spell you get the bonus until your next turn.""", # MISSING TRANSLATION
+	STREE_AIR_DASH = """Air Dash""", # MISSING TRANSLATION
+	STREE_AIR_DASH_R1 = """5 MP, cooldown 3""", # MISSING TRANSLATION
+	STREE_AIR_DASH_DESC = """Instant, on yourself: removes traps and nets.""", # MISSING TRANSLATION
+	STREE_LIGHTNING = """Lightning""", # MISSING TRANSLATION
+	STREE_LIGHTNING_R1 = """110% MATK, 35% chance to Shock""", # MISSING TRANSLATION
+	STREE_LIGHTNING_R2 = """125% MATK, 50% chance to Shock""", # MISSING TRANSLATION
+	STREE_LIGHTNING_DESC = """5 MP, cooldown 1: Air damage; Shock (-15% damage) for 2 turns.""", # MISSING TRANSLATION
+	STREE_AIR_SHIELD = """Air Shield""", # MISSING TRANSLATION
+	STREE_AIR_SHIELD_R1 = """One ally""", # MISSING TRANSLATION
+	STREE_AIR_SHIELD_R2 = """A column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_AIR_SHIELD_DESC = """7 MP: +40 Earth resistance and +10 ranged damage resistance for 5 turns; removes traps.""", # MISSING TRANSLATION
+	STREE_HASTE = """Haste""", # MISSING TRANSLATION
+	STREE_HASTE_R1 = """+15 Speed for 3 turns""", # MISSING TRANSLATION
+	STREE_HASTE_R2 = """+25 Speed for 4 turns""", # MISSING TRANSLATION
+	STREE_HASTE_DESC = """7 MP, an ally.""", # MISSING TRANSLATION
+	STREE_WIND_WHISPERS = """Wind Whispers""", # MISSING TRANSLATION
+	STREE_WIND_WHISPERS_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_WIND_WHISPERS_DESC = """Exploration: reveals the map of the current dungeon floor.""", # MISSING TRANSLATION
+	STREE_THUNDERCLAP = """Thunderclap""", # MISSING TRANSLATION
+	STREE_THUNDERCLAP_R1 = """60% MATK, cooldown 4""", # MISSING TRANSLATION
+	STREE_THUNDERCLAP_R2 = """75% MATK, cooldown 3""", # MISSING TRANSLATION
+	STREE_THUNDERCLAP_DESC = """7 MP: thunder over an enemy column; Shocked targets are Silenced for 1 turn.""", # MISSING TRANSLATION
+	STREE_FAR_WHISPERS = """Far Whispers""", # MISSING TRANSLATION
+	STREE_FAR_WHISPERS_R1 = """Wind Whispers costs 5 MP and also names the enemies of every fight on the floor""", # MISSING TRANSLATION
+	STREE_FAR_WHISPERS_DESC = """Improves Wind Whispers.""", # MISSING TRANSLATION
+	STREE_TEASING_WINDS = """Teasing Winds""", # MISSING TRANSLATION
+	STREE_TEASING_WINDS_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_TEASING_WINDS_DESC = """Sex scene action: strongly arouses without letting the partner climax.""", # MISSING TRANSLATION
+	STREE_STATIC = """Static Charge""", # MISSING TRANSLATION
+	STREE_STATIC_R1 = """+10% damage""", # MISSING TRANSLATION
+	STREE_STATIC_R2 = """+20% damage""", # MISSING TRANSLATION
+	STREE_STATIC_DESC = """ALL your Air damage to Shocked enemies, weapon attacks with an Air element too. Multiplies with other damage bonuses.""", # MISSING TRANSLATION
+	STREE_CHAIN_LIGHTNING = """Chain Lightning""", # MISSING TRANSLATION
+	STREE_CHAIN_LIGHTNING_R1 = """70% MATK to 3-4 targets""", # MISSING TRANSLATION
+	STREE_CHAIN_LIGHTNING_R2 = """80% MATK to 4-5 targets""", # MISSING TRANSLATION
+	STREE_CHAIN_LIGHTNING_R3 = """90% MATK to 4-6 targets""", # MISSING TRANSLATION
+	STREE_CHAIN_LIGHTNING_DESC = """8 MP: Air damage to random enemies.""", # MISSING TRANSLATION
+	STREE_TEMPEST = """Tempest""", # MISSING TRANSLATION
+	STREE_TEMPEST_R1 = """100% MATK""", # MISSING TRANSLATION
+	STREE_TEMPEST_R2 = """120% MATK""", # MISSING TRANSLATION
+	STREE_TEMPEST_R3 = """140% MATK""", # MISSING TRANSLATION
+	STREE_TEMPEST_DESC = """13 MP, cooldown 1: Air damage to all enemies, Shock for 2 turns.""", # MISSING TRANSLATION
+	STREE_LIGHTNING_REFLEXES = """Lightning Reflexes""", # MISSING TRANSLATION
+	STREE_LIGHTNING_REFLEXES_R1 = """+4% Crit Chance""", # MISSING TRANSLATION
+	STREE_LIGHTNING_REFLEXES_R2 = """+8% Crit Chance""", # MISSING TRANSLATION
+	STREE_LIGHTNING_REFLEXES_R3 = """+12% Crit Chance""", # MISSING TRANSLATION
+	STREE_LIGHTNING_REFLEXES_DESC = """Guiding Winds also gives Crit Chance and lasts 1 turn longer.""", # MISSING TRANSLATION
+	STREE_SLIPSTREAM = """Slipstream""", # MISSING TRANSLATION
+	STREE_SLIPSTREAM_R1 = """+10 Evasion to the Haste target""", # MISSING TRANSLATION
+	STREE_SLIPSTREAM_R2 = """+20 Evasion to the Haste target""", # MISSING TRANSLATION
+	STREE_SLIPSTREAM_DESC = """Haste also gives Evasion.""", # MISSING TRANSLATION
+	STREE_CONDUCTOR = """Conductor""", # MISSING TRANSLATION
+	STREE_CONDUCTOR_R1 = """The target resists Lightning and Chain Lightning by at most 75%""", # MISSING TRANSLATION
+	STREE_CONDUCTOR_R2 = """By at most 50%""", # MISSING TRANSLATION
+	STREE_CONDUCTOR_R3 = """By at most 25%""", # MISSING TRANSLATION
+	STREE_CONDUCTOR_DESC = """Air resistance counts only up to the cap.""", # MISSING TRANSLATION
+	STREE_WIND_AVATAR = """Avatar of the Wind""", # MISSING TRANSLATION
+	STREE_WIND_AVATAR_R1 = """Guiding Winds after ALL spells""", # MISSING TRANSLATION
+	STREE_WIND_AVATAR_R2 = """And after combat skills (not the basic attack)""", # MISSING TRANSLATION
+	STREE_WIND_AVATAR_DESC = """Without heavy armor Guiding Winds also gives +15 Evasion.""", # MISSING TRANSLATION
+	STREE_GALE = """Gale""", # MISSING TRANSLATION
+	STREE_GALE_R1 = """Haste covers a column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_GALE_R2 = """Haste covers the whole party""", # MISSING TRANSLATION
+	STREE_GALE_DESC = """Haste covers more allies.""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM = """Eye of the Storm""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM_R1 = """15% MATK""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM_R2 = """25% MATK""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM_R3 = """35% MATK""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM_DESC = """15 MP, cooldown 2, instant: for 6 turns each hit of the ally adds a share of the caster's MATK as Air damage.""", # MISSING TRANSLATION
+	SKILLSMITE = """Smite""", # MISSING TRANSLATION
+	SKILLSMITEDESCRIPT = """Deals {color=yellow|Light} damage to one enemy. Undead and demons take 50% more.""", # MISSING TRANSLATION
+	SKILLPRAYER_OF_LIGHT = """Prayer of Light""", # MISSING TRANSLATION
+	SKILLPRAYER_OF_LIGHTDESCRIPT = """Heals every ally.""", # MISSING TRANSLATION
+	SKILLDRAIN_LIFE = """Drain Life""", # MISSING TRANSLATION
+	SKILLDRAIN_LIFEDESCRIPT = """Deals {color=yellow|Dark} damage to one enemy and heals you for half the damage dealt.""", # MISSING TRANSLATION
+	SKILLSTREE_CULL_BOLT = """Cull the Weak""", # MISSING TRANSLATION
+	SKILLSTREE_CULL_BOLTDESCRIPT = """A weak Shadow Bolt at a stunned, blinded, knocked down or cursed enemy.""", # MISSING TRANSLATION
+	SKILLCONFUSION = """Confusion""", # MISSING TRANSLATION
+	SKILLCONFUSIONDESCRIPT = """Confuses one enemy: it attacks a random target.""", # MISSING TRANSLATION
+	SKILLSTREE_SLEEP_ECHO = """Sleep""", # MISSING TRANSLATION
+	SKILLSTREE_SLEEP_ECHODESCRIPT = """Puts another random enemy to {color=yellow|Sleep} for 3 turns.""", # MISSING TRANSLATION
+	SKILLMIND_WARD = """Mind Ward""", # MISSING TRANSLATION
+	SKILLMIND_WARDDESCRIPT = """Raises an ally's resistance to Fear, Sleep and Confusion.""", # MISSING TRANSLATION
+	SKILLSTREE_PSY_WAVE_1 = """Psychobaric Wave""", # MISSING TRANSLATION
+	SKILLSTREE_PSY_WAVE_1DESCRIPT = """Deals 40% of MATK as {color=yellow|Mind} damage to every enemy.""", # MISSING TRANSLATION
+	SKILLSTREE_PSY_WAVE_2 = """Psychobaric Wave""", # MISSING TRANSLATION
+	SKILLSTREE_PSY_WAVE_2DESCRIPT = """Deals 40% of MATK as {color=yellow|Mind} damage to every enemy and slows them by 20 Speed for 1 turn.""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLESSING20_0 = """Blessing: +20 hit chance and Evasion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLESSING20_10 = """Blessing: +20 hit chance and Evasion, +10% damage""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLESSING20_20 = """Blessing: +20 hit chance and Evasion, +20% damage""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLESSING35_10 = """Blessing: +35 hit chance and Evasion, +10% damage""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_BLESSING35_20 = """Blessing: +35 hit chance and Evasion, +20% damage""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_ELPROTECT15 = """Elemental Protection: +15 Fire, Water and Air Resistance, +25 Earth Resistance""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_CURSE20 = """Curse: -20 to every elemental and Mind resistance""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_CURSE30 = """Curse: -30 to every elemental and Mind resistance""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_MINDWARD30 = """Mind Ward: +30 resistance to Fear, Sleep and Confusion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_MINDWARD50 = """Mind Ward: +50 resistance to Fear, Sleep and Confusion""", # MISSING TRANSLATION
+	TRAITEFFECTSTREE_PSYSLOW = """Slowed: -20 Speed""", # MISSING TRANSLATION
+	EFFECTNAME_MIND_WARD = """mind ward""", # MISSING TRANSLATION
+	EFFECTNAME_TREE_PSY_SLOW = """slow""", # MISSING TRANSLATION
+	EFFECTNAME_HARDENED_GRIP = """hardened grip""", # MISSING TRANSLATION
+	STREE_HEALING = """Healing Light""", # MISSING TRANSLATION
+	STREE_HEALING_R1 = """Heals for 100% MATK, removes Bleed, cooldown 3""", # MISSING TRANSLATION
+	STREE_HEALING_R2 = """Heals for 130% MATK, cooldown 2""", # MISSING TRANSLATION
+	STREE_HEALING_R3 = """Heals for 150% MATK, cooldown 2, removes Bleed and Poison""", # MISSING TRANSLATION
+	STREE_HEALING_DESC = """6 MP: heals an ally, or deals Light damage to an undead enemy.""", # MISSING TRANSLATION
+	STREE_DEVOTION = """Devotion""", # MISSING TRANSLATION
+	STREE_DEVOTION_R1 = """+10% healing""", # MISSING TRANSLATION
+	STREE_DEVOTION_R2 = """+20% healing""", # MISSING TRANSLATION
+	STREE_DEVOTION_R3 = """+30% healing""", # MISSING TRANSLATION
+	STREE_DEVOTION_DESC = """ALL your healing spells and skills, except First Aid (it heals by max HP).""", # MISSING TRANSLATION
+	STREE_SMITE = """Smite""", # MISSING TRANSLATION
+	STREE_SMITE_R1 = """90% MATK""", # MISSING TRANSLATION
+	STREE_SMITE_R2 = """105% MATK""", # MISSING TRANSLATION
+	STREE_SMITE_R3 = """120% MATK""", # MISSING TRANSLATION
+	STREE_SMITE_DESC = """4 MP, cooldown 1: Light damage to one enemy. Undead and demons take 50% more.""", # MISSING TRANSLATION
+	STREE_VIGOR = """Vigor""", # MISSING TRANSLATION
+	STREE_VIGOR_R1 = """+33% health regeneration""", # MISSING TRANSLATION
+	STREE_VIGOR_R2 = """+66% health regeneration""", # MISSING TRANSLATION
+	STREE_VIGOR_DESC = """Faster health regeneration.""", # MISSING TRANSLATION
+	STREE_BLESSING = """Blessing""", # MISSING TRANSLATION
+	STREE_BLESSING_R1 = """Removes Fear and Blind; +20 hit chance and Evasion for 4 turns""", # MISSING TRANSLATION
+	STREE_BLESSING_R2 = """Removes Fear, Ensnared, Blind and Curse; +35 hit chance and Evasion for 5 turns""", # MISSING TRANSLATION
+	STREE_BLESSING_DESC = """6 MP: strengthens an ally.""", # MISSING TRANSLATION
+	STREE_LUMINANCE = """Luminance""", # MISSING TRANSLATION
+	STREE_LUMINANCE_R1 = """+10% Light damage""", # MISSING TRANSLATION
+	STREE_LUMINANCE_R2 = """+20% Light damage""", # MISSING TRANSLATION
+	STREE_LUMINANCE_R3 = """+30% Light damage""", # MISSING TRANSLATION
+	STREE_LUMINANCE_DESC = """ALL your Light damage, weapon attacks with a Light element too.""", # MISSING TRANSLATION
+	STREE_MERCY = """Mercy""", # MISSING TRANSLATION
+	STREE_MERCY_R1 = """+30% healing on an ally below 35% HP""", # MISSING TRANSLATION
+	STREE_MERCY_R2 = """+60% healing on an ally below 35% HP""", # MISSING TRANSLATION
+	STREE_MERCY_DESC = """Healing Light heals badly wounded allies more.""", # MISSING TRANSLATION
+	STREE_RESURRECT = """Resurrect""", # MISSING TRANSLATION
+	STREE_RESURRECT_R1 = """With 25% HP, cooldown 3""", # MISSING TRANSLATION
+	STREE_RESURRECT_R2 = """With 40% HP, cooldown 2""", # MISSING TRANSLATION
+	STREE_RESURRECT_DESC = """10 MP: brings a fallen ally back to life.""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_PROTECTION = """Elemental Protection""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_PROTECTION_R1 = """+15 (Earth +25) for 2 turns""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_PROTECTION_R2 = """+20 (Earth +35) for 3 turns""", # MISSING TRANSLATION
+	STREE_ELEMENTAL_PROTECTION_DESC = """7 MP: raises an ally's Fire, Water, Air and Earth resistance.""", # MISSING TRANSLATION
+	STREE_PACIFY = """Pacify""", # MISSING TRANSLATION
+	STREE_PACIFY_R1 = """110% MATK, Disarm for 1 turn""", # MISSING TRANSLATION
+	STREE_PACIFY_R2 = """130% MATK, Disarm for 2 turns""", # MISSING TRANSLATION
+	STREE_PACIFY_DESC = """7 MP, cooldown 2: Light damage to one enemy and Disarm.""", # MISSING TRANSLATION
+	STREE_PRAYER = """Prayer of Light""", # MISSING TRANSLATION
+	STREE_PRAYER_R1 = """40% MATK""", # MISSING TRANSLATION
+	STREE_PRAYER_R2 = """50% MATK""", # MISSING TRANSLATION
+	STREE_PRAYER_R3 = """60% MATK, removes Bleed""", # MISSING TRANSLATION
+	STREE_PRAYER_DESC = """12 MP, cooldown 3: heals the whole party.""", # MISSING TRANSLATION
+	STREE_HALO = """Halo""", # MISSING TRANSLATION
+	STREE_HALO_R1 = """+10% damage""", # MISSING TRANSLATION
+	STREE_HALO_R2 = """+20% damage""", # MISSING TRANSLATION
+	STREE_HALO_DESC = """Blessing also raises the ally's damage.""", # MISSING TRANSLATION
+	STREE_SANCTIFIED = """Sanctified""", # MISSING TRANSLATION
+	STREE_SANCTIFIED_R1 = """+15% damage""", # MISSING TRANSLATION
+	STREE_SANCTIFIED_R2 = """+30% damage""", # MISSING TRANSLATION
+	STREE_SANCTIFIED_DESC = """ALL your damage against undead and demons, attacks and spells alike.""", # MISSING TRANSLATION
+	STREE_MASS_RESURRECT = """Mass Resurrection""", # MISSING TRANSLATION
+	STREE_MASS_RESURRECT_R1 = """20% of max HP""", # MISSING TRANSLATION
+	STREE_MASS_RESURRECT_R2 = """40% of max HP""", # MISSING TRANSLATION
+	STREE_MASS_RESURRECT_R3 = """80% of max HP""", # MISSING TRANSLATION
+	STREE_MASS_RESURRECT_DESC = """25 MP, cooldown 6: brings back every fallen ally and heals the whole party.""", # MISSING TRANSLATION
+	STREE_BEACON = """Beacon of Light""", # MISSING TRANSLATION
+	STREE_BEACON_R1 = """For 2 turns""", # MISSING TRANSLATION
+	STREE_BEACON_R2 = """For 4 turns""", # MISSING TRANSLATION
+	STREE_BEACON_R3 = """For 4 turns, together with your Elemental Protection""", # MISSING TRANSLATION
+	STREE_BEACON_DESC = """You start every fight under your own Blessing.""", # MISSING TRANSLATION
+	STREE_PRISMATIC_WARD = """Prismatic Ward""", # MISSING TRANSLATION
+	STREE_PRISMATIC_WARD_R1 = """Elemental Protection covers a column of allies (up to 3)""", # MISSING TRANSLATION
+	STREE_PRISMATIC_WARD_R2 = """It covers the whole party""", # MISSING TRANSLATION
+	STREE_PRISMATIC_WARD_DESC = """Elemental Protection shields more allies.""", # MISSING TRANSLATION
+	STREE_RADIANCE = """Radiance""", # MISSING TRANSLATION
+	STREE_RADIANCE_R1 = """70% MATK, Shatter for 2 turns""", # MISSING TRANSLATION
+	STREE_RADIANCE_R2 = """80% MATK, Shatter for 3 turns""", # MISSING TRANSLATION
+	STREE_RADIANCE_DESC = """9 MP, cooldown 2: Light damage to every enemy and Shatter; removes In the Shadows.""", # MISSING TRANSLATION
+	STREE_REFRESHING_PULSE = """Refreshing Pulse""", # MISSING TRANSLATION
+	STREE_REFRESHING_PULSE_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_REFRESHING_PULSE_DESC = """Sex scene action: every participant gets 2 turns back, once a scene.""", # MISSING TRANSLATION
+	STREE_DARKNESS = """Shadow Bolt""", # MISSING TRANSLATION
+	STREE_DARKNESS_R1 = """75% MATK, Blind for 1 turn""", # MISSING TRANSLATION
+	STREE_DARKNESS_R2 = """75% MATK, Blind for 2 turns""", # MISSING TRANSLATION
+	STREE_DARKNESS_R3 = """90% MATK, Blind for 2 turns""", # MISSING TRANSLATION
+	STREE_DARKNESS_DESC = """3 MP: Dark damage to one enemy and Blind (-50 Hit chance).""", # MISSING TRANSLATION
+	STREE_DRAIN_LIFE = """Drain Life""", # MISSING TRANSLATION
+	STREE_DRAIN_LIFE_R1 = """50% MATK""", # MISSING TRANSLATION
+	STREE_DRAIN_LIFE_R2 = """60% MATK""", # MISSING TRANSLATION
+	STREE_DRAIN_LIFE_R3 = """70% MATK""", # MISSING TRANSLATION
+	STREE_DRAIN_LIFE_DESC = """5 MP, cooldown 2: Dark damage to one enemy. Heals you for half the damage dealt.""", # MISSING TRANSLATION
+	STREE_SHADOW_LORE = """Shadow Lore""", # MISSING TRANSLATION
+	STREE_SHADOW_LORE_R1 = """+10% Dark damage""", # MISSING TRANSLATION
+	STREE_SHADOW_LORE_R2 = """+20% Dark damage""", # MISSING TRANSLATION
+	STREE_SHADOW_LORE_R3 = """+30% Dark damage""", # MISSING TRANSLATION
+	STREE_SHADOW_LORE_DESC = """ALL your Dark damage, weapon attacks with a Dark element too.""", # MISSING TRANSLATION
+	STREE_BLACK_TENDRILS = """Black Tendrils""", # MISSING TRANSLATION
+	STREE_BLACK_TENDRILS_R1 = """25% MATK, Ensnared for 1 turn""", # MISSING TRANSLATION
+	STREE_BLACK_TENDRILS_R2 = """30% MATK, Ensnared for 1 turn""", # MISSING TRANSLATION
+	STREE_BLACK_TENDRILS_R3 = """35% MATK, Ensnared for 2 turns""", # MISSING TRANSLATION
+	STREE_BLACK_TENDRILS_DESC = """4 MP, cooldown 1: Dark damage to every enemy and Ensnare.""", # MISSING TRANSLATION
+	STREE_DARK_RAPTURE = """Dark Rapture""", # MISSING TRANSLATION
+	STREE_DARK_RAPTURE_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_DARK_RAPTURE_DESC = """Sex scene action: forces the partner to orgasm.""", # MISSING TRANSLATION
+	STREE_MALEDICTION = """Malediction""", # MISSING TRANSLATION
+	STREE_MALEDICTION_R1 = """50% MATK, -20 resistances for 3 turns""", # MISSING TRANSLATION
+	STREE_MALEDICTION_R2 = """55% MATK, -30 resistances for 4 turns""", # MISSING TRANSLATION
+	STREE_MALEDICTION_R3 = """60% MATK, -40 resistances for 5 turns""", # MISSING TRANSLATION
+	STREE_MALEDICTION_DESC = """8 MP, cooldown 5: Dark damage to one enemy and a Curse that lowers every elemental and Mind resistance.""", # MISSING TRANSLATION
+	STREE_DEVOUR_MAGIC = """Devour Magic""", # MISSING TRANSLATION
+	STREE_DEVOUR_MAGIC_R1 = """Silence for 1 turn""", # MISSING TRANSLATION
+	STREE_DEVOUR_MAGIC_R2 = """Silence for 3 turns""", # MISSING TRANSLATION
+	STREE_DEVOUR_MAGIC_DESC = """5 MP, cooldown 1: removes every buff from one enemy and Silences it.""", # MISSING TRANSLATION
+	STREE_SOUL_SIPHON = """Soul Siphon""", # MISSING TRANSLATION
+	STREE_SOUL_SIPHON_R1 = """5% of the damage""", # MISSING TRANSLATION
+	STREE_SOUL_SIPHON_R2 = """10% of the damage""", # MISSING TRANSLATION
+	STREE_SOUL_SIPHON_DESC = """Part of ALL the Dark damage you deal comes back to you as mana, weapon attacks with a Dark element too.""", # MISSING TRANSLATION
+	STREE_DREAD = """Dread""", # MISSING TRANSLATION
+	STREE_DREAD_R1 = """50% chance""", # MISSING TRANSLATION
+	STREE_DREAD_R2 = """Always""", # MISSING TRANSLATION
+	STREE_DREAD_DESC = """Malediction also puts Fear on its target for 2 turns.""", # MISSING TRANSLATION
+	STREE_WITHERING = """Withering""", # MISSING TRANSLATION
+	STREE_WITHERING_R1 = """+10% damage""", # MISSING TRANSLATION
+	STREE_WITHERING_R2 = """+20% damage""", # MISSING TRANSLATION
+	STREE_WITHERING_DESC = """ALL your Dark damage to a cursed enemy, weapon attacks with a Dark element too.""", # MISSING TRANSLATION
+	STREE_VEIL = """Shadow Veil""", # MISSING TRANSLATION
+	STREE_VEIL_R1 = """One ally""", # MISSING TRANSLATION
+	STREE_VEIL_R2 = """A column of allies""", # MISSING TRANSLATION
+	STREE_VEIL_DESC = """6 MP, for 5 turns: +30 Light and Dark resistance, MDEF from your MATK and In the Shadows.""", # MISSING TRANSLATION
+	STREE_ECLIPSE = """Cull the Weak""", # MISSING TRANSLATION
+	STREE_ECLIPSE_R1 = """15% MATK""", # MISSING TRANSLATION
+	STREE_ECLIPSE_R2 = """25% MATK""", # MISSING TRANSLATION
+	STREE_ECLIPSE_R3 = """35% MATK""", # MISSING TRANSLATION
+	STREE_ECLIPSE_DESC = """ALL your hits on a stunned, blinded, knocked down or cursed enemy, attacks and spells alike, add a weak Shadow Bolt.""", # MISSING TRANSLATION
+	STREE_NIGHT_TERROR = """Night Terror""", # MISSING TRANSLATION
+	STREE_NIGHT_TERROR_R1 = """Works while your Fear is on them""", # MISSING TRANSLATION
+	STREE_NIGHT_TERROR_R2 = """Also immunity to Sleep and Blind""", # MISSING TRANSLATION
+	STREE_NIGHT_TERROR_DESC = """ALL your Fear counts: a frightened enemy attacks you last, while it has someone else to attack. Taunts still win.""", # MISSING TRANSLATION
+	STREE_DARK_HARVEST = """Dark Harvest""", # MISSING TRANSLATION
+	STREE_DARK_HARVEST_R1 = """5% of max MP""", # MISSING TRANSLATION
+	STREE_DARK_HARVEST_R2 = """10% of max HP and 5% of max MP""", # MISSING TRANSLATION
+	STREE_DARK_HARVEST_R3 = """15% of max HP and 10% of max MP""", # MISSING TRANSLATION
+	STREE_DARK_HARVEST_DESC = """A kill with ALL your spells restores you.""", # MISSING TRANSLATION
+	STREE_SKILL_VOID = """Void""", # MISSING TRANSLATION
+	STREE_SKILL_VOID_R1 = """125% MATK""", # MISSING TRANSLATION
+	STREE_SKILL_VOID_R2 = """140% MATK""", # MISSING TRANSLATION
+	STREE_SKILL_VOID_R3 = """155% MATK""", # MISSING TRANSLATION
+	STREE_SKILL_VOID_DESC = """16 MP, cooldown 6: Dark damage to every enemy; each gets Silence, Blind or Disarm at random.""", # MISSING TRANSLATION
+	STREE_SLEEP = """Sleep""", # MISSING TRANSLATION
+	STREE_SLEEP_R1 = """2 turns, cooldown 4""", # MISSING TRANSLATION
+	STREE_SLEEP_R2 = """3 turns, cooldown 3""", # MISSING TRANSLATION
+	STREE_SLEEP_R3 = """3 turns, cooldown 3, 4 MP; another random enemy falls asleep too""", # MISSING TRANSLATION
+	STREE_SLEEP_DESC = """7 MP: puts one enemy to Sleep. Damage wakes it up.""", # MISSING TRANSLATION
+	STREE_FOCUS = """Focus""", # MISSING TRANSLATION
+	STREE_FOCUS_R1 = """+10% max MP""", # MISSING TRANSLATION
+	STREE_FOCUS_R2 = """+20% max MP""", # MISSING TRANSLATION
+	STREE_FOCUS_R3 = """+30% max MP""", # MISSING TRANSLATION
+	STREE_FOCUS_DESC = """A larger mana pool.""", # MISSING TRANSLATION
+	STREE_MINDREAD = """Mind Read""", # MISSING TRANSLATION
+	STREE_MINDREAD_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_MINDREAD_DESC = """Training action: learn the trainee's strong and weak spots. 3 mana.""", # MISSING TRANSLATION
+	STREE_CONFUSION = """Confusion""", # MISSING TRANSLATION
+	STREE_CONFUSION_R1 = """Confusion for 1 turn""", # MISSING TRANSLATION
+	STREE_CONFUSION_R2 = """Confusion for 2 turns""", # MISSING TRANSLATION
+	STREE_CONFUSION_DESC = """5 MP, cooldown 3: Confuses one enemy, so it attacks a random target.""", # MISSING TRANSLATION
+	STREE_MINDBLAST = """Mind Blast""", # MISSING TRANSLATION
+	STREE_MINDBLAST_R1 = """90% MATK""", # MISSING TRANSLATION
+	STREE_MINDBLAST_R2 = """100% MATK""", # MISSING TRANSLATION
+	STREE_MINDBLAST_R3 = """110% MATK""", # MISSING TRANSLATION
+	STREE_MINDBLAST_DESC = """5 MP, cooldown 1: Mind damage to one enemy.""", # MISSING TRANSLATION
+	STREE_MEDITATION = """Meditation""", # MISSING TRANSLATION
+	STREE_MEDITATION_R1 = """+10% mana regeneration""", # MISSING TRANSLATION
+	STREE_MEDITATION_R2 = """+20% mana regeneration""", # MISSING TRANSLATION
+	STREE_MEDITATION_R3 = """+33% mana regeneration""", # MISSING TRANSLATION
+	STREE_MEDITATION_DESC = """Faster mana regeneration.""", # MISSING TRANSLATION
+	STREE_INFLUENCE = """Influence""", # MISSING TRANSLATION
+	STREE_INFLUENCE_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_INFLUENCE_DESC = """Training action: magic influence that makes the trainee more obedient. 5 mana.""", # MISSING TRANSLATION
+	STREE_INVIGORATE = """Invigorate""", # MISSING TRANSLATION
+	STREE_INVIGORATE_R1 = """Unlocks the skill""", # MISSING TRANSLATION
+	STREE_INVIGORATE_DESC = """Exploration: gives an ally back 1 charge of each challenge.""", # MISSING TRANSLATION
+	STREE_MENTAL_STATIC = """Mental Static""", # MISSING TRANSLATION
+	STREE_MENTAL_STATIC_R1 = """15% chance""", # MISSING TRANSLATION
+	STREE_MENTAL_STATIC_R2 = """30% chance""", # MISSING TRANSLATION
+	STREE_MENTAL_STATIC_DESC = """ALL your Mind damage may Confuse the target for 1 turn.""", # MISSING TRANSLATION
+	STREE_HARDENED_GRIP = """Hardened Grip""", # MISSING TRANSLATION
+	STREE_HARDENED_GRIP_R1 = """Removes Disarm""", # MISSING TRANSLATION
+	STREE_HARDENED_GRIP_R2 = """Removes Disarm and gives immunity to it for 3 turns""", # MISSING TRANSLATION
+	STREE_HARDENED_GRIP_DESC = """7 MP, cooldown 1: frees an ally from Disarm.""", # MISSING TRANSLATION
+	STREE_RENEWED_SPIRIT = """Renewed Spirit""", # MISSING TRANSLATION
+	STREE_RENEWED_SPIRIT_R1 = """1 more charge of each challenge""", # MISSING TRANSLATION
+	STREE_RENEWED_SPIRIT_R2 = """2 more charges of each challenge""", # MISSING TRANSLATION
+	STREE_RENEWED_SPIRIT_DESC = """Invigorate gives back more charges.""", # MISSING TRANSLATION
+	STREE_SILVER_TONGUE = """Silver Tongue""", # MISSING TRANSLATION
+	STREE_SILVER_TONGUE_R1 = """-15% mana""", # MISSING TRANSLATION
+	STREE_SILVER_TONGUE_R2 = """-30% mana""", # MISSING TRANSLATION
+	STREE_SILVER_TONGUE_DESC = """ALL your training actions cost less mana.""", # MISSING TRANSLATION
+	STREE_MINDSHATTER = """Mind Shatter""", # MISSING TRANSLATION
+	STREE_MINDSHATTER_R1 = """140% MATK, Stun for 1 turn""", # MISSING TRANSLATION
+	STREE_MINDSHATTER_R2 = """150% MATK, Stun for 2 turns""", # MISSING TRANSLATION
+	STREE_MINDSHATTER_R3 = """160% MATK, Stun for 3 turns""", # MISSING TRANSLATION
+	STREE_MINDSHATTER_DESC = """10 MP, cooldown 4: Mind damage to one enemy and Stun.""", # MISSING TRANSLATION
+	STREE_MIND_WARD = """Mind Ward""", # MISSING TRANSLATION
+	STREE_MIND_WARD_R1 = """+30 for 3 turns""", # MISSING TRANSLATION
+	STREE_MIND_WARD_R2 = """+50 for 4 turns; removes Fear, Sleep and Confusion at once""", # MISSING TRANSLATION
+	STREE_MIND_WARD_DESC = """6 MP, cooldown 2: raises an ally's resistance to Fear, Sleep and Confusion.""", # MISSING TRANSLATION
+	STREE_STRONGINFLUENCE = """Strong Influence""", # MISSING TRANSLATION
+	STREE_STRONGINFLUENCE_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_STRONGINFLUENCE_DESC = """Training action: stronger magic influence towards obedience. 10 mana.""", # MISSING TRANSLATION
+	STREE_EMPATHIC_INSIGHT = """Empathic Insight""", # MISSING TRANSLATION
+	STREE_EMPATHIC_INSIGHT_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_EMPATHIC_INSIGHT_DESC = """Sex scene action: +3 Connection points, once a scene.""", # MISSING TRANSLATION
+	STREE_PSYCHOBARIC = """Psychobaric Explosion""", # MISSING TRANSLATION
+	STREE_PSYCHOBARIC_R1 = """Ignores 50% of MDEF""", # MISSING TRANSLATION
+	STREE_PSYCHOBARIC_R2 = """Also a wave of 40% MATK Mind damage hits every enemy""", # MISSING TRANSLATION
+	STREE_PSYCHOBARIC_R3 = """The wave also slows enemies by 20 Speed for 1 turn""", # MISSING TRANSLATION
+	STREE_PSYCHOBARIC_DESC = """Mind Shatter grows stronger.""", # MISSING TRANSLATION
+	STREE_OVERMIND = """Mind over Matter""", # MISSING TRANSLATION
+	STREE_OVERMIND_R1 = """Immunity to Sleep, Fear and Disarm""", # MISSING TRANSLATION
+	STREE_OVERMIND_R2 = """Also immunity to Silence""", # MISSING TRANSLATION
+	STREE_OVERMIND_R3 = """Also 30% less damage from physical attacks""", # MISSING TRANSLATION
+	STREE_OVERMIND_DESC = """+30 Mind resistance and protection from control.""", # MISSING TRANSLATION
+	STREE_HYPNOSIS = """Hypnosis""", # MISSING TRANSLATION
+	STREE_HYPNOSIS_R1 = """Unlocks the action""", # MISSING TRANSLATION
+	STREE_HYPNOSIS_DESC = """Training action: the strongest control, bends almost any mind. 25 mana.""", # MISSING TRANSLATION
+	ACT5_MAIN_QUEST_NAME = """The First God""", # MISSING TRANSLATION
+	ACT5_MAIN_QUEST_SUMMARY = """Mhyrana has raised the body of the First God over the ruined imperial palace. Find a way to stop her.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_FIND_SWORD = """Find the ruin Senerus marked outside Aliron and recover the stolen sword.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_GO_ELDEWYN = """Go to Freya's temple in Eldewyn and ask the high priestess to contact Freya.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_FIND_ALLIES = """Find allies for Eldewyn's defense: ask House Thalendir in Eldewyn and Savra at the Beastkin Capital. Go to the eastern gate when you're ready.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_DEFEND = """Hold Eldewyn's eastern gate.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_GO_DWARVES = """Travel to the dwarven kingdom and find the way to Elisia's altar in the southern mountains.""", # MISSING TRANSLATION
+	ACT5_FOREST_QUEST_NAME = """Rot in the Forest""", # MISSING TRANSLATION
+	ACT5_FOREST_QUEST_SUMMARY = """Savra asked you to find what is poisoning the woods near the Beastkin Capital.""", # MISSING TRANSLATION
+	ACT5_FOREST_STAGE_FIND_ROT = """Follow the rot into the forest near the Beastkin Capital and find its source.""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_NAME = """Ruin outside Aliron""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_DESC = """The ruin Senerus circled on his map. The stolen sword is somewhere below it.""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_OPT_ENTER = """Go down into the ruin""", # MISSING TRANSLATION
+	ACT5_GROVE_NAME = """Blighted Grove""", # MISSING TRANSLATION
+	ACT5_GROVE_DESC = """A hollow in the woods near the Beastkin Capital where the trees rot from the roots up.""", # MISSING TRANSLATION
+	ACT5_GROVE_OPT_ENTER = """Follow the rot""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_TEMPLE = """Visit Freya's temple""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_THALENDIR = """Ask House Thalendir for help""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_GATE = """Go to the eastern gate""", # MISSING TRANSLATION
+	ACT5_BEASTKIN_OPT_SAVRA = """Ask Savra for help""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_RAIDER = """Demon Raider""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_CASTER = """Demon Warlock""", # MISSING TRANSLATION
+	ENEMYACT5_MUTATED_CULTIST = """Mutated Cultist""", # MISSING TRANSLATION
+	ENEMYACT5_HELEVIEL = """Heleviel""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_COMMANDER = """Demon Commander""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_COMMANDER_DRAINED = """Drained Demon Commander""", # MISSING TRANSLATION
+	ACT5_OPENING_1 = """The palace steps break beneath you. Through the dust, the enormous figure rises above the remaining towers. Mhyrana's voice carries over the ruins, and the guards who survived Grotus abandon their posts to run.
+
+A broken arch blocks the route by which Melchor's men brought you in. You follow the fleeing soldiers through a side courtyard before the wall behind you gives way.""", # MISSING TRANSLATION
+	ACT5_OPENING_ROUGE = """Rouge catches your arm at the next crossing and pulls you away from the palace road.
+
+{color=yellow|Rouge: — Keep moving. You can stare at her handiwork once we are out from under it.}""", # MISSING TRANSLATION
+	ACT5_OPENING_2 = """Beyond the city gates, refugees crowd the road. The figure above the palace ruins is still visible over the walls.""", # MISSING TRANSLATION
+	ACT5_SENERUS_1 = """Senerus spots you from a roadside shelter and pushes past a cart to reach you. Behind him, a watchman is trying to explain where the demons came from.
+
+{color=yellow|Senerus: — [name]. You've survived. This is nothing short of disaster.}
+
+Senerus glances back at the city. Above the roofs a thin line of red opens, widens, then snaps shut.
+
+{color=yellow|Senerus: — Mhyrana and her cult are using the First's body to tear holes between worlds. It's only a body, but there's enough power in it to keep opening those holes wherever they want.}""", # MISSING TRANSLATION
+	ACT5_SENERUS_2 = """Senerus hands you a map. He's circled a ruin off the road outside Aliron.
+
+{color=yellow|Senerus: — The only things I know of that might reach him are his own artifacts. I've been scrying for the sword they stole in Aliron. I guess you're our best bet now.}""", # MISSING TRANSLATION
+	ACT5_RUIN_1 = """You find the ruin Senerus marked and take a stair down into a large chamber. The sword stands upright at the far end, inside a pale dome. Two cultists have dragged a bench across the foot of the stairs. One is wrapping a bandage around his burnt palm.
+
+{color=yellow|Cultist: — Can't believe I got roasted by this damn thing. It put that dome up all on its own.}
+
+{color=aqua|Second Cultist: — Might be something to do with what's going on up top. Just do your job and wait for her to get back.}""", # MISSING TRANSLATION
+	ACT5_RUIN_2 = """The second cultist sees you and reaches for his spear. His fingers buckle around the shaft and drive it through the stone floor. He stares at his hand, laughing until the laugh turns into a scream.
+
+{color=yellow|Second Cultist: — Argh, I can feel it... The power to destroy the infidels is flowing into me!}
+
+His body shudders. His shoulders swell until his coat splits, and horns push through his scalp. The others change with him. One knocks a fellow cultist aside to get at you.""", # MISSING TRANSLATION
+	ACT5_RUIN_AFTER = """The last cultist falls, but the dome stays up. You approach it, but it only hums quietly. You poke it with one of the scattered weapons, but it does not budge. Finally, you reach out to touch it. The closer your hand gets, the more you feel its pull.
+
+As it finally connects, you feel an unnatural warmth filling you.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1 = """The room is illuminated by a bright flash that makes you squint. Once you open your eyes again, you see a pale figure standing next to the dome.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_ZEPHYRA = """
+
+You get a feeling very similar to one you've felt before. Back in the illusion world when you were trapped by Ketch.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_KURO = """
+
+You get a feeling very similar to one you've felt before. The power that took over your body when you were swallowed by Nixx with Kuro on your side.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_BOTH = """
+
+You get a feeling very similar to one you've felt before. Back in the illusion world when you were trapped by Ketch. The same power that took over your body when you were swallowed by Nixx with Kuro on your side.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_WOMAN = """
+
+{color=yellow|Woman: — It's about time you arrived. These aren't the conditions I'd hoped for our reunion.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_WHO = """Who are you?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_FAMILIAR = """You seem familiar. Have we met before?""", # MISSING TRANSLATION
+	ACT5_ELISIA_INTRO = """Her voice is calm, unemotional even. It radiates both ancient wisdom and fading existence.
+
+{color=yellow|Elisia: — I'm Elisia. Or rather, what little is left of her soul after millennia. A consort of the First. And with his corpse raised by the demons, I can't stand aside and not try to stop it. It's protected by the First one's divine power, and only something equal can break its defence.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_SWORD = """Is it about this sword? Is that why you were protecting it?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_BODY = """Why do the demons need his body?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_STOP = """How do we stop it?""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_SWORD = """{color=yellow|Elisia: — No. While the sword still holds some of his divine power, it'll barely leave a scratch. The First one's body is not just some ancient corpse; it holds nearly half of his original strength. I've been protecting the sword to meet you, as it was the most obvious trail for you to follow.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_BODY = """{color=yellow|Elisia: — Its power is enough to break the barrier between our world and theirs. Once they reach the far north, where the barrier is thinnest, they will break it and let evil flood in and devour this dimension.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_STOP = """{color=yellow|Elisia: — I shall sacrifice my power for it. I was the closest to the First one in ancient times, so my spirit comes closest to matching his power and overcoming its defence. However, to pass on my power I need a medium... one of the pieces of my soul that have persisted in this world all this time.}
+
+{color=yellow|Elisia: — One of you must become the vessel of my power in order to stop them.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_CHOOSE = """Elisia turns back to you, her expression hardening.
+
+{color=yellow|Elisia: — [name], you have to choose who shall take this heavy role, and support and protect her until the very end.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_ZEPHYRA = """Zephyra.""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_KURO = """Kuro.""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_ROUGE = """Rouge.""", # MISSING TRANSLATION
+	ACT5_SISTER_ZEPHYRA = """{color=yellow|Elisia: — Zephyra... Are you certain you can do this?}
+
+{color=aqua|Zephyra: — If my [Master] is certain, who am I to refuse? We shouldn't waste time feeling sorry for me.}
+
+{color=yellow|Elisia: — But you are... Very well.}""", # MISSING TRANSLATION
+	ACT5_SISTER_KURO = """{color=yellow|Elisia: — Very well. No objections from you, Kuro?}
+
+{color=aqua|Kuro: — I should know better than anyone what we are dealing with here. Besides, I wonder what I can learn from this.}
+
+{color=yellow|Elisia: — I hope [name]'s trust in you is well measured.}""", # MISSING TRANSLATION
+	ACT5_SISTER_ROUGE = """{color=aqua|Rouge: — Heh, my pleasure.}
+
+{color=yellow|Elisia: — Rouge. This is not a childish game of cat and mouse this time.}
+
+{color=aqua|Rouge: — Right, sure, Mom. Guess I can call you that?}""", # MISSING TRANSLATION
+	ACT5_ELISIA_FINAL = """{color=yellow|Elisia: — Then it's settled. Now the difficult part. You need to find one of my altars that's still intact. Try Freya's temple in Eldewyn. Her priestesses are your best bet to find one now.}
+
+She takes a pause before continuing, as if remembering something important.
+
+{color=yellow|Elisia: — Ah, yes. The First's sword. You should take it with you. It's not much, but you need any help you can get now. I shall be watching over you, preparing myself for the ritual.}""", # MISSING TRANSLATION
+	ACT5_SWORD_1 = """You take the sword. As your hand closes around the grip, Elisia fades.""", # MISSING TRANSLATION
+	ACT5_SWORD_ANASTASIA = """Anastasia looks at the sword, recognizing her former royal emblem on it.
+
+{color=yellow|Anastasia: — That's... King Nicolas's sword? You've actually retrieved it.}
+
+She takes a step forward, something drawing her to it.
+
+{color=yellow|Anastasia: — I-I'm sorry, it's like my blood calls to it? I haven't felt like that before.}""", # MISSING TRANSLATION
+	ACT5_SWORD_OPT_GIVE = """Here. You carry it.""", # MISSING TRANSLATION
+	ACT5_SWORD_OPT_KEEP = """Forget about it, it's mine.""", # MISSING TRANSLATION
+	ACT5_SWORD_GIVEN = """You pass the sword to Anastasia. Her eyes widen in surprise as it faintly glimmers in her arms.
+
+{color=yellow|Anastasia: — Thank you. I need to get familiar with it so I can be useful for you.}""", # MISSING TRANSLATION
+	ACT5_SWORD_KEPT = """Anastasia meekly nods and turns away, fighting her temptation.
+
+{color=yellow|Anastasia: — Of course. I have no right to carry it anymore. Please take good care of it.}""", # MISSING TRANSLATION
+	ACT5_SET_OUT_ELDEWYN = """You leave the ruin with the sword and set out for Eldewyn.""", # MISSING TRANSLATION
+	ACT5_ELDEWYN_1 = """You smell smoke well before you see Eldewyn. The wardens' post is empty. A broken spear lies across the road.
+
+An elven scout steps out of the trees and motions you off the road.
+
+{color=yellow|Elven Scout: — [name]? The High Priestess sent me. Don't go any farther. They took the road this morning. There's a passage into the city farther up the slope.}""", # MISSING TRANSLATION
+	ACT5_ELDEWYN_2 = """You find the passage where the scout said it would be. The door stands open. Someone behind you laughs just as you reach it.
+
+{color=yellow|Demon: — Look who we have here, boys! A tasty [race] thought [he] could outsmart us!}""", # MISSING TRANSLATION
+	ACT5_ERLEN_PASSAGE = """An arrow strikes at the demon's feet. Erlen and his soldiers come out of the trees as it stumbles back.
+
+{color=yellow|Erlen: — Go on, [name]. Lira sent me to make sure you got inside. We'll hold the door.}""", # MISSING TRANSLATION
+	ACT5_ERLEN_OPT_FIGHT = """I'm not running from a fight.""", # MISSING TRANSLATION
+	ACT5_ERLEN_OPT_LEAVE = """Leave.""", # MISSING TRANSLATION
+	ACT5_ERLEN_FIGHT = """{color=yellow|Erlen: — All right. It will be good to fight beside you again.}""", # MISSING TRANSLATION
+	ACT5_ERLEN_AFTER = """When the last demon falls, Erlen sends a soldier to find the scout. He waits by the door until you're through.
+
+{color=yellow|Erlen: — I thought we were the only ones who knew about this passage. Tell Lira I'll be there as soon as I've got someone on the door.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_1 = """The shops are shuttered, but the streets are still intact. Heleviel meets you on the temple steps. She's watching a patrol file off toward the eastern gate.
+
+{color=yellow|Heleviel: — [name]. For three days they've been picking off our patrols. Now they're gathering outside the eastern gate. I've sent everyone I can spare. You want me to call on Freya? Then help me find people to stand beside them.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_DISCUSS = """I suppose this can be discussed.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_YOUR_WAR = """This is your war. I'm here for the information.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OFFER = """{color=yellow|Heleviel: — Bring me fighters for the eastern gate and stand there with them, and I'll ask Freya where to find the altar. I can have the rite ready by the time it's over.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_WORTH = """I think my help is worth more than that.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_FIND = """I'll find you your fighters.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_ALTAR = """Just tell me where the altar is.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_PRICE = """Heleviel watches the last soldier turn the corner before answering.
+
+{color=yellow|Heleviel: — What do you want? I can bargain for my people's lives. I won't bargain away their freedom.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_BODY = """[Sex Factor] I don't need your lands. Your body would be enough.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_TERMS = """How about more open borders and a bit of monetary reward, then?""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_CHANGED = """I've changed my mind. The altar's location is enough.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_BODY_YES = """Heleviel's breath hitches in shock.
+
+{color=yellow|Heleviel: — Y-you aren't serious, are you? That's completely...}
+
+Realizing you're serious, she averts her eyes.
+
+{color=yellow|Heleviel: — Damn it... To save my people... Fine, you can have it. But only after this is over.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_BODY_NO = """Heleviel's breath hitches in shock.
+
+{color=yellow|Heleviel: — No, this won't happen. My body belongs to my duty and nothing else.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_TERMS = """{color=yellow|Heleviel: — Very well. We'll settle the payment and the border terms once the gate is safe. You have my word.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES_DROP = """{color=yellow|Heleviel: — The altar, then. I won't pretend I'm sorry to hear it.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES_GOOD = """{color=yellow|Heleviel: — Good.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES = """
+
+Heleviel slips the temple seal off her wrist and presses it into your hand.
+
+{color=yellow|Heleviel: — Show that to Lady Vaeloria. Her dragon hunters know what it is to stand their ground against something bigger than themselves. Your other chance is Savra. Leave the seal in your pocket when you speak to her. It'll do you more good there. Bring whoever answers to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_REFUSE = """{color=yellow|Heleviel: — No. If you're not here to help, I've got people who need me.}""", # MISSING TRANSLATION
+	ACT5_OPT_FORCE = """I'll force you if I must.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_DISCUSS_AGAIN = """Fine. Let's discuss this.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DUEL = """Heleviel glares at your announcement. She's not going down without a fight.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DURESS_1 = """Heleviel drops onto the ground, defeated by you. She raises her hands in surrender. Tears stream down her face.
+
+{color=yellow|Heleviel: — Damn you!.. I'll do this...}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DURESS_2 = """Heleviel braces herself against the altar to kneel. She tries the first words of the prayer twice before her voice holds. The lamps dim. When she finally looks up, she doesn't ask you to help her stand.
+
+{color=yellow|Heleviel: — The southern mountains. Go through the dwarven kingdom. That's all I have for you.}""", # MISSING TRANSLATION
+	ACT5_LIRA_1 = """The benches have been pushed against the temple walls to make room for the wounded. Lira kneels beside a scout, trying to tie off his bandage with hands that won't keep still. A runner hovers at her shoulder, asking whether to take another message to Erlen. She starts to answer, then catches sight of you.""", # MISSING TRANSLATION
+	ACT5_LIRA_1_HELEVIEL = """
+
+Heleviel stays at the back of the hall with her hood up. Lira's eyes go to her once, then quickly come back to you.""", # MISSING TRANSLATION
+	ACT5_LIRA_1_ASK = """
+
+{color=yellow|Lira: — [Sir] [name]! Is Erlen all right? His last message said they were gathering for an attack. I asked how many men he needed and he sent back the names of the wounded. I've sent him healers, but I can't send him anyone to fight. Please, will you find us help? I'll do anything you ask.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_HELP = """I'll find you help.""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_ALTAR = """I came for the altar, not for your war.""", # MISSING TRANSLATION
+	ACT5_LIRA_NOT_NOW = """Lira's hands go still on the bandage.
+
+{color=yellow|Lira: — The altar? N-now? When Freya speaks through me, I can't stand for hours afterward. If I go into the sanctuary now, who will they call for? Please, [Sir] [name]. After the siege, I'll do it, I swear.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_FINE = """Fine. I'll find you help.""", # MISSING TRANSLATION
+	ACT5_LIRA_LOOK = """Lira lets out a shaky breath and finally lets an attendant take the bandage from her.
+
+{color=yellow|Lira: — The dragon hunters are closest. Lady Vaeloria hasn't spoken to me since I became high priestess, but perhaps she'll hear you out. Or you could ask Savra. Her hunters know those woods better than we do. Whoever you can bring, Sir Erlen will be at the eastern gate. And I'll have everything ready for the rite, I promise.}""", # MISSING TRANSLATION
+	ACT5_LIRA_SURRENDER_1 = """Your hand goes to your weapon. Lira scrambles back against a bench and throws up both hands. The runner steps toward you, but Lira shakes her head at him without taking her eyes off you.
+
+{color=yellow|Lira: — N-no, wait! I'll do it... I'll do it. Just let him go to Sir Erlen.}""", # MISSING TRANSLATION
+	ACT5_LIRA_SURRENDER_2 = """Lira kneels at the altar. Her hands shake too much to fold, so she presses them flat against the stone. The prayer comes out in pieces. The lamps dim, and a faint light gathers in her eyes.
+
+{color=yellow|Freya: — The southern mountains. Through the dwarven kingdom.}
+
+The light goes out. Lira stays on her knees, holding on to the altar. When someone calls her name from the hall, she answers without looking at you.
+
+{color=aqua|Lira: — Y-you have what you came for, [Sir] [name]. Please go.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_FORCE = """The guards at the Thalendir hall know you before you reach the steps. They don't draw, but they don't step aside either. Vaeloria comes out only far enough to be heard.
+
+{color=yellow|Vaeloria: — You took this hall by force once, [name]. Whatever you have come to ask, the answer is no.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_HALL = """Vaeloria receives you in the hall of House Thalendir. Half the house guard is already in armor, and nobody has bothered to clear the maps off the long table. You tell her what the high priestess asked of you.""", # MISSING TRANSLATION
+	ACT5_THALENDIR_HELEVIEL = """
+
+{color=yellow|Vaeloria: — There is no need for the seal, [name]. My mother held that gate for the temple, and the watch is mine now. Tell Lady Heleviel that House Thalendir will be there.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_LIRA = """
+
+{color=yellow|Vaeloria: — Two farms burned on Thalendir land last night, and it was my guards who brought those families out. Lady Lira found no use for the old houses when she took office. She can hardly object if House Thalendir now looks to its own people. My hunters stay here.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_1 = """Outside her lodge, Savra counts the hunters coming in from the trees. Only one has anything hanging from his belt. She leaves them to skin it when she hears why you've come.""", # MISSING TRANSLATION
+	ACT5_SAVRA_MAE = """Before Savra can answer, Mae steps up beside you, her tail swishing.
+
+{color=aqua|Mae: — Savra, I know you need those hunters. But when I needed help, [name] came all that way for me. Please. This time I'd like to be the one who sends help back.}
+
+{color=yellow|Savra: — Well, Mae doesn't ask much of me. She can have her answer. I'll send the hunters to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_NOTE = """Savra takes a folded note from her belt. You recognize Mae's careful hand. “If [name] comes to ask for help, please send it. I wouldn't be here to ask you otherwise.”
+
+{color=yellow|Savra: — Well, Mae doesn't ask much of me. She can have her answer. I'll send the hunters to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK = """Savra hears you out without interrupting.""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK_HELEVIEL = """
+
+{color=yellow|Savra: — Lady Heleviel needs beastkin now? The same Lady Heleviel who wrote laws to keep us out from under her trees? Tell me, [name], why should my hunters bleed for her?}""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK_LIRA = """
+
+{color=yellow|Savra: — The elves have only lately remembered we exist. Tell me, [name], why should my hunters bleed for them?}""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_PERSUADE = """[Persuasion challenge] Better to meet them at an elven wall than at your own door.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_PAY = """[10,000 gold] I'll pay to feed the families they leave behind.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_NEVERMIND = """Never mind.""", # MISSING TRANSLATION
+	ACT5_SAVRA_AGREES_PERSUADED = """Savra snorts, but she's smiling.
+
+{color=yellow|Savra: — Hm. I'd sooner have a stone wall at my back than the door of this lodge. All right. I'll send the hunters.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_AGREES_GOLD = """Savra weighs the purse in her hand.
+
+{color=yellow|Savra: — For this much, they might even pretend to like the elves.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_FOREST = """Savra looks past you at the treeline.
+
+{color=yellow|Savra: — There is something else, since you're here. For a month now something has been howling in the forest at night. Where the hunters follow it, the trees rot from the roots up. They think the White Stag has come back early. I don't. The Stag has tested us for as long as there have been hunters, and it has never once poisoned the woods it walks in. Something foul is in there, [name]. It doesn't belong in our woods.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_LOOK = """I'll look into it.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_NO_TIME = """I don't have time for that.""", # MISSING TRANSLATION
+	ACT5_SAVRA_TRAIL = """{color=yellow|Savra: — Then follow the rot. You won't miss it. And [name]... whatever is doing this, it isn't one of ours.}""", # MISSING TRANSLATION
+	ACT5_GROVE_1 = """The forest goes quiet long before you find anything. Moss hangs black from the branches, and the bark comes away under your hand like wet paper.
+
+At the bottom of a hollow, the White Stag is chained to a split stone. The last time you saw her, she was vanishing under the beastkin's spears. Now the chains around her neck glow the same red as the rifts over the imperial capital, and each time she pulls against them, the rot spreads a little farther through the grass.
+
+Three demons crouch around the stone. One of them looks up and grins.
+
+{color=yellow|Demon: — Told you someone would follow the stink. Keep her bleeding, I'll handle this.}""", # MISSING TRANSLATION
+	ACT5_GROVE_STAG = """The last demon falls, and the chains go dark. The Stag takes one step, then her legs fold under her. Light runs off her like water and soaks into the grass.
+
+Mist rises out of the hollow. When it thins, she stands before you in the shape she wore in her realm, one hand pressed to the mark the chains left on her throat.
+
+{color=yellow|White Stag: — [name]. Of all the mortals in these woods, it had to be you. Those creatures bled me for a month, and Rundas's hunters followed my howling only far enough to blame me. You came all the way. I do not leave debts standing, mortal. Remember that.}
+
+When you look again, she's gone. Where she lay, the grass is green.""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_0 = """From the road you can see the last wagons filing in. The watch is waiting to bar the eastern gate.""", # MISSING TRANSLATION
+	ACT5_SIEGE_OPT_START = """*Take your place at the gate.*""", # MISSING TRANSLATION
+	ACT5_SIEGE_OPT_LATER = """*Finish your preparations first.*""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_HELEVIEL = """The eastern gate stays open for one last cart. A soldier calls to the driver to hurry, then walks out to take the reins himself. As the cart rattles past, you join the line at the gate. Behind you, one of Heleviel's healers is still clearing a place for it in the lane.""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_LIRA = """Erlen is at the eastern gate, helping two of Lira's healers clear a place for the wounded behind his line.
+
+{color=yellow|Erlen: — [name]. Lira said you'd come back. I'm glad she was right.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_DUSK = """
+
+By the time they shut the gate it's almost dark. The soldiers stop calling to each other. You hear the demons laughing among the trees before you see a single one.""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL = """The first wave breaks against the gate, but more are already coming up the road. Ladders hit the wall on both sides of the arch.""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL_THALENDIR = """Vaeloria comes up the lane with the Thalendir guard behind her in full armor. She sends half of them up onto the wall without breaking stride and takes a place beside you, glaive in hand.
+
+{color=yellow|Vaeloria: — Demons are not dragons. They still die when you cut them. We will hold the wall.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL_ALONE = """The defenders on the walkway fall back to the gate towers. By the time you reach the steps, demons are already coming over the top.""", # MISSING TRANSLATION
+	ACT5_SIEGE_COMMANDER = """The demons pull back from the wall all at once. Out on the road, the host parts, and something much larger walks through it. Red light crawls over its arms, the same red as the rifts over the imperial capital.
+
+{color=yellow|Demon Commander: — Enough playing with the gate. Bring it down.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_HUNTERS = """Horns sound from the forest behind the host. Savra's hunters come out of the trees and fall on the demons' rear, and the line on the road breaks apart.""", # MISSING TRANSLATION
+	ACT5_SIEGE_HUNTERS_MAE = """
+
+{color=yellow|Mae: — That's our horn! They came!}""", # MISSING TRANSLATION
+	ACT5_SIEGE_STAG = """
+
+The White Stag steps out onto the road between you and the commander. He strikes at her. His fist hits bare earth; the red light drains from his arm into the grass beneath her hooves. For the first time since he came through the ranks, he takes a step back.""", # MISSING TRANSLATION
+	ACT5_SIEGE_STAG_FIRST = """The White Stag steps out onto the road between you and the commander. He strikes at her. His fist hits bare earth; the red light drains from his arm into the grass beneath her hooves. For the first time since he came through the ranks, he takes a step back.""", # MISSING TRANSLATION
+	ACT5_SIEGE_NO_HELP = """The gate shudders under his first blow. The soldiers get it open just wide enough to let you through. His guard closes in behind him.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK = """The commander falls in front of the gate. Without him, the host comes apart, and the demons scatter back into the dark the way they came.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_THALENDIR = """
+
+Vaeloria wipes her glaive clean and inclines her head to you, no more than an inch. Then she takes her guards back up the lane.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_HUNTERS = """
+
+Savra's hunters don't wait to be thanked. By the time the gate opens, they're already gone into the trees.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_STAG = """
+
+The White Stag looks at you a moment longer. Then she turns into the trees and fades, and the grass along the road is green where she stood.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_1 = """On your way back to the temple, you pass the cart again. The driver is tearing strips off a blanket for the healers.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_2 = """{color=yellow|Heleviel: — The scout tells me the gate held. Thank you, [name]. I had them prepare the altar while we still had time. Come with me.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_3 = """An attendant offers Heleviel a clean robe. She sends her to the healers with it and kneels at the altar in what she's wearing. Near the end of the prayer, the lamps dim and her voice trails off. An attendant starts forward; another catches her by the sleeve.
+
+Heleviel opens her eyes but stays kneeling.
+
+{color=yellow|Heleviel: — Freya answered. Elisia's altar is in the southern mountains. You'll have to go through the dwarven kingdom to reach it.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_4 = """{color=yellow|Heleviel: — I hope you find it. When we ring the all-clear tomorrow, people will want to know if they can go home. I'd like to be able to say yes.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_TERMS = """
+
+An attendant brings you the promised purse and a letter for the border wardens, sealed in Heleviel's hand.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_BODY = """
+
+Heleviel averts her gaze again. Despite her usual paleness, you can spot a hint of embarrassment on her face.
+
+{color=yellow|Heleviel: — Now, if there's anything else left for you to do here...}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_PROMISE = """You haven't forgotten your promise? *Push her against the altar*""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_HURRY = """Never mind, I should hurry.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALTAR = """The priestess's eyes widen; she wasn't ready for such a direct advance.
+
+{color=yellow|Heleviel: — W-wait, what are you doing?! This is Freya's sacred place, of all things!}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_STOPPED = """She'd have stopped us if it were a problem.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_QUIET = """*Keep going quietly*""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_LEAVE = """Heleviel nods with a hint of relief. You leave the temple, preparing for the next step of your task.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1 = """Erlen sends a runner to the temple to tell Lira the gate held. The healers take the wounded first; you follow once there's room in the lane.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1_HELEVIEL = """
+
+Heleviel stops at the foot of the temple steps and pulls her hood lower. She doesn't follow you in.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1_MEET = """
+
+At the temple, Lira sees you start up the steps and hurries out to meet you. A prayer bead slips out of her hand. She doesn't notice it fall.
+
+{color=yellow|Lira: — The runner said the gate held... I-I wanted to see you for myself. Come in, [Sir] [name]. I haven't forgotten my promise.}""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_2 = """For the first time since you arrived, no one is calling for Lira. She leaves the sanctuary door open and kneels at the altar.
+
+Her whisper goes on for a long time. Then the lamps dim, and a soft light gathers in her eyes.
+
+{color=yellow|Freya: — Elisia's altar still stands in the southern mountains. The way to it lies through the dwarven kingdom.}
+
+The light fades. Lira tries to rise too quickly, and you catch her before she falls.""", # MISSING TRANSLATION
+	ACT5_LIRA_ALONE = """Instead of steadying herself, Lira throws her arms around you and presses her face against your shoulder. Her hands are shaking where they've caught hold of your coat.
+
+{color=yellow|Lira: — I-I'm sorry... I kept telling everyone Sir Erlen would hold. Every time the door opened, I thought someone would come in and tell me he hadn't. Just... hold me a little, [name]. Please.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_HOLD = """*Hold her until she stops shaking*""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_KISS = """*Kiss her*""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_GO = """You did well, Lira. I have to go.""", # MISSING TRANSLATION
+	ACT5_LIRA_QUIET = """You stay with her until her grip on your coat loosens. When she steps back, she straightens the collar she's pulled crooked, her cheeks red.
+
+{color=yellow|Lira: — Th-thank you. I hadn't realized how long I'd been waiting to put my head down somewhere. Go on, [Sir] [name]. And... please come back when it's over.}""", # MISSING TRANSLATION
+	ACT5_LIRA_STAY = """Lira goes still when you kiss her. When you draw back, her eyes go past you to the altar.
+
+{color=yellow|Lira: — H-here? In front of...}
+
+She doesn't finish. Her fingers tighten on your coat, and she pulls you back down to her.
+
+{color=yellow|Lira: — Don't go yet. Stay.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT = """Heleviel stops in the open doorway, her hood pushed back.
+
+{color=yellow|Heleviel: — Lira! In the sanctuary? I shouldn't have to tell the high priestess which room this is.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT_OPT_FREYA = """If Freya minded, she'd have stopped us.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT_OPT_STOP = """You're right. We'll stop.""", # MISSING TRANSLATION
+	ACT5_LIRA_ANSWER = """Lira steps back from you, then catches your hand before she speaks.
+
+{color=yellow|Lira: — I-I know what room this is, Lady Heleviel. I asked [name] to stay.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_INVITE = """Come here, Heleviel.""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_MOMENT = """Give us a moment.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_STAYS = """{color=yellow|Heleviel: — Lira? Do you want me here?}
+
+Lira hesitates, then holds out her free hand. Heleviel takes it and shuts the door behind her.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_LEAVES = """{color=yellow|Heleviel: — I'll tell the attendants to wait outside.}
+
+She leaves. Lira pulls you close again.""", # MISSING TRANSLATION
+	ACT5_STAG_WAYSIDE = """Outside the temple a healer is washing the mud off a soldier's face. He points over her shoulder. The White Stag is waiting for you by the road in the shape she wore in her realm. The people hurrying past give her a wide berth without quite knowing why.
+
+{color=yellow|White Stag: — The debt is paid, mortal. I wanted you to hear it from me, so that no one goes about telling the hunters the Stag still owes anyone anything.}""", # MISSING TRANSLATION
+	ACT5_STAG_OPT_PERSUADE = """[Persuasion challenge] Come with me. The world past these woods has never seen anything like you.""", # MISSING TRANSLATION
+	ACT5_STAG_OPT_HOME = """Then go home. Your forest needs you more than I do.""", # MISSING TRANSLATION
+	ACT5_STAG_JOINS = """{color=yellow|White Stag: — Flattery again. Though this time you are not wrong. Very well, mortal. I will walk with you and see whether your world deserves me.}
+
+She falls into step beside you. This time she stays in sight.""", # MISSING TRANSLATION
+	ACT5_STAG_HOME = """{color=yellow|White Stag: — It does. Pass through my woods again some day, mortal. This time no one will be hunting.}
+
+She turns away, and by the time she reaches the trees she is a stag again, white against the dark trunks.""", # MISSING TRANSLATION
+	ACT5_SET_OUT_DWARVES = """You leave Eldewyn and turn south, toward the mountains and the dwarven kingdom beneath them.""", # MISSING TRANSLATION
+	ACT5_OPT_LEAVE_FOR_NOW = """*Leave for now*""", # MISSING TRANSLATION
+	ACT5_SAVRA_RETURN = """{color=yellow|Savra: вЂ” Back again, [name]? My hunters haven't gone anywhere, and neither has my question. Why should they bleed for the elves?}""", # MISSING TRANSLATION
 }
 
 

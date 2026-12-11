@@ -1687,6 +1687,7 @@ func _apply(keep_pose = false):
 		wanted["outfit"] = preview_outfit.part
 		wanted["outfit_legs"] = ""
 		wanted["outfit_hands"] = ""
+		wanted[GEAR.PELVIS_GROUP] = ""
 	for group_id in wanted.keys():
 		var part_id = str(wanted[group_id])
 		if part_id.empty() or part_id in CATALOGUE.parts(group_id):
@@ -2310,12 +2311,7 @@ func _equipment():
 	var result = {}
 	# The slots the game actually has; there is no `back` - a weapon slung across
 	# the back is still equipped in a hand.
-	#
-	# `hands` and `ass` are here because gear lives in them that the doll draws:
-	# the paws and the tail plug.  A slot missing from this list is a slot whose
-	# items are invisible however carefully the gear map names their art, which is
-	# exactly what those two were.
-	for slot_name in ["chest", "legs", "underwear", "neck", "head", "rhand", "hands", "ass"]:
+	for slot_name in ["chest", "legs", "underwear", "crotch", "neck", "head", "rhand", "hands", "ass"]:
 		var item_id = null
 		if character.get("equipment") != null and character.equipment.has_method("get_gear_type"):
 			item_id = character.equipment.get_gear_type(slot_name)

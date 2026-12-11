@@ -360,4 +360,6 @@ valign = 1
 
 [node name="TabTween" type="Tween" parent="Popup"]
 
+[node name="CardTween" type="Tween" parent="Popup"]
+
 [node name="SkillLoadout" parent="." instance=ExtResource( 9 )]

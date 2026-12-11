@@ -2057,6 +2057,39 @@ var status_desc = {
 		text = "STATUSDESC_SHATTER",
 		icon = "res://assets/images/iconsskills/icon_elemental_protection.png"
 	},
+	#skill tree copies of the statuses above, with their own numbers
+	stree_shred_one = {
+		text = "STATUSDESC_STREE_SHRED_ONE",
+		icon = "res://assets/images/iconsskills/Acid-spit.png",
+	},
+	stree_fortified_15 = {
+		text = "STATUSDESC_STREE_FORTIFIED_15",
+		icon = "res://assets/images/iconsskills/icon_endure.png",
+	},
+	stree_fortified_20 = {
+		text = "STATUSDESC_STREE_FORTIFIED_20",
+		icon = "res://assets/images/iconsskills/icon_endure.png",
+	},
+	stree_hide = {
+		text = "STATUSDESC_STREE_HIDE",
+		icon = "res://assets/images/iconsskills/icon_eyes.png",
+	},
+	stree_marked_10 = {
+		text = "STATUSDESC_STREE_MARKED_10",
+		icon = "res://assets/images/iconsskills/Command.png"
+	},
+	stree_cursed_20 = {
+		text = "STATUSDESC_STREE_CURSED_20",
+		icon = "res://assets/images/iconsskills/icon_elementa_weakness.png"
+	},
+	stree_cursed_30 = {
+		text = "STATUSDESC_STREE_CURSED_30",
+		icon = "res://assets/images/iconsskills/icon_elementa_weakness.png"
+	},
+	knock_prone = {
+		text = "STATUSDESC_KNOCK_PRONE",
+		icon = "res://assets/images/iconstraits/fall.png"
+	},
 	jd_deep_sleep = {
 		text = "STATUSDESC_JD_DEEP_SLEEP",
 		icon = "res://assets/images/iconsskills/Sedation.png"
@@ -2090,6 +2123,13 @@ var status_desc_match = {
 	e_s_hmark = "marked",
 	e_s_stun = "stun",
 	e_s_shatter = "shatter",
+	stree_s_shred_one = "stree_shred_one",
+	stree_s_stonewall_15 = "stree_fortified_15",
+	stree_s_stonewall_20 = "stree_fortified_20",
+	stree_s_hide = "stree_hide",
+	stree_s_hmark_10 = "stree_marked_10",
+	stree_s_cursed_20 = "stree_cursed_20",
+	stree_s_cursed_30 = "stree_cursed_30",
 }
 
 func rebuild_template(args):

@@ -3302,6 +3302,24 @@ var quests = {
 			story_end = {code = 'story_end', name = 'ACT4_ROAD_STORY_END_NAME', descript = 'ACT4_ROAD_STORY_END_DESC'},
 		}
 	},
+	act5_main_quest = {
+		code = 'act5_main_quest',
+		summary = 'ACT5_MAIN_QUEST_SUMMARY',
+		stages = {
+			find_sword = {code = 'find_sword', name = 'ACT5_MAIN_QUEST_NAME', descript = 'ACT5_MAIN_STAGE_FIND_SWORD'},
+			go_eldewyn = {code = 'go_eldewyn', name = 'ACT5_MAIN_QUEST_NAME', descript = 'ACT5_MAIN_STAGE_GO_ELDEWYN'},
+			find_allies = {code = 'find_allies', name = 'ACT5_MAIN_QUEST_NAME', descript = 'ACT5_MAIN_STAGE_FIND_ALLIES'},
+			defend = {code = 'defend', name = 'ACT5_MAIN_QUEST_NAME', descript = 'ACT5_MAIN_STAGE_DEFEND'},
+			go_dwarves = {code = 'go_dwarves', name = 'ACT5_MAIN_QUEST_NAME', descript = 'ACT5_MAIN_STAGE_GO_DWARVES'},
+		}
+	},
+	act5_forest_quest = {
+		code = 'act5_forest_quest',
+		summary = 'ACT5_FOREST_QUEST_SUMMARY',
+		stages = {
+			find_rot = {code = 'find_rot', name = 'ACT5_FOREST_QUEST_NAME', descript = 'ACT5_FOREST_STAGE_FIND_ROT'},
+		}
+	},
 	erdyna_quest = {
 		code = 'erdyna_quest',
 		summary = 'ACT4_ERDYNA_QUEST_SUMMARY',

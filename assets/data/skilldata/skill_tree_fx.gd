@@ -124,7 +124,7 @@ var skills = {
 		cooldown = 0,
 		catalysts = {},
 		target = 'ally',
-		target_number = 'all',
+		target_number = 'all_allowed',
 		target_range = 'not_caster',
 		damage_type = 'normal',
 		sfx = [{code = 'inspire', target = 'target', period = 'predamage'}],
@@ -769,7 +769,7 @@ var effects = {
 		conditions = [{type = 'owner', value = [{code = 'has_status', status = 'wet', check = false}]}],
 		sub_effects = [{type = 'oneshot', target = 'self', execute = 'remove_parent'}],
 	},
-	#Overflow: max HP gained from overhealing, added up in args.value (CharacterClass.tree_overflow)
+	#Overflow: args.value holds the largest max HP bonus from one heal (CharacterClass.tree_overflow).
 	stree_s_overflow = {
 		type = 'temp_s',
 		target = 'target',

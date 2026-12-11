@@ -789,6 +789,18 @@ custom_fonts/font = SubResource( 8 )
 custom_styles/normal = SubResource( 18 )
 text = "60%"
 
+[node name="Rank" type="Label" parent="Side/V/cont/entry/T/Head"]
+visible = false
+margin_left = 202.0
+margin_top = 1.0
+margin_right = 262.0
+margin_bottom = 23.0
+size_flags_vertical = 4
+custom_colors/font_color = Color( 0.776471, 0.745098, 0.756863, 1 )
+custom_fonts/font = SubResource( 8 )
+custom_styles/normal = SubResource( 17 )
+text = "Rank 3"
+
 [node name="descript" type="RichTextLabel" parent="Side/V/cont/entry/T"]
 margin_top = 27.0
 margin_right = 262.0

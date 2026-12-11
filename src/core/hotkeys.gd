@@ -302,7 +302,7 @@ func run_mansion_action(code):
 
 func advance_turn(amount):
 	var clock = gui_controller.clock
-	if clock == null or !is_instance_valid(clock) or !clock.is_visible_in_tree():
+	if clock == null or !is_instance_valid(clock) or !clock.is_visible_in_tree() or clock.is_covered():
 		return false
 	clock.advance_turn(amount)
 	return true

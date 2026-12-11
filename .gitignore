@@ -12,3 +12,6 @@ AGENTS.md
 
 # Local development tooling. Never commit or import this directory.
 tools/
+
+# Obsidian vault settings
+.obsidian/

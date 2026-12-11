@@ -14,6 +14,8 @@ var mode = MODE_DEFAULT
 #{mas, node, icon} while the tooltip stands for a skill tree node (showup_tree); skill is then the node's
 #skill as the character has it, or null for a passive
 var tree_info = null
+#statuses a tree node's skill gains at a later rank: [{desc, args, rank}], listed after the current ones
+var later_statuses = []
 var tips = {
 	ability_type = {
 		title = "TOOLTIP_TYPE",
@@ -140,6 +142,7 @@ func _set_tree(ch, mas, node_id, icon):
 	var fx = Skilldata.get_tree_node(node_id).fx
 	var code = fx.get('skill', fx.get('explore', ''))
 	skill = null
+	later_statuses = []
 	if Skilldata.Skilllist.has(code):
 		#not learned yet: the skill as rank 1 makes it, so the band shows what rank 1 costs
 		if ch.get_tree_rank(node_id) == 0:
@@ -147,7 +150,32 @@ func _set_tree(ch, mas, node_id, icon):
 		skill = Skilldata.get_template(code, ch)
 		if ch.has_meta('tree_rank_preview'):
 			ch.remove_meta('tree_rank_preview')
+		collect_later_statuses(ch, node_id, code)
 	no_advanced = true
+
+
+#the rank lines name every status the node ever applies, so the side lists the later ranks' ones too; a status
+#already listed under the same name (a rank copy with other numbers) is not repeated
+func collect_later_statuses(ch, node_id, code):
+	var titles = []
+	for desc in skill.get('eff_descript', []):
+		titles.append(split_status_text(desc.text)[0])
+	for r in range(max(1, ch.get_tree_rank(node_id)) + 1, Skilldata.get_tree_node(node_id).ranks + 1):
+		ch.set_meta('tree_rank_preview', [node_id, r])
+		var tres = Skilldata.get_template(code, ch)
+		ch.remove_meta('tree_rank_preview')
+		var ids = tres.get('eff_descript_ids', [])
+		var args = get_status_args(tres)
+		var descs = tres.get('eff_descript', [])
+		for i in range(descs.size()):
+			var title = split_status_text(descs[i].text)[0]
+			if titles.has(title):
+				continue
+			titles.append(title)
+			var data = {}
+			if i < ids.size() and args.has(ids[i]):
+				data = args[ids[i]]
+			later_statuses.append({desc = descs[i], args = data, rank = r})
 
 
 func _input(event):
@@ -238,8 +266,8 @@ func finish_layout():
 	emit_signal("update_completed")
 
 
-#a skill tree node: name, rank and kind, the rank lines, what keeps it locked; a learned skill node also
-#shows its cost, cooldown, targets and statuses as the skill tooltip does
+#a skill tree node: name, rank and kind, the rank lines, what keeps it locked; a skill node also shows its
+#cost, cooldown and statuses as the skill tooltip does (rank 1 before it is learned), targets once learned
 func update_tree():
 	live_kind = ''
 	var mas = tree_info.mas
@@ -311,7 +339,8 @@ func update_tree():
 	foot.get_node('TreeState').visible = check != 'maxed'
 	main_node.get_node('V/Foot').visible = check != 'maxed'
 
-	if learned:
+	#statuses come from the same template as the band (rank 1 before it is learned), then the later ranks' new ones
+	if skill != null:
 		fill_side()
 	else:
 		input_handler.ClearContainer(sec_cont, ['entry'])
@@ -700,10 +729,15 @@ func fill_details():
 	grid.get_node('PropV').text = PoolStringArray(props).join("\n")
 
 
-#duration and chance of each status the skill applies, read off its rebuild_template effects
-func get_status_args():
+#duration and chance of each status the skill (or another rank's template) applies, read off its rebuild_template effects
+func get_status_args(tres = null):
+	if tres == null:
+		tres = skill
 	var res = {}
-	for eff in skill.get('effects', []):
+	for eff in tres.get('effects', []):
+		#a module effect named by id carries the same args as an inline one
+		if eff is String:
+			eff = Effectdata.effect_table.get(eff)
 		if !(eff is Dictionary) or !eff.has('sub_effects'):
 			continue
 		var data = {}
@@ -735,41 +769,56 @@ func get_status_args():
 	return res
 
 
+#status texts read "Name: effect" - the name goes into the header line; [name or '', effect]
+func split_status_text(text):
+	var split = text.find(": ")
+	if split > 0 and split < 40 and text.substr(0, split).find("{") < 0 and text.substr(0, split).find("[") < 0:
+		return [text.substr(0, split), text.substr(split + 2)]
+	return ['', text]
+
+
 func fill_side():
 	input_handler.ClearContainer(sec_cont, ['entry'])
-	if !skill.has('eff_descript') or skill.eff_descript.empty():
+	var later = later_statuses if tree_info != null else []
+	var descs = skill.get('eff_descript', [])
+	if descs.empty() and later.empty():
 		sec_node.hide()
 		return
 	sec_node.get_node('V/Title').text = tr("SKILLTIP_APPLIES")
-	var ids = Skilldata.Skilllist[skill.code].get('eff_descript', []) if Skilldata.Skilllist.has(skill.code) else []
+	var ids = skill.get('eff_descript_ids', [])
 	var status_args = get_status_args()
-	for i in range(skill.eff_descript.size()):
-		var desc = skill.eff_descript[i]
-		var entry = input_handler.DuplicateContainerTemplate(sec_cont, 'entry')
-		entry.get_node('IconBox/icon').texture = desc.icon
-		#status texts read "Name: effect" - the name goes into the header line
-		var text = desc.text
-		var title = ''
-		var split = text.find(": ")
-		if split > 0 and split < 40 and text.substr(0, split).find("{") < 0 and text.substr(0, split).find("[") < 0:
-			title = text.substr(0, split)
-			text = text.substr(split + 2)
+	for i in range(descs.size()):
 		var data = {}
 		if i < ids.size() and status_args.has(ids[i]):
 			data = status_args[ids[i]]
-		var head = entry.get_node('T/Head')
-		head.get_node('Name').text = title
-		head.get_node('Name').visible = title != ''
-		var duration = data.get('duration')
-		var has_duration = (duration is int or duration is float) and duration > 0
-		head.get_node('Dur').visible = has_duration
-		if has_duration:
-			head.get_node('Dur').text = "%d %s" % [duration, unit_word(int(duration), true)]
-		var chance = data.get('chance')
-		var has_chance = (chance is int or chance is float) and chance < 1
-		head.get_node('Chance').visible = has_chance
-		if has_chance:
-			head.get_node('Chance').text = "%d%%" % int(round(chance * 100))
-		head.visible = title != '' or has_duration or has_chance
-		entry.get_node('T/descript').bbcode_text = globals.TextEncoder(text)
+		fill_status_entry(descs[i], data, 0)
+	for item in later:
+		fill_status_entry(item.desc, item.args, item.rank)
 	sec_node.show()
+
+
+#from_rank > 0: a status the tree node's skill only gets at that rank, dimmed like the rank lines ahead
+func fill_status_entry(desc, data, from_rank):
+	var entry = input_handler.DuplicateContainerTemplate(sec_cont, 'entry')
+	entry.get_node('IconBox/icon').texture = desc.icon
+	var parts = split_status_text(desc.text)
+	var title = parts[0]
+	var head = entry.get_node('T/Head')
+	head.get_node('Name').text = title
+	head.get_node('Name').visible = title != ''
+	var duration = data.get('duration')
+	var has_duration = (duration is int or duration is float) and duration > 0
+	head.get_node('Dur').visible = has_duration
+	if has_duration:
+		head.get_node('Dur').text = "%d %s" % [duration, unit_word(int(duration), true)]
+	var chance = data.get('chance')
+	var has_chance = (chance is int or chance is float) and chance < 1
+	head.get_node('Chance').visible = has_chance
+	if has_chance:
+		head.get_node('Chance').text = "%d%%" % int(round(chance * 100))
+	head.get_node('Rank').visible = from_rank > 0
+	if from_rank > 0:
+		head.get_node('Rank').text = globals._report_text("SKILLTIP_FROM_RANK", [from_rank])
+	head.visible = title != '' or has_duration or has_chance or from_rank > 0
+	entry.modulate.a = 0.6 if from_rank > 0 else 1.0
+	entry.get_node('T/descript').bbcode_text = globals.TextEncoder(parts[1])

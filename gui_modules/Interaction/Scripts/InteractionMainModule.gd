@@ -1094,11 +1094,14 @@ func _play_orgasm_animation(orgasming_member, action):
 		return
 	if doll_member != orgasming_member and (action == null or !(doll_member in action.givers or doll_member in action.takers)):
 		return
-	var model = $Panel/BodyDisplay/ragdoll.model
+	var doll = $Panel/BodyDisplay/ragdoll
+	var model = doll.model
 	if model == null or !model.has_cum_animation():
 		return
-	model.set_cum(false)
-	model.set_cum(true)
+	var slots = null
+	if action != null and action.scene.get("taker_parts_by_giver") != null:
+		slots = DOLL_POSE.partner_finish_slots(doll.sex_pose, orgasming_member) if doll_member in action.takers else []
+	model.play_cum(slots)
 	# Doll2 owns the completion frame and holds it until the pose changes.
 
 
@@ -2099,18 +2102,27 @@ func _show_new_pose_member(dict):
 	for action in ongoingactions:
 		if action.id != dict.id:
 			others.append(action)
+	var preferred = null
 	var fallback = null
 	for member in dict.takers + dict.givers:
 		var pose = DOLL_POSE.pose_for(member, others, dict)
 		if pose == null or var2str(pose) == var2str(DOLL_POSE.pose_for(member, others)):
 			continue
+		# A new action releases the held finish even when it uses the same pose.
+		if member == doll_member:
+			_stop_orgasm_animation()
+		else:
+			var saved = doll_effect_by_character.get(member.person.id, {})
+			if !saved.empty():
+				saved.effect = {"residue": saved.effect.get("residue", {})}
 		if member.person.get_stat('sex') != 'male':
-			showbody(member)
-			return
-		if fallback == null:
+			if preferred == null:
+				preferred = member
+		elif fallback == null:
 			fallback = member
-	if fallback != null:
-		showbody(fallback)
+	var target = preferred if preferred != null else fallback
+	if target != null:
+		showbody(target)
 
 
 func _on_anim_speed_changed(value):
@@ -2233,6 +2245,22 @@ func _restore_ongoing_sides(index):
 		rebuildparticipantslist()
 	if !action.takers.empty():
 		showbody(action.takers[0])
+
+
+func get_taker_parts(action):
+	var parts = action.get('taker_parts_by_giver')
+	if parts != null:
+		return parts
+	if action.get('takerpart2'):
+		return [action.takerpart, action.takerpart2]
+	return [] if action.takerpart == '' else [action.takerpart]
+
+
+func _occupy_part(member, part, action_ids):
+	var previous = member.get_part_ref_dict(part)
+	if previous != null:
+		stopongoingaction(previous)
+	member.set_part(part, action_ids)
 
 
 func startscene(scenescript, cont = false, pretext = ''):
@@ -2386,6 +2414,7 @@ func startscene(scenescript, cont = false, pretext = ''):
 	
 	
 	var virgin = {type = null, character = null}
+	var taker_parts = get_taker_parts(scenescript)
 
 	#remove virginity if relevant
 	if scenescript.virginloss == true:
@@ -2406,7 +2435,7 @@ func startscene(scenescript, cont = false, pretext = ''):
 #				if takers.size() == 1 && takers[0].person.has_profession('master'):
 #					i.person.add_stat('loyalty', 10)
 		for i in takers:
-			if scenescript.takerpart == 'vagina' && i.person.get_stat('vaginal_virgin') == true:
+			if 'vagina' in taker_parts && i.person.get_stat('vaginal_virgin') == true:
 				i.person.take_virginity("vaginal",givers[0].person.id, true)
 				_add_sex_minigame_points(1, decoder(tr("INTERACTION_CONNECTION_POINTS_REASON_VAGINAL_VIRGINITY"), [i], [i]))
 				virgin.type = 'vaginal'
@@ -2414,8 +2443,8 @@ func startscene(scenescript, cont = false, pretext = ''):
 				i.lack_consent += 5
 #				if givers.size() == 1 && givers[0].person.has_profession('master'):
 #					i.person.add_stat('loyalty', 20)
-			elif scenescript.takerpart == 'anus' && i.person.get_stat('anal_virgin') == true:
-				i.person.take_virginity("anal",givers[0].person.id, true)
+			if 'anus' in taker_parts && i.person.get_stat('anal_virgin') == true:
+				i.person.take_virginity("anal", givers[taker_parts.find('anus')].person.id, true)
 				_add_sex_minigame_points(1, decoder(tr("INTERACTION_CONNECTION_POINTS_REASON_ANAL_VIRGINITY"), [i], [i]))
 				virgin.type = 'anal'
 				virgin.character = i
@@ -2423,30 +2452,30 @@ func startscene(scenescript, cont = false, pretext = ''):
 #					i.person.add_stat('loyalty', 10)
 		if scenescript.giverpart == 'penis':
 			for i in givers:
+				if scenescript.get('taker_parts_by_giver') != null:
+					if taker_parts[givers.find(i)] in GRIP_ROLES || i.person.get_stat('penis_size') == '':
+						continue
 				i.person.take_virginity('penis', takers[0].person.id, true)
 		elif scenescript.takerpart == 'penis':
 			for i in takers:
 				i.person.take_virginity('penis', givers[0].person.id, true)
 
 	var id_dict = make_id_dict(dict)
+	# Separate handjobs can run side by side. A pose using both hands replaces them.
+	if 'hand_left' in taker_parts:
+		for receiver in takers:
+			for active in receiver.activeactions.duplicate():
+				if active.scene_code == 'handjob' && receiver.id in active.givers_ids:
+					stopongoingaction(make_ref_dict(active))
 	for i in givers:
+		if scenescript.code == 'handjob' && i.hand_left != null:
+			stopongoingaction(i.get_part_ref_dict('hand_left'))
 		if scenescript.giverpart != '':
-			if i.get_part_id_dict(scenescript.giverpart) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.giverpart))
-			i.set_part(scenescript.giverpart, id_dict)
+			_occupy_part(i, scenescript.giverpart, id_dict)
 
 	for i in takers:
-		if scenescript.takerpart != '':
-			if i.get_part_id_dict(scenescript.takerpart) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.takerpart))
-			i.set_part(scenescript.takerpart, id_dict)
-
-	if scenescript.get('takerpart2'):
-		givers[1].set_part(scenescript.giverpart, id_dict)
-		for i in takers:
-			if i.get_part_id_dict(scenescript.takerpart2) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.takerpart2))
-			i.set_part(scenescript.takerpart2, id_dict)
+		for part in taker_parts:
+			_occupy_part(i, part, id_dict)
 
 	for i in givers:
 		if scenescript.has_method('givereffect'):
@@ -2631,8 +2660,8 @@ func startscene(scenescript, cont = false, pretext = ''):
 			if scenescript.giverpart != '':
 				i.set_part(scenescript.giverpart, null)
 		for i in takers:
-			if scenescript.takerpart != '':
-				i.set_part(scenescript.takerpart, null)
+			for part in taker_parts:
+				i.set_part(part, null)
 	last_applied_action = dict
 	_show_new_pose_member(dict)
 
@@ -3159,10 +3188,8 @@ func stopongoingaction(meta, rebuild = false):
 		if action.scene.giverpart != '':
 			i.set_part(action.scene.giverpart, null)
 	for i in action.takers:
-		if action.scene.takerpart != '':
-			i.set_part(action.scene.takerpart, null)
-		if action.scene.get("takerpart2"):
-			i.set_part(action.scene.takerpart2, null)
+		for part in get_taker_parts(action.scene):
+			i.set_part(part, null)
 	if action.scene.code == 'rope':
 		for i in action.takers:
 			i.effects.erase('tied')

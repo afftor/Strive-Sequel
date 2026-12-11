@@ -19,6 +19,12 @@ const ARMS_UP_ACTIONS = ["missionary", "missionaryanal", "doggy", "doggyanal", "
 const DILDO_ROLES = {"doubledildo": "vaginal", "doubledildoass": "anal"}
 const GRINDING_ACTIONS = ["tribadism", "frottage"]
 const FINGERING = {"fingering": "sex_fingers", "assfingering": "sex_fingers_anal"}
+const GROUP_POSE_ROLES = {"vagina": "vaginal", "anus": "anal"}
+const OVERLAY_RULES = preload("res://Character_generator/Doll2Spine/doll2_overlay_rules.gd")
+const PARTNER_FINISH_TAKES = {
+	"vaginal": "sex_missionary", "anal": "anal_missionary", "mouth": "blowjob",
+	"hand_left": "handjobside1", "hand_right": "handjobside2",
+}
 
 
 # `last_action`, the newest action applied in the scene, is shown over the ongoing
@@ -68,8 +74,11 @@ static func pose_for(member, ongoingactions, last_action = null):
 				fingers_take = FINGERING[code]
 			elif code == "fondletits" and !givers.empty():
 				chest_touch = true
-			# two givers: the first takes the action's first part, the second its
-			# `takerpart2` (startscene sets them up that way)
+			elif action.scene.get("taker_parts_by_giver") != null:
+				var assigned = action.scene.taker_parts_by_giver
+				for index in range(min(assigned.size(), givers.size())):
+					var part = assigned[index]
+					_claim(roles, GROUP_POSE_ROLES.get(part, part), givers, index)
 			elif code == "doublepen":
 				_claim(roles, "vaginal", givers, 0)
 				_claim(roles, "anal", givers, 1)
@@ -104,7 +113,9 @@ static func pose_for(member, ongoingactions, last_action = null):
 	# Two hands each on a partner at the sides; one hand on the side when the front
 	# of the body is busy, both hands in front when it is all she is doing.
 	var arms = "arms_up" if raise_arms or grinding else ""
-	if hands.size() >= 2:
+	if roles.has("hand_left") and roles.has("hand_right"):
+		arms = "simult_handjob"
+	elif hands.size() >= 2:
 		arms = "simult_handjob"
 		roles["hand_left"] = hands[0]
 		roles["hand_right"] = hands[1]
@@ -137,6 +148,15 @@ static func pose_for(member, ongoingactions, last_action = null):
 	for role in roles.keys():
 		partners[role] = _partner(roles[role], role in dildo_roles)
 	return {"base": base, "parts": parts, "partners": partners, "chest_touch": chest_touch}
+
+
+# Each giver in a group emits from their own slot on the displayed taker.
+static func partner_finish_slots(pose, member):
+	var partners = pose.partners if pose != null else {}
+	for role in PARTNER_FINISH_TAKES:
+		if partners.has(role) and partners[role].id == member.person.id and !partners[role].strapon:
+			return OVERLAY_RULES.CUM_SLOT_RULES[PARTNER_FINISH_TAKES[role]].only
+	return []
 
 
 static func _claim(roles, role, members, index):

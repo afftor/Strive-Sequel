@@ -30,7 +30,7 @@ Potrebbero già essere disponibili build sperimentali o stabili più recenti: co
 	SUPPORTERNOTICETITLE = "Vuoi supportare il gioco?",
 	SUPPORTERNOTICETEXT = """Ti piace il gioco? È sempre stato gratuito e disponibile per tutti, ed è possibile solo grazie ai tanti fan che lo supportano. Considera di supportarlo anche tu. 
 	
-	[color=yellow]I sostenitori ottengono l'accesso al menu trucchi, con opzioni come la rimozione del limite di personaggi della villa e lo sblocco della galleria completa. Il codice verrà ricordato per tutte le partite.[/color]""",
+	[color=yellow]I sostenitori ottengono l'accesso al menu trucchi, con opzioni come lo sblocco di piani extra della villa e lo sblocco della galleria completa. Il codice verrà ricordato per tutte le partite.[/color]""",
 	SUPPORTERNOTICEENTERCODE = "Inserisci codice sostenitore",
 	SUPPORTERNOTICEDISMISS = "Non mostrare più",
 	SUPPORTERCODETITLE = "Codice Sostenitore",
@@ -70,7 +70,7 @@ Potrebbero già essere disponibili build sperimentali o stabili più recenti: co
 
 
 	MODLISTGAMEVERSIONRESET = "L'elenco delle mod attive è stato creato per la versione di gioco %s, ma la versione attuale è %s.\n\nPer sicurezza, il vecchio mods.ini è stato salvato come backup in:\n%s\n\nÈ stato creato un nuovo mods.ini vuoto. Riattiva le mod compatibili dal menu Mod.",
-	SAVEMODDATASTRIPPED = """This save was made with mods that are not loaded now. What they had added was taken out of it so it could be opened:""", # MISSING TRANSLATION
+	SAVEMODDATASTRIPPED = "Questo salvataggio è stato creato con mod che ora non sono caricate. Ciò che avevano aggiunto è stato rimosso per poterlo aprire:",
 	MENUCREDITSNAME = "Crediti",
 	MENUCREDITSDESC = """Progettazione, scrittura, programmazione del gioco: Maverik /
 
@@ -134,6 +134,7 @@ I tasti della villa e del combattimento sono indipendenti: lo stesso tasto può 
 	HOTKEY_MANSION_INVENTORY = "Inventario",
 	HOTKEY_MANSION_CRAFT = "Creazione",
 	HOTKEY_MANSION_JOURNAL = "Diario",
+	HOTKEY_MANSION_TRAINING = "Addestramento",
 	HOTKEY_MANSION_MENU = "Menu di gioco",
 	HOTKEY_MANSION_CHAR_INFO = "Info personaggio",
 	HOTKEY_MANSION_TUTORIAL = "Pannello tutorial",
@@ -172,23 +173,16 @@ I tasti della villa e del combattimento sono indipendenti: lo stesso tasto può 
 	OPTAUDIOMASTERSOUND = "Master Suono",
 	OPTAUDIOMUSIC = "Musica",
 	OPTAUDIOSOUND = "Suono",
-	OPTAUDIOAMBIENT = """Ambient""", # MISSING TRANSLATION
+	OPTAUDIOAMBIENT = "Ambiente",
 	OPTAUDIOMUTE = "Muto",
 	OPTGRAPHICFULLSCREEN = "Schermo intero",
-	OPTWINDOWMODE = """Window mode""", # MISSING TRANSLATION
-	OPTWINDOWMODEWINDOWED = """Windowed""", # MISSING TRANSLATION
-	OPTWINDOWMODEFULLSCREEN = """Fullscreen""", # MISSING TRANSLATION
-	OPTWINDOWMODEBORDERLESS = """Borderless""", # MISSING TRANSLATION
-	OPTWINDOWMODE_DESCRIPT = """[color=yellow]Windowed[/color] — the game in a window of the size picked under Resolution.
-[color=yellow]Fullscreen[/color] — the game takes over the screen.
-[color=yellow]Borderless[/color] — a borderless window covering the whole screen. Looks the same as fullscreen, but switching to other windows is instant.
-
-The Toggle fullscreen hotkey (F11 by default) switches between the window and the last fullscreen mode.""", # MISSING TRANSLATION
-	OPTRESOLUTION = """Resolution""", # MISSING TRANSLATION
-	OPTRESOLUTION_DESCRIPT = """[color=yellow]Windowed[/color] — the size of the game window.
-[color=yellow]Fullscreen[/color] and [color=yellow]Borderless[/color] — the resolution the game is drawn at before it is stretched over the screen. A lower one is easier on the graphics card but blurrier; the screen's own resolution, the last one in the list, is the sharpest.
-
-Windowed and fullscreen each remember their own resolution.""", # MISSING TRANSLATION
+	OPTWINDOWMODE = "Modalità finestra",
+	OPTWINDOWMODEWINDOWED = "In finestra",
+	OPTWINDOWMODEFULLSCREEN = "Schermo intero",
+	OPTWINDOWMODEBORDERLESS = "Senza bordi",
+	OPTWINDOWMODE_DESCRIPT = "[color=yellow]In finestra[/color] — il gioco in una finestra della dimensione scelta in Risoluzione.\n[color=yellow]Schermo intero[/color] — il gioco occupa tutto lo schermo.\n[color=yellow]Senza bordi[/color] — una finestra senza bordi che copre l'intero schermo. Sembra uguale allo schermo intero, ma il passaggio ad altre finestre è istantaneo.\n\nLa scorciatoia Attiva/disattiva schermo intero (F11 per impostazione predefinita) alterna fra la finestra e l'ultima modalità a schermo intero.",
+	OPTRESOLUTION = "Risoluzione",
+	OPTRESOLUTION_DESCRIPT = "[color=yellow]In finestra[/color] — la dimensione della finestra di gioco.\n[color=yellow]Schermo intero[/color] e [color=yellow]Senza bordi[/color] — la risoluzione a cui il gioco viene disegnato prima di essere esteso su tutto lo schermo. Una risoluzione più bassa pesa meno sulla scheda grafica ma è più sfocata; quella nativa dello schermo, l'ultima dell'elenco, è la più nitida.\n\nLa modalità in finestra e quella a schermo intero ricordano ciascuna la propria risoluzione.",
 	OPTGRAPHICFACTOR = "Fattori come parole",
 	OPTGRAPHICRANDOMPORTRAIT = "Ritratti casuali",
 	OPTGRAPHICDISABLEANIMATIONBACKGROUNDS = "Disabilita gli sfondi delle animazioni",
@@ -200,17 +194,17 @@ Windowed and fullscreen each remember their own resolution.""", # MISSING TRANSL
 	OPTDISABLEITEMFLIGHT = "Disattiva l'animazione di raccolta oggetti",
 	OPTITEMFLIGHT = "Animazioni di raccolta oggetti",
 	OPTFPSMETER = "Mostra FPS",
-	OPTFASTCOMBAT = """Fast combat""", # MISSING TRANSLATION
-	COMBATFASTFORWARDTOOLTIP = """Play combat animations and delays four times faster. Damage numbers keep their usual pace.""", # MISSING TRANSLATION
+	OPTFASTCOMBAT = "Combattimento rapido",
+	COMBATFASTFORWARDTOOLTIP = "Riproduce le animazioni e le pause del combattimento a velocità quadrupla. I numeri dei danni mantengono il ritmo abituale.",
 	OPTCHEATENTERCODE = "Inserisci il codice",
 	OPTCHEATACTIVATE = "Attivare",
 	OPTCHEATGETCODE = "Ottieni codice",
 	OPTCHEATPASSWORD = "Parola d’ordine",
 	OPTCHEATCODEACTIVATE = "Codice Sostenitore Attivato",
 	OPTCHEATCHEATMENU = "Menù Trucchi",
-	OPTCHEATUNLOCKNGP = """Unlock New Game+""", # MISSING TRANSLATION
-	OPTCHEATNGPUNLOCKED = """New Game+ Unlocked""", # MISSING TRANSLATION
-	OPTCHEATUNLOCKNGPTOOLTIP = """Opens the New Game+ bonus panel when starting a new game, without waiting for the first act to be finished. The bonuses themselves and the points to spend on them still have to be earned.""", # MISSING TRANSLATION
+	OPTCHEATUNLOCKNGP = "Sblocca New Game+",
+	OPTCHEATNGPUNLOCKED = "New Game+ sbloccato",
+	OPTCHEATUNLOCKNGPTOOLTIP = "Apre il pannello dei bonus di New Game+ all'inizio di una nuova partita, senza dover attendere la fine del primo atto. I bonus stessi e i punti da spendere per ottenerli vanno comunque guadagnati.",
 	LSPMODE = "Modo",
 	LSPVER = "Versione",
 	LSPGOLD = "Oro",
@@ -288,8 +282,6 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	SEXDESC_PRONOUN_THEM_BOTH_ALT = "{^entrambe:loro}",
 	SEXDESC_PRONOUN_THEM = "loro",
 	SEXDESC_PRONOUN_IT = "esso",
-	SEXDESC_PARTNER_NEET = "bambina",
-	SEXDESC_PARTNER_NEETS = "bambine",
 	SEXDESC_PARTNER_TEEN = "adolescente",
 	SEXDESC_PARTNER_TEENS = "adolescenti",
 	SEXDESC_PARTNER_MEN = "uomini",
@@ -301,7 +293,7 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	EXPLORESHOP = "Mercato",
 	EXPLORBUYDUNGEON = "Acquista Dungeon",
 	EXPLORENOTICEBOARD = "Bacheca",
-	EXPLORESETTLEMENTMANAGEMENT = "Gestione della città",
+	EXPLORESETTLEMENTMANAGEMENT = "Gestione dell'insediamento",
 	EXPLOREHIRE = "Assumere",
 	EXPLORESELLCHR = "Vendi Personaggi",
 	EXPLOREQUESTS = "Missioni",
@@ -349,7 +341,7 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	SIBLINGMODULEFATEREMOVED = "Andata",
 	SIBLINGMODULEFATERDEAD = "Morta",
 	SIBLINGMODULEFATERESCAPE = "Fuggita",
-	FAILALREADYSUCCUBUS = "Non si può usare l'essenza corruttiva su Schiavi o Succubi",
+	FAILALREADYSUCCUBUS = "Non si può usare l'essenza corruttiva su Schiavi, Succubi o personaggi il cui tratto magico non può essere sostituito",
 	MINORTRAINMAXREACHED = "Competenze Massime sbloccate",
 	MINORTRAIN_TRAIT_AQUIRED = "tratto %s acquisito",
 	SYSMESSAGEATLEAST1CHAR = "Seleziona almeno 1 personaggio per combattere.",
@@ -365,8 +357,7 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	CHARNAMEZEPHYRA = "Zephyra",
 	CHARNAMEAIRE = "Aire", #
 	CHARNAMEANASTASIA = "Anastasia", #
-	CHARNAMEGRASHA = """Grasha""", # MISSING TRANSLATION
-	CHARNAMEKURDAN = "Kurdan", #
+	CHARNAMEGRASHA = "Grasha",
 	CHARNAMEMAE = "Mae", #
 	CHARNAMELILIA = "Lilia", #
 	CHARNAMELILITH = "Lilith", #
@@ -408,7 +399,6 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	NEWGAMESETTINGFURRY = "Peloso",
 	NEWGAMESETTINGEASYTRAIN = "Addestramento Facile",
 	NEWGAMESETTINGSKIP_PROLOGUE = "Salta il prologo",
-	NEWGAMESETTINGGF_ONLY_UPG = "Nessun aggiornamento dei fattori",
 	NEWGAMESETTINGPERMADEATH = "Morte permanente",
 	NEWGAMESETTINGBONUS_TASKMOD = "Bonus di creazione",
 	NEWGAMESETTINGBONUS_LOOT = "Bonus bottino",
@@ -422,7 +412,6 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	NEWGAMESETTINGHARD_MONSTERS = "IA nemica più difficile",
 	SETTINGHARD_MONSTERS_DESCRIPT = "L'IA dei nemici in combattimento sarà più avanzata",
 	SETTINGSKIP_PROLOGUE_DESCRIPT = "Inizia la storia dall'inizio dell'Atto 1.",
-	SETTINGGF_ONLY_UPG_DESCRIPT = "Solo il Fattore di Crescita può essere migliorato al mercato.",
 	SETTINGPERMADEATH_DESCRIPT = "Morte permanente",
 	SETTINGBONUS_TASKMOD_DESCRIPT = "L'equipaggiamento realizzato ha una qualità migliore",
 	SETTINGBONUS_LOOT_DESCRIPT = "L'equipaggiamento saccheggiato ha una qualità migliore",
@@ -467,6 +456,8 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	LMMCRAFT = "Mestiere",
 	LMMCRAFTNOROOM = "Richiede un'officina nella tenuta.",
 	LMMJOURNAL = "Diario",
+	LMMTRAINING = "Addestramento",
+	LMMTRAININGNONE = "Nessuno schiavo è in addestramento al momento.",
 	LMMOPTIONS = "Menù",
 	LMMWORK = "Lavoro",
 	BTNLEVELING = "Livellamento",
@@ -498,8 +489,8 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	MSLMSORTLEVELUP = "Potenziabile",
 	MSLMFOLDLIST = "Comprimi elenco personaggi",
 	MSLMUNFOLDLIST = "Espandi elenco personaggi",
-	MSLMSTRIPVIEW = """Compact list""", # MISSING TRANSLATION
-	MSLMCARDVIEW = """Card view""", # MISSING TRANSLATION
+	MSLMSTRIPVIEW = "Elenco compatto",
+	MSLMCARDVIEW = "Vista a schede",
 	MSLMEXPANDEDFACTORS = "Fattori",
 	MSLMEXPANDEDSTATS = "Statistiche di base",
 	MSLMEXPANDEDEQUIPMENT = "Equipaggiato",
@@ -523,8 +514,8 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	MSLMNAVEXPLORE = "Esplora",
 	MSMNAME = "Informazioni Personaggio",
 	MSMEXP = "EXP", #
-	MSMPREVCHARACTER = """Previous character""", # MISSING TRANSLATION
-	MSMNEXTCHARACTER = """Next character""", # MISSING TRANSLATION
+	MSMPREVCHARACTER = "Personaggio precedente",
+	MSMNEXTCHARACTER = "Personaggio successivo",
 	FACTORDESCRIPTS1 = "Pessimo",
 	FACTORDESCRIPTS2 = "Scarso",
 	FACTORDESCRIPTS3 = "Medio",
@@ -532,6 +523,7 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	FACTORDESCRIPTS5 = "Ottimo",
 	FACTORDESCRIPTS6 = "Eccelso",
 	REQORHIGHER = "o superiore",
+	REQTREEPOINTS = "Punti spesi nell'albero %s: %d",
 	REQORLOWER = "o inferiore",
 	REQHASCLASS = "Ha classe",
 	REQCONFLICTCLASS = "Classe in conflitto",
@@ -576,13 +568,13 @@ ma manterrà comunque tutti i tuoi personaggi, oggetti e inventario. Usa questa 
 	CHARTYPESLAVE_TRAINED = "Schiavo addestrato",
 	CHARTYPESLAVE_TRAINEDF = "Schiava addestrata",
 	CHARTYPEMASTERDESCRIPT = "Il [Master] della villa non ha restrizioni sul tipo di azioni che può eseguire. ",
-	CHARTYPESLAVEDESCRIPT = "Gli schiavi sono considerati proprietà. La loro vita appartiene esclusivamente al padrone, tuttavia devono essere sorvegliati nei compiti assegnati da un addestratore. ",
-	CHARTYPESERVANTDESCRIPT = "I subordinati sono persone libere che scelgono di servire sotto di te. Rispetto agli schiavi, hanno una crescita della Lealtà più rapida e guadagnano Punti Maestria aggiuntivi in base al Fattore di Crescita, ma non possono essere venduti o ceduti per le missioni. Ricevono anche un compenso settimanale pari a una frazione del loro valore.",
+	CHARTYPESLAVEDESCRIPT = "Gli schiavi sono considerati proprietà. La loro vita appartiene esclusivamente al padrone, tuttavia devono essere sorvegliati nei compiti assegnati da un addestratore. Gli schiavi non possono usare la maestria Leadership. ",
+	CHARTYPESERVANTDESCRIPT = "I subordinati sono persone libere che scelgono di servire sotto di te. Rispetto agli schiavi, hanno più Competenze, guadagnano Punti Maestria aggiuntivi in base al Fattore di Crescita e possono usare la maestria Leadership, ma non possono essere venduti o ceduti per le missioni. Ricevono anche un compenso settimanale pari a una frazione del loro valore.",
 	CHARTYPEHEIRDESCRIPT = """Gli eredi della villa sono i figli nati da [Master] e il loro coniuge.
 
 [color=aqua]L'obbedienza dell'erede si esaurisce il 50% più lentamente e la lealtà è più veloce del 50%. L'Erede ha una penalità del 20% alla Raccolta, all'Agricoltura e alla Pesca.[/color] """,
 	CHARTYPESPOUSEDESCRIPT = "Coniuge del [Master] della villa. Pur non possedendo qualità eccezionali di per sé, i figli del [Master] e del coniuge otterranno lo status di Eredi e potranno essere assegnati a un addestramento speciale durante la crescita.",
-	CHARTYPESLAVE_TRAINEDDESCRIPT = "Questi schiavi hanno completato l'addestramento e hanno accettato di buon grado il loro nuovo destino. Non hanno più bisogno di un addestratore assegnato. ",
+	CHARTYPESLAVE_TRAINEDDESCRIPT = "Questi schiavi hanno completato l'addestramento e hanno accettato di buon grado il loro nuovo destino. Non hanno più bisogno di un addestratore assegnato. Come tutti gli schiavi, non possono usare la maestria Leadership. ",
 	MSLMCONTEXT_OPEN = "Info",
 	MSLMCONTEXT_OPEN_CLASS_TAB = "  Classi",
 	MSLMCONTEXT_OPEN_SIBLINGS_TAB = "  Allenamenti",
@@ -787,22 +779,22 @@ Tuttavia, mentre potrebbe sembrare che i proprietari terrieri non abbiano altro 
 	LABELDESTINATION = "Destinazione",
 	LABELSEXSKILLS = "Abilità Sessuali",
 	SLAVE_MARKET_SEX_SKILLS = "Abilità Sessuali",
-	SLAVE_MARKET_BUY_FOR = """Buy: %s""", # MISSING TRANSLATION
-	SLAVE_MARKET_SELL_FOR = """Sell: %s""", # MISSING TRANSLATION
-	SLAVE_MARKET_BUY_CONFIRM = """Buy [name] for %s gold?""", # MISSING TRANSLATION
-	SLAVE_MARKET_HIRE_FOR = """Hire: %s""", # MISSING TRANSLATION
-	SLAVE_MARKET_HIRE_CONFIRM = """Hire [name] for %s gold?""", # MISSING TRANSLATION
-	SLAVE_MARKET_EMPTY_HIRE = """Nobody is for sale here right now.""", # MISSING TRANSLATION
-	SLAVE_MARKET_EMPTY_SELL = """You have nobody the market would buy.""", # MISSING TRANSLATION
-	SLAVE_MARKET_COL_NAME = """Name""", # MISSING TRANSLATION
-	SLAVE_MARKET_COL_RACE = """Race""", # MISSING TRANSLATION
-	SLAVE_MARKET_COL_PRICE = """Price""", # MISSING TRANSLATION
-	SLAVE_MARKET_COL_TYPE = """Type""", # MISSING TRANSLATION
-	SLAVE_MARKET_SORT_HINT = """Click to sort by this column, click again to reverse it, once more to go back to the default order.""", # MISSING TRANSLATION
-	SLAVE_MARKET_RELINQUISH = """Relinquish""", # MISSING TRANSLATION
-	SLAVE_MARKET_RELINQUISH_FOR = """Relinquish: %s""", # MISSING TRANSLATION
-	SLAVE_MARKET_NO_CLASSES = """No classes yet""", # MISSING TRANSLATION
-	SLAVE_MARKET_NO_TRAITS = """No traits""", # MISSING TRANSLATION
+	SLAVE_MARKET_BUY_FOR = "Acquista: %s",
+	SLAVE_MARKET_SELL_FOR = "Vendi: %s",
+	SLAVE_MARKET_BUY_CONFIRM = "Acquistare [name] per %s monete d'oro?",
+	SLAVE_MARKET_HIRE_FOR = "Assumi: %s",
+	SLAVE_MARKET_HIRE_CONFIRM = "Assumere [name] per %s monete d'oro?",
+	SLAVE_MARKET_EMPTY_HIRE = "Al momento qui nessuno è in vendita.",
+	SLAVE_MARKET_EMPTY_SELL = "Non hai nessuno che il mercato comprerebbe.",
+	SLAVE_MARKET_COL_NAME = "Nome",
+	SLAVE_MARKET_COL_RACE = "Razza",
+	SLAVE_MARKET_COL_PRICE = "Prezzo",
+	SLAVE_MARKET_COL_TYPE = "Tipo",
+	SLAVE_MARKET_SORT_HINT = "Clicca per ordinare in base a questa colonna, clicca di nuovo per invertire l'ordine, ancora una volta per tornare all'ordine predefinito.",
+	SLAVE_MARKET_RELINQUISH = "Cedi",
+	SLAVE_MARKET_RELINQUISH_FOR = "Cedi: %s",
+	SLAVE_MARKET_NO_CLASSES = "Ancora nessuna classe",
+	SLAVE_MARKET_NO_TRAITS = "Nessun tratto",
 	STARTINGADJ = "Avviamento",
 	FOODTYPEMEAT = "Carne",
 	FOODTYPEFISH = "Pesce",
@@ -819,7 +811,7 @@ Tuttavia, mentre potrebbe sembrare che i proprietari terrieri non abbiano altro 
 	DEMAND = "Esigenza",
 	DEMANDDESCRIPT = "L'esigenza del personaggio si basa sulla sua autostima. Non soddisfarla ridurrà le sue prestazioni.",
 	DEMANDSLAVEEXEMPT = "Le schiave non vengono penalizzate per non aver soddisfatto le proprie esigenze.",
-	DEMANDBROKENEXEMPT = """Broken characters ask for nothing.""", # MISSING TRANSLATION
+	DEMANDBROKENEXEMPT = "I personaggi spezzati non chiedono nulla.",
 	DEMANDREQNONE = "Nessuna",
 	DEMANDREQ = "Richiesto: Fama %d, o valore superiore a %d",
 	DEMANDLODGING = "Pretende una stanza propria, non è più soddisfatta con le baracche comuni.",
@@ -834,17 +826,15 @@ Tuttavia, mentre potrebbe sembrare che i proprietari terrieri non abbiano altro 
 	FOODSTATESTARVING = "Affamato",
 	FOODSTATENONE = "Nessun Pasto",
 	FOODSTATENONEDESCRIPT = "Non ha ancora mangiato. Al turno successivo prenderà il miglior cibo consentito disponibile in magazzino.",
-	FOODSTATEUNDEAD = "Non Mangia",
-	FOODSTATEUNDEADDESCRIPT = "I non morti non hanno bisogno di cibo e non sono mai influenzati dalla fame.",
 	FOODLOGSTARVE = "%s: non ha potuto mangiare. Rispetto e Affetto ridotti.",
-	CARDWARNFOODNONE = """Will Go Hungry""", # MISSING TRANSLATION
-	CARDWARNFOODNONEDESCRIPT = """This character eats when the turn ends, and there is nothing in store they are allowed to eat. They will starve: Respect and Affection lost, and the starvation penalty until they are fed.""", # MISSING TRANSLATION
-	CARDWARNFOODPOOR = """Meal Below Demand""", # MISSING TRANSLATION
-	CARDWARNFOODPOORDESCRIPT = """This character eats when the turn ends, and the best food in store they are allowed is below their demand of %s.""", # MISSING TRANSLATION
-	CARDWARNBEDNONE = """No Bed""", # MISSING TRANSLATION
-	CARDWARNBEDNONEDESCRIPT = """Nobody has given this character a room, so they will spend the night on the floor.""", # MISSING TRANSLATION
-	CARDWARNBEDPOOR = """Lodgings Below Demand""", # MISSING TRANSLATION
-	CARDWARNBEDPOORDESCRIPT = """This character's demand of %s asks for a private room, and the one they sleep in is not.""", # MISSING TRANSLATION
+	CARDWARNFOODNONE = "Resterà a digiuno",
+	CARDWARNFOODNONEDESCRIPT = "Questo personaggio mangia al termine del turno, e nelle scorte non c'è nulla che gli sia permesso mangiare. Morirà di fame: perderà Rispetto e Affetto, e subirà la penalità da fame finché non verrà nutrito.",
+	CARDWARNFOODPOOR = "Pasto sotto la pretesa",
+	CARDWARNFOODPOORDESCRIPT = "Questo personaggio mangia al termine del turno, e il miglior cibo nelle scorte che gli è permesso è inferiore alla sua pretesa di %s.",
+	CARDWARNBEDNONE = "Nessun letto",
+	CARDWARNBEDNONEDESCRIPT = "Nessuno ha assegnato una stanza a questo personaggio, perciò passerà la notte sul pavimento. Ogni notte del genere rischia di causare un crollo o, per chiunque non sia il padrone o un personaggio unico, una fuga.",
+	CARDWARNBEDPOOR = "Alloggio sotto la pretesa",
+	CARDWARNBEDPOORDESCRIPT = "La pretesa di %s di questo personaggio richiede una stanza privata, e quella in cui dorme non lo è.",
 	FOODLOGBELOWDEMAND = "%s: le è stato servito %s, che è al di sotto dei suoi standard. Rispetto ridotto.",
 	CURRENTLYINPOSSESSION = "Attualmente in possesso",
 	MATERIALCATEGORYFOOD = "Cibo",
@@ -858,9 +848,9 @@ Tuttavia, mentre potrebbe sembrare che i proprietari terrieri non abbiano altro 
 	MATERIALCATEGORYCOMPONENT = "Consumabile",
 	TOOLTIPHIDDENRESOURCE = """Risorsa sconosciuta.
 Procedi nella storia principale per scoprirla.""",
-	MAPRACES = """Races""", # MISSING TRANSLATION
-	MAPRACEUNKNOWN = """Unknown kind.
-Take one here to learn what it is.""", # MISSING TRANSLATION
+	MAPRACES = "Razze",
+	MAPRACEUNKNOWN = """Stirpe sconosciuta.
+Prendine una qui per scoprire cos'è.""",
 	MATERIALMEAT = "Carne",
 	MATERIALMEATDESCRIPT = "Una ricca fonte di sostanze nutritive. Acquisita dalla caccia. ",
 	MATERIALFISH = "Pesce",
@@ -1043,9 +1033,8 @@ Altrimenti: +3 Fisica""",
 	ITEMSLOTRHAND = "Mano Destra",
 	ITEMSLOTNECK = "Collo",
 	ITEMSLOTTOOL = "Strumento",
-	ITEMSLOTTOOL_AXE = "Strumento - Ascia",
-	ITEMSLOTTOOL_DISHWARE = """Tool - Dishware""", # MISSING TRANSLATION
-	ITEMSLOTTOOL_PICKAXE = "Strumento - Piccone",
+	ITEMSLOTTOOL_AXE = "Strumento - Ascia e Piccone",
+	ITEMSLOTTOOL_DISHWARE = "Strumento - Stoviglie",
 	ITEMSLOTTOOL_ROD = "Strumento - Canna da pesca",
 	ITEMSLOTTOOL_HAMMER = "Strumento - Martello",
 	ITEMSLOTTOOL_SICKLE = "Strumento - Falce",
@@ -1072,7 +1061,7 @@ Altrimenti: +3 Fisica""",
 	ITEMSHACKLES = "Catene",
 	ITEMSHACKLESDESCRIPT = "Catene pesanti per individui pericolosi.",
 	ITEMCHASTITY_BELT = "Cintura di castità",
-	ITEMCHASTITY_BELTDESCRIPT = "Uno strumento progettato per impedire l'accesso ai genitali di chi lo indossa.",
+	ITEMCHASTITY_BELTDESCRIPT = "Uno strumento progettato per impedire l'accesso ai genitali di chi lo indossa. Finché è indossata, il servizio vaginale è disattivato e non può essere consentito.",
 	ITEMSTIMULATIVE_UNDERWEAR = "Intimo Stimolante",
 	ITEMSTIMULATIVE_UNDERWEARDESCRIPT = "Biancheria intima appositamente progettata per eccitare chi la indossa e renderla ancora più arrapata.",
 	ITEMTENTACLE_SUIT = "Tuta tentacolare",
@@ -1096,19 +1085,19 @@ Trasforma il personaggio in arrapato durante le interazioni sessuali. """,
 	ITEMALCOHOL = "Whisky",
 	ITEMALCOHOLDESCRIPT = """Una bevanda semplice e forte prodotta da vari cereali.
 
-Se consumato normalmente può applicare lo stato di 'Ubriaco' o spostare la personalità verso 'Serio'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali, ma può essere rifiutato da un corpo più debole.""",
+Se consumato normalmente può applicare lo stato di 'Ubriaco'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali, ma può essere rifiutato da un corpo più debole.""",
 	ITEMBEER = "Birra",
 	ITEMBEERDESCRIPT = """Un nettare degli dei.
 
-Se consumato normalmente può applicare lo stato di 'Ubriaco' o spostare la personalità verso 'Audace'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
+Se consumato normalmente può applicare lo stato di 'Ubriaco'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
 	ITEMWINE = "Vino secco",
 	ITEMWINEDESCRIPT = """Una bevanda acida di frutta.
 
-Se consumato normalmente può applicare lo stato di 'Ubriaco' o spostare la personalità verso 'Gentile'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
+Se consumato normalmente può applicare lo stato di 'Ubriaco'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
 	ITEMWINE2 = "Vino dolce",
 	ITEMWINE2DESCRIPT = """Una dolce bevanda alla frutta.
 
-Se consumato normalmente può applicare lo stato 'Ubriaco' o spostare la personalità verso 'Timido'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
+Se consumato normalmente può applicare lo stato 'Ubriaco'. Migliora l'eccitazione e la sensibilità durante le interazioni sessuali.""",
 	ITEMCORRUPTIVE_ESSENCE = "Essenza Corruttrice",
 	ITEMCORRUPTIVE_ESSENCEDESCRIPT = """Essenza magica di origine sconosciuta. Assorbirla permette a una persona di ottenere poteri insoliti. """,
 	ITEMTAMEDRUG = "Droga Domatrice",
@@ -1140,22 +1129,22 @@ Non può essere applicato a personaggi unici.""",
 	ITEMSTRONG_PHEROMONES = "Feromoni forti",
 	ITEMSTRONG_PHEROMONESDESCRIPT = "Una droga popolare usata sulle razze bestiali. L'inalazione provoca un'ondata travolgente di euforia e lussuria, facendo accettare praticamente qualsiasi trattamento a chi di solito sarebbe troppo timida per considerarlo. Inefficace sulle specie non bestiali e spesso vietata nelle comunità interessate. ",
 	ITEMSOUL_STONE = "Pietra dell'Anima",
-	ITEMSOUL_STONEDESCRIPT = "Permette di rimuovere un tratto caratteriale intrinseco.",
-	SOULSTONE_LEAD = """Draw a magic trait out of one character and bind it to another.""", # MISSING TRANSLATION
-	SOULSTONE_FROM = """Draw from""", # MISSING TRANSLATION
-	SOULSTONE_TO = """Bind to""", # MISSING TRANSLATION
-	SOULSTONE_SELECTED = """Selected""", # MISSING TRANSLATION
-	SOULSTONE_NOTHING = """[name] has no magic trait to draw out.""", # MISSING TRANSLATION
-	SOULSTONE_NOBODY = """Nobody else is at the mansion.""", # MISSING TRANSLATION
-	SOULSTONE_FREE_SLOT = """Free slot""", # MISSING TRANSLATION
-	SOULSTONE_FIT_FREE = """Free slot""", # MISSING TRANSLATION
-	SOULSTONE_FIT_REPLACES = """Replaces {trait}""", # MISSING TRANSLATION
-	SOULSTONE_FIT_OWNED = """Already has it""", # MISSING TRANSLATION
-	SOULSTONE_FIT_NO_ROOM = """No room""", # MISSING TRANSLATION
-	SOULSTONE_TRANSFER = """Transfer""", # MISSING TRANSLATION
-	SOULSTONE_COST = """Uses 1 Soul Stone · {count} left""", # MISSING TRANSLATION
-	SOULSTONE_NO_STONES = """No Soul Stones left""", # MISSING TRANSLATION
-	SOULSTONE_LOG = """{donor}'s {trait} was bound to {recipient}.""", # MISSING TRANSLATION
+	ITEMSOUL_STONEDESCRIPT = "Estrae un tratto magico da un personaggio e lo lega a un altro.",
+	SOULSTONE_LEAD = "Estrai un tratto magico da un personaggio e legalo a un altro.",
+	SOULSTONE_FROM = "Estrai da",
+	SOULSTONE_TO = "Lega a",
+	SOULSTONE_SELECTED = "Selezionato",
+	SOULSTONE_NOTHING = "[name] non ha alcun tratto magico da estrarre.",
+	SOULSTONE_NOBODY = "Non c'è nessun altro qui a cui darla.",
+	SOULSTONE_FREE_SLOT = "Slot libero",
+	SOULSTONE_FIT_FREE = "Slot libero",
+	SOULSTONE_FIT_REPLACES = "Sostituisce {trait}",
+	SOULSTONE_FIT_OWNED = "Lo possiede già",
+	SOULSTONE_FIT_NO_ROOM = "Nessuno spazio",
+	SOULSTONE_TRANSFER = "Trasferisci",
+	SOULSTONE_COST = "Usa 1 Pietra dell'Anima · ne restano {count}",
+	SOULSTONE_NO_STONES = "Nessuna Pietra dell'Anima rimasta",
+	SOULSTONE_LOG = "{trait} di {donor} è stato legato a {recipient}.",
 	ITEMLACTATION_POT = "Pozione dell'Allattamento",
 	ITEMLACTATION_POTDESCRIPT = "Fa sì che chi la beve inizi a lattare, o interrompe la lattazione se già presente.",
 	ITEMPHYSICS_POT = "Elisir della Forza dell'Orco",
@@ -1212,10 +1201,8 @@ Non può essere applicato a personaggi unici.""",
 Quando lanci un incantesimo, hai il 25% di possibilità di lanciarlo una volta in più.
 
 {color=yellow|Equipaggiabile solo da Zephyra}""",
-	ITEMAXE_PICK = """Axe&Pick""", # MISSING TRANSLATION
-	ITEMDISHWARE = """Dishware""", # MISSING TRANSLATION
-	ITEMAXE = "Ascia",
-	ITEMPICKAXE = "Piccone",
+	ITEMAXE_PICK = "Ascia-Piccone",
+	ITEMDISHWARE = "Stoviglie",
 	ITEMSWORD = "Spada",
 	ITEMDAGGER = "Pugnale",
 	ITEMCLUB = "Clava",
@@ -1230,16 +1217,14 @@ Quando lanci un incantesimo, hai il 25% di possibilità di lanciarlo una volta i
 	ITEMHAMMER = "Martello da forgia",
 	ITEMHUNT_KNIFE = "Coltello da caccia",
 	ITEMSHIELD = "Scudo",
-	ITEMAXE_PICKDESCRIPT = """An axe blade on one side and a pick on the other: one tool for felling trees and breaking rock.""", # MISSING TRANSLATION
-	ITEMAXEDESCRIPT = "Può essere utilizzato per tagliare il legno e combattere.",
+	ITEMAXE_PICKDESCRIPT = "Una lama d'ascia da un lato e un piccone dall'altro: un unico strumento per abbattere alberi e spaccare la roccia.",
 	ITEMSWORDDESCRIPT = "Buon danno contro i nemici non corazzati.",
 	ITEMDAGGERDESCRIPT = "Arma economica facilmente nascosta che può essere utilizzata da chiunque.",
 	ITEMCLUBDESCRIPT = "Un'arma dei tuoi antenati. Niente di speciale, ma facile da realizzare e può essere impugnata da chiunque.",
 	ITEMMACEDESCRIPT = "Il fratello maggiore della clava. Un'alternativa migliore quando si ha a che fare con bersagli corazzati.",
 	ITEMBATTLEAXEDESCRIPT = "L'arma migliore da portare se vuoi sembrare intimidatoria. Tuttavia, è un po' ingombrante.",
 	ITEMSPEARDESCRIPT = "Una delle prime armi conosciute dall'uomo. Non è flessibile come una spada, ma ha i suoi punti di forza... Principalmente in termini di costi.",
-	ITEMDISHWAREDESCRIPT = """Pots, pans and ladles for the kitchen and the alchemy lab alike.""", # MISSING TRANSLATION
-	ITEMPICKAXEDESCRIPT = "Uno strumento insostituibile per i minatori.",
+	ITEMDISHWAREDESCRIPT = "Pentole, padelle e mestoli, tanto per la cucina quanto per il laboratorio di alchimia.",
 	ITEMBOWDESCRIPT = "Arma semplice per combattenti a distanza.",
 	ITEMCROSSBOWDESCRIPT = "Un'arma meccanica non raffinata che offre migliori proprietà di penetrazione rispetto a un arco.",
 	ITEMSTAFFDESCRIPT = "Uno strumento semplice per chi usa la magia.",
@@ -1272,21 +1257,21 @@ Quando lanci un incantesimo, hai il 25% di possibilità di lanciarlo una volta i
 	ITEMLEGS_BASE_LEATHERDESCRIPT = "Un'armatura inferiore assemblata con ossa o cuoio, richiede un po' di allenamento per un uso confortevole.",
 	ITEMLEGS_BASE_METALDESCRIPT = "Una pesante armatura inferiore generalmente realizzata in metallo. Fornisce un'ottima protezione dai danni di tipo abilità.",
 	ITEMSKILLBOOK_HYPERBOREA = "Tomo Magico: Venti di Iperborea",
-	ITEMSKILLBOOK_HYPERBOREADESCRIPT = "Insegna Abilità: Venti di Iperborea. Requisiti: Maestria dell'Acqua - 4, Maestria della Luce - 4, competenza in Lettura",
+	ITEMSKILLBOOK_HYPERBOREADESCRIPT = "Insegna Abilità: Venti di Iperborea. Requisiti: 12 punti spesi nell'albero dell'Acqua e 12 in quello della Luce, competenza in Lettura.",
 	ITEMSKILLBOOK_HOLYLANCE = "Tomo Magico: Lancia Sacra",
-	ITEMSKILLBOOK_HOLYLANCEDESCRIPT = "Insegna Abilità: Lancia Sacra. Requisiti: Guerra - 4, Maestria della Luce - 3",
+	ITEMSKILLBOOK_HOLYLANCEDESCRIPT = "Insegna Abilità: Lancia Sacra. Requisiti: 12 punti spesi nell'albero della Guerra e 9 in quello della Luce, competenza in Lettura.",
 	ITEMSKILLBOOK_POISON_VAPORS = "Tomo Magico: Vapori Velenosi",
-	ITEMSKILLBOOK_POISON_VAPORSDESCRIPT = "Insegna Abilità: Vapori di veleno. Requisiti: Maestria della Terra - 3, Maestria dell'Acqua - 1, Competenza in Lettura.",
+	ITEMSKILLBOOK_POISON_VAPORSDESCRIPT = "Insegna Abilità: Vapori di veleno. Requisiti: 9 punti spesi nell'albero della Terra e 3 in quello dell'Acqua, competenza in Lettura.",
 	ITEMSKILLBOOK_METEOR = "Tomo Magico: Meteora",
-	ITEMSKILLBOOK_METEORDESCRIPT = "Insegna Abilità: Meteora. Requisiti: Maestria del fuoco - 4, Maestria della terra - 5, Competenza in Lettura.",
+	ITEMSKILLBOOK_METEORDESCRIPT = "Insegna Abilità: Meteora. Requisiti: 12 punti spesi nell'albero del Fuoco e 15 in quello della Terra, competenza in Lettura.",
 	ITEMSKILLBOOK_ABYSS_GAZE = "Tomo Magico: Sguardo dell'Abisso",
-	ITEMSKILLBOOK_ABYSS_GAZEDESCRIPT = "Insegna Abilità: Sguardo dell'Abisso. Requisiti: Maestria Mentale - 6, Maestria Oscura - 4, Competenza in Lettura.",
+	ITEMSKILLBOOK_ABYSS_GAZEDESCRIPT = "Insegna Abilità: Sguardo dell'Abisso. Requisiti: 18 punti spesi nell'albero della Mente e 12 in quello dell'Oscurità, competenza in Lettura.",
 	ITEMSKILLBOOK_DARK_FLAME = "Tomo Magico: Fiamme Oscure",
-	ITEMSKILLBOOK_DARK_FLAMEDESCRIPT = "Insegna Abilità: Fiamme Oscure. Requisiti: Maestria del fuoco - 5, Maestria oscura - 3, Competenza in Lettura.",
-	ITEMSKILLBOOK_FORBIDDEN_SUN = """Magic Tome: Forbidden Sun""", # MISSING TRANSLATION
-	ITEMSKILLBOOK_FORBIDDEN_SUNDESCRIPT = """Teaches Skill: Forbidden Sun. Requirements: Fire Mastery - 10, Proficiency in Literacy.""", # MISSING TRANSLATION
+	ITEMSKILLBOOK_DARK_FLAMEDESCRIPT = "Insegna Abilità: Fiamme Oscure. Requisiti: 15 punti spesi nell'albero del Fuoco e 9 in quello dell'Oscurità, competenza in Lettura.",
+	ITEMSKILLBOOK_FORBIDDEN_SUN = "Tomo Magico: Sole Proibito",
+	ITEMSKILLBOOK_FORBIDDEN_SUNDESCRIPT = "Insegna Abilità: Sole Proibito. Requisiti: 18 punti spesi nell'albero del Fuoco, competenza in Lettura.",
 	ITEMSKILLBOOK_HOLY_LANCE = "Tomo Magico: Lancia Sacra",
-	ITEMSKILLBOOK_HOLY_LANCEDESCRIPT = "Insegna Abilità: Lancia Sacra. Requisiti: Guerra 4. Maestria della Luce - 3. Competenza in Lettura.",
+	ITEMSKILLBOOK_HOLY_LANCEDESCRIPT = "Insegna Abilità: Lancia Sacra. Requisiti: 12 punti spesi nell'albero della Guerra e 9 in quello della Luce, competenza in Lettura.",
 	GEARSWORD = "Spade",
 	GEARAXE = "Asce",
 	GEARSTAFF = "Bastoni",
@@ -1344,10 +1329,10 @@ Ridotto dall'evasione del nemico""",
 	CHARCREATE_TOOLTIP_REROLL_NAME = "Rigenera Nome",
 	CHARCREATE_TOOLTIP_RANDOM_RACE = "Razza Casuale",
 	CHARCREATE_TOOLTIP_REROLL_APPEARANCE = "Rigenera Aspetto",
-	CHARCREATE_RACE_CHANGE_APPEARANCE_WARNING = """You have changed this character's appearance. The new race keeps the details, colors and height it allows; everything else will be rerolled. Change race?""", # MISSING TRANSLATION
+	CHARCREATE_RACE_CHANGE_APPEARANCE_WARNING = "Hai modificato l'aspetto di questo personaggio. La nuova razza conserva i dettagli, i colori e l'altezza che consente; tutto il resto verrà rigenerato. Cambiare razza?",
 	TOOLTIPSKIPPROLOGUE = "Salta le missioni del prologo e inizia il primo arco narrativo. La missione di prestito è disabilitata. ",
 	TOOLTIPSKILLPOINTS = "I punti abilità si ottengono dalle battaglie e vengono utilizzati per acquistare nuove abilità di combattimento.",
-	TOOLTIPSUCCUBUS = "[Succubus] ottiene poteri dall'{color=green|Incantare} gli altri. Ogni Schiava si innamora di [succubus] e la fa crescere in forza. I punti sblocco si ottengono incantando più personaggi.",
+	TOOLTIPSUCCUBUS = "[Succubus] ottiene poteri dall'{color=green|Incantare} gli altri. Gli Schiavi si affezionano a [succubus] col tempo e ne aumentano il livello da Succube, che sblocca più slot per Schiavi. I punti sblocco si ottengono incantando più personaggi.",
 	TOOLTIPMINORTRAINING = "Le competenze si acquistano con l'oro. Il completamento dell'addestramento richiederà tempo. {color=yellow|Fattore di crescita} definisce il numero massimo di competenze. {color=yellow|Fattore intelligenza} consentirà di completarlo più rapidamente. Le schiave sono limitate a sole 2 competenze.",
 	TOOLTIPMASTERTRAINING = "I Talenti Maestro possono essere acquistati con i Punti Maestro esclusivi che vengono assegnati man mano che si procede nella storia principale.",
 	SAVENAME = "Nome Salvataggio",
@@ -1496,35 +1481,36 @@ Ridotto dall'evasione del nemico""",
 	NOFITTINGITEMS = "Non hai articoli adatti",
 	TRAITUNKNOWN = "Sconosciuto",
 	TRAITUNKNOWNTOOLTIP = "Non conosci ancora questo tratto. Conosci meglio [name] per conoscere le sue preferenze.",
-	TRAITHIDDENTOOLTIP = """There is something about [name] you have yet to find out.""", # MISSING TRANSLATION
-	TRAIT_ACQUIRED_TITLE = """Trait Acquired""", # MISSING TRANSLATION
-	TRAITCATEGORYNAME_PHYSICAL = """Physical""", # MISSING TRANSLATION
-	TRAITCATEGORYNAME_MENTAL = """Mental""", # MISSING TRANSLATION
-	TRAITCATEGORYNAME_MAGIC = """Magic""", # MISSING TRANSLATION
-	TRAITCATEGORYNAME_RELIGIOUS = """Religious""", # MISSING TRANSLATION
-	TRAITSLOT_EMPTY = """Empty slot""", # MISSING TRANSLATION
-	TRAITSLOT_EMPTYDESCRIPT = """A new trait of this kind takes this slot without replacing anything.""", # MISSING TRANSLATION
-	TRAITTAG_PERMANENT = """Permanent""", # MISSING TRANSLATION
-	TRAITTAG_POSITIVE = """Positive""", # MISSING TRANSLATION
-	TRAITTAG_NEGATIVE = """Negative""", # MISSING TRANSLATION
-	STARTTRAITS_TITLE = """Starting Traits""", # MISSING TRANSLATION
-	STARTTRAITS_RULES = """A character has one Physical, one Mental and one Magic slot. Unnatural Constitution adds a second Physical slot.
-The first {color=green|positive} trait is free. {color=red|Negative} traits can always be taken, and each one lets you take one more {color=green|positive} trait.""", # MISSING TRANSLATION
-	STARTTRAITS_SLOTS = """{n} slots""", # MISSING TRANSLATION
-	STARTTRAITS_NEG_RULE = """Lets you take one more positive trait.""", # MISSING TRANSLATION
-	STARTTRAITS_LOCKED = """Take another negative trait to unlock this one.""", # MISSING TRANSLATION
-	STARTTRAITS_UNPAID = """Too many positive traits: take another negative trait or remove this one.""", # MISSING TRANSLATION
-	STARTTRAITS_REMOVE_HINT = """Click again to remove.""", # MISSING TRANSLATION
-	STARTTRAITS_CLEAR = """Clear""", # MISSING TRANSLATION
-	TRAITREPLACE_TITLE = """{name} can gain a new trait""", # MISSING TRANSLATION
-	TRAITREPLACE_LEAD_ONE = """[His] {category} slot is full. Pick a trait to replace, or keep the current one.""", # MISSING TRANSLATION
-	TRAITREPLACE_LEAD_MANY = """[His] {category} slots are full. Pick a trait to replace, or keep the current ones.""", # MISSING TRANSLATION
-	TRAITREPLACE_NEW = """New""", # MISSING TRANSLATION
-	TRAITREPLACE_REPLACE = """Replace""", # MISSING TRANSLATION
+	TRAITHIDDENTOOLTIP = "C'è qualcosa su [name] che devi ancora scoprire.",
+	TRAIT_ACQUIRED_TITLE = "Tratto acquisito",
+	TRAITCATEGORYNAME_PHYSICAL = "Fisico",
+	TRAITCATEGORYNAME_MENTAL = "Mentale",
+	TRAITCATEGORYNAME_MAGIC = "Magico",
+	TRAITCATEGORYNAME_RELIGIOUS = "Religioso",
+	TRAITSLOT_EMPTY = "Slot vuoto",
+	TRAITSLOT_EMPTYDESCRIPT = "Un nuovo tratto di questo tipo occupa questo slot senza sostituire nulla.",
+	TRAITTAG_PERMANENT = "Permanente",
+	TRAITTAG_POSITIVE = "Positivo",
+	TRAITTAG_NEGATIVE = "Negativo",
+	STARTTRAITS_TITLE = "Tratti iniziali",
+	STARTTRAITS_RULES = "Un personaggio ha uno slot Fisico, uno Mentale e uno Magico. Costituzione Innaturale aggiunge un secondo slot Fisico.\nIl primo tratto {color=green|positivo} è gratuito. I tratti {color=red|negativi} si possono sempre prendere, e ciascuno permette di prendere un altro tratto {color=green|positivo}.",
+	STARTTRAITS_SLOTS = "{n} slot",
+	STARTTRAITS_NEG_RULE = "Permette di prendere un altro tratto positivo.",
+	STARTTRAITS_LOCKED = "Prendi un altro tratto negativo per sbloccare questo.",
+	STARTTRAITS_UNPAID = "Troppi tratti positivi: prendi un altro tratto negativo o rimuovi questo.",
+	STARTTRAITS_REMOVE_HINT = "Clicca di nuovo per rimuovere.",
+	STARTTRAITS_CLEAR = "Azzera",
+	TRAITREPLACE_TITLE = "{name} può ottenere un nuovo tratto",
+	TRAITREPLACE_LEAD_ONE = "Il suo slot {category} è pieno. Scegli un tratto da sostituire, oppure tieni quello attuale.",
+	TRAITREPLACE_LEAD_MANY = "I suoi slot {category} sono pieni. Scegli un tratto da sostituire, oppure tieni quelli attuali.",
+	TRAITREPLACE_LEAD_CONFLICT = "[He] non può avere entrambi i tratti insieme. Sostituisci quello attuale, oppure tienilo.",
+	TRAITREPLACE_LEAD_CONFLICT_MANY = "[He] non può avere il nuovo tratto insieme a quelli attuali. Sostituiscili, oppure tienili.",
+	TRAITREPLACE_NEW = "Nuovo",
+	TRAITREPLACE_REPLACE = "Sostituisci",
 	TRAITREPLACE_KEEP = "Mantieni",
-	TRAITREPLACE_LOCK_PERMANENT = """Can't be replaced: permanent""", # MISSING TRANSLATION
-	TRAITREPLACE_LOCK_INNATE = """Can't be replaced: from class or race""", # MISSING TRANSLATION
-	TRAITREPLACE_LOCK_STATUS = """Can't be replaced: a slave's status""", # MISSING TRANSLATION
+	TRAITREPLACE_LOCK_PERMANENT = "Non sostituibile: permanente",
+	TRAITREPLACE_LOCK_INNATE = "Non sostituibile: deriva da classe o razza",
+	TRAITREPLACE_LOCK_STATUS = "Non sostituibile: stato di schiavo",
 	NOTALLTRAITSLEARNED = "Non conosci tutte le preferenze di [name]. Imparale prima di essere in grado di assegnare quelle attive.",
 	SYSNOFOOD = "Lavoro annullato: Niente cibo",
 	SYSNOWORKERENERGY = "Lavoro annullato: Nessuna energia",
@@ -1549,7 +1535,7 @@ The first {color=green|positive} trait is free. {color=red|Negative} traits can 
 	TOTALWORKERS = "Totale lavoratori",
 	TUTORIAL = "Tutoriale",
 	TRAITS = "Tratti",
-	STATUS_LABEL = """Status""", # MISSING TRANSLATION
+	STATUS_LABEL = "Stato",
 	TRAIT = "tratto",
 	EFFECT = "effetto",
 	CLASSINFO = "Dettagli della classe",
@@ -1626,19 +1612,19 @@ Tasto di scelta rapida: 3""",
 	SKILLATTACK = "Attacco",
 	SKILLATTACKDESCRIPT = "Attacca il bersaglio con l'arma equipaggiata.",
 	SKILLRANGED_ATTACK = "Attacco (a distanza)",
-	SKILLDO_NOTHING = """Do Nothing""", # MISSING TRANSLATION
-	SKILLDO_NOTHINGDESCRIPT = """Skips the turn.""", # MISSING TRANSLATION
+	SKILLDO_NOTHING = "Non fare nulla",
+	SKILLDO_NOTHINGDESCRIPT = "Salta il turno.",
 	SKILLCOMMAND = "Comando",
 	SKILLCOMMANDDESCRIPT = "Aumenta l'ATK e il MATK del bersaglio del 50% per 3 turni.",
 	SKILLRESTORATION = "Restauro",
 	SKILLRESTORATIONDESCRIPT = "Cura un bersaglio per il 250% di MATK. Riduce i danni subiti del 20% per 2 turni.",
 	SKILLREJUVENATION = "Ringiovanimento",
-	SKILLREJUVENATIONDESCRIPT = "Cura l'alleato per il 100% di MATK. Rigenera il 60% di MATK ogni turno per 2 turni. Rimuove ustioni e veleno.",
+	SKILLREJUVENATIONDESCRIPT = "Cura un alleato, poi lo cura di nuovo ogni turno per 2 turni. Rimuove Bruciatura e Avvelenamento.",
 	SKILLREJUVENATIONDESCRIPT_2 = "Cura una fila per il 100% di MATK. Rigenera il 60% di MATK ogni turno per 2 turni.",
 	SKILLSANCTUARY = "Santuario",
 	SKILLSANCTUARYDESCRIPT = "Cura tutti gli alleati per l'80% di MATK. Rigenera il 120% di MATK ogni turno per 3 turni.",
 	SKILLTRAP = "Trappola",
-	SKILLTRAPDESCRIPT = "Posiziona una trappola sotto la colonna bersaglio, stordendo i nemici per 2 turni.",
+	SKILLTRAPDESCRIPT = "Marchia una colonna nemica per 3 turni: un nemico marchiato che usa un'abilità può restare stordito per 2 turni. Consuma una trappola.",
 	SKILLWEAPON_REFINE = "Affinamento Arma",
 	SKILLWEAPON_REFINEDESCRIPT = "Aumenta l'ATK del bersaglio del 30% fino alla fine del combattimento.",
 	SKILLACIDBOMB = "Bomba acida",
@@ -1678,7 +1664,7 @@ Tasto di scelta rapida: 3""",
 	SKILLWIND_ATK = "Raffica di vento",
 	SKILLWIND_ATKDESCRIPT = "Infligge l'80% dell'ATK come {color=yellow|Danni da Aria} a un bersaglio e a un nemico casuale.",
 	SKILLWATER_EDGE = "Lama d'acqua",
-	SKILLWATER_EDGEDESCRIPT = "Distribuisce il 100% di MATK come {color=yellow|Danni da Acqua}. Applica lo stato Bagnato.\nBagnato: il prossimo danno da fuoco è ridotto del 50%, il successivo danno da aria è aumentato del 50%, la successiva applicazione di congelamento è garantita.",
+	SKILLWATER_EDGEDESCRIPT = "Infligge {color=yellow|Danni da Acqua} e rende il bersaglio Bagnato.",
 	SKILLHOLY_ATK = "Attacco Sacro",
 	SKILLHOLY_ATKDESCRIPT = "Infligge il 120% dell'ATK come {color=yellow|Danni da Luce}. Ha una probabilità del 20% di confondere il bersaglio.",
 	SKILLFIRE_CLEAVE = "Fendente di fuoco",
@@ -1692,7 +1678,7 @@ Tasto di scelta rapida: 3""",
 	SKILLAIR_CUTTER = "Lama d'Aria",
 	SKILLAIR_CUTTERDESCRIPT = "Infligge l'85% dell'ATK come {color=yellow|Danno da Aria} a un bersaglio e 70% dell'ATK a 2 nemici casuali. Ha il 50% di probabilità di far sanguinare i bersagli per 2 turni.",
 	SKILLHOLY_LANCE = "Lancia Sacra",
-	SKILLHOLY_LANCEDESCRIPT = "Infligge il 100% dell'ATK come {color=yellow|Danni da Luce} a una fila.",
+	SKILLHOLY_LANCEDESCRIPT = "Infligge il 120% dell'ATK come {color=yellow|Danni da Luce} a una fila. In caso di mancato colpo, il fendente va comunque a segno con metà del danno.",
 	SKILLSWIPE = "Graffio",
 	SKILLSWIPE_EN = "Graffio",
 	SKILLSWIPEDESCRIPT = "Infligge il 70% dell'ATK come {color=yellow|Danni da Aria} a una colonna. Ha il 30% di possibilità di ridurre la DIF del bersaglio di 20 per 2 turni.",
@@ -1703,21 +1689,21 @@ Tasto di scelta rapida: 3""",
 	SKILLSHADOWSTRIKE = "Colpo dell'Ombra",
 	SKILLSHADOWSTRIKEDESCRIPT = "Infligge il 130% dell'ATK come {color=yellow|Danni Oscuri} a un bersaglio. Riduce l'ATK e il MATK del bersaglio di 20 per 2 turni.",
 	SKILLFIREARR = "Freccia di fuoco",
-	SKILLFIREARRDESCRIPT = "Distribuisce il 100% di MATK come {color=yellow|Danni da Fuoco}. Ha 20% di possibilità di applicare Bruciatura per 2 turni. La probabilità aumenta al livello di maestria del fuoco più alto.\nBruciatura: Subisce l'8% dei PS massimi come danni da fuoco per turno.",
+	SKILLFIREARRDESCRIPT = "Infligge {color=yellow|Danni da Fuoco} a un nemico e può dargli fuoco (Bruciatura).",
 	SKILLFIREARRDESCRIPT_1 = "Distribuisce il 100% di MATK come {color=yellow|Danni da Fuoco}. Ha 60% di possibilità di applicare Bruciatura per 2 turni. La probabilità aumenta al livello di maestria del fuoco più alto.\nBruciatura: Subisce l'8% dei PS massimi come danni da fuoco per turno.",
 	SKILLFIREARRDESCRIPT_2 = "Distribuisce il 100% di MATK come {color=yellow|Danni da Fuoco}. Ha il 100% di possibilità di applicare Bruciatura per 2 turni.\nBruciatura: Subisce l'8% dei PS massimi come danni da fuoco per turno.",
 	SKILLMINDBLAST = "Esplosione Mentale",
-	SKILLMINDBLASTDESCRIPT = "Infligge il 120% di MATK come {color=yellow|Danni Mentali}.",
+	SKILLMINDBLASTDESCRIPT = "Infligge {color=yellow|Danni Mentali} a un nemico.",
 	SKILLSLEEP = "Sonno",
-	SKILLSLEEPDESCRIPT = "Mette il bersaglio in {color=yellow|Sonno} per 2 turni. Il Sonno viene rimosso quando il bersaglio subisce danni.",
+	SKILLSLEEPDESCRIPT = "Fa cadere un nemico nel {color=yellow|Sonno}. Subire danni lo risveglia.",
 	SKILLPSYCHICBLAST = "Detonazione Psichica",
 	SKILLPSYCHICBLASTDESCRIPT = "Infligge il 65% di MATK come {color=yellow|Danni Mentali} a una colonna.",
 	SKILLRESURRECT = "Resuscitare",
-	SKILLRESURRECTDESCRIPT = "Resuscita l'alleato al 40% della salute massima.",
+	SKILLRESURRECTDESCRIPT = "Riporta in vita un alleato caduto.",
 	SKILLDECAY = "Decadimento",
 	SKILLDECAYDESCRIPT = "Infligge il 65% di MATK come {color=yellow|Danni Oscuri} a tutti i nemici.",
 	SKILLFIRST_AID = "Pronto soccorso",
-	SKILLFIRST_AIDDESCRIPT = "Cura l'alleato per il 30% dei PS massimi. Rimuove sanguinamento e veleno.",
+	SKILLFIRST_AIDDESCRIPT = "Cura un alleato con una benda e ne medica le ferite.",
 	SKILLLIGHT_SPELL = "Luce Santa",
 	SKILLLIGHT_SPELLDESCRIPT = "Infligge il 100% di MATK come {color=yellow|Danni da Luce} a un bersaglio",
 	SKILLLIGHT_SPELL_AOE = "Radiosità Divina",
@@ -1739,15 +1725,15 @@ Tasto di scelta rapida: 3""",
 	SKILLELEMENTAL_WEAKNESS = "Debolezza elementale",
 	SKILLELEMENTAL_WEAKNESSDESCRIPT = "Riduce le resistenze a fuoco, aria, terra e acqua del bersaglio di 40 per 3 turni.",
 	SKILLELEMENTAL_PROTECTION = "Protezione Elementale",
-	SKILLELEMENTAL_PROTECTIONDESCRIPT = "Aumenta di 20 le resistenze a Fuoco, Aria, Terra e Acqua del bersaglio per 3 turni.",
+	SKILLELEMENTAL_PROTECTIONDESCRIPT = "Aumenta le resistenze di un alleato a Fuoco, Acqua, Aria e Terra.",
 	SKILLTAUNT = "Schernire",
-	SKILLTAUNTDESCRIPT = "Costringe tutti i nemici a concentrarsi sull'incantatore per 2 turni.",
+	SKILLTAUNTDESCRIPT = "Tutti i nemici sono costretti ad attaccarti per 2 turni.",
 	SKILLCAMOUFLAGE = "Camuffamento",
 	SKILLCAMOUFLAGEDESCRIPT = "Buffa tutti gli alleati: +20 schivata per 2 turni.",
 	SKILLREINCARNATE = "Reincarnare",
 	SKILLREINCARNATEDESCRIPT = "Rafforza lo spirito di un alleato. Quando gli HP raggiungono lo zero, ripristinalo al massimo.",
 	SKILLLEADERSMARK = "Marchio del leader",
-	SKILLLEADERSMARKDESCRIPT = "Colpisci il nemico per il 70% di ATK e marchialo per 3 turni. Il nemico marchiato subisce il 15% di danni in più.",
+	SKILLLEADERSMARKDESCRIPT = "Colpisci un nemico per il 70% dell'ATK e marchialo per 3 turni: subisce più danni.",
 	SKILLBARD1 = "Inno",
 	SKILLBARD1DESCRIPT = "Buff fila alleati: Aumenta Hitrate, Evasione e Velocità di 20 per 4 turni. Annulla gli altri Effetti della Canzone.",
 	SKILLBARD2 = "Calmare",
@@ -1763,7 +1749,7 @@ Tasto di scelta rapida: 3""",
 	SKILLDEVOUR = "Divorare lo spirito",
 	SKILLDEVOURDESCRIPT = "Penalizza il bersaglio nemico: quando il bersaglio muore, l'incantatore ripristina il 20% dei PM massimi.",
 	SKILLEARTHQUAKE = "Terremoto",
-	SKILLEARTHQUAKEDESCRIPT = "Infligge il 40% di MATK come {color=yellow|Danni da Terra} a tutti i nemici per 3 turni.",
+	SKILLEARTHQUAKEDESCRIPT = "Scuote tutti i nemici con {color=yellow|Danni da Terra} per 3 turni.",
 	SKILLEARTHQUAKE_GLOB = "Terremoto",
 	SKILLL_ORB = "Sfera del fulmine",
 	SKILLL_ORBDESCRIPT = "Infligge il 250% di MATK come {color=yellow|Danni da Aria} a un bersaglio. Se il bersaglio sopravvive, infligge metà del danno a un nemico casuale.",
@@ -1787,168 +1773,156 @@ Tasto di scelta rapida: 3""",
 	SKILLVOID_BARRAGEDESCRIPT = "Infligge l'85% di MATK come {color=yellow|Danni da Oscurità} 4 volte a bersagli casuali.",
 	SKILLVOIDSLAM = "Colpo del Vuoto",
 	SKILLDRAW_BLOOD = "Prelievo di sangue",
-	SKILLDRAW_BLOODDESCRIPT = "Colpisci il bersaglio per il 110% dell'ATK e fallo sanguinare per 2 turni.\nSanguinamento: Prendi il 5% dei PS massimi come danni neutri per turno.",
+	SKILLDRAW_BLOODDESCRIPT = "Colpisci un nemico e fallo Sanguinare: perde il 10% degli HP massimi ogni turno.",
 	SKILLSUNDER = "Sunder", #
-	SKILLSUNDERDESCRIPT = "Colpisci il bersaglio per l'85% dell'ATK e riduci la sua DEF del 25% per 5 turni.",
+	SKILLSUNDERDESCRIPT = "Colpisci un nemico per l'85% dell'ATK e infliggigli Lacerazione: -25% DEF per accumulo.",
 	SKILLCLEAVE = "Fendente",
-	SKILLCLEAVEDESCRIPT = "Colpisci la colonna bersaglio per il 90% dell'ATT. Infligge il 15% di danno in più ai bersagli Sanguinanti.",
+	SKILLCLEAVEDESCRIPT = "Colpisci tutti i nemici in prima linea.",
 	SKILLSTRIKE_THROUGH = "Affondo",
-	SKILLSTRIKE_THROUGHDESCRIPT = "Colpisci la fila bersaglio per il 110% dell'ATT. Se il bersaglio in prima fila è Lacerato, acceca il bersaglio dietro di esso per 2 turni.",
+	SKILLSTRIKE_THROUGHDESCRIPT = "Colpisci un nemico e quello che gli sta dietro.",
 	SKILLEXECUTION = "Esecuzione",
-	SKILLEXECUTIONDESCRIPT = "Colpisci il bersaglio per il 225% dell'ATT. Se muore, applica Paura a tutti i nemici per 1 turno.\nPaura: i danni inflitti sono ridotti del 25%.",
-	SKILLSWORD_ULT_SHEATH = """Sheathe""", # MISSING TRANSLATION
-	SKILLSWORD_ULT_SHEATHDESCRIPT = """Template for a swordsman's ultimate. Strike all enemies for 100% of ATK.""", # MISSING TRANSLATION
-	SKILLSWORD_ULT_CHAIN = """Dash Chain""", # MISSING TRANSLATION
-	SKILLSWORD_ULT_CHAINDESCRIPT = """Template for a swordsman's ultimate. Strike all enemies for 100% of ATK.""", # MISSING TRANSLATION
-	SKILLSWORD_ULT_REND = """Rend""", # MISSING TRANSLATION
-	SKILLSWORD_ULT_RENDDESCRIPT = """Template for a swordsman's ultimate. Strike all enemies for 100% of ATK.""", # MISSING TRANSLATION
+	SKILLEXECUTIONDESCRIPT = "Colpisci un nemico per il 225% dell'ATK. Se muore, tutti i nemici subiscono Paura per 1 turno.",
+	SKILLSWORD_ULT_SHEATH = "Rinfodera",
+	SKILLSWORD_ULT_SHEATHDESCRIPT = "Modello per l'ultimate di uno spadaccino. Colpisce tutti i nemici per il 100% di ATK.",
+	SKILLSWORD_ULT_CHAIN = "Catena di scatti",
+	SKILLSWORD_ULT_CHAINDESCRIPT = "Modello per l'ultimate di uno spadaccino. Colpisce tutti i nemici per il 100% di ATK.",
+	SKILLSWORD_ULT_REND = "Squarcio",
+	SKILLSWORD_ULT_RENDDESCRIPT = "Modello per l'ultimate di uno spadaccino. Colpisce tutti i nemici per il 100% di ATK.",
 	SKILLDISARM_ENEMY = "Disarmare",
-	SKILLDISARM_ENEMYDESCRIPT = "Colpisci il bersaglio per il 130% dell'ATK e disarmalo per 3 turni.\nDisarmato: non può usare le abilità di tipo Abilità.",
+	SKILLDISARM_ENEMYDESCRIPT = "Colpisci un nemico e Disarmalo: non può usare abilità di combattimento.",
 	SKILLPROVOCATION = "Provocazione",
-	SKILLPROVOCATIONDESCRIPT = "Colpisci il bersaglio per il 70% dell'ATK e provocalo per 2 turni.\nProvocato: Concentrato sull'incantatore, può usare solo abilità a bersaglio singolo.",
+	SKILLPROVOCATIONDESCRIPT = "Colpisci un nemico e Provocalo: può attaccare solo te, e solo con abilità a bersaglio singolo.",
 	SKILLSTONEWALL = "Stonewall", #
-	SKILLSTONEWALLDESCRIPT = "Ripristina il 15% dei PS massimi e applica Fortificato per 5 turni.\nFortificato: i danni subiti sono ridotti del 25%.",
+	SKILLSTONEWALLDESCRIPT = "Ti curi e per un po' subisci meno danni (Fortificato).",
 	SKILLDIP_POISON = "Veleno per immersione",
-	SKILLDIP_POISONDESCRIPT = "Colpisci il bersaglio per il 100% dell'ATK e avvelenalo per 4 turni.\nAvvelenato: Subisce il 5% dei PS massimi come danni neutri per turno.",
+	SKILLDIP_POISONDESCRIPT = "Colpisci un nemico e Avvelenalo: perde il 10% degli HP massimi ogni turno.",
 	SKILLBACKKICK = "Calcio posteriore",
-	SKILLBACKKICKDESCRIPT = "Colpisci il bersaglio per il 130% dell'ATK in mischia e applica Silenzio per 4 turni.\nSilenziato: Non può usare le abilità di tipo Magia.",
+	SKILLBACKKICKDESCRIPT = "Calcia un nemico in mischia e Silenzialo: non può lanciare incantesimi.",
 	SKILLDEVASTATION = "Devastazione",
-	SKILLDEVASTATIONDESCRIPT = "Colpisci il bersaglio per il 75% dell'ATK 6 volte. Se il bersaglio muore, i colpi rimanenti vanno a bersagli casuali.",
+	SKILLDEVASTATIONDESCRIPT = "Colpisci ripetutamente nemici casuali, il 75% dell'ATK a colpo.",
 	SKILLSTRAFE = "Mitragliare",
-	SKILLSTRAFEDESCRIPT = "Spara al bersaglio per il 45% dell'ATK 3 volte. Se il bersaglio muore, i colpi rimanenti vanno a bersagli casuali.",
+	SKILLSTRAFEDESCRIPT = "Colpisci il bersaglio più volte. Se muore, i colpi rimanenti vanno a nemici casuali. Richiede un arco.",
 	SKILLENSNARE = "Intrappolare",
-	SKILLENSNAREDESCRIPT = "Colpisci la colonna bersaglio per il 50% dell'ATK e intrappolali.\nIntrappolato: l'evasione è ridotta di 75.",
+	SKILLENSNAREDESCRIPT = "Colpisci una colonna nemica e Intrappolala: -75 Evasione.",
 	SKILLBOLT_TRAP = "Trappola a Dardi",
-	SKILLBOLT_TRAPDESCRIPT = "Prepara una trappola sotto la colonna nemica. Se usano un'abilità, subiscono danni pari al 110% dell'ATK.",
+	SKILLBOLT_TRAPDESCRIPT = "Marchia una colonna nemica: un nemico marchiato che usa un'abilità subisce danni. Consuma 2 trappole.",
 	SKILLARROW_HAIL = "Grandine di Frecce",
-	SKILLARROW_HAILDESCRIPT = "Spara a tutti i nemici per il 120% dell'ATT.",
+	SKILLARROW_HAILDESCRIPT = "Colpisci tutti i nemici per il 120% dell'ATK.",
 	SKILLRALLY = "Radunare",
-	SKILLRALLYDESCRIPT = "Azzera tutti i tempi di recupero (tranne Adunata) e ripristina il 30% della salute dell'alleato selezionato.",
+	SKILLRALLYDESCRIPT = "Azzera i tempi di recupero di un alleato (tranne Radunare) e lo cura. Non utilizzabile su te stesso.",
 	SKILLWARCRY = "Grido di Guerra",
-	SKILLWARCRYDESCRIPT = "Rimuove Silenzio e Paura da se stesso. Non richiede il turno per essere attivata.",
+	SKILLWARCRYDESCRIPT = "Scrolla di dosso con un urlo gli effetti di controllo. Funziona anche da Disarmato e non consuma il turno.",
 	SKILLBLOODBOIL = "Ebollizione del sangue",
-	SKILLBLOODBOILDESCRIPT = "Aumenta l'ATK del 25%, rimuovi Stordimento, Bagnato e Paura, ottieni immunità a loro per 4 turni.",
+	SKILLBLOODBOILDESCRIPT = "Aumenta l'ATK di un alleato, rimuove Stordimento, Bagnato e Paura e lo rende immune a questi effetti finché dura.",
 	SKILLFIRE_SHIELD = "Scudo antincendio",
-	SKILLFIRE_SHIELDDESCRIPT = "L'alleato bersaglio riceve 40 resistenza all'acqua per 5 turni. Aumenta il numero di bersagli con la maestria del fuoco.",
+	SKILLFIRE_SHIELDDESCRIPT = "Aumenta la resistenza all'Acqua di un alleato.",
 	SKILLFIRE_SHIELDDESCRIPT_1 = "La fila di alleati bersaglio riceve 40 resistenza all'acqua per 5 turni. Aumenta il numero di bersagli con la maestria del fuoco.",
 	SKILLFIRE_SHIELDDESCRIPT_2 = "Tutti gli alleati ricevono 40 Resistenza all'acqua per 5 turni.",
 	SKILLMAGMA_BLAST = "Esplosione di magma",
-	SKILLMAGMA_BLASTDESCRIPT = "Distribuisce il 150% di MATK come {color=yellow|Fuoco} danni e Frantuma il bersaglio per 5 turni.\nFrantumato: MDEF si riduce del 50%.",
+	SKILLMAGMA_BLASTDESCRIPT = "Infligge {color=yellow|Danni da Fuoco} a un nemico e lo Frantuma: -25% MDEF.",
 	SKILLWATER_SHIELD = "Scudo d'acqua",
-	SKILLWATER_SHIELDDESCRIPT = "L'alleato bersaglio riceve 40 resistenza al fuoco per 5 turni. Aumenta il numero di bersagli con la maestria dell'acqua.",
+	SKILLWATER_SHIELDDESCRIPT = "Aumenta la resistenza al Fuoco di un alleato.",
 	SKILLWATER_SHIELDDESCRIPT_1 = "La fila di alleati bersaglio riceve 40 resistenza al fuoco per 5 turni. Aumenta il numero di bersagli con la maestria dell'acqua.",
 	SKILLWATER_SHIELDDESCRIPT_2 = "Tutti gli alleati ricevono 40 resistenza al fuoco per 5 turni.",
 	SKILLFROST_PRISON = "Prigione del gelo",
-	SKILLFROST_PRISONDESCRIPT = "Distribuisce il 130% di MATK come {color=yellow|Danni da Acqua}. Ha il 50% di possibilità di congelare il bersaglio per 1 turno.\nCongelato: il prossimo attacco infligge il 125% di danno. Gli attacchi aerei infliggono il 200%% e gli attacchi di fuoco infliggono invece il 50%% di danni.",
+	SKILLFROST_PRISONDESCRIPT = "Infligge {color=yellow|Danni da Acqua} e può Congelare il bersaglio per 1 turno.",
 	SKILLCLARITY = "Chiarezza",
-	SKILLCLARITYDESCRIPT = "Aumenta il MATK del 25%, rimuovi Accecamento, Sonno e Incanto, ottieni immunità a loro per 4 turni.",
+	SKILLCLARITYDESCRIPT = "Aumenta il MATK di un alleato, rimuove Cecità, Sonno e Ammaliamento e lo rende immune a questi effetti finché dura.",
 	SKILLHARDENED_GRIP = "Presa Salda",
-	SKILLHARDENED_GRIPDESCRIPT = "Rimuove Disarmo dall'alleato bersaglio e conferisce immunità al Disarmo per 3 turni.",
+	SKILLHARDENED_GRIPDESCRIPT = "Rimuove Disarmo da un alleato.",
 	EFFECT_HARDENED_GRIP = "Immune al Disarmo.",
 	SKILLBLIZZARD = "Tormenta",
-	SKILLBLIZZARDDESCRIPT = "Fai volare ghiaccioli contro i nemici, con il 60% di probabilità di infliggere il 90% di MATK come {color=yellow|Danni da Acqua}. Ha 25% di possibilità di congelare i bersagli colpiti per 1 turno. I bersagli bagnati e congelati vengono sempre colpiti.",
+	SKILLBLIZZARDDESCRIPT = "Ghiaccioli volano contro tutti i nemici. Ciascuno può mancare; un colpo a segno infligge il 90% del MATK come {color=yellow|Danni da Acqua} e può Congelare per 1 turno. I bersagli Bagnati e Congelati vengono sempre colpiti.",
 	SKILLHAILSTORM = "Grandinata",
-	SKILLHAILSTORMDESCRIPT = "Distribuisce il 150% di MATK come {color=yellow|Danni causati dall'acqua} a tutti i nemici. I bersagli bagnati e congelati subiscono danni maggiori. Si applica bagnato.",
+	SKILLHAILSTORMDESCRIPT = "Infligge il 150% del MATK come {color=yellow|Danni da Acqua} a tutti i nemici, di più a quelli Bagnati e Congelati, e li rende Bagnati.",
 	SKILLEARTH_SHIELD = "Scudo di Terra",
-	SKILLEARTH_SHIELDDESCRIPT = "Applica crosta difensiva a un alleato per 5 turni, aumentando la sua DEF in base al MATK dell'incantatore. Rimuove anche gli stati Sminuzzato, Frantumato e Trappola. L'effetto viene potenziato con la Maestria della Terra.",
+	SKILLEARTH_SHIELDDESCRIPT = "Protegge un alleato per 5 turni: DEF basata sul tuo MATK.",
 	SKILLEARTH_SHIELDDESCRIPT_1 = "Applica crosta difensiva a un alleato per 5 turni, aumentando il suo DEF e MDEF in base al MATK dell'incantatore. Rimuove anche gli stati Sminuzzato, Frantumato e Trappola.",
 	SKILLACID_BOMB = "Bomba acida",
 	SKILLACID_BOMBDESCRIPT = "Distribuisce il 250% di MATK come {color=yellow|Danni da Terra} e applica Tagliuzzato al bersaglio per 3 turni.\nTriturato: la DEF è ridotta del 50%.",
 	SKILLIMPALE = "Impalare",
-	SKILLIMPALEDESCRIPT = "Distribuisce l'85% di MATK come {color=yellow|Danni terrestri}. Riduce la guarigione in arrivo del 75% per 3 turni e ha la possibilità di applicare Sanguinamento.\nSanguinamento: Prende il 10% degli HP massimi come danno neutro ogni turno.",
+	SKILLIMPALEDESCRIPT = "Infligge {color=yellow|Danni da Terra}; il bersaglio riceve meno cure.",
 	SKILLOVERGROWTH = "Crescita eccessiva",
-	SKILLOVERGROWTHDESCRIPT = "Distribuisce il 50% di MATK come {color=yellow|Danni da Terra} a tutti i nemici e li intrappola per 2 turni con il 50% di probabilità.\nIntrappolato: l'evasione è ridotta di 75.",
+	SKILLOVERGROWTHDESCRIPT = "Infligge {color=yellow|Danni da Terra} a tutti i nemici e può atterrarli per 2 turni.",
 	SKILLDISINTEGRATE = "Disintegrare",
-	SKILLDISINTEGRATEDESCRIPT = "Infligge il 165% di MATK come {color=yellow|Danni da Terra} a un singolo bersaglio e lo stordisce per 3 turni. Infligge invece il 275% ai nemici golem e mech. Se il bersaglio non può essere stordito, applica invece Tagliuzzato.",
+	SKILLDISINTEGRATEDESCRIPT = "Infligge il 165% del MATK come {color=yellow|Danni da Terra} a un nemico e lo Stordisce per 3 turni; 275% contro golem e costrutti. Un bersaglio che non può essere stordito subisce invece Lacerazione.",
 	SKILLWIND_BLADE = "Lama del vento",
-	SKILLWIND_BLADEDESCRIPT = "Infligge il 60% di MATK come {color=yellow|Danni da Aria} a un bersaglio e a un nemico casuale.",
+	SKILLWIND_BLADEDESCRIPT = "Infligge {color=yellow|Danni da Aria} al bersaglio e a un altro nemico casuale.",
 	SKILLLIGHTNING = "Fulmine",
-	SKILLLIGHTNINGDESCRIPT = "Distribuisce il 125% di MATK come {color=yellow|Danni da Aria}. Ha il 50% di possibilità di applicare Shock per 2 turni.\nFolgorante: i danni inflitti sono ridotti del 15%.",
+	SKILLLIGHTNINGDESCRIPT = "Infligge {color=yellow|Danni da Aria} e può Folgorare il bersaglio per 2 turni (-15% danni).",
 	SKILLHASTE = "Fretta",
-	SKILLHASTEDESCRIPT = "Aumenta la Velocità dell'alleato di 25 per 4 turni.",
+	SKILLHASTEDESCRIPT = "Aumenta la Velocità di un alleato.",
 	SKILLCHAIN_LIGHTNING = "Catena di fulmini",
-	SKILLCHAIN_LIGHTNINGDESCRIPT = "Infligge l'80% di MATK come {color=yellow|Danni da Aria} a 4-6 bersagli.",
-	SKILLMILLENNIUM_STORM = """Storm of the Millennium""", # MISSING TRANSLATION
-	SKILLMILLENNIUM_STORMDESCRIPT = """Deals 110% of MATK as {color=yellow|Air} damage to all enemies.""", # MISSING TRANSLATION
+	SKILLCHAIN_LIGHTNINGDESCRIPT = "Infligge {color=yellow|Danni da Aria} a diversi nemici casuali.",
 	SKILLAIR_SHIELD = "Scudo d'aria",
-	SKILLAIR_SHIELDDESCRIPT = "L'alleato bersaglio riceve 40 resistenza alla terra e 10 resistenza ai danni a distanza per 5 turni. Aumenta il numero di bersagli con la maestria aerea.",
+	SKILLAIR_SHIELDDESCRIPT = "+40 resistenza alla Terra e +10 resistenza ai danni a distanza per 5 turni. Rimuove le trappole.",
 	SKILLAIR_SHIELDDESCRIPT_1 = "La fila di alleati bersaglio riceve 40 resistenza alla terra e 10 resistenza ai danni a distanza per 5 turni. Dissolve gli stati Trappola. Aumenta il numero di bersagli con la maestria aerea.",
 	SKILLAIR_SHIELDDESCRIPT_2 = "Tutti gli alleati ricevono 40 Resistenza alla Terra e 10 Resistenza ai danni a distanza per 5 turni. Dissolve gli stati Trappola.",
 	SKILLTEMPEST = "Tempesta",
-	SKILLTEMPESTDESCRIPT = "Infligge il 120% di MATK come {color=yellow|Danni da Aria} a tutti i nemici. Applica Shock per 2 turni.",
+	SKILLTEMPESTDESCRIPT = "Infligge {color=yellow|Danni da Aria} a tutti i nemici e li Folgora per 2 turni.",
 	SKILLEYEOFTHESTORM = "Occhio del ciclone",
-	SKILLEYEOFTHESTORMDESCRIPT = "L'alleato bersaglio infligge il 35% aggiuntivo del MATK dell'incantatore come {color=yellow|Danni da Aria} ad ogni colpo per 6 turni. Lancia all'istante.",
+	SKILLEYEOFTHESTORMDESCRIPT = "Per 6 turni ogni colpo dell'alleato aggiunge parte del tuo MATK come {color=yellow|Danni da Aria}. Non consuma il turno.",
 	SKILLHEALING = "Luce curativa",
-	SKILLHEALINGDESCRIPT = "Cura il bersaglio per il 130% di MATK e rimuove il Sanguinamento, oppure infligge Danni da Luce ai nemici non morti.",
+	SKILLHEALINGDESCRIPT = "Cura un alleato e ferma il Sanguinamento, oppure infligge {color=yellow|Danni da Luce} a un nemico non morto.",
 	SKILLBLESSING = "Benedizione",
-	SKILLBLESSINGDESCRIPT = "Rimuove Paura, Intrappolamento, Accecamento e Maledizione. Aumenta la probabilità di colpo e l'evasione del 35% per 6 turni.",
+	SKILLBLESSINGDESCRIPT = "Libera un alleato da Paura e Cecità (e da altro al rango superiore) e ne aumenta probabilità di colpire ed Evasione.",
 	SKILLPACIFY = "Pacificare",
-	SKILLPACIFYDESCRIPT = "Distribuisce il 130% di MATK come {color=yellow|Luce} e applica Disarmed per 2 turni.\nDisarmato: non può usare le abilità di tipo Abilità.",
+	SKILLPACIFYDESCRIPT = "Infligge {color=yellow|Danni da Luce} a un nemico e lo Disarma.",
 	SKILLRADIANCE = "Radiosità",
-	SKILLRADIANCEDESCRIPT = "Distribuisce l'80% di MATK come {color=yellow|Luce} danni a tutti i nemici e frantumali per 3 turni.\nFrantumato: MDEF si riduce del 50%.\nRimuove 'Nell'Ombra' dai bersagli.",
+	SKILLRADIANCEDESCRIPT = "Infligge {color=yellow|Danni da Luce} a tutti i nemici e li Frantuma. Rimuove Nell'Ombra.",
 	SKILLE_RES = "Resurrezione di massa",
 	SKILLE_RESDESCRIPT = "Resuscita tutti gli alleati (tranne i non morti) con l'80% dei loro PS massimi.",
 	SKILLDARKNESS = "Oscurità",
-	SKILLDARKNESSDESCRIPT = "Distribuisce il 75% di MATK come {color=yellow|Buio} e applica Accecamento per 1 turno. La durata migliora con la Maestria Oscura.\nAccecamento: la probabilità di colpire è ridotta di 50.",
+	SKILLDARKNESSDESCRIPT = "Infligge {color=yellow|Danni da Oscurità} a un nemico e lo Acceca: -50 alla probabilità di colpire.",
 	SKILLDARKNESSDESCRIPT_1 = "Distribuisce il 75% di MATK come {color=yellow|Buio} e applica Accecamento per 2 turni.\nAccecamento: la probabilità di colpire è ridotta di 50.",
 	SKILLBLACK_TENDRILS = "Viticci neri",
-	SKILLBLACK_TENDRILSDESCRIPT = "Distribuisce il 30% di MATK come {color=yellow|Dark} danneggia tutti i nemici e applica Intrappolato per 1 turno.\nIntrappolato: l'evasione è ridotta di 75.",
+	SKILLBLACK_TENDRILSDESCRIPT = "Infligge {color=yellow|Danni da Oscurità} a tutti i nemici e li Intrappola.",
 	SKILLMALEDICTION = "Maledizione",
-	SKILLMALEDICTIONDESCRIPT = "Distribuisce il 60% di MATK come {color=yellow|Dark} danni e Maledizioni bersaglio per 5 turni.\nMaledetto: Tutte le resistenze, tranne quelle neutre, vengono ridotte di 40.",
+	SKILLMALEDICTIONDESCRIPT = "Infligge {color=yellow|Danni da Oscurità} a un nemico e lo Maledice: tutte le sue resistenze elementali e Mentali calano.",
 	SKILLDEVOUR_MAGIC = "Divorare la magia",
-	SKILLDEVOUR_MAGICDESCRIPT = "Rimuovi tutti i buff positivi da un singolo nemico. Applica Silenzio per 3 turni.\nSilenziato: Non può usare le abilità di tipo Magia.",
+	SKILLDEVOUR_MAGICDESCRIPT = "Rimuove tutti i potenziamenti da un nemico e lo Silenzia.",
 	SKILLVEIL = "Velo d'Ombra",
-	SKILLVEILDESCRIPT = "Buffa la colonna alleata per 5 turni: le resistenze Luce e Oscurità sono aumentate di 30, l'MDEF è aumentato in base al MATK dell'incantatore. Applica anche Nell'Ombra per 5 turni.",
+	SKILLVEILDESCRIPT = "Per 5 turni: +30 resistenza a Luce e Oscurità, MDEF basata sul tuo MATK, e Nell'Ombra.",
 	SKILLSKILL_VOID = "Vuoto",
-	SKILLSKILL_VOIDDESCRIPT = "Infligge il 150% di MATK come {color=yellow|Danni Oscuri} a tutti i nemici. I nemici colpiti ricevono casualmente Silenzio, Accecamento o Disinserimento. ",
+	SKILLSKILL_VOIDDESCRIPT = "Infligge {color=yellow|Danni da Oscurità} a tutti i nemici; ciascuno subisce a caso Silenzio, Cecità o Disarmo.",
 	SKILLMINDSHATTER = "Frantumazione Mentale",
-	SKILLMINDSHATTERDESCRIPT = "Infligge il 160% di MATK come {color=yellow|Danni Mentali} e stordisce il bersaglio per 3 turni.",
+	SKILLMINDSHATTERDESCRIPT = "Infligge {color=yellow|Danni Mentali} a un nemico e lo Stordisce.",
 	SKILLLAST_STAND = "Ultima Resistenza",
-	SKILLLAST_STANDDESCRIPT = "I PS non possono essere ridotti al di sotto del 10% per 1 turno. Non prende un turno per attivarsi.",
+	SKILLLAST_STANDDESCRIPT = "I tuoi HP non possono scendere sotto il 10%. Non consuma il turno.",
 	SKILLINTIMIDATING_PRESENCE = "Presenza Intimidatoria",
 	SKILLINTIMIDATING_PRESENCEDESCRIPT = "Rimuovi il gruppo nemico generico dalla posizione di destinazione sulla mappa del dungeon.",
 	SKILLFLAME_SPHERE = "Sfera di Fiamma",
 	SKILLFLAME_SPHEREDESCRIPT = "Applica un buff a se stesso: al successivo inizio del combattimento lanci una sfera infuocata contro i nemici, infliggendo il 25% della loro salute massima come danni da fuoco.",
 	SKILLINFERNO = "Inferno", #
-	SKILLINFERNODESCRIPT = "Infligge il 160% di MATK come {color=yellow|Danni da Fuoco} a tutti i nemici. Applica Bruciatura per 3 turni.",
+	SKILLINFERNODESCRIPT = "Infligge il 160% del MATK come {color=yellow|Danni da Fuoco} a tutti i nemici e dà loro fuoco (Bruciatura) per 2 turni.",
 	SKILLNATURES_GIFT = "Il dono della natura",
-	SKILLNATURES_GIFTDESCRIPT = "Recupera istantaneamente le risorse esistenti dalla posizione in base a MATK. ",
+	SKILLNATURES_GIFTDESCRIPT = "Raccoglie subito le risorse del luogo; la quantità cresce con il tuo MATK.",
 	SKILLTELEPORT = "Teletrasporto",
-	SKILLTELEPORTDESCRIPT = "Il prossimo viaggio diventa istantaneo, compreso il tuo gruppo.",
+	SKILLTELEPORTDESCRIPT = "Il prossimo viaggio del tuo gruppo è istantaneo.",
 	SKILLWIND_WHISPERS = "Sussurri del vento",
 	SKILLWIND_WHISPERSDESCRIPT = "Rivela la disposizione del piano attuale del dungeon.",
 	SKILLMASS_RESURRECT = "Resurrezione di massa",
-	SKILLMASS_RESURRECTDESCRIPT = "Resuscita tutti gli alleati abbattuti e cura l'80% della salute massima di tutti gli alleati.",
+	SKILLMASS_RESURRECTDESCRIPT = "Riporta in vita tutti gli alleati caduti e cura l'intero gruppo.",
 	SKILLINVIGORATE = "Rinvigorire",
-	SKILLINVIGORATEDESCRIPT = "Ripristina 1 di ogni carica di sfida per l'alleato selezionato.",
+	SKILLINVIGORATEDESCRIPT = "Restituisce a un alleato 1 carica di ogni sfida (di più con Spirito Rinnovato).",
 	SKILLHYPERBOREA = "Venti di Iperborea",
 	SKILLHYPERBOREADESCRIPT = "Infligge il 210% di MATK come {color=yellow|Danni da Acqua} a tutti i nemici. Applica Chiarezza a tutti gli alleati per 3 turni.",
 	SKILLPOISON_VAPORS = "Vapori di veleno",
 	SKILLPOISON_VAPORSDESCRIPT = "Infligge il 25% di MATK come {color=yellow|Danni da Acqua} alla colonna nemica. Applica Veleno per 3 turni.",
 	SKILLMETEOR = "Meteora",
 	SKILLMETEORDESCRIPT = "Infligge il 200% di MATK come {color=yellow|Danni da Fuoco} e applica Bruciatura sul bersaglio per 4 turni.",
-	SKILLFORBIDDEN_SUN = """Forbidden Sun""", # MISSING TRANSLATION
-	SKILLFORBIDDEN_SUNDESCRIPT = """Deals 150% of MATK as {color=yellow|Fire} damage to all enemies, 75% more against burning targets. Fire Resist above 50 has no effect against this spell. Inflicts Blind for 1 turn.""", # MISSING TRANSLATION
-	SKILLSUPERNOVA = """Supernova""", # MISSING TRANSLATION
-	SKILLSUPERNOVADESCRIPT = """Deals 200% of MATK as {color=yellow|Fire} damage to all enemies.""", # MISSING TRANSLATION
+	SKILLFORBIDDEN_SUN = "Sole Proibito",
+	SKILLFORBIDDEN_SUNDESCRIPT = "Infligge il 150% di MATK come danno {color=yellow|Fuoco} a tutti i nemici, il 75% in più contro i bersagli in fiamme. La Resistenza al Fuoco superiore a 50 non ha effetto contro questo incantesimo. Infligge Cecità per 1 turno.",
 	SKILLABYSS_GAZE = "Sguardo dell'Abisso",
 	SKILLABYSS_GAZEDESCRIPT = "Infligge il 125% di MATK come {color=yellow|Danni Mentali} a tutti i nemici. Stordisce per 2 turni.",
 	SKILLDARK_FLAME = "Fiamme oscure",
 	SKILLDARK_FLAMEDESCRIPT = "Converte tutti gli effetti di Bruciatura sui nemici in effetti di Fiamma Oscura. Infliggono danni puri, non possono essere estinti dai danni dell'acqua e durano per 4 turni.",
 	SKILLFIREARROWS_APPLY = "Frecce di Fuoco",
 	SKILLFIREARROWS_REMOVE = "Rimuovere Frecce di Fuoco",
-	SKILLFIREARROWS_APPLYDESCRIPT = """Imposta l'elemento di danno dell'arma su Fuoco. Gli attacchi e le abilità dell'arma hanno il 20% di probabilità di applicare Bruciatura. Drena 1 mana per attacco.
-È necessario avere un'arma di tipo arco equipaggiata.
-
-Non richiede il turno per essere attivato.
-È possibile attivare un solo incantesimo di tipo Freccia alla volta.""",
+	SKILLFIREARROWS_APPLYDESCRIPT = "Finché è attiva, gli attacchi e le abilità con l'arma infliggono danni da Fuoco e possono dare fuoco al bersaglio (Bruciatura) per 2 turni; ogni attacco costa 1 MP. Richiede un arco. Può essere attiva una sola aura delle frecce. Non consuma il turno.",
 	SKILLPOISONARROWS_APPLY = "Frecce Avvelenate",
 	SKILLPOISONARROWS_REMOVE = "Rimuovi Frecce Avvelenate",
-	SKILLPOISONARROWS_APPLYDESCRIPT = """Gli attacchi con le armi e le abilità hanno il 65% di probabilità di applicare Veleno per 3 turni. Drena 1 mana per attacco. A Maestria nel tiro 4+ applica anche Lacerazione con il 25% di probabilità.
-È necessario avere un'arma di tipo arco equipaggiata.
-
-Non richiede il turno per essere attivato.
-È possibile attivare un solo incantesimo di tipo Freccia alla volta.""",
+	SKILLPOISONARROWS_APPLYDESCRIPT = "Finché è attiva, gli attacchi e le abilità con l'arma possono Avvelenare il bersaglio per 3 turni; ogni attacco costa 1 MP. Richiede un arco. Può essere attiva una sola aura delle frecce. Non consuma il turno.",
 	SKILLSPELLSWORD_AURA = "Tracciamento degli Incantesimi",
 	SKILLSPELLSWORD_AURADESCRIPT = """[center]Tracciamento degli Incantesimi[/center]
 La magia scorre attraverso il corpo fino all'arma, permettendo di seguire i tuoi attacchi fisici a bersaglio singolo con un incantesimo base a tua scelta. Richiede che l'incantesimo venga imparato. Consuma 1 mana per attacco.
@@ -2024,7 +1998,7 @@ A 3+ cariche di {color=aqua|Vanagloria}, infligge anche Paura.""",
 	SKILLDARK_GIFT = 'Dono Oscuro',
 	SKILLDARK_GIFTDESCRIPT = 'Infligge un danno pari al 30% dei loro PF attuali per conferire loro {color=aqua|Dono Oscuro}.',
 	SKILLPUPPET_ON_A_STRING = 'Burattino sui Fili',
-	SKILLPUPPET_ON_A_STRINGDESCRIPT = 'Li costringe a infliggere il 150% del danno ATT a un nemico casuale e a subire un danno di rinculo pari al 50% del loro ATT MAG. Se quell\'alleato è Kurdan, lo costringe a usare {color=aqua|Inferno} e a subire un danno pari al 30% dei suoi PF attuali.',
+	SKILLPUPPET_ON_A_STRINGDESCRIPT = "Li costringe a infliggere il 150% del danno ATT a un nemico casuale e a subire un danno di rinculo pari al 50% del loro ATT MAG. Se quell'alleata è Grasha, la costringe a usare {color=aqua|Inferno} e a subire un danno pari al 30% dei suoi PF attuali.",
 	SKILLPUPPET_ATTACK = 'Strattone del Filo',
 	SKILLFORCE_MARTYRDOM = 'Martirio Forzato',
 	SKILLFORCE_MARTYRDOMDESCRIPT = 'Prende di mira un alleato con meno del 30% dei PF, causandone l\'esplosione e la morte. Infligge un danno pari al 150% di ATT + ATT MAG del bersaglio a tutti i nemici e infligge Paura.',
@@ -2121,213 +2095,221 @@ TUTTI, alleati e chi lancia l'abilità inclusi, subiscono Bruciatura.""",
 	SKILLDOUBLE_BITTED_AXEDESCRIPT = 'Colpisce il bersaglio due volte, infliggendo il 60% del danno ATT per colpo. Infligge Sanguinamento.',
 	SKILLPRISMATIC_BEAM = 'Raggio Prismatico',
 	SKILLPRISMATIC_BEAMDESCRIPT = 'Infligge il 130% del danno di Luce ATT MAG a un singolo bersaglio. Infligge Accecamento.',
-	SKILLROCK_SLIDE = """Rock Slide""", # MISSING TRANSLATION
-	SKILROCK_SLIDE = 'Frana',
+	SKILLROCK_SLIDE = "Frana di roccia",
 	SKILLROCK_SLIDEDESCRIPT = 'Scaglia rocce contro i nemici, con una possibilità di infliggere il 90% del danno di {color=yellow|Terra} ATT MAG. Possibilità di stordire i bersagli colpiti.',
-	SKILLCOAL_PEBBLE_FIST = """Pebble Fist: Goliath Slayer""", # MISSING TRANSLATION
-	SKILLCOAL_PEBBLE_FISTDESCRIPT = """Can only be used against an enemy at full HP. Deal 200% ATK damage with an extreme amount of armor penetration. Inflicts Shock and Shred for 3 turns and Stun for 1 turn.""", # MISSING TRANSLATION
-	SKILLCOAL_IRON_MOUNTAIN_LEAN = """Iron Mountain Lean""", # MISSING TRANSLATION
-	SKILLCOAL_IRON_MOUNTAIN_LEANDESCRIPT = """Cannot be used against an enemy affected by Knock Prone. A shoulder bash that deals 120% ATK {color=yellow|Earth} damage to the target and sends them crashing into the one behind them for the same damage. Inflicts Knock Prone for 2 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_NERVE_POINT = """Nerve-point Acupressure""", # MISSING TRANSLATION
-	SKILLCOAL_NERVE_POINTDESCRIPT = """Strike 3 times for 50% ATK damage each. Every hit inflicts {color=aqua|Paralysis} for 2 turns. Deals 40% more damage against paralysed or immobilised targets.""", # MISSING TRANSLATION
-	SKILLCOAL_MIGHTY_STEP = """Mighty Step, Weighty Blow""", # MISSING TRANSLATION
-	SKILLCOAL_MIGHTY_STEPDESCRIPT = """Stomp the ground, dealing 70% MATK {color=yellow|Earth} magic damage to every non-flying enemy with a chance to inflict Knock Prone.
-Then punch the target for 150% ATK damage. If the target is affected by Knock Prone the punch deals 50% more damage and inflicts Stun.""", # MISSING TRANSLATION
-	SKILLCOAL_MIGHTY_STEP_PUNCH = """Weighty Blow""", # MISSING TRANSLATION
-	SKILLCOAL_MIGHTY_STEP_PUNCHDESCRIPT = """Punch the target for 150% ATK damage. Deals 50% more damage and inflicts Stun against a target affected by Knock Prone.""", # MISSING TRANSLATION
-	SKILLCOAL_ROCK_SLING = """Barehand Rock Sling""", # MISSING TRANSLATION
-	SKILLCOAL_ROCK_SLINGDESCRIPT = """Fling pebbles at 3 random enemies for 55% ATK {color=yellow|Earth} damage. Every hit inflicts Blind for 3 turns and has a 35% chance to inflict Bleed for 2 turns. Critical hits deal 50% more damage.""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES = """Chamesh Avanim Ultimate Art: Five Stones Flurry""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONESDESCRIPT = """Can only be used when all other allies are defeated. Targets the enemy with the most HP.
-Inflict Fear, then strike 5 times for 70% ATK damage, inflicting Shock, Shred, Shatter and {color=aqua|Paralysis} in sequence. The last hit deals 160% ATK damage and always crits.""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_2 = """Five Stones Flurry: Second Stone""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_2DESCRIPT = """70% ATK damage. Inflicts Shred for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_3 = """Five Stones Flurry: Third Stone""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_3DESCRIPT = """70% ATK damage. Inflicts Shatter for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_4 = """Five Stones Flurry: Fourth Stone""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_4DESCRIPT = """70% ATK damage. Inflicts {color=aqua|Paralysis} for 2 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_5 = """Five Stones Flurry: Fifth Stone""", # MISSING TRANSLATION
-	SKILLCOAL_FIVE_STONES_5DESCRIPT = """160% ATK damage. Always a critical hit.""", # MISSING TRANSLATION
-	SKILLCOAL_BOLTHAR_COUNTER = """Flash Counter""", # MISSING TRANSLATION
-	SKILLCOAL_BOLTHAR_COUNTERDESCRIPT = """A punch thrown at whoever Bolthar just dodged. Deals 80% ATK damage.""", # MISSING TRANSLATION
-	SKILLCOAL_GNOMES_WIT_ALLIES = """Unity of the Coalition: Gnome's Wit""", # MISSING TRANSLATION
-	SKILLCOAL_GNOMES_WIT_ALLIESDESCRIPT = """While Bolthar is alive, all allies gain +15% critical chance.""", # MISSING TRANSLATION
-	SKILLCOAL_GNOMES_WIT_ENEMIES = """Gnome's Wit: Bane""", # MISSING TRANSLATION
-	SKILLCOAL_GNOMES_WIT_ENEMIESDESCRIPT = """While Bolthar is alive, all enemies lose 10% critical chance.""", # MISSING TRANSLATION
-	SKILLCOAL_MAGMA_PENDANT = """Scavenged Artifact: Magma Pendant""", # MISSING TRANSLATION
-	SKILLCOAL_MAGMA_PENDANTDESCRIPT = """Deal 110% MATK {color=yellow|Fire} damage to 1-2 random enemies and inflict Burn for 3 turns. If the caster is Wet, the cast dries them off but the damage is halved.""", # MISSING TRANSLATION
-	SKILLCOAL_FAN_O_FLAME = """Scavenged Artifact: Fan O' Flame""", # MISSING TRANSLATION
-	SKILLCOAL_FAN_O_FLAMEDESCRIPT = """Deal 45% MATK {color=yellow|Air} damage to all enemies with a 30% chance to inflict Blind for 1 turn.
-On hitting a burning enemy the flames erupt: 70% MATK {color=yellow|Fire} damage to that enemy and 50% MATK to 1-2 other random enemies, spreading Burn for 2 turns. Once per cast.""", # MISSING TRANSLATION
-	SKILLCOAL_FLAME_ERUPTION = """Flame Eruption""", # MISSING TRANSLATION
-	SKILLCOAL_FLAME_ERUPTIONDESCRIPT = """The flames on a burning enemy erupt for 70% MATK {color=yellow|Fire} damage, then spread to 1-2 other random enemies.""", # MISSING TRANSLATION
-	SKILLCOAL_FLAME_SPREAD = """Spreading Flames""", # MISSING TRANSLATION
-	SKILLCOAL_FLAME_SPREADDESCRIPT = """50% MATK {color=yellow|Fire} damage to 1-2 random enemies. Inflicts Burn for 2 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_CURSED_FLINT = """Scavenged Artifact: Cursed Flint & Meteorite Steel""", # MISSING TRANSLATION
-	SKILLCOAL_CURSED_FLINTDESCRIPT = """Can only be used against a burning enemy. Deal 120% MATK {color=yellow|Dark} damage, then turn every Burn on the enemy party into Dark Flame for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_FLINT_CONVERT = """Dark Kindling""", # MISSING TRANSLATION
-	SKILLCOAL_FLINT_CONVERTDESCRIPT = """Every burning enemy has their Burn replaced with Dark Flame for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_LAVA_SPILL = """Command: Lava Spill""", # MISSING TRANSLATION
-	SKILLCOAL_LAVA_SPILLDESCRIPT = """Nearby kobolds toss buckets of molten rock at 4 random enemies with an 80% hit chance, dealing 90% MATK {color=yellow|Fire} damage and inflicting Shatter for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_THROAT_SPRAY = """Scavenged Medicine: Throat Spray""", # MISSING TRANSLATION
-	SKILLCOAL_THROAT_SPRAYDESCRIPT = """Can be used while Silenced, and only while Silenced or below 60% HP. Restore 15% of max HP, remove Silence and gain Clarity for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_DRAGON_TONIC = """Super Rare Scavenged Artifact: Dragon's Breath Tonic""", # MISSING TRANSLATION
-	SKILLCOAL_DRAGON_TONICDESCRIPT = """Can only be used when all other allies are defeated.
-Breathe fire for 180% MATK {color=yellow|Fire} damage on every enemy, 50% more against burning targets. Inflicts Shred and Burn for 3 turns and grants {color=aqua|Dragon Might} for the rest of the battle.""", # MISSING TRANSLATION
-	SKILLCOAL_BEAD_HEAL = """Scavenged Artifact: Bead of Healing""", # MISSING TRANSLATION
-	SKILLCOAL_BEAD_HEALDESCRIPT = """Heal an ally for 12% of their max HP and cure their Bleed.""", # MISSING TRANSLATION
-	SKILLCOAL_BEAD_WATCH = """Bead of Healing""", # MISSING TRANSLATION
-	SKILLCOAL_BEAD_WATCHDESCRIPT = """The kobold keeps an eye on wounded allies.""", # MISSING TRANSLATION
-	SKILLCOAL_KOBOLD_TREASURE = """Unity of the Coalition: Kobold's Treasure""", # MISSING TRANSLATION
-	SKILLCOAL_KOBOLD_TREASUREDESCRIPT = """While the Kobold Coalitionist is alive, all allies gain +20 resistance to every element and are immune to Burn.""", # MISSING TRANSLATION
-	SKILLCOAL_POISON_VAPORS = """Poison Vapors""", # MISSING TRANSLATION
-	SKILLCOAL_POISON_VAPORSDESCRIPT = """Deal 35% MATK {color=yellow|Water} damage to a column of enemies and inflict Poison for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_PARALYTIC_REACTION = """Paralytic Reaction""", # MISSING TRANSLATION
-	SKILLCOAL_PARALYTIC_REACTIONDESCRIPT = """Can only target a poisoned enemy. Deal 160% MATK {color=yellow|Water} damage and inflict {color=aqua|Paralysis} for 2 turns. Removes Poison, unless the target carries {color=aqua|Contagious Calamity}, which keeps everything in place.""", # MISSING TRANSLATION
-	SKILLCOAL_RODENT_AGILITY = """Rodent Agility""", # MISSING TRANSLATION
-	SKILLCOAL_RODENT_AGILITYDESCRIPT = """Cannot be used while hasted. Gain Haste for 3 turns and In The Shadows until the ratkin attacks openly. Below 50% HP, follows up with Dip Poison on a random enemy.""", # MISSING TRANSLATION
-	SKILLCOAL_DIP_POISON_RANDOM = """Dip Poison""", # MISSING TRANSLATION
-	SKILLCOAL_DIP_POISON_RANDOMDESCRIPT = """Strike a random enemy for 100% ATK damage and inflict Poison for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_HAZARDOUS_OUTBURST = """Hazardous Outburst""", # MISSING TRANSLATION
-	SKILLCOAL_HAZARDOUS_OUTBURSTDESCRIPT = """Lash out 6 times at random enemies for 35% ATK damage, inflicting Poison for 3 turns. Deals 40% more damage to poisoned targets. Hitting an enemy affected by {color=aqua|Contagious Calamity} spreads it to 2 other enemies.""", # MISSING TRANSLATION
-	SKILLCOAL_EPIDEMIC_BEGIN = """Epidemic Begin""", # MISSING TRANSLATION
-	SKILLCOAL_EPIDEMIC_BEGINDESCRIPT = """Can only be used when all other allies are defeated.
-Inflict {color=aqua|Contagious Calamity} on 2 random enemies for 3 turns. Gain Last Stand for 1 turn and In The Shadows until the ratkin attacks openly.""", # MISSING TRANSLATION
-	SKILLCOAL_CALAMITY_CARRIER = """Contagion""", # MISSING TRANSLATION
-	SKILLCOAL_CALAMITY_CARRIERDESCRIPT = """The plague jumps to up to 2 other allies of its victim.""", # MISSING TRANSLATION
-	SKILLCOAL_CALAMITY_SPREAD = """Contagion""", # MISSING TRANSLATION
-	SKILLCOAL_CALAMITY_SPREADDESCRIPT = """The plague spreads to 2 more enemies.""", # MISSING TRANSLATION
-	SKILLCOAL_DIP_POISON_REACTION = """Dip Poison""", # MISSING TRANSLATION
-	SKILLCOAL_DIP_POISON_REACTIONDESCRIPT = """Toxic Salt to the Wound: strike the enemy an ally just crit for 100% ATK damage and inflict Poison for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_TOXIC_SALT_WATCH = """Toxic Salt to the Wound""", # MISSING TRANSLATION
-	SKILLCOAL_TOXIC_SALT_WATCHDESCRIPT = """The ratkin waits for an ally to land a critical hit.""", # MISSING TRANSLATION
-	SKILLCOAL_RATKIN_GIFT = """Unity of the Coalition: Ratkin's Gift""", # MISSING TRANSLATION
-	SKILLCOAL_RATKIN_GIFTDESCRIPT = """While the Ratkin Coalitionist is alive, all allies regenerate 50 HP per turn and are immune to Poison.""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_GRENADE = """Fragmentation Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_GRENADEDESCRIPT = """Disabled by Disarm instead of Silence. Deal 100% MATK {color=yellow|Fire} damage and inflict Bleed for 2 turns. 3-5 fragments fly out at other random enemies with a 70% hit chance, dealing 50% ATK damage and inflicting Bleed.""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_SHRAPNEL = """Shrapnel""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_SHRAPNELDESCRIPT = """50% ATK damage to 3-5 random enemies with a 70% hit chance. Inflicts Bleed for 2 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_GRENADE = """Flash Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_GRENADEDESCRIPT = """Disabled by Disarm instead of Silence. Deal 50% MATK {color=yellow|Fire} damage and inflict Blind for 2 turns. Every other enemy has a 30% chance to be blinded as well.""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_BURST = """Flash""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_BURSTDESCRIPT = """30% chance to inflict Blind for 2 turns on every other enemy.""", # MISSING TRANSLATION
-	SKILLCOAL_INCENDIARY_GRENADE = """Incendiary Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_INCENDIARY_GRENADEDESCRIPT = """Disabled by Disarm instead of Silence. Deal 160% MATK {color=yellow|Fire} damage and inflict Burn for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_LAND_MINE = """Proximity Land Mine""", # MISSING TRANSLATION
-	SKILLCOAL_LAND_MINEDESCRIPT = """Disabled by Disarm instead of Silence. Give 2 random allies {color=aqua|Land Mine Deterrence}.""", # MISSING TRANSLATION
-	SKILLCOAL_RELOADING = """Reloading""", # MISSING TRANSLATION
-	SKILLCOAL_RELOADINGDESCRIPT = """Can only be used while Disarmed. Remove Disarm and reset the cooldown of every skill.""", # MISSING TRANSLATION
-	SKILLCOAL_BIG_RED_BUTTON = """Big Red Button""", # MISSING TRANSLATION
-	SKILLCOAL_BIG_RED_BUTTONDESCRIPT = """Can only be used when all other allies are defeated, and only once.
-Summon the Mother of All Bombs.""", # MISSING TRANSLATION
-	SKILLCOAL_SUMMON_MOAB = """Mother of All Bombs""", # MISSING TRANSLATION
-	SKILLCOAL_SUMMON_MOABDESCRIPT = """Wheels in the Mother of All Bombs.""", # MISSING TRANSLATION
-	SKILLCOAL_LIT_WICK_THROW = """Lit Wick for the Rested""", # MISSING TRANSLATION
-	SKILLCOAL_LIT_WICK_THROWDESCRIPT = """A random grenade thrown at an enemy who was just healed.""", # MISSING TRANSLATION
-	SKILLCOAL_LIT_WICK_WATCH = """Lit Wick for the Rested""", # MISSING TRANSLATION
-	SKILLCOAL_LIT_WICK_WATCHDESCRIPT = """The goblin waits for an enemy to be healed.""", # MISSING TRANSLATION
-	SKILLCOAL_GOBLIN_INVENTION = """Unity of the Coalition: Goblin's Invention""", # MISSING TRANSLATION
-	SKILLCOAL_GOBLIN_INVENTIONDESCRIPT = """While the Goblin Coalitionist is alive, all allies deal 10% more damage and are immune to Blind.""", # MISSING TRANSLATION
-	SKILLCOAL_CHOP_OFF = """Chop Off the Limb""", # MISSING TRANSLATION
-	SKILLCOAL_CHOP_OFFDESCRIPT = """Deal 120% ATK damage and inflict Bleed for 3 turns. 40% chance to inflict Disarm for 2 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_YIELD_MY_FLESH = """Yield My Flesh""", # MISSING TRANSLATION
-	SKILLCOAL_YIELD_MY_FLESHDESCRIPT = """Gain {color=aqua|To Claim Their Bone} until the start of the next turn.""", # MISSING TRANSLATION
-	SKILLCOAL_BONE_COUNTER = """To Claim Their Bone""", # MISSING TRANSLATION
-	SKILLCOAL_BONE_COUNTERDESCRIPT = """An unmissable counter for 220% ATK damage that inflicts Bleed for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_MOUNTAIN_CRUMBLE = """Til Mountain Crumble to Dust""", # MISSING TRANSLATION
-	SKILLCOAL_MOUNTAIN_CRUMBLEDESCRIPT = """Can only be used when all other allies are defeated, and only once.
-Fully restore HP. Gain Stone Wall for 3 turns, Earth Shield for 5 turns and Soothe for 4 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_ASSIST_WATCH = """Assist Defence""", # MISSING TRANSLATION
-	SKILLCOAL_ASSIST_WATCHDESCRIPT = """The dwarf keeps watch over his allies.""", # MISSING TRANSLATION
-	SKILLCOAL_DWARF_PENANCE = """Unity of the Coalition: Dwarf's Penance""", # MISSING TRANSLATION
-	SKILLCOAL_DWARF_PENANCEDESCRIPT = """While the Dwarf Coalitionist is alive, all other allies take 70% less damage from area attacks.""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_1 = """IT'S GONNA BLOW UP!""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_1DESCRIPT = """The time before this thing explodes becomes shorter. 50% chance to inflict Fear on every enemy for 1 turn.""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_2 = """IT'S GONNA BLOW UP!!""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_2DESCRIPT = """The time before this thing explodes becomes shorter. 50% chance to inflict Fear on every enemy for 1 turn.""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_3 = """IT'S GONNA BLOW UP!!!""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_TICK_3DESCRIPT = """The time before this thing explodes becomes shorter. 50% chance to inflict Fear on every enemy for 1 turn.""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_GRENADE_WICK = """Fragmentation Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_FRAG_GRENADE_WICKDESCRIPT = """Deal 100% MATK {color=yellow|Fire} damage and inflict Bleed for 2 turns. 3-5 fragments fly out at other random enemies with a 70% hit chance, dealing 50% ATK damage and inflicting Bleed.""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_GRENADE_WICK = """Flash Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_FLASH_GRENADE_WICKDESCRIPT = """Deal 50% MATK {color=yellow|Fire} damage and inflict Blind for 2 turns. Every other enemy has a 30% chance to be blinded as well.""", # MISSING TRANSLATION
-	SKILLCOAL_INCENDIARY_GRENADE_WICK = """Incendiary Grenade""", # MISSING TRANSLATION
-	SKILLCOAL_INCENDIARY_GRENADE_WICKDESCRIPT = """Deal 160% MATK {color=yellow|Fire} damage and inflict Burn for 3 turns.""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_BOOM = """Birth of a Mushroom Cloud""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_BOOMDESCRIPT = """Cannot miss. Removes Last Stand, then deals a catastrophic amount of {color=yellow|True} damage to every unit on the field.""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_BOOM_ALLIES = """Mushroom Cloud""", # MISSING TRANSLATION
-	SKILLCOAL_MOAB_BOOM_ALLIESDESCRIPT = """The blast reaches its own side as well.""", # MISSING TRANSLATION
-	SKILLJD_GREATER_FLAME_SPHERE = """Greater Flame Sphere""", # MISSING TRANSLATION
-	SKILLJD_GREATER_FLAME_SPHEREDESCRIPT = """A sphere of fire hangs over the field from the first moment. Deals 30% of each enemy's maximum health as {color=yellow|Fire} damage and sets them Burning for 3 turns.""", # MISSING TRANSLATION
-	SKILLJD_ABYSS = """Abyss""", # MISSING TRANSLATION
-	SKILLJD_ABYSSDESCRIPT = """Deals 160% of MATK as {color=yellow|Dark} damage to all enemies. Each one hit is struck Silent, Blind or Disarmed.
-Any Burning on target is transform into Dark Flame for 4 turns.""", # MISSING TRANSLATION
-	SKILLJD_SOIL_LIQUEFACTION = """Soil Liquefaction""", # MISSING TRANSLATION
-	SKILLJD_SOIL_LIQUEFACTIONDESCRIPT = """The ground turns to slurry. Deals 75% of MATK as {color=yellow|Earth} damage to every enemy standing on it, leaving them Wet and caught in {color=aqua|Quicksand} for 2 turns. Flying enemies are missed entirely.""", # MISSING TRANSLATION
-	SKILLJD_WINTERFALL = """Winterfall""", # MISSING TRANSLATION
-	SKILLJD_WINTERFALLDESCRIPT = """Deals 150% of MATK as {color=yellow|Water} damage to all enemies. Wet targets take 50% more, Frozen ones 60% more.
-A dry target is left Wet; a Wet one is frozen solid instead.""", # MISSING TRANSLATION
-	SKILLJD_PERFECT_STORM = """Perfect Storm""", # MISSING TRANSLATION
-	SKILLJD_PERFECT_STORMDESCRIPT = """Deals 120% of MATK as {color=yellow|Air} damage to all enemies and Shocks them for 2 turns. The storm does not disperse: for 3 turns it hangs over them as {color=aqua|Lingering Storm}.""", # MISSING TRANSLATION
-	SKILLJD_CATCH_BREATH = """Tch..! This body ain't used to this level of spellcasting just yet...""", # MISSING TRANSLATION
-	SKILLJD_CATCH_BREATHDESCRIPT = """The demon lets Jean's body catch up with what it is being asked to do, restoring 12% of her maximum health.""", # MISSING TRANSLATION
-	SKILLJD_VOLCANIC_ERUPTION = """Volcanic Eruption""", # MISSING TRANSLATION
-	SKILLJD_VOLCANIC_ERUPTIONDESCRIPT = """Fire bolt after fire bolt at whoever is nearest to hand: 5 to 6 hits of 75% MATK {color=yellow|Fire} damage on random enemies, each leaving Shatter and Burn for 3 turns.""", # MISSING TRANSLATION
-	SKILLJD_DEMONIC_STRUGGLE = """Demonic Struggle""", # MISSING TRANSLATION
-	SKILLJD_DEMONIC_STRUGGLEDESCRIPT = """With her voice taken, the demon wrings the body itself for 250% ATK damage and a Stun. Cannot be Silenced. Costs 8% of her maximum health.""", # MISSING TRANSLATION
-	SKILLJD_WARD_CAST_DIAMOND = """Warding Field: Diamond Shell""", # MISSING TRANSLATION
-	SKILLJD_WARD_CAST_DIAMONDDESCRIPT = """Hardens the air around her into a shell against steel.""", # MISSING TRANSLATION
-	SKILLJD_WARD_CAST_PLASMA = """Warding Field: Plasma Shell""", # MISSING TRANSLATION
-	SKILLJD_WARD_CAST_PLASMADESCRIPT = """Hardens the air around her into a shell against magic.""", # MISSING TRANSLATION
-	SKILLJD_ENGULFING_DREAM = """Engulfing Dream""", # MISSING TRANSLATION
-	SKILLJD_ENGULFING_DREAMDESCRIPT = """Drags one waking enemy 2 layers deep into {color=aqua|Deep Sleep}. Cannot be used on an enemy already {color=aqua|Comatose}.
-Against a lone opponent it can only manage ordinary Sleep.""", # MISSING TRANSLATION
-	SKILLJD_ONEIRIC_FEEDING = """Oneiric Feeding""", # MISSING TRANSLATION
-	SKILLJD_ONEIRIC_FEEDINGDESCRIPT = """Feeds on a sleeper's dream: Inflict 2 more layers of {color=aqua|Deep Sleep} on them, Demon gain 1 stack of {color=aqua|Empowerment}. Can only be used on an enemy in {color=aqua|Deep Sleep}.""", # MISSING TRANSLATION
-	SKILLJD_SAPID_UNREALITY = """Sapid Unreality""", # MISSING TRANSLATION
-	SKILLJD_SAPID_UNREALITYDESCRIPT = """Needs 5 stacks of {color=aqua|Empowerment} and an enemy already in {color=aqua|Deep Sleep}, whom it pushes 3 layers deeper.
-The dream spills over: dealing 110% MATK {color=yellow|Mind} damage to every enemy who is still awake.""", # MISSING TRANSLATION
-	SKILLJD_SAPID_WAVE = """Sapid Unreality""", # MISSING TRANSLATION
-	SKILLJD_SAPID_WAVEDESCRIPT = """The nightmare spills out over everyone still awake.""", # MISSING TRANSLATION
-	SKILLJD_ETERNAL_SLUMBER = """Eternal Slumber""", # MISSING TRANSLATION
-	SKILLJD_ETERNAL_SLUMBERDESCRIPT = """Once no one is left awake, the dream closes over the whole party. Every {color=aqua|Comatose} enemy dies where they lie.""", # MISSING TRANSLATION
-	SKILLJD_SHOW_BODY = """I'll Show You What This Body can Do!!""", # MISSING TRANSLATION
-	SKILLJD_SHOW_BODYDESCRIPT = """Deals 190% ATK damage at range and inflicts Shatter for 3 turns, with a 50% chance to Stun. Cannot be used on a sleeping enemy.""", # MISSING TRANSLATION
-	SKILLJD_VISION_INDULGENCE = """Vision of Indulgence""", # MISSING TRANSLATION
-	SKILLJD_VISION_INDULGENCEDESCRIPT = """Deals 120% MATK {color=yellow|Mind} damage and scrambles the target's mind with the thing it wants most.
-Strips Clarity, then inflicts Sleep and Blind for 2 turns. Cannot be used on a sleeping enemy.""", # MISSING TRANSLATION
-	SKILLJD_VISION_SLEEP = """Vision of Indulgence""", # MISSING TRANSLATION
-	SKILLJD_VISION_SLEEPDESCRIPT = """The vision takes hold.""", # MISSING TRANSLATION
-	SKILLJD_MASS_ILLUSION = """Mass Illusion Mayhem""", # MISSING TRANSLATION
-	SKILLJD_MASS_ILLUSIONDESCRIPT = """Copies of the demon come from everywhere at once to strike any non-sleeping enemies 90% ATK damage each, and the user slips into {color=aqua|In The Shadows} behind them. Cannot be used on a sleeping enemy.""", # MISSING TRANSLATION
-	SKILLJD_FAUSTIAN_DELIVERANCE = """Faustian Deliverance""", # MISSING TRANSLATION
-	SKILLJD_FAUSTIAN_DELIVERANCEDESCRIPT = """A beam of ruin down one column for 170% MATK {color=yellow|Dark} damage, leaving the Cursed behind it. Passes over sleepers. Cannot be used on a sleeping enemy.""", # MISSING TRANSLATION
-	SKILLSYLAS_RAPTOR_PACK = """Slaughtering a Pack of Raptors""", # MISSING TRANSLATION
-	SKILLSYLAS_RAPTOR_PACKDESCRIPT = """Deals 90% of ATK damage to the enemy front line. Every foe who evades the cleave is chased down by a follow-up strike for 75% of ATK damage.""", # MISSING TRANSLATION
-	SKILLSYLAS_RAPTOR_POUNCE = """Slaughtering a Pack of Raptors""", # MISSING TRANSLATION
-	SKILLSYLAS_RAPTOR_POUNCEDESCRIPT = """Runs down a foe who slipped past the cleave for 75% of ATK damage.""", # MISSING TRANSLATION
-	SKILLSYLAS_GUT_STABBING = """Gut Stabbing""", # MISSING TRANSLATION
-	SKILLSYLAS_GUT_STABBINGDESCRIPT = """Strikes the target for 125% of ATK damage and makes it Bleed for 2 turns. Critical hits deal 15% more damage. Counts as a basic attack.""", # MISSING TRANSLATION
-	SKILLSYLAS_TROLL = """Slaughtering a Troll""", # MISSING TRANSLATION
-	SKILLSYLAS_TROLLDESCRIPT = """Hits one enemy twice for 60% of ATK damage, each hit inflicting Shred, then follows up with 120% of ATK damage on the same enemy.""", # MISSING TRANSLATION
-	SKILLSYLAS_TROLL_FINISHER = """Slaughtering a Troll""", # MISSING TRANSLATION
-	SKILLSYLAS_TROLL_FINISHERDESCRIPT = """Drives the last blow into the spot the first two wore down for 120% of ATK damage.""", # MISSING TRANSLATION
-	SKILLSYLAS_COME_AND_GET_IT = """Come and Get It!!""", # MISSING TRANSLATION
-	SKILLSYLAS_COME_AND_GET_ITDESCRIPT = """Sylas gains {color=aqua|Domineering Performance}: 20% less damage taken and a counterattack on every enemy who hits him in melee, until his next turn or 3 counterattacks.""", # MISSING TRANSLATION
-	SKILLSYLAS_GRYPHON = """Slaughtering a Gryphon""", # MISSING TRANSLATION
-	SKILLSYLAS_GRYPHONDESCRIPT = """Removes Flying from the target, deals 110% of ATK damage to a single melee enemy and inflicts Knock Prone, then follows up with 150% of ATK damage on the same enemy that always crits if it lands.
-Can be used while Disarmed, but then deals 50% less damage.""", # MISSING TRANSLATION
-	SKILLSYLAS_GRYPHON_DIVE = """Slaughtering a Gryphon""", # MISSING TRANSLATION
-	SKILLSYLAS_GRYPHON_DIVEDESCRIPT = """Comes down on the grounded foe for 150% of ATK damage. Always crits if it lands.""", # MISSING TRANSLATION
-	SKILLSYLAS_SHOWSTOPPER = """Gruesome Showstopper""", # MISSING TRANSLATION
-	SKILLSYLAS_SHOWSTOPPERDESCRIPT = """Needs {color=aqua|Indelible Taste of Fanfare} and consumes it. Deals 75% of ATK damage to a random enemy 5 times, then 120% of ATK damage to all enemies. Afterwards Sylas gains 3 stacks of Fragile.
-Can be used while Disarmed, but then deals 50% less damage and cannot crit.""", # MISSING TRANSLATION
-	SKILLSYLAS_SHOWSTOPPER_FINALE = """Gruesome Showstopper""", # MISSING TRANSLATION
-	SKILLSYLAS_SHOWSTOPPER_FINALEDESCRIPT = """The closing blow: 120% of ATK damage to all enemies.""", # MISSING TRANSLATION
-	SKILLSYLAS_SUMMON_MUTANT = """Monstrous Reinforcement""", # MISSING TRANSLATION
-	SKILLSYLAS_SUMMON_MUTANTDESCRIPT = """A Mutant joins the fight on Sylas's side.""", # MISSING TRANSLATION
-	SKILLSYLAS_SUMMON_DEFORMED = """Monstrous Reinforcement""", # MISSING TRANSLATION
-	SKILLSYLAS_SUMMON_DEFORMEDDESCRIPT = """A Deformed joins the fight on Sylas's side.""", # MISSING TRANSLATION
+	#coalition finale - Bolthar
+	SKILLCOAL_PEBBLE_FIST = "Pugno di Ciottolo: Ammazzagiganti",
+	SKILLCOAL_PEBBLE_FISTDESCRIPT = "Utilizzabile solo contro un nemico con PV al massimo. Infligge il 200% di danno ATK con una penetrazione dell'armatura estrema. Infligge Shock e Lacerazione per 3 turni e Stordimento per 1 turno.",
+	SKILLCOAL_IRON_MOUNTAIN_LEAN = "Spallata della Montagna di Ferro",
+	SKILLCOAL_IRON_MOUNTAIN_LEANDESCRIPT = "Non utilizzabile contro un nemico colpito da Atterramento. Una spallata che infligge il 120% di danno {color=yellow|Terra} ATK al bersaglio e lo scaraventa contro quello dietro di lui con lo stesso danno. Infligge Atterramento per 2 turni.",
+	SKILLCOAL_NERVE_POINT = "Agopressione dei punti nervosi",
+	SKILLCOAL_NERVE_POINTDESCRIPT = "Colpisce 3 volte per il 50% di danno ATK ciascuna. Ogni colpo infligge {color=aqua|Paralisi} per 2 turni. Infligge il 40% di danno in più contro i bersagli paralizzati o immobilizzati.",
+	SKILLCOAL_MIGHTY_STEP = "Passo possente, colpo pesante",
+	SKILLCOAL_MIGHTY_STEPDESCRIPT = """Batte il suolo, infliggendo il 70% di danno magico {color=yellow|Terra} MATK a ogni nemico non volante, con una probabilità di infliggere Atterramento.
+Poi colpisce il bersaglio con un pugno per il 150% di danno ATK. Se il bersaglio è colpito da Atterramento, il pugno infligge il 50% di danno in più e infligge Stordimento.""",
+	SKILLCOAL_MIGHTY_STEP_PUNCH = "Colpo pesante",
+	SKILLCOAL_MIGHTY_STEP_PUNCHDESCRIPT = "Colpisce il bersaglio con un pugno per il 150% di danno ATK. Infligge il 50% di danno in più e infligge Stordimento contro un bersaglio colpito da Atterramento.",
+	SKILLCOAL_ROCK_SLING = "Fionda di sassi a mani nude",
+	SKILLCOAL_ROCK_SLINGDESCRIPT = "Scaglia ciottoli contro 3 nemici casuali per il 55% di danno {color=yellow|Terra} ATK. Ogni colpo infligge Cecità per 3 turni e ha il 35% di probabilità di infliggere Sanguinamento per 2 turni. I colpi critici infliggono il 50% di danno in più.",
+	SKILLCOAL_FIVE_STONES = "Arte suprema Chamesh Avanim: Raffica delle Cinque Pietre",
+	SKILLCOAL_FIVE_STONESDESCRIPT = """Utilizzabile solo quando tutti gli altri alleati sono sconfitti. Prende di mira il nemico con più PV.
+Infligge Paura, poi colpisce 5 volte per il 70% di danno ATK, infliggendo in sequenza Shock, Lacerazione, Frantumazione e {color=aqua|Paralisi}. L'ultimo colpo infligge il 160% di danno ATK ed è sempre critico.""",
+	SKILLCOAL_FIVE_STONES_2 = "Raffica delle Cinque Pietre: Seconda Pietra",
+	SKILLCOAL_FIVE_STONES_2DESCRIPT = "70% di danno ATK. Infligge Lacerazione per 3 turni.",
+	SKILLCOAL_FIVE_STONES_3 = "Raffica delle Cinque Pietre: Terza Pietra",
+	SKILLCOAL_FIVE_STONES_3DESCRIPT = "70% di danno ATK. Infligge Frantumazione per 3 turni.",
+	SKILLCOAL_FIVE_STONES_4 = "Raffica delle Cinque Pietre: Quarta Pietra",
+	SKILLCOAL_FIVE_STONES_4DESCRIPT = "70% di danno ATK. Infligge {color=aqua|Paralisi} per 2 turni.",
+	SKILLCOAL_FIVE_STONES_5 = "Raffica delle Cinque Pietre: Quinta Pietra",
+	SKILLCOAL_FIVE_STONES_5DESCRIPT = "160% di danno ATK. Sempre un colpo critico.",
+	SKILLCOAL_BOLTHAR_COUNTER = "Contrattacco lampo",
+	SKILLCOAL_BOLTHAR_COUNTERDESCRIPT = "Un pugno scagliato contro chi Bolthar ha appena schivato. Infligge l'80% di danno ATK.",
+	SKILLCOAL_GNOMES_WIT_ALLIES = "Unità della Coalizione: Ingegno del Gnomo",
+	SKILLCOAL_GNOMES_WIT_ALLIESDESCRIPT = "Finché Bolthar è vivo, tutti gli alleati ottengono +15% di probabilità di critico.",
+	SKILLCOAL_GNOMES_WIT_ENEMIES = "Ingegno del Gnomo: Flagello",
+	SKILLCOAL_GNOMES_WIT_ENEMIESDESCRIPT = "Finché Bolthar è vivo, tutti i nemici perdono il 10% di probabilità di critico.",
+	#coalition finale - Kobold Coalitionist
+	SKILLCOAL_MAGMA_PENDANT = "Artefatto recuperato: Ciondolo di Magma",
+	SKILLCOAL_MAGMA_PENDANTDESCRIPT = "Infligge il 110% di danno {color=yellow|Fuoco} MATK a 1-2 nemici casuali e infligge Ustione per 3 turni. Se il lanciatore è Bagnato, il lancio lo asciuga ma il danno è dimezzato.",
+	SKILLCOAL_FAN_O_FLAME = "Artefatto recuperato: Ventaglio di Fiamma",
+	SKILLCOAL_FAN_O_FLAMEDESCRIPT = """Infligge il 45% di danno {color=yellow|Aria} MATK a tutti i nemici con il 30% di probabilità di infliggere Cecità per 1 turno.
+Colpendo un nemico in fiamme, le fiamme esplodono: 70% di danno {color=yellow|Fuoco} MATK a quel nemico e 50% di MATK a 1-2 altri nemici casuali, diffondendo Ustione per 2 turni. Una volta per lancio.""",
+	SKILLCOAL_FLAME_ERUPTION = "Eruzione di fiamme",
+	SKILLCOAL_FLAME_ERUPTIONDESCRIPT = "Le fiamme su un nemico in fiamme esplodono infliggendo il 70% di danno {color=yellow|Fuoco} MATK, poi si diffondono a 1-2 altri nemici casuali.",
+	SKILLCOAL_FLAME_SPREAD = "Fiamme dilaganti",
+	SKILLCOAL_FLAME_SPREADDESCRIPT = "50% di danno {color=yellow|Fuoco} MATK a 1-2 nemici casuali. Infligge Ustione per 2 turni.",
+	SKILLCOAL_CURSED_FLINT = "Artefatto recuperato: Selce Maledetta e Acciaio Meteoritico",
+	SKILLCOAL_CURSED_FLINTDESCRIPT = "Utilizzabile solo contro un nemico in fiamme. Infligge il 120% di danno {color=yellow|Oscuro} MATK, poi trasforma ogni Ustione del gruppo nemico in Fiamma Oscura per 4 turni.",
+	SKILLCOAL_FLINT_CONVERT = "Esca oscura",
+	SKILLCOAL_FLINT_CONVERTDESCRIPT = "Ogni nemico in fiamme vede la sua Ustione sostituita da Fiamma Oscura per 4 turni.",
+	SKILLCOAL_LAVA_SPILL = "Comando: Colata di lava",
+	SKILLCOAL_LAVA_SPILLDESCRIPT = "I coboldi vicini lanciano secchi di roccia fusa contro 4 nemici casuali con l'80% di probabilità di colpire, infliggendo il 90% di danno {color=yellow|Fuoco} MATK e infliggendo Frantumazione per 3 turni.",
+	SKILLCOAL_THROAT_SPRAY = "Medicina recuperata: Spray per la gola",
+	SKILLCOAL_THROAT_SPRAYDESCRIPT = "Utilizzabile mentre si è Silenziati, e solo se Silenziati o sotto il 60% di PV. Ripristina il 15% dei PV massimi, rimuove Silenzio e conferisce Lucidità per 4 turni.",
+	SKILLCOAL_DRAGON_TONIC = "Artefatto recuperato rarissimo: Tonico del Soffio di Drago",
+	SKILLCOAL_DRAGON_TONICDESCRIPT = """Utilizzabile solo quando tutti gli altri alleati sono sconfitti.
+Sputa fuoco infliggendo il 180% di danno {color=yellow|Fuoco} MATK a ogni nemico, il 50% in più contro i bersagli in fiamme. Infligge Lacerazione e Ustione per 3 turni e conferisce {color=aqua|Potenza del Drago} per il resto della battaglia.""",
+	SKILLCOAL_BEAD_HEAL = "Artefatto recuperato: Perla della Guarigione",
+	SKILLCOAL_BEAD_HEALDESCRIPT = "Cura un alleato per il 12% dei suoi PV massimi e ne guarisce il Sanguinamento.",
+	SKILLCOAL_BEAD_WATCH = "Perla della Guarigione",
+	SKILLCOAL_BEAD_WATCHDESCRIPT = "Il coboldo tiene d'occhio gli alleati feriti.",
+	SKILLCOAL_KOBOLD_TREASURE = "Unità della Coalizione: Tesoro del Coboldo",
+	SKILLCOAL_KOBOLD_TREASUREDESCRIPT = "Finché il Coalizionista Coboldo è vivo, tutti gli alleati ottengono +20 di resistenza a ogni elemento e sono immuni all'Ustione.",
+	#coalition finale - Ratkin Coalitionist
+	SKILLCOAL_POISON_VAPORS = "Vapori velenosi",
+	SKILLCOAL_POISON_VAPORSDESCRIPT = "Infligge il 35% di danno {color=yellow|Acqua} MATK a una colonna di nemici e infligge Veleno per 3 turni.",
+	SKILLCOAL_PARALYTIC_REACTION = "Reazione paralitica",
+	SKILLCOAL_PARALYTIC_REACTIONDESCRIPT = "Può prendere di mira solo un nemico avvelenato. Infligge il 160% di danno {color=yellow|Acqua} MATK e infligge {color=aqua|Paralisi} per 2 turni. Rimuove il Veleno, a meno che il bersaglio non porti {color=aqua|Calamità Contagiosa}, che mantiene tutto com'è.",
+	SKILLCOAL_RODENT_AGILITY = "Agilità del roditore",
+	SKILLCOAL_RODENT_AGILITYDESCRIPT = "Non utilizzabile mentre si è sotto Rapidità. Conferisce Rapidità per 3 turni e Nell'Ombra finché l'uomo-ratto non attacca allo scoperto. Sotto il 50% di PV, fa seguire Intingi nel Veleno su un nemico casuale.",
+	SKILLCOAL_DIP_POISON_RANDOM = "Intingi nel Veleno",
+	SKILLCOAL_DIP_POISON_RANDOMDESCRIPT = "Colpisce un nemico casuale per il 100% di danno ATK e infligge Veleno per 4 turni.",
+	SKILLCOAL_HAZARDOUS_OUTBURST = "Sfogo pericoloso",
+	SKILLCOAL_HAZARDOUS_OUTBURSTDESCRIPT = "Si scaglia 6 volte contro nemici casuali per il 35% di danno ATK, infliggendo Veleno per 3 turni. Infligge il 40% di danno in più ai bersagli avvelenati. Colpire un nemico colpito da {color=aqua|Calamità Contagiosa} la diffonde ad altri 2 nemici.",
+	SKILLCOAL_EPIDEMIC_BEGIN = "Inizio dell'epidemia",
+	SKILLCOAL_EPIDEMIC_BEGINDESCRIPT = """Utilizzabile solo quando tutti gli altri alleati sono sconfitti.
+Infligge {color=aqua|Calamità Contagiosa} a 2 nemici casuali per 3 turni. Conferisce Ultima Resistenza per 1 turno e Nell'Ombra finché l'uomo-ratto non attacca allo scoperto.""",
+	SKILLCOAL_CALAMITY_CARRIER = "Contagio",
+	SKILLCOAL_CALAMITY_CARRIERDESCRIPT = "La peste salta fino ad altri 2 alleati della sua vittima.",
+	SKILLCOAL_CALAMITY_SPREAD = "Contagio",
+	SKILLCOAL_CALAMITY_SPREADDESCRIPT = "La peste si diffonde ad altri 2 nemici.",
+	SKILLCOAL_DIP_POISON_REACTION = "Intingi nel Veleno",
+	SKILLCOAL_DIP_POISON_REACTIONDESCRIPT = "Sale Tossico sulla Ferita: colpisce il nemico appena colpito in modo critico da un alleato per il 100% di danno ATK e infligge Veleno per 4 turni.",
+	SKILLCOAL_TOXIC_SALT_WATCH = "Sale Tossico sulla Ferita",
+	SKILLCOAL_TOXIC_SALT_WATCHDESCRIPT = "L'uomo-ratto attende che un alleato metta a segno un colpo critico.",
+	SKILLCOAL_RATKIN_GIFT = "Unità della Coalizione: Dono dell'Uomo-ratto",
+	SKILLCOAL_RATKIN_GIFTDESCRIPT = "Finché il Coalizionista Uomo-ratto è vivo, tutti gli alleati rigenerano 50 PV per turno e sono immuni al Veleno.",
+	#coalition finale - Goblin Coalitionist
+	SKILLCOAL_FRAG_GRENADE = "Granata a frammentazione",
+	SKILLCOAL_FRAG_GRENADEDESCRIPT = "Disabilitata da Disarmo invece che da Silenzio. Infligge il 100% di danno {color=yellow|Fuoco} MATK e infligge Sanguinamento per 2 turni. 3-5 frammenti volano contro altri nemici casuali con il 70% di probabilità di colpire, infliggendo il 50% di danno ATK e infliggendo Sanguinamento.",
+	SKILLCOAL_FRAG_SHRAPNEL = "Schegge",
+	SKILLCOAL_FRAG_SHRAPNELDESCRIPT = "50% di danno ATK a 3-5 nemici casuali con il 70% di probabilità di colpire. Infligge Sanguinamento per 2 turni.",
+	SKILLCOAL_FLASH_GRENADE = "Granata accecante",
+	SKILLCOAL_FLASH_GRENADEDESCRIPT = "Disabilitata da Disarmo invece che da Silenzio. Infligge il 50% di danno {color=yellow|Fuoco} MATK e infligge Cecità per 2 turni. Ogni altro nemico ha il 30% di probabilità di essere accecato a sua volta.",
+	SKILLCOAL_FLASH_BURST = "Lampo",
+	SKILLCOAL_FLASH_BURSTDESCRIPT = "30% di probabilità di infliggere Cecità per 2 turni a ogni altro nemico.",
+	SKILLCOAL_INCENDIARY_GRENADE = "Granata incendiaria",
+	SKILLCOAL_INCENDIARY_GRENADEDESCRIPT = "Disabilitata da Disarmo invece che da Silenzio. Infligge il 160% di danno {color=yellow|Fuoco} MATK e infligge Ustione per 3 turni.",
+	SKILLCOAL_LAND_MINE = "Mina di prossimità",
+	SKILLCOAL_LAND_MINEDESCRIPT = "Disabilitata da Disarmo invece che da Silenzio. Conferisce {color=aqua|Deterrenza della Mina} a 2 alleati casuali.",
+	SKILLCOAL_RELOADING = "Ricarica",
+	SKILLCOAL_RELOADINGDESCRIPT = "Utilizzabile solo mentre si è Disarmati. Rimuove Disarmo e azzera il tempo di ricarica di ogni abilità.",
+	SKILLCOAL_BIG_RED_BUTTON = "Grande Pulsante Rosso",
+	SKILLCOAL_BIG_RED_BUTTONDESCRIPT = """Utilizzabile solo quando tutti gli altri alleati sono sconfitti, e una sola volta.
+Evoca la Madre di Tutte le Bombe.""",
+	SKILLCOAL_SUMMON_MOAB = "Madre di Tutte le Bombe",
+	SKILLCOAL_SUMMON_MOABDESCRIPT = "Porta in campo la Madre di Tutte le Bombe.",
+	SKILLCOAL_LIT_WICK_THROW = "Miccia accesa per il riposato",
+	SKILLCOAL_LIT_WICK_THROWDESCRIPT = "Una granata casuale lanciata contro un nemico appena curato.",
+	SKILLCOAL_LIT_WICK_WATCH = "Miccia accesa per il riposato",
+	SKILLCOAL_LIT_WICK_WATCHDESCRIPT = "Il goblin attende che un nemico venga curato.",
+	SKILLCOAL_GOBLIN_INVENTION = "Unità della Coalizione: Invenzione del Goblin",
+	SKILLCOAL_GOBLIN_INVENTIONDESCRIPT = "Finché il Coalizionista Goblin è vivo, tutti gli alleati infliggono il 10% di danno in più e sono immuni alla Cecità.",
+	#coalition finale - Dwarf Coalitionist
+	SKILLCOAL_CHOP_OFF = "Mozza l'arto",
+	SKILLCOAL_CHOP_OFFDESCRIPT = "Infligge il 120% di danno ATK e infligge Sanguinamento per 3 turni. 40% di probabilità di infliggere Disarmo per 2 turni.",
+	SKILLCOAL_YIELD_MY_FLESH = "Cedo la mia carne",
+	SKILLCOAL_YIELD_MY_FLESHDESCRIPT = "Ottiene {color=aqua|Per Reclamare il Loro Osso} fino all'inizio del turno successivo.",
+	SKILLCOAL_BONE_COUNTER = "Per Reclamare il Loro Osso",
+	SKILLCOAL_BONE_COUNTERDESCRIPT = "Un contrattacco infallibile da 220% di danno ATK che infligge Sanguinamento per 3 turni.",
+	SKILLCOAL_MOUNTAIN_CRUMBLE = "Finché la Montagna non si Sgretola in Polvere",
+	SKILLCOAL_MOUNTAIN_CRUMBLEDESCRIPT = """Utilizzabile solo quando tutti gli altri alleati sono sconfitti, e una sola volta.
+Ripristina completamente i PV. Ottiene Muro di Pietra per 3 turni, Scudo di Terra per 5 turni e Sollievo per 4 turni.""",
+	SKILLCOAL_ASSIST_WATCH = "Difesa di supporto",
+	SKILLCOAL_ASSIST_WATCHDESCRIPT = "Il nano veglia sui suoi alleati.",
+	SKILLCOAL_DWARF_PENANCE = "Unità della Coalizione: Penitenza del Nano",
+	SKILLCOAL_DWARF_PENANCEDESCRIPT = "Finché il Coalizionista Nano è vivo, tutti gli altri alleati subiscono il 70% di danno in meno dagli attacchi ad area.",
+	#coalition finale - Mother of All Bombs
+	SKILLCOAL_MOAB_TICK_1 = "STA PER ESPLODERE!",
+	SKILLCOAL_MOAB_TICK_1DESCRIPT = "Il tempo prima che questa cosa esploda si accorcia. 50% di probabilità di infliggere Paura a ogni nemico per 1 turno.",
+	SKILLCOAL_MOAB_TICK_2 = "STA PER ESPLODERE!!",
+	SKILLCOAL_MOAB_TICK_2DESCRIPT = "Il tempo prima che questa cosa esploda si accorcia. 50% di probabilità di infliggere Paura a ogni nemico per 1 turno.",
+	SKILLCOAL_MOAB_TICK_3 = "STA PER ESPLODERE!!!",
+	SKILLCOAL_MOAB_TICK_3DESCRIPT = "Il tempo prima che questa cosa esploda si accorcia. 50% di probabilità di infliggere Paura a ogni nemico per 1 turno.",
+	SKILLCOAL_FRAG_GRENADE_WICK = "Granata a frammentazione",
+	SKILLCOAL_FRAG_GRENADE_WICKDESCRIPT = "Infligge il 100% di danno {color=yellow|Fuoco} MATK e infligge Sanguinamento per 2 turni. 3-5 frammenti volano contro altri nemici casuali con il 70% di probabilità di colpire, infliggendo il 50% di danno ATK e infliggendo Sanguinamento.",
+	SKILLCOAL_FLASH_GRENADE_WICK = "Granata accecante",
+	SKILLCOAL_FLASH_GRENADE_WICKDESCRIPT = "Infligge il 50% di danno {color=yellow|Fuoco} MATK e infligge Cecità per 2 turni. Ogni altro nemico ha il 30% di probabilità di essere accecato a sua volta.",
+	SKILLCOAL_INCENDIARY_GRENADE_WICK = "Granata incendiaria",
+	SKILLCOAL_INCENDIARY_GRENADE_WICKDESCRIPT = "Infligge il 160% di danno {color=yellow|Fuoco} MATK e infligge Ustione per 3 turni.",
+	SKILLCOAL_MOAB_BOOM = "Nascita di un fungo atomico",
+	SKILLCOAL_MOAB_BOOMDESCRIPT = "Non può mancare. Rimuove Ultima Resistenza, poi infligge una quantità catastrofica di danno {color=yellow|Puro} a ogni unità sul campo.",
+	SKILLCOAL_MOAB_BOOM_ALLIES = "Fungo atomico",
+	SKILLCOAL_MOAB_BOOM_ALLIESDESCRIPT = "L'esplosione raggiunge anche il proprio schieramento.",
+	#Jean quest finale - possessed Jean
+	SKILLJD_GREATER_FLAME_SPHERE = "Sfera di Fiamma Superiore",
+	SKILLJD_GREATER_FLAME_SPHEREDESCRIPT = "Una sfera di fuoco incombe sul campo fin dal primo istante. Infligge danno {color=yellow|Fuoco} pari al 30% della salute massima di ogni nemico e li fa Bruciare per 3 turni.",
+	SKILLJD_ABYSS = "Abisso",
+	SKILLJD_ABYSSDESCRIPT = """Infligge danno {color=yellow|Oscurità} pari al 160% di MATK a tutti i nemici. Ogni nemico colpito viene reso Silenziato, Accecato o Disarmato.
+Ogni Bruciatura sul bersaglio si trasforma in Fiamma Oscura per 4 turni.""",
+	SKILLJD_SOIL_LIQUEFACTION = "Liquefazione del Suolo",
+	SKILLJD_SOIL_LIQUEFACTIONDESCRIPT = "Il terreno si trasforma in fanghiglia. Infligge danno {color=yellow|Terra} pari al 75% di MATK a ogni nemico che vi si trova sopra, lasciandolo Bagnato e intrappolato nelle {color=aqua|Sabbie Mobili} per 2 turni. I nemici volanti vengono mancati del tutto.",
+	SKILLJD_WINTERFALL = "Caduta Invernale",
+	SKILLJD_WINTERFALLDESCRIPT = """Infligge danno {color=yellow|Acqua} pari al 150% di MATK a tutti i nemici. I bersagli Bagnati subiscono il 50% in più, quelli Congelati il 60% in più.
+Un bersaglio asciutto viene lasciato Bagnato; uno già Bagnato viene invece congelato di colpo.""",
+	SKILLJD_PERFECT_STORM = "Tempesta Perfetta",
+	SKILLJD_PERFECT_STORMDESCRIPT = "Infligge danno {color=yellow|Aria} pari al 120% di MATK a tutti i nemici e li Folgora per 2 turni. La tempesta non si dissolve: per 3 turni resta sospesa sopra di loro come {color=aqua|Tempesta Persistente}.",
+	SKILLJD_CATCH_BREATH = "Tch..! Questo corpo non è ancora abituato a un simile livello di magia...",
+	SKILLJD_CATCH_BREATHDESCRIPT = "Il demone lascia che il corpo di Jean si adegui a ciò che gli viene richiesto, ripristinando il 12% della sua salute massima.",
+	SKILLJD_VOLCANIC_ERUPTION = "Eruzione Vulcanica",
+	SKILLJD_VOLCANIC_ERUPTIONDESCRIPT = "Dardo di fuoco dopo dardo di fuoco contro chiunque sia più vicino: da 5 a 6 colpi di danno {color=yellow|Fuoco} pari al 75% di MATK su nemici casuali, ognuno dei quali lascia Frantumazione e Bruciatura per 3 turni.",
+	SKILLJD_DEMONIC_STRUGGLE = "Lotta Demoniaca",
+	SKILLJD_DEMONIC_STRUGGLEDESCRIPT = "Privato della voce, il demone strapazza il corpo stesso per infliggere danno pari al 250% di ATK e uno Stordimento. Non può essere Silenziato. Costa l'8% della sua salute massima.",
+	SKILLJD_WARD_CAST_DIAMOND = "Campo Protettivo: Guscio di Diamante",
+	SKILLJD_WARD_CAST_DIAMONDDESCRIPT = "Indurisce l'aria attorno a lei in un guscio contro l'acciaio.",
+	SKILLJD_WARD_CAST_PLASMA = "Campo Protettivo: Guscio di Plasma",
+	SKILLJD_WARD_CAST_PLASMADESCRIPT = "Indurisce l'aria attorno a lei in un guscio contro la magia.",
+	#Jean quest finale - the demon
+	SKILLJD_ENGULFING_DREAM = "Sogno Avvolgente",
+	SKILLJD_ENGULFING_DREAMDESCRIPT = """Trascina un nemico desto per 2 strati nel {color=aqua|Sonno Profondo}. Non può essere usata su un nemico già {color=aqua|Comatoso}.
+Contro un avversario solitario riesce a infliggere solo un normale Sonno.""",
+	SKILLJD_ONEIRIC_FEEDING = "Nutrimento Onirico",
+	SKILLJD_ONEIRIC_FEEDINGDESCRIPT = "Si nutre del sogno di un dormiente: infligge altri 2 strati di {color=aqua|Sonno Profondo} al bersaglio, il Demone ottiene 1 cumulo di {color=aqua|Potenziamento}. Può essere usata solo su un nemico nel {color=aqua|Sonno Profondo}.",
+	SKILLJD_SAPID_UNREALITY = "Irrealtà Saporita",
+	SKILLJD_SAPID_UNREALITYDESCRIPT = """Richiede 5 cumuli di {color=aqua|Potenziamento} e un nemico già nel {color=aqua|Sonno Profondo}, che spinge più a fondo di 3 strati.
+Il sogno straripa: infligge danno {color=yellow|Mente} pari al 110% di MATK a ogni nemico ancora sveglio.""",
+	SKILLJD_SAPID_WAVE = "Irrealtà Saporita",
+	SKILLJD_SAPID_WAVEDESCRIPT = "L'incubo si riversa su chiunque sia ancora sveglio.",
+	SKILLJD_ETERNAL_SLUMBER = "Sonno Eterno",
+	SKILLJD_ETERNAL_SLUMBERDESCRIPT = "Quando nessuno è più sveglio, il sogno si richiude sull'intero gruppo. Ogni nemico {color=aqua|Comatoso} muore dove giace.",
+	SKILLJD_SHOW_BODY = "Ti mostro di cosa è capace questo corpo!!",
+	SKILLJD_SHOW_BODYDESCRIPT = "Infligge danno pari al 190% di ATK a distanza e infligge Frantumazione per 3 turni, con il 50% di probabilità di Stordire. Non può essere usata su un nemico addormentato.",
+	SKILLJD_VISION_INDULGENCE = "Visione dell'Indulgenza",
+	SKILLJD_VISION_INDULGENCEDESCRIPT = """Infligge danno {color=yellow|Mente} pari al 120% di MATK e sconvolge la mente del bersaglio con ciò che desidera di più.
+Rimuove Lucidità, poi infligge Sonno e Accecamento per 2 turni. Non può essere usata su un nemico addormentato.""",
+	SKILLJD_VISION_SLEEP = "Visione dell'Indulgenza",
+	SKILLJD_VISION_SLEEPDESCRIPT = "La visione prende il sopravvento.",
+	SKILLJD_MASS_ILLUSION = "Caos di Illusioni di Massa",
+	SKILLJD_MASS_ILLUSIONDESCRIPT = "Copie del demone arrivano da ogni parte contemporaneamente per colpire ogni nemico non addormentato con danno pari al 90% di ATK ciascuna, e chi la usa scivola {color=aqua|Nell'Ombra} alle loro spalle. Non può essere usata su un nemico addormentato.",
+	SKILLJD_FAUSTIAN_DELIVERANCE = "Liberazione Faustiana",
+	SKILLJD_FAUSTIAN_DELIVERANCEDESCRIPT = "Un raggio di rovina lungo una colonna, con danno {color=yellow|Oscurità} pari al 170% di MATK, che lascia i Maledetti dietro di sé. Passa sopra i dormienti. Non può essere usata su un nemico addormentato.",
+	#Jean quest - Sylas
+	SKILLSYLAS_RAPTOR_PACK = "Massacro di un Branco di Raptor",
+	SKILLSYLAS_RAPTOR_PACKDESCRIPT = "Infligge danno pari al 90% di ATK alla prima linea nemica. Ogni nemico che schiva il fendente viene inseguito da un colpo successivo con danno pari al 75% di ATK.",
+	SKILLSYLAS_RAPTOR_POUNCE = "Massacro di un Branco di Raptor",
+	SKILLSYLAS_RAPTOR_POUNCEDESCRIPT = "Raggiunge un nemico sfuggito al fendente con danno pari al 75% di ATK.",
+	SKILLSYLAS_GUT_STABBING = "Pugnalata alle Viscere",
+	SKILLSYLAS_GUT_STABBINGDESCRIPT = "Colpisce il bersaglio con danno pari al 125% di ATK e lo fa Sanguinare per 2 turni. I colpi critici infliggono il 15% di danno in più. Conta come attacco base.",
+	SKILLSYLAS_TROLL = "Massacro di un Troll",
+	SKILLSYLAS_TROLLDESCRIPT = "Colpisce un nemico due volte con danno pari al 60% di ATK, ogni colpo infligge Lacerazione, poi prosegue con danno pari al 120% di ATK sullo stesso nemico.",
+	SKILLSYLAS_TROLL_FINISHER = "Massacro di un Troll",
+	SKILLSYLAS_TROLL_FINISHERDESCRIPT = "Pianta il colpo finale nel punto logorato dai primi due, con danno pari al 120% di ATK.",
+	SKILLSYLAS_COME_AND_GET_IT = "Venite a prenderlo!!",
+	SKILLSYLAS_COME_AND_GET_ITDESCRIPT = "Sylas ottiene {color=aqua|Esibizione Dominante}: 20% di danno subito in meno e un contrattacco contro ogni nemico che lo colpisce in mischia, fino al suo prossimo turno o a 3 contrattacchi.",
+	SKILLSYLAS_GRYPHON = "Massacro di un Grifone",
+	SKILLSYLAS_GRYPHONDESCRIPT = """Rimuove Volo dal bersaglio, infligge danno pari al 110% di ATK a un singolo nemico in mischia e infligge Atterramento, poi prosegue con danno pari al 150% di ATK sullo stesso nemico che è sempre critico se va a segno.
+Può essere usata mentre si è Disarmati, ma infligge il 50% di danno in meno.""",
+	SKILLSYLAS_GRYPHON_DIVE = "Massacro di un Grifone",
+	SKILLSYLAS_GRYPHON_DIVEDESCRIPT = "Si abbatte sul nemico a terra con danno pari al 150% di ATK. È sempre critico se va a segno.",
+	SKILLSYLAS_SHOWSTOPPER = "Raccapricciante Colpo di Scena",
+	SKILLSYLAS_SHOWSTOPPERDESCRIPT = """Richiede {color=aqua|Indelebile Sapore di Fanfara} e lo consuma. Infligge danno pari al 75% di ATK a un nemico casuale per 5 volte, poi danno pari al 120% di ATK a tutti i nemici. Poi Sylas ottiene 3 cumuli di Fragilità.
+Può essere usata mentre si è Disarmati, ma infligge il 50% di danno in meno e non può essere critica.""",
+	SKILLSYLAS_SHOWSTOPPER_FINALE = "Raccapricciante Colpo di Scena",
+	SKILLSYLAS_SHOWSTOPPER_FINALEDESCRIPT = "Il colpo di chiusura: danno pari al 120% di ATK a tutti i nemici.",
+	SKILLSYLAS_SUMMON_MUTANT = "Rinforzo Mostruoso",
+	SKILLSYLAS_SUMMON_MUTANTDESCRIPT = "Un Mutante si unisce alla battaglia dalla parte di Sylas.",
+	SKILLSYLAS_SUMMON_DEFORMED = "Rinforzo Mostruoso",
+	SKILLSYLAS_SUMMON_DEFORMEDDESCRIPT = "Un Deforme si unisce alla battaglia dalla parte di Sylas.",
 	SKILLACCELERATING_PLUNGE = 'Tuffo Accelerato',
 	SKILLACCELERATING_PLUNGEDESCRIPT = """Se questa unità non ha un effetto immobilizzante, ottiene una carica di [{color=aqua|Slancio Catastrofico}].
 In caso contrario, rimuove tutti gli effetti immobilizzanti.""",
@@ -2597,105 +2579,105 @@ Ottiene {color=aqua|Lama Annerita}.""",
 Infligge in sequenza {color=aqua|Intrappolamento}, {color=aqua|Disarmo}, {color=aqua|Cecità} e {color=aqua|Lacerazione}.
 L'ultimo colpo infligge danno aumentato.
 {color=red|In caso di uccisione: azzera il tempo di recupero.}""",
-	SKILLERDYNA_LETS_SEE_WHAT_YOU_GOT = """Let's See What You Got""", # MISSING TRANSLATION
-	SKILLERDYNA_LETS_SEE_WHAT_YOU_GOTDESCRIPT = """Cannot target an enemy affected by {color=aqua|Subject of Observation} or {color=aqua|Evaluated}.
-Before the hit, remove {color=aqua|In the Shadow} from the target and {color=aqua|Blind} from self.
-Deals 80% of ATK as physical damage to an enemy.
-Hit or miss, inflict {color=aqua|Subject of Observation} on the target and gain {color=aqua|Observing}.""", # MISSING TRANSLATION
-	SKILLERDYNA_SLICE_AND_DIVE = """Slice & Dive""", # MISSING TRANSLATION
-	SKILLERDYNA_SLICE_AND_DIVEDESCRIPT = """Deals 90% of ATK as physical damage to a row of enemies.
-If the user is not {color=aqua|Ensnared}, strike a random row once more.""", # MISSING TRANSLATION
-	SKILLERDYNA_ASSAULT_AND_BATTERY = """Assault & Battery""", # MISSING TRANSLATION
-	SKILLERDYNA_ASSAULT_AND_BATTERYDESCRIPT = """Deals 75% of ATK as physical damage to an enemy 2 times.
-On hit, if the target has more than 50% HP, inflict {color=aqua|Shred} for 2 turns.""", # MISSING TRANSLATION
-	SKILLERDYNA_NAIL_IT = """Nail it!""", # MISSING TRANSLATION
-	SKILLERDYNA_NAIL_ITDESCRIPT = """Toss the dagger, dealing 50% of ATK as physical damage to an enemy. The toss has +100 Hit Rate against a target affected by {color=aqua|Subject of Observation} or {color=aqua|Evaluated}.
-If it hits, follow up with a melee strike against the same target that deals 120% of ATK and cannot miss.
-The melee strike inflicts {color=aqua|Impale} if the target is affected by {color=aqua|Bleed}.""", # MISSING TRANSLATION
-	SKILLERDYNA_DECEPTIVE_RUSE = """Deceptive Ruse""", # MISSING TRANSLATION
-	SKILLERDYNA_DECEPTIVE_RUSEDESCRIPT = """Can be used while {color=aqua|Disarmed}.
-Remove all negative effects from self.
-Stun 1-3 random enemies for 1 turn. A target that cannot be stunned is {color=aqua|Disarmed} and {color=aqua|Silenced} for 1 turn instead.""", # MISSING TRANSLATION
-	SKILLERDYNA_RULES_OF_THE_BACKSTREET = """Rules of the Backstreet""", # MISSING TRANSLATION
-	SKILLERDYNA_RULES_OF_THE_BACKSTREETDESCRIPT = """Can be used while {color=aqua|Disarmed}.
-Deals 150% of ATK as physical damage to an enemy.
-If the user is not {color=aqua|Disarmed}, inflict 1 {color=aqua|Fragile} on hit.
-Repeat once for each stack of {color=aqua|Battle Precognition}.
-On kill, gain {color=aqua|Battle Precognition}.""", # MISSING TRANSLATION
-	SKILLERDYNA_HOW_PREDICTABLE = """How Predictable~""", # MISSING TRANSLATION
-	SKILLERDYNA_HOW_PREDICTABLEDESCRIPT = """Can only be used while {color=aqua|Observing}. Can be used while {color=aqua|Disarmed}.
-Consume {color=aqua|Observing} to gain {color=aqua|Battle Precognition}.
-Heal self for 10% of Max HP.
-Turn every {color=aqua|Subject of Observation} on enemies into {color=aqua|Evaluated}.""", # MISSING TRANSLATION
-	SKILLERDYNA_EQUALIZER = """Equalizer""", # MISSING TRANSLATION
-	SKILLERDYNA_EQUALIZERDESCRIPT = """Deals 100% of ATK as physical damage to an enemy. A miss turns into a hit that deals half damage.
-After the hit, the target taunts the user for 4 turns, and every other enemy takes 50% of the user's ATK as damage and is {color=aqua|Subdued} for 2 turns.""", # MISSING TRANSLATION
-	SKILLERDYNA_OBSERVATION_LOST = """Lost Sight""", # MISSING TRANSLATION
-	SKILLERDYNA_OBSERVATION_LOSTDESCRIPT = """Remove {color=aqua|Subject of Observation} from all enemies.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SPEAR_SHOT = """Spear Shot""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SPEAR_SHOTDESCRIPT = """Throw the spear, dealing 90% of ATK as physical damage to an enemy.
-On hit, if the target survives, inflict {color=aqua|Nested Spear} on it and become {color=aqua|Disarmed} for 6 turns.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_RECALL_SPEAR = """Recall Spear""", # MISSING TRANSLATION
-	SKILLTHALENDIR_RECALL_SPEARDESCRIPT = """Can only be used while {color=aqua|Disarmed}, against an enemy with {color=aqua|Nested Spear}.
-Remove {color=aqua|Disarmed} from self.
-The spear tears out: the target takes 130% of ATK as physical damage that cannot be evaded, loses {color=aqua|Nested Spear} and suffers {color=aqua|Bleed} for 3 turns.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_BRANDED_ENEMY = """I Branded you the Enemy of our House!""", # MISSING TRANSLATION
-	SKILLTHALENDIR_BRANDED_ENEMYDESCRIPT = """Cannot be used against a Dragon, a Dragonkin or an enemy affected by {color=aqua|Draconic Accusation}.
-Inflict {color=aqua|Draconic Accusation} on an enemy for 3 turns. Cannot be evaded.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_REVITALIZING_MAGIC = """Revitalizing Magic""", # MISSING TRANSLATION
-	SKILLTHALENDIR_REVITALIZING_MAGICDESCRIPT = """Cannot be used with 3 stacks of {color=aqua|Vengeance}. Cannot target self or a mechanical ally.
-Heal an ally for 80% of MATK, remove a negative effect from it and grant it {color=aqua|Soothe}.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_ON_MY_COMMAND = """On my Command, Fire!""", # MISSING TRANSLATION
-	SKILLTHALENDIR_ON_MY_COMMANDDESCRIPT = """Can only be used while a Dracalista is alive.
-Remove {color=aqua|Disarmed} and {color=aqua|Blinded} from every Dracalista and order each of them to fire Dragonbane Shot at the target.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGON_SKEWER = """Dragon Skewer""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGON_SKEWERDESCRIPT = """Can only be used with 3 stacks of {color=aqua|Vengeance}.
-Deal 150% of ATK as physical damage to a row of enemies and inflict {color=aqua|Shred} for 2 turns. 50% chance to {color=aqua|Stun} for 1 turn.
-Deals 25% more damage to a Dragon, a Dragonkin or a target affected by {color=aqua|Draconic Accusation}.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_STAKE_FLAK_SALVO = """Stake Flak Salvo""", # MISSING TRANSLATION
-	SKILLTHALENDIR_STAKE_FLAK_SALVODESCRIPT = """Can only be used against an enemy with {color=aqua|Mark for Staking}. Cannot be evaded.
-Deal 50% of ATK as physical damage. On hit, remove {color=aqua|Flight}, {color=aqua|Wing Dash}, and {color=aqua|Mark for Staking}.
-Inflict {color=aqua|Staked} for 1 turn.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGONBANE_SHOT = """Dragonbane Shot""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGONBANE_SHOTDESCRIPT = """Deal 110% of ATK as physical damage to an enemy and inflict {color=aqua|Shred} for 2 turns. -20 Hit Rate.
-Deals 25% more damage to a Dragon, a Dragonkin or a target affected by {color=aqua|Draconic Accusation}.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SWEEPING_BARRAGE = """Sweeping Barrage""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SWEEPING_BARRAGEDESCRIPT = """Deal 90% of ATK as physical damage to the frontmost enemy of each row.
-A target with less than 35 Evasion has a 50% chance to suffer {color=aqua|Impale} for 3 turns.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_FRIGHTENING_BELLOW = """Frightening Bellow""", # MISSING TRANSLATION
-	SKILLTHALENDIR_FRIGHTENING_BELLOWDESCRIPT = """Deal 50% of MATK as {color=yellow|Mind} damage to all enemies and inflict {color=aqua|Fear} for 3 turns.
-While the user is above 50% HP, each target also has a 50% chance to be {color=aqua|Shocked} for 1 turn.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_INTERLOPER = """Interloper is Not Welcome Here!""", # MISSING TRANSLATION
-	SKILLTHALENDIR_INTERLOPERDESCRIPT = """Deal 130% of MATK as {color=yellow|Earth} damage to an enemy and {color=aqua|Ensnare} it for 4 turns.
-If the target is already {color=aqua|Ensnared}, {color=aqua|Stun} it for 1 turn instead.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SCALE_SCRAPER = """Scale Scraper""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SCALE_SCRAPERDESCRIPT = """Deal 90% of ATK as physical damage to an enemy and inflict {color=aqua|Shred} for 5 turns.
-If the target already has {color=aqua|Shred}, also inflict {color=aqua|Bleed} for 3 turns.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DECAPITATE_DRAGON = """Decapitate Dragon""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DECAPITATE_DRAGONDESCRIPT = """Can only be used against a Dragon, a Dragonkin or an enemy affected by {color=aqua|Draconic Accusation}.
-Deal 145% of ATK as physical damage. Crit chance is 100% minus the target's Evasion.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SECURITY_GLYPH = """Activate Security Glyph""", # MISSING TRANSLATION
-	SKILLTHALENDIR_SECURITY_GLYPHDESCRIPT = """Place a {color=aqua|Security Glyph} on 2 random enemies for 3 turns.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_BATTLEFIELD_REPAIR = """Battlefield Repair""", # MISSING TRANSLATION
-	SKILLTHALENDIR_BATTLEFIELD_REPAIRDESCRIPT = """Repair a mechanical ally for 50 to 400 HP. The more HP the user has left, the more it repairs.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_WING_CLIPPER = """Wing Clipper""", # MISSING TRANSLATION
-	SKILLTHALENDIR_WING_CLIPPERDESCRIPT = """Strike an enemy twice, each hit dealing 75% of ATK as physical damage.
-The first hit has a 30% chance to {color=aqua|Disarm} for 1 turn, the second a 30% chance to {color=aqua|Silence} for 1 turn.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGON_CUTTER = """Dragon Cutter""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DRAGON_CUTTERDESCRIPT = """Can only be used against a Dragon, a Dragonkin or an enemy affected by {color=aqua|Draconic Accusation}.
-Deal 130% of ATK as physical damage, inflict {color=aqua|Bleed} for 5 turns and 1 {color=aqua|Fragile}.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DETERRENCE_SETUP = """Anti-Dragon Ballista""", # MISSING TRANSLATION
-	SKILLTHALENDIR_DETERRENCE_SETUPDESCRIPT = """Put {color=aqua|Flight Deterrence} on every enemy.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_FIRING_SOLUTION_SETUP = """Firing Solution Calculator""", # MISSING TRANSLATION
-	SKILLTHALENDIR_FIRING_SOLUTION_SETUPDESCRIPT = """Watch every enemy for evaded attacks.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_UNYIELDING_SETUP = """Unyielding Dragonslayer""", # MISSING TRANSLATION
-	SKILLTHALENDIR_UNYIELDING_SETUPDESCRIPT = """Stand guard over every Dracalista.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_MLADY_SETUP = """M'lady is Under my Protection""", # MISSING TRANSLATION
-	SKILLTHALENDIR_MLADY_SETUPDESCRIPT = """Stand guard over Vaeloria.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_PHALANX_SETUP = """Phalanx Formation""", # MISSING TRANSLATION
-	SKILLTHALENDIR_PHALANX_SETUPDESCRIPT = """Every ally takes less AoE damage.""", # MISSING TRANSLATION
-	SKILLTHALENDIR_VENGEANCE_CALL = """Vengeance""", # MISSING TRANSLATION
-	SKILLTHALENDIR_VENGEANCE_CALLDESCRIPT = """Every other ally under Thalendir Duty gains 1 {color=aqua|Vengeance}.""", # MISSING TRANSLATION
+	SKILLERDYNA_LETS_SEE_WHAT_YOU_GOT = "Vediamo cosa sai fare",
+	SKILLERDYNA_LETS_SEE_WHAT_YOU_GOTDESCRIPT = """Non può bersagliare un nemico colpito da {color=aqua|Oggetto di Osservazione} o {color=aqua|Valutato}.
+Prima del colpo, rimuove {color=aqua|Nell'Ombra} dal bersaglio e {color=aqua|Accecamento} da sé.
+Infligge danno fisico pari all'80% di ATK a un nemico.
+Colpo andato a segno o no, infligge {color=aqua|Oggetto di Osservazione} al bersaglio e ottiene {color=aqua|Osservazione}.""",
+	SKILLERDYNA_SLICE_AND_DIVE = "Fendi e Tuffati",
+	SKILLERDYNA_SLICE_AND_DIVEDESCRIPT = """Infligge danno fisico pari al 90% di ATK a una fila di nemici.
+Se chi la usa non è {color=aqua|Intrappolato}, colpisce ancora una volta una fila casuale.""",
+	SKILLERDYNA_ASSAULT_AND_BATTERY = "Aggressione e Percosse",
+	SKILLERDYNA_ASSAULT_AND_BATTERYDESCRIPT = """Infligge danno fisico pari al 75% di ATK a un nemico 2 volte.
+Se va a segno e il bersaglio ha più del 50% di PV, infligge {color=aqua|Lacerazione} per 2 turni.""",
+	SKILLERDYNA_NAIL_IT = "Inchiodato!",
+	SKILLERDYNA_NAIL_ITDESCRIPT = """Lancia il pugnale, infliggendo danno fisico pari al 50% di ATK a un nemico. Il lancio ha +100 di Precisione contro un bersaglio colpito da {color=aqua|Oggetto di Osservazione} o {color=aqua|Valutato}.
+Se va a segno, prosegue con un affondo in mischia contro lo stesso bersaglio che infligge il 120% di ATK e non può mancare.
+L'affondo in mischia infligge {color=aqua|Impalamento} se il bersaglio è colpito da {color=aqua|Sanguinamento}.""",
+	SKILLERDYNA_DECEPTIVE_RUSE = "Astuzia Ingannevole",
+	SKILLERDYNA_DECEPTIVE_RUSEDESCRIPT = """Può essere usata mentre si è {color=aqua|Disarmati}.
+Rimuove tutti gli effetti negativi da sé.
+Stordisce da 1 a 3 nemici casuali per 1 turno. Un bersaglio che non può essere stordito viene invece {color=aqua|Disarmato} e {color=aqua|Silenziato} per 1 turno.""",
+	SKILLERDYNA_RULES_OF_THE_BACKSTREET = "Regole dei Vicoli",
+	SKILLERDYNA_RULES_OF_THE_BACKSTREETDESCRIPT = """Può essere usata mentre si è {color=aqua|Disarmati}.
+Infligge danno fisico pari al 150% di ATK a un nemico.
+Se chi la usa non è {color=aqua|Disarmato}, infligge 1 {color=aqua|Fragilità} se va a segno.
+Si ripete una volta per ogni cumulo di {color=aqua|Precognizione di Battaglia}.
+Uccidendo, ottiene {color=aqua|Precognizione di Battaglia}.""",
+	SKILLERDYNA_HOW_PREDICTABLE = "Che Prevedibile~",
+	SKILLERDYNA_HOW_PREDICTABLEDESCRIPT = """Può essere usata solo mentre si è in {color=aqua|Osservazione}. Può essere usata mentre si è {color=aqua|Disarmati}.
+Consuma {color=aqua|Osservazione} per ottenere {color=aqua|Precognizione di Battaglia}.
+Cura se stessi del 10% dei PV massimi.
+Trasforma ogni {color=aqua|Oggetto di Osservazione} sui nemici in {color=aqua|Valutato}.""",
+	SKILLERDYNA_EQUALIZER = "Livellatore",
+	SKILLERDYNA_EQUALIZERDESCRIPT = """Infligge danno fisico pari al 100% di ATK a un nemico. Un colpo mancato diventa un colpo a segno che infligge metà danno.
+Dopo il colpo, il bersaglio provoca chi la usa per 4 turni, e ogni altro nemico subisce danno pari al 50% di ATK di chi la usa ed è {color=aqua|Sottomesso} per 2 turni.""",
+	SKILLERDYNA_OBSERVATION_LOST = "Persa di Vista",
+	SKILLERDYNA_OBSERVATION_LOSTDESCRIPT = "Rimuove {color=aqua|Oggetto di Osservazione} da tutti i nemici.",
+	SKILLTHALENDIR_SPEAR_SHOT = "Lancio di Lancia",
+	SKILLTHALENDIR_SPEAR_SHOTDESCRIPT = """Lancia la lancia, infliggendo danno fisico pari al 90% di ATK a un nemico.
+Se va a segno e il bersaglio sopravvive, gli infligge {color=aqua|Lancia Conficcata} e chi la usa resta {color=aqua|Disarmato} per 6 turni.""",
+	SKILLTHALENDIR_RECALL_SPEAR = "Richiamo della Lancia",
+	SKILLTHALENDIR_RECALL_SPEARDESCRIPT = """Può essere usata solo mentre si è {color=aqua|Disarmati}, contro un nemico con {color=aqua|Lancia Conficcata}.
+Rimuove {color=aqua|Disarmato} da sé.
+La lancia si strappa via: il bersaglio subisce danno fisico pari al 130% di ATK che non può essere schivato, perde {color=aqua|Lancia Conficcata} e subisce {color=aqua|Sanguinamento} per 3 turni.""",
+	SKILLTHALENDIR_BRANDED_ENEMY = "Ti ho Marchiato come Nemico della nostra Casata!",
+	SKILLTHALENDIR_BRANDED_ENEMYDESCRIPT = """Non può essere usata contro un Drago, un Draconide o un nemico colpito da {color=aqua|Accusa Draconica}.
+Infligge {color=aqua|Accusa Draconica} a un nemico per 3 turni. Non può essere schivata.""",
+	SKILLTHALENDIR_REVITALIZING_MAGIC = "Magia Rivitalizzante",
+	SKILLTHALENDIR_REVITALIZING_MAGICDESCRIPT = """Non può essere usata con 3 cumuli di {color=aqua|Vendetta}. Non può bersagliare se stessi né un alleato meccanico.
+Cura un alleato per l'80% di MATK, rimuove da lui un effetto negativo e gli conferisce {color=aqua|Sollievo}.""",
+	SKILLTHALENDIR_ON_MY_COMMAND = "Al mio Comando, Fuoco!",
+	SKILLTHALENDIR_ON_MY_COMMANDDESCRIPT = """Può essere usata solo mentre una Dracalista è viva.
+Rimuove {color=aqua|Disarmato} e {color=aqua|Accecato} da ogni Dracalista e ordina a ciascuna di sparare il Colpo Ammazzadraghi contro il bersaglio.""",
+	SKILLTHALENDIR_DRAGON_SKEWER = "Spiedo del Drago",
+	SKILLTHALENDIR_DRAGON_SKEWERDESCRIPT = """Può essere usata solo con 3 cumuli di {color=aqua|Vendetta}.
+Infligge danno fisico pari al 150% di ATK a una fila di nemici e infligge {color=aqua|Lacerazione} per 2 turni. 50% di probabilità di {color=aqua|Stordire} per 1 turno.
+Infligge il 25% di danno in più a un Drago, un Draconide o un bersaglio colpito da {color=aqua|Accusa Draconica}.""",
+	SKILLTHALENDIR_STAKE_FLAK_SALVO = "Salva di Paletti Antiaerea",
+	SKILLTHALENDIR_STAKE_FLAK_SALVODESCRIPT = """Può essere usata solo contro un nemico con {color=aqua|Marchio da Impalare}. Non può essere schivata.
+Infligge danno fisico pari al 50% di ATK. Se va a segno, rimuove {color=aqua|Volo}, {color=aqua|Scatto Alare} e {color=aqua|Marchio da Impalare}.
+Infligge {color=aqua|Impalato} per 1 turno.""",
+	SKILLTHALENDIR_DRAGONBANE_SHOT = "Colpo Ammazzadraghi",
+	SKILLTHALENDIR_DRAGONBANE_SHOTDESCRIPT = """Infligge danno fisico pari al 110% di ATK a un nemico e infligge {color=aqua|Lacerazione} per 2 turni. -20 di Precisione.
+Infligge il 25% di danno in più a un Drago, un Draconide o un bersaglio colpito da {color=aqua|Accusa Draconica}.""",
+	SKILLTHALENDIR_SWEEPING_BARRAGE = "Sbarramento Spazzante",
+	SKILLTHALENDIR_SWEEPING_BARRAGEDESCRIPT = """Infligge danno fisico pari al 90% di ATK al nemico più avanzato di ogni fila.
+Un bersaglio con meno di 35 di Evasione ha il 50% di probabilità di subire {color=aqua|Impalamento} per 3 turni.""",
+	SKILLTHALENDIR_FRIGHTENING_BELLOW = "Ruggito Spaventoso",
+	SKILLTHALENDIR_FRIGHTENING_BELLOWDESCRIPT = """Infligge danno {color=yellow|Mente} pari al 50% di MATK a tutti i nemici e infligge {color=aqua|Paura} per 3 turni.
+Finché chi la usa ha più del 50% di PV, ogni bersaglio ha anche il 50% di probabilità di essere {color=aqua|Folgorato} per 1 turno.""",
+	SKILLTHALENDIR_INTERLOPER = "Qui l'Intruso non è il Benvenuto!",
+	SKILLTHALENDIR_INTERLOPERDESCRIPT = """Infligge danno {color=yellow|Terra} pari al 130% di MATK a un nemico e lo {color=aqua|Intrappola} per 4 turni.
+Se il bersaglio è già {color=aqua|Intrappolato}, lo {color=aqua|Stordisce} invece per 1 turno.""",
+	SKILLTHALENDIR_SCALE_SCRAPER = "Raschia Scaglie",
+	SKILLTHALENDIR_SCALE_SCRAPERDESCRIPT = """Infligge danno fisico pari al 90% di ATK a un nemico e infligge {color=aqua|Lacerazione} per 5 turni.
+Se il bersaglio ha già {color=aqua|Lacerazione}, infligge anche {color=aqua|Sanguinamento} per 3 turni.""",
+	SKILLTHALENDIR_DECAPITATE_DRAGON = "Decapita il Drago",
+	SKILLTHALENDIR_DECAPITATE_DRAGONDESCRIPT = """Può essere usata solo contro un Drago, un Draconide o un nemico colpito da {color=aqua|Accusa Draconica}.
+Infligge danno fisico pari al 145% di ATK. La probabilità di critico è 100% meno l'Evasione del bersaglio.""",
+	SKILLTHALENDIR_SECURITY_GLYPH = "Attiva Glifo di Sicurezza",
+	SKILLTHALENDIR_SECURITY_GLYPHDESCRIPT = "Applica un {color=aqua|Glifo di Sicurezza} a 2 nemici casuali per 3 turni.",
+	SKILLTHALENDIR_BATTLEFIELD_REPAIR = "Riparazione sul Campo",
+	SKILLTHALENDIR_BATTLEFIELD_REPAIRDESCRIPT = "Ripara un alleato meccanico per 50-400 PV. Più PV restano a chi la usa, più ripara.",
+	SKILLTHALENDIR_WING_CLIPPER = "Taglia Ali",
+	SKILLTHALENDIR_WING_CLIPPERDESCRIPT = """Colpisce un nemico due volte, ogni colpo infligge danno fisico pari al 75% di ATK.
+Il primo colpo ha il 30% di probabilità di {color=aqua|Disarmare} per 1 turno, il secondo il 30% di probabilità di {color=aqua|Silenziare} per 1 turno.""",
+	SKILLTHALENDIR_DRAGON_CUTTER = "Tagliadraghi",
+	SKILLTHALENDIR_DRAGON_CUTTERDESCRIPT = """Può essere usata solo contro un Drago, un Draconide o un nemico colpito da {color=aqua|Accusa Draconica}.
+Infligge danno fisico pari al 130% di ATK, infligge {color=aqua|Sanguinamento} per 5 turni e 1 {color=aqua|Fragilità}.""",
+	SKILLTHALENDIR_DETERRENCE_SETUP = "Balista Antidrago",
+	SKILLTHALENDIR_DETERRENCE_SETUPDESCRIPT = "Applica {color=aqua|Deterrenza al Volo} a ogni nemico.",
+	SKILLTHALENDIR_FIRING_SOLUTION_SETUP = "Calcolatore di Soluzione di Tiro",
+	SKILLTHALENDIR_FIRING_SOLUTION_SETUPDESCRIPT = "Osserva ogni nemico in cerca di attacchi schivati.",
+	SKILLTHALENDIR_UNYIELDING_SETUP = "Ammazzadraghi Irremovibile",
+	SKILLTHALENDIR_UNYIELDING_SETUPDESCRIPT = "Monta la guardia a ogni Dracalista.",
+	SKILLTHALENDIR_MLADY_SETUP = "Milady è sotto la mia Protezione",
+	SKILLTHALENDIR_MLADY_SETUPDESCRIPT = "Monta la guardia a Vaeloria.",
+	SKILLTHALENDIR_PHALANX_SETUP = "Formazione a Falange",
+	SKILLTHALENDIR_PHALANX_SETUPDESCRIPT = "Ogni alleato subisce meno danno ad area.",
+	SKILLTHALENDIR_VENGEANCE_CALL = "Vendetta",
+	SKILLTHALENDIR_VENGEANCE_CALLDESCRIPT = "Ogni altro alleato sotto Dovere di Thalendir ottiene 1 {color=aqua|Vendetta}.",
 	SKILLOMINOUS_WHISPERS = "Sussurri Infausti",
 	SKILLOMINOUS_WHISPERSDESCRIPT = "Infligge basso danno magico {color=yellow|Mentale} a tutti i nemici e infligge {color=aqua|Paura}. Se gli HP del bersaglio sono sotto il 50%, infligge anche {color=aqua|Frantumato}.",
 	SKILLHEXED_COFFIN_NAIL = "Chiodo Stregato della Bara",
@@ -2752,11 +2734,11 @@ Rimuove tutta la {color=aqua|Massa Accumulata} su se stesso.""",
 	STATUSDESC_POISON = "Avvelenamento: Subisci il 10% degli HP massimi come danno neutro per turno.",
 	STATUSDESC_BURN = "Bruciatura: Subisci l'8% degli HP massimi come danno da Fuoco per turno.",
 	STATUSDESC_SHRED = "Lacerazione: La DIF è ridotta del 25%.",
-	STATUSDESC_PARALYSIS = """Paralysed: -50 Speed, -80 Evasion and -75 Hitrate. Counts as an affliction.""", # MISSING TRANSLATION
-	STATUSDESC_CONTAGIOUS_CALAMITY = """Contagious Calamity: counts as Poison. Healing received is halved. 25% of max HP is lost and spreads to up to 2 random allies every turn. """, # MISSING TRANSLATION
-	STATUSDESC_JD_DEEP_SLEEP = """Deep Sleep: cannot act. Any ability an ally aims at them shortens it, and so does Clarity at the end of each turn. At 8 layers' worth, it becomes Comatose.""", # MISSING TRANSLATION
-	STATUSDESC_JD_COMATOSE = """Comatose: cannot act, and cannot be woken before the battle is over.""", # MISSING TRANSLATION
-	STATUSDESC_JD_QUICKSAND = """Quicksand: -75% Evasion, -50 Speed, and this unit's melee attacks always miss. Counts as a trap.""", # MISSING TRANSLATION
+	STATUSDESC_PARALYSIS = "Paralizzato: -50 Velocità, -80 Evasione e -75 Precisione. Conta come afflizione.",
+	STATUSDESC_CONTAGIOUS_CALAMITY = "Calamità Contagiosa: conta come Veleno. La guarigione ricevuta è dimezzata. Ogni turno si perde il 25% dei PV massimi e il danno si propaga a un massimo di 2 alleati casuali. ",
+	STATUSDESC_JD_DEEP_SLEEP = "Sonno Profondo: non può agire. Qualsiasi abilità un alleato diriga contro di lui lo riduce, e così fa la Lucidità alla fine di ogni turno. A 8 strati diventa Comatoso.",
+	STATUSDESC_JD_COMATOSE = "Comatoso: non può agire e non può essere svegliato prima della fine della battaglia.",
+	STATUSDESC_JD_QUICKSAND = "Sabbie Mobili: -75% Evasione, -50 Velocità, e gli attacchi in mischia di questa unità mancano sempre. Conta come trappola.",
 	STATUSDESC_FEAR = "Paura: Il danno è ridotto del 25%.",
 	STATUSDESC_TAUNT = "Provocato: Concentrato sull'incantatore",
 	STATUSDESC_PROVOKE = "Sfidato: Concentrato sull'incantatore, può usare solo abilità a bersaglio singolo.",
@@ -2772,7 +2754,15 @@ Rimuove tutta la {color=aqua|Massa Accumulata} su se stesso.""",
 	STATUSDESC_BLIND = "Cecità: La probabilità di colpire è ridotta di 50.",
 	STATUSDESC_CURSED = "Maledetto: Tutte le resistenze tranne quella neutrale sono ridotte di 40.",
 	STATUSDESC_STUN = "Stordito: Non può agire",
-	STATUSDESC_SHATTER = "Frantumato: La MDIF è ridotta del 50%.",
+	STATUSDESC_SHATTER = "Frantumato: La MDIF è ridotta del 25%. Può cumularsi fino a 2 volte.",
+	STATUSDESC_STREE_SHRED_ONE = """Shredded: DEF is reduced by 25%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_FORTIFIED_15 = """Fortified: Incoming Damage is reduced by 15%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_FORTIFIED_20 = """Fortified: Incoming Damage is reduced by 20%.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_HIDE = """In The Shadows: Single-target attack spells against you get -50 Hit chance. Using a skill that cannot be used from the shadows ends it.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_MARKED_10 = """Marked: Target takes 10% more damage.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_CURSED_20 = """Cursed: Elemental and Mind resistances are lowered by 20.""", # MISSING TRANSLATION
+	STATUSDESC_STREE_CURSED_30 = """Cursed: Elemental and Mind resistances are lowered by 30.""", # MISSING TRANSLATION
+	STATUSDESC_KNOCK_PRONE = """Knocked Down: -50 Hit chance and Evasion, -40 Earth resistance. Its attack spells get -30 Hit chance.""", # MISSING TRANSLATION
 	TRAITVIGORDESCRIPT = "Aumenta la rigenerazione della salute del 30%.",
 	TRAITMEDITATIONDESCRIPT = "Aumenta la rigenerazione del mana del 30%.",
 	MASTERYBLOCKSRC = "Bloccato da %s: %s",
@@ -2980,7 +2970,6 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	CHANCELOG_CRIT_SUCCESS = "Critico",
 	TRAININGCOMPLETEDANNOUNCE = "L'addestramento di %s è terminato. ",
 	TRAININGBROKENINANNOUNCE = "%s è stata domata.",
-	TRAININGNEGATIVETRAITGAINED = "La resistenza di %s all'addestramento ha lasciato un segno: acquisito %s.",
 	TRAININGDECAYSIN = "La lealtà decade tra %d giorno/i (-%.0f/giorno)",
 	TRAININGDECAYING = "La lealtà sta decadendo: -%.0f/giorno",
 	LOYALTYDECAYTOOLTIP = "La lealtà decade se la schiava resta troppo a lungo senza addestramento. La velocità di decadimento e il periodo di grazia dipendono dal Fattore Autorità.",
@@ -2993,9 +2982,9 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	TRAINING_TRAINER_NAME = "Addestratore: %s",
 	TRAINING_SLAVES_ASSIGNED = "%s - Schiavi Assegnati: %d/%d",
 	TRAINING_TRAINER_SLOTS = "Assegnati: %d/%d",
-	TRAINING_ROSTER_LEFT_TODAY = """left today""", # MISSING TRANSLATION
-	TRAINING_ROSTER_READY = """Can be trained today""", # MISSING TRANSLATION
-	TRAINING_ROSTER_TOOLTIP = """Slaves in training who can still be trained today, out of all of them.""", # MISSING TRANSLATION
+	TRAINING_ROSTER_LEFT_TODAY = "rimasti oggi",
+	TRAINING_ROSTER_READY = "Può essere addestrato oggi",
+	TRAINING_ROSTER_TOOLTIP = "Schiavi in addestramento che possono ancora essere addestrati oggi, sul totale.",
 	TRAINING_ASSIGN_TRAINER_BUTTON = "Assegna addestratore",
 	TRAINING_RESET_BUTTON = "Resetta addestramento",
 	TRAININGCOST = "Tratto sbloccato: %d lealtà",
@@ -3033,14 +3022,14 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	WITSREVEALDISPOSITION = "Disposizione scoperta:",
 	MINDREADREVEALDISPOSITION = "Disposizioni rivelate:",
 	WORKTOOL = "Strumento di lavoro",
-	WORKTOOLAXE = "Ascia da legname",
+	WORKTOOLAXE = "Ascia e Piccone",
 	WORKTOOLROD = "Strumenti per la pesca",
-	WORKTOOLPICKAXE = "Piccone",
+	WORKTOOLPICKAXE = "Ascia e Piccone",
 	WORKTOOLHAMMER = "Martello",
 	WORKTOOLBOW = "Arco da caccia",
 	WORKTOOLSICKLE = "Falce",
 	WORKTOOLHUNT_KNIFE = "Coltello da caccia",
-	WORKTOOLDISHWARE = """Dishware""", # MISSING TRANSLATION
+	WORKTOOLDISHWARE = "Stoviglie",
 	MAXIMUM_WORKERS = "Numero massimo di lavoratori",
 	REQUIRED_UPGRADE_NAME = "Nome dell'aggiornamento",
 	WORKERS_PER_UPGRADE = "Lavoratori per aggiornamento",
@@ -3060,11 +3049,11 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	TASKCOOKING = "Cucinare",
 	TASKCOOKINGDESCRIPT = "Crea prodotti alimentari. Deve aver scelto una ricetta da cucinare. ",
 	TASKTAILOR = "Cucire",
-	TASKTAILORDESCRIPT = "Crea oggetti e attrezzi in stoffa e cuoio. Deve aver scelto gli oggetti da creare. ",
+	TASKTAILORDESCRIPT = "Crea oggetti e attrezzi in stoffa e cuoio, archi e balestre. Deve aver scelto gli oggetti da creare. ",
 	TASKSMITH = "Fabbro",
 	TASKSMITHDESCRIPT = "Crea forgia e oggetti e attrezzi in metallo. Deve aver scelto gli oggetti da creare. ",
 	TASKALCHEMY = "Alchimia",
-	TASKALCHEMYDESCRIPT = "Crea pozioni e oggetti alchemici. Deve aver scelto gli oggetti da creare. ",
+	TASKALCHEMYDESCRIPT = "Crea pozioni e oggetti alchemici, e bastoni. Deve aver scelto gli oggetti da creare. ",
 	TASKBUILDING = "Estensione",
 	TASKBUILDINGDESCRIPT = "Lavora sull'aggiornamento corrente. L'aggiornamento deve essere impostato nel menu Aggiornamenti. ",
 	TASKTRAVEL = "Viaggio",
@@ -3134,8 +3123,8 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	SERVICESEXUALNONPENETRATIVE = "[name] intratterrà i clienti servendoli e fornendo loro servizi sessuali leggeri che non comportano la penetrazione.",
 	SERVICENOSEX = "[name] servirà e intratterrà i clienti, ma rifiuterà qualsiasi servizio sessuale.",
 	SERVICEESTVALUE = "Reddito stimato: %s oro",
-	SERVICEESTVALUE_LIMITED = """Estimated income: up to %s gold, the clients' purse may run short""", # MISSING TRANSLATION
-	SERVICEESTVALUE_EXHAUSTED = """Estimated income: %s gold, at the %d%% rate until the purse refills""", # MISSING TRANSLATION
+	SERVICEESTVALUE_LIMITED = "Guadagno stimato: fino a %s oro, la borsa dei clienti potrebbe esaurirsi",
+	SERVICEESTVALUE_EXHAUSTED = "Guadagno stimato: %s oro, alla tariffa del %d%% finché la borsa non si riempie",
 	SERVICEDESIRABILITY = "Desiderabilità: %s%%",
 	SERVICEDESIRABILITYVALUE = "Desiderabilità: %s",
 	TASKMAINSTAT = "Caratteristica principale",
@@ -3167,23 +3156,24 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	MANSION_ACTIVITY_TYPE_TRAINING = "Addestramento",
 	MANSION_ACTIVITY_TYPE_STAT = "Statistiche",
 	MANSION_ACTIVITY_TYPE_SERVICE = "Servizio",
-	MANSION_ACTIVITY_TYPE_PRODUCTION = """Gathering""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_TYPE_UPKEEP = """Upkeep""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_TYPE_PRODUCTION = "Raccolta",
+	MANSION_ACTIVITY_TYPE_UPKEEP = "Mantenimento",
 	MANSION_ACTIVITY_ARRIVAL_MANSION = "%s è tornata alla villa.",
 	MANSION_ACTIVITY_ARRIVAL_MANSION_LINK = "%s è tornata a %s.",
 	MANSION_ACTIVITY_ARRIVAL_LOCATION = "%s è arrivata a %s.",
-	MANSION_ACTIVITY_ARRIVAL_REPORT = """%s arrived at %s.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_ARRIVAL_REPORT_MANSION = """%s returned to %s.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_ARRIVAL_REPORT_SPREAD = """%s arrived at %d locations.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_ARRIVAL_GROUP = """%s: %s""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_ARRIVAL_GROUP_AT = """%s at %s: %s""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_ARRIVAL_REPORT = "%s è arrivato a %s.",
+	MANSION_ACTIVITY_ARRIVAL_REPORT_MANSION = "%s è tornato a %s.",
+	MANSION_ACTIVITY_ARRIVAL_REPORT_SPREAD = "%s sono arrivati in %d luoghi.",
+	MANSION_ACTIVITY_ARRIVAL_GROUP = "%s: %s",
+	MANSION_ACTIVITY_ARRIVAL_GROUP_AT = "%s a %s: %s",
 	MANSION_ACTIVITY_AUTOBUY = "%s è tornata dal mercato con %s, per %d monete d'oro.",
-	MANSION_ACTIVITY_RITES_PREPARED = """The Ritual Room's preparation is complete: a flesh rite can be performed.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_RITES_PREPARED = "La preparazione della Stanza dei Rituali è completa: è possibile eseguire un rito della carne.",
 	MANSION_ACTIVITY_SLEPTROUGH = "Non aveva un posto dove dormire: %s.",
-	MANSION_ACTIVITY_NOBED_ESCAPE = """Ran away for want of a bed: %s.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_NOBED_BREAKDOWN = """Broke down for want of a bed: %s.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_SLEPTROUGH_REPORT = "[color=#e8963c]%d[/color] della servitù non aveva un posto dove dormire.",
+	MANSION_ACTIVITY_NOBED_ESCAPE = "Fuggiti per mancanza di un letto: %s.",
+	MANSION_ACTIVITY_NOBED_BREAKDOWN = "Crollati per mancanza di un letto: %s.",
 	MANSION_ACTIVITY_CRAFT_COMPLETE = "%s ha finito di fabbricare %s.",
-	MANSION_ACTIVITY_CRAFT_REPORT = """The workshops finished [color=#e8aa55]%d[/color] craft(s), made by %d of the household.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_CRAFT_REPORT = "Le officine hanno completato [color=#e8aa55]%d[/color] creazioni, realizzate da %d membri della casa.",
 	MANSION_ACTIVITY_TRAINING_COMPLETE = "%s ha finito l'addestramento in %s.",
 	MANSION_ACTIVITY_STAT_CHANGES = "%s: %s",
 	MANSION_ACTIVITY_UPGRADE_COMPLETE = "%s ha completato il potenziamento %s.",
@@ -3193,62 +3183,63 @@ Migliora la disposizione verso {color=yellow|Azioni Casuali}. Costa 5 Mana.""",
 	MANSION_ACTIVITY_CHARACTER_FOUND = "%s ha trovato %s a %s.",
 	MANSION_ACTIVITY_LOCATION_EMPTY = "Non è rimasto nessuno a %s.",
 	MANSION_ACTIVITY_LOCATION_GONE = "Quella località non è più accessibile.",
-	MANSION_ACTIVITY_TYPE_LOCATION = """Location""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_LOCATION_REMOVED = """%s has been left behind and is gone from the map.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_LOCATION_REMOVED_SOLD = """%d captive(s) left there were sold for [color=#f0c860]%d[/color] gold.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_LOCATION_REMOVED_FREED = """%d captive(s) left there were let go.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_TYPE_LOCATION = "Luogo",
+	MANSION_ACTIVITY_LOCATION_REMOVED = "%s è stato abbandonato ed è scomparso dalla mappa.",
+	MANSION_ACTIVITY_LOCATION_REMOVED_SOLD = "%d prigionieri lasciati lì sono stati venduti per [color=#f0c860]%d[/color] oro.",
+	MANSION_ACTIVITY_LOCATION_REMOVED_FREED = "%d prigionieri lasciati lì sono stati liberati.",
 	MANSION_ACTIVITY_SERVICE_REPORT = "Il servizio ha fruttato [color=#f0c860]%d[/color] monete d'oro, guadagnate da %d membri della casa.",
-	MANSION_ACTIVITY_SERVICE_EXHAUSTED = """There are no more clients in %s who can afford service for now. Until the week is out, service there pays only a tenth of its usual rate.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_PRODUCTION_REPORT = """Work brought in [color=#6fc0b0]%d[/color] resource(s), of %d kind(s).""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_UPKEEP_REPORT = """Weekly upkeep cost the estate [color=#d05f5f]%d[/color] gold, over %d charge(s).""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_UPKEEP_CHARACTER = """%s: [color=#d05f5f]%d[/color] gold (%d fame + %d value).""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_UPKEEP_UPGRADES = """Taxes on upgrades: [color=#d05f5f]%d[/color] gold.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_SERVICE_EXHAUSTED = "Per ora non ci sono più clienti a %s che possano permettersi un servizio. Fino alla fine della settimana, il servizio lì rende solo un decimo della tariffa usuale.",
+	MANSION_ACTIVITY_PRODUCTION_REPORT = "Il lavoro ha fruttato [color=#6fc0b0]%d[/color] risorse, di %d tipi.",
+	MANSION_ACTIVITY_UPKEEP_REPORT = "Il mantenimento settimanale è costato alla tenuta [color=#d05f5f]%d[/color] oro, su %d voci.",
+	MANSION_ACTIVITY_RELATIONSHIP_REPORT = "Relazioni cambiate per %d coppie: %s.",
+	MANSION_ACTIVITY_UPKEEP_CHARACTER = "%s: [color=#d05f5f]%d[/color] oro (%d fama + %d valore).",
+	MANSION_ACTIVITY_UPKEEP_UPGRADES = "Tasse sui potenziamenti: [color=#d05f5f]%d[/color] oro.",
 	MANSION_ACTIVITY_SERVICE_EXPAND = "Espandi",
 	MANSION_ACTIVITY_SERVICE_COLLAPSE = "Comprimi",
-	MANSION_ACTIVITY_FOLD = """Collapse activity log""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_UNFOLD = """Expand activity log""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_TYPE_BEDROOM = """Bedroom""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_BEDROOM_LIGHT = """%s and %s had some light fun at night.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_BEDROOM_PASSIONATE = """%s and %s spent a passionate night together.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_BEDROOM_SKILL = """%s is now [color=#d95d8a]%s[/color] at %s.""", # MISSING TRANSLATION
+	MANSION_ACTIVITY_FOLD = "Comprimi registro attività",
+	MANSION_ACTIVITY_UNFOLD = "Espandi registro attività",
+	MANSION_ACTIVITY_TYPE_BEDROOM = "Camera da letto",
+	MANSION_ACTIVITY_BEDROOM_LIGHT = "%s e %s si sono divertiti con leggerezza durante la notte.",
+	MANSION_ACTIVITY_BEDROOM_PASSIONATE = "%s e %s hanno trascorso una notte appassionata insieme.",
+	MANSION_ACTIVITY_BEDROOM_SKILL = "%s è ora [color=#d95d8a]%s[/color] in %s.",
 	BROTHELLOGSEX = "%s ha guadagnato %s oro eseguendo %s con un cliente %s.",
 	BROTHELLOGSEXPARTIAL = "%s non è riuscita ad attirare pienamente un cliente e ha guadagnato solo %s oro eseguendo %s con un cliente %s.",
-	BROTHELLOGSEXGROUP = """%s earned %s gold performing %s with %s customers.""", # MISSING TRANSLATION
-	BROTHELLOGSEXPARTIALGROUP = """%s failed to fully attract customers and earned only %s gold performing %s with %s customers.""", # MISSING TRANSLATION
+	BROTHELLOGSEXGROUP = "%s ha guadagnato %s oro eseguendo %s con %s clienti.",
+	BROTHELLOGSEXPARTIALGROUP = "%s non è riuscita ad attirare del tutto i clienti e ha guadagnato solo %s oro eseguendo %s con %s clienti.",
 	BROTHELLOGNO_SEX = "%s ha guadagnato %s oro lavorando come %s.",
-	BROTHELTOOLTIP = """Puoi selezionare quali compiti il personaggio potrà svolgere mentre lavora in un bordello. Attivando o disattivando attività specifiche, saranno consentite solo quelle disponibili. I sessi dei clienti influenzano solo i compiti sessuali.
-Un valore del personaggio più alto aumenta i guadagni, un fascino più alto aumenta la probabilità di essere richiesti per il sesso.
-Diverse attività migliorano e scalano da statistiche diverse.
-
-
-Il servizio è un modificatore globale per questa assegnazione.""",
+	BROTHELTOOLTIP = """Puoi selezionare quali compiti il personaggio potrà svolgere mentre lavora in un bordello. Attivando o disattivando attività specifiche, saranno consentite solo quelle selezionate. I sessi dei clienti influenzano solo i compiti sessuali.
+Il servizio è un modificatore globale per questa assegnazione.
+Quando il personaggio tenta un servizio sessuale, l'Attrattiva mostra la probabilità di ricevere l'intero valore stimato; se fallisce, ne riceve solo il 50%. Un'Attrattiva superiore a 100 aumenta ulteriormente la ricompensa in oro.
+L'Attrattiva deriva dal {color=aqua|Fattore Fascino} e aumenta ulteriormente se il personaggio è almeno esperto nelle azioni che offre.
+Le abilità sessuali aumentano il guadagno delle azioni correlate.
+La mancanza di consenso riduce il guadagno in oro del 40%.""",
 	BROTHELWARNING = "I servizi sessuali non funzioneranno se non selezioni almeno 1 cliente consentito.",
 	CAPTURETOOLTIP = "Questi personaggi sono stati trovati dalla tua squadra e possono essere reclutati nella tua villa o venduti per soldi veloci come se li stessi vendendo manualmente. Se la posizione è stata dimenticata, tutti i personaggi vengono venduti automaticamente.",
 	CAPTURESELLTOOLTIP = "Vendita rapida di questo personaggio per %d oro. Questo equivale a vendere un personaggio al mercato, ma non ti permetterà di ricomprarlo. ",
 	CAPTUREADDTOOLTIP = """Prova ad aggiungere questo personaggio al gruppo.
 
-Non potrai completare il turno se il numero totale dei tuoi personaggi è superiore al numero di stanze disponibili. """,
+I personaggi rimasti senza letto a fine turno subiranno penalità. """,
 	CAPTUREENSLAVETOOLTIP = """Aggiungi immediatamente questo personaggio al gruppo come schiavo.
 
-Non potrai completare il turno se il numero totale dei tuoi personaggi è superiore al numero di stanze disponibili. """,
+I personaggi rimasti senza letto a fine turno subiranno penalità. """,
 	CAPTURERECRUITTOOLTIP = """Prova a reclutare questo personaggio.
 
-Non potrai completare il turno se il numero totale dei tuoi personaggi è superiore al numero di stanze disponibili. """,
+I personaggi rimasti senza letto a fine turno subiranno penalità.""",
 	CAPTUREDISMISSTOOLTIP = "Rilascia questo personaggio.",
-	CAPTURE_HANDOVER_HINT = """Those who fit a slave market quest as they are get a green Hand Over strip: click it, pick the quest, and they are handed over from here, paid as at the market.""", # MISSING TRANSLATION
-	CAPTURE_HANDOVER_TOOLTIP = """[color=yellow]%s[/color]
-%s, %d of %d delivered.
-Hand over now: +%d gold.""", # MISSING TRANSLATION
-	CAPTURE_HANDOVER_CHOOSE = """Fits %d slave market quests - click to choose:""", # MISSING TRANSLATION
-	CAPTURE_HANDOVER_LINE = """%s: +%d gold""", # MISSING TRANSLATION
-	CAPTURE_CHOOSER_TITLE = """Hand %s over for:""", # MISSING TRANSLATION
-	CAPTURE_CHOOSER_META = """%s, %d of %d delivered""", # MISSING TRANSLATION
-	CAPTURE_QUICKSELL_TOOLTIP = """Sell every captive for quick cash and let the others go. Those who fit a slave market quest stay: hand them over with their Hand Over strip.""", # MISSING TRANSLATION
-	CAPTURE_QUICKSELL_CONFIRM = """Sell %d captive(s) for %d gold?""", # MISSING TRANSLATION
-	CAPTURE_QUICKSELL_CONFIRM_FREE = """Let %d captive(s) go?""", # MISSING TRANSLATION
-	SERVICEBOOSTTOOLTIP = "Qui è possibile assegnare un consumo di articoli aggiuntivo che aumenterà la produzione di servizi. Questi oggetti possono essere prodotti in Fattoria. ",
-	SERVICEBOOSTNOSTOCK = """Not enough in stock""", # MISSING TRANSLATION
-	SERVICEBOOSTNEEDS = """Inactive: needs %s""", # MISSING TRANSLATION
+	CAPTURE_HANDOVER_HINT = "Chi soddisfa subito una missione del mercato degli schiavi ha una striscia verde Consegna: cliccala, scegli la missione e verranno consegnati da qui, pagati come al mercato. Una stella gialla accanto al nome indica che soddisferanno una missione dopo essere stati addestrati: portali a casa, addestrali e consegnali al mercato degli schiavi.",
+	CAPTURE_HANDOVER_TOOLTIP = "[color=yellow]%s[/color]\n%s, %d di %d consegnati.\nConsegna ora: +%d oro.",
+	CAPTURE_HANDOVER_CHOOSE = "Soddisfa %d missioni del mercato degli schiavi - clicca per scegliere:",
+	CAPTURE_HANDOVER_LINE = "%s: +%d oro",
+	CAPTURE_CHOOSER_TITLE = "Consegna %s per:",
+	CAPTURE_CHOOSER_META = "%s, %d di %d consegnati",
+	CAPTURE_QUICKSELL_TOOLTIP = "Vendi ogni prigioniero per fare cassa subito e lascia liberi gli altri. Chi soddisfa una missione del mercato degli schiavi resta: consegnalo con la sua striscia Consegna.",
+	CAPTURE_QUICKSELL_CONFIRM = "Vendere %d prigioniero/i per %d oro?",
+	CAPTURE_QUICKSELL_CONFIRM_FREE = "Liberare %d prigioniero/i?",
+	SERVICEBOOSTTOOLTIP = """Qui è possibile assegnare un consumo di articoli aggiuntivo che aumenterà la produzione di servizi. Questi oggetti possono essere prodotti in Fattoria.
+
+{color=yellow|I potenziamenti funzionano a livelli: un livello funziona solo se anche tutti i livelli inferiori sono attivi e hanno abbastanza scorte. Se un livello inferiore si esaurisce, smettono di funzionare anche quelli superiori.}""",
+	SERVICEBOOSTNOSTOCK = "Scorte insufficienti",
+	SERVICEBOOSTNEEDS = "Inattivo: richiede %s",
 	FARMTOOLTIP = "Puoi assegnare il personaggio alla fattoria per produrre materiali aggiuntivi che possono essere utilizzati per aumentare la produzione di servizi o essere venduti.",
 	FACTOR_INCREASE_TOOLTIP = "Sacrificando i personaggi non necessari, puoi potenziare i fattori di altri personaggi purché la statistica del personaggio donatore sia superiore a quella del ricevente. Il solo fattore di crescita può essere aumentato di 1 per donatore. Il prezzo finale è definito dal valore del destinatario.",
 	COMBAT_CHARACTER_CAPTURED = "Personaggio",
@@ -3332,8 +3323,8 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATBODY_LOWER = "Parte inferiore del corpo",
 	STATBODY_SHAPE = "Forma del corpo",
 	STATSKIN_COVERAGE = "Copertura della pelle",
-	STATFRECKLES = """Freckles""", # MISSING TRANSLATION
-	STATMUSCULAR = """Muscular""", # MISSING TRANSLATION
+	STATFRECKLES = "Lentiggini",
+	STATMUSCULAR = "Muscoloso",
 	STATFACIAL_HAIR = "Peli sul viso",
 	STATEYESHAPE = "Forma degli occhi",
 	STATNOSE = "Naso",
@@ -3346,7 +3337,7 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATBODY_COLOR_HORNS = "Colore delle corna",
 	STATBODY_COLOR_ANIMAL = "Colore delle parti animali",
 	STATBODY_COLOR_EARS = "Colore delle orecchie",
-	STATBODY_COLOR_NIPPLES = """Nipples color""", # MISSING TRANSLATION
+	STATBODY_COLOR_NIPPLES = "Colore dei capezzoli",
 	STATHAIR_BASE = "Capelli base",
 	STATHAIR_ASSIST = "Capelli assistiti",
 	STATHAIR_BACK = "Capelli dietro",
@@ -3368,10 +3359,10 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATTHRALL_POINTS = "Punti Sblocco",
 	STATTHRALLS_AMOUNT_MAX = "Schiavi Massimi",
 	STATTHRALLS_AMOUNT = "Schiavi Correnti",
-	STATSUCCUBUS_LEVEL = """Succubus Level""", # MISSING TRANSLATION
-	STATSUCCUBUS_LEVELDESCRIPT = """Each level opens a Thrall slot, brings Unlock Points and makes the succubus stronger.""", # MISSING TRANSLATION
-	STATSUCCUBUS_EXP = """Succubus Experience""", # MISSING TRANSLATION
-	STATSUCCUBUS_EXPDESCRIPT = """Earned by enthralling new characters and, every turn, by holding Thralls.""", # MISSING TRANSLATION
+	STATSUCCUBUS_LEVEL = "Livello da Succube",
+	STATSUCCUBUS_LEVELDESCRIPT = "Ogni livello apre uno slot per Asservito, dà Punti Sblocco e rende più forte la succube.",
+	STATSUCCUBUS_EXP = "Esperienza da Succube",
+	STATSUCCUBUS_EXPDESCRIPT = "Si ottiene ammaliando nuovi personaggi e, a ogni turno, mantenendo degli Asserviti.",
 	STATPERSONALITY_BOLD = "",
 	STATPERSONALITY_KIND = "",
 	STATPERSONALITY_SHY = "",
@@ -3448,8 +3439,8 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATTATTOO_CROTCH = "",
 	STATTATTOO_WAIST = "",
 	STATTATTOO_ASS = "",
-	STATTATTOO_CROTCH_STYLE = """""", # MISSING TRANSLATION
-	STATTATTOO_CROTCH_COLOR = """""", # MISSING TRANSLATION
+	STATTATTOO_CROTCH_STYLE = "",
+	STATTATTOO_CROTCH_COLOR = "",
 	STATARMOR_COLOR_BASE = "",
 	STATARMOR_COLOR_LOWER = "",
 	STATARMOR_COLOR_COLLAR = "",
@@ -3465,8 +3456,8 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATPIERCING_CLIT = "",
 	STATPIERCING_LABIA = "",
 	STATPIERCING_PENIS = "",
-	STATPIERCING_NIPPLES_COLOR = """""", # MISSING TRANSLATION
-	STATPIERCING_NAVEL_COLOR = """""", # MISSING TRANSLATION
+	STATPIERCING_NIPPLES_COLOR = "",
+	STATPIERCING_NAVEL_COLOR = "",
 	STATMETRICS_OWNERSHIP = "Data di acquisizione",
 	STATMETRICS_SEX = "Rapporti sessuali",
 	STATMETRICS_DATES = "Appuntamenti",
@@ -3666,25 +3657,25 @@ Hand over now: +%d gold.""", # MISSING TRANSLATION
 	STATSEXUALS_BONUS = "Sessuali",
 	STATDESIRABILITY_BONUS = "Desiderabilità",
 	STATTRAINEE_AMOUNT = "Slot di Allenamento",
-	STATTRAINING_LOYALTY = "Fedeltà dall'Addestramento",
+	STATTRAINING_LOYALTY = "Docilità all'Addestramento",
 	STATTRAINING_POINTS_BONUS = "Punti Addestramento dall'Addestramento",
 	STATRESISTANCE_RED = "Velocità di Perdita di Resistenza",
 	STATTRAINER_LOYALTY_BONUS = "Fedeltà per tirocinante",
 	STATTRAINER_TRAINING_POINTS_BONUS = "Bonus Punti Addestramento per tirocinante",
-	STATTRAINING_LOYALTYDESCRIPT = "Bonus fedeltà ottenuto da questo personaggio grazie all'allenamento",
+	STATTRAINING_LOYALTYDESCRIPT = "Ogni punto sposta 3 di probabilità dal Fallimento al Successo Critico nell'Addestramento di questo personaggio",
 	STATTRAINING_POINTS_BONUSDESCRIPT = "Modifica ai Punti Addestramento ottenuti durante l'Addestramento",
 	STATRESISTANCE_REDDESCRIPT = "Velocità di diminuzione della resistenza dello schiavo nel tempo",
 	STATTRAINER_LOYALTY_BONUSDESCRIPT = "Bonus fedeltà ricevuto dall'apprendista di questo personaggio",
 	STATTRAINER_TRAINING_POINTS_BONUSDESCRIPT = "Bonus Punti Addestramento ricevuto dal tirocinante di questo personaggio",
 	STATTRAINEE_AMOUNTDESCRIPT = "Numero massimo di tirocinanti",
-	STATTRAIT_SLOTS_PHYSICAL = """Physical Trait Slots""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_MENTAL = """Mental Trait Slots""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_MAGIC = """Magic Trait Slots""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_RELIGIOUS = """Religious Trait Slots""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_PHYSICALDESCRIPT = """How many physical traits the character can hold""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_MENTALDESCRIPT = """How many mental traits the character can hold""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_MAGICDESCRIPT = """How many magic traits the character can hold""", # MISSING TRANSLATION
-	STATTRAIT_SLOTS_RELIGIOUSDESCRIPT = """How many religious traits the character can hold""", # MISSING TRANSLATION
+	STATTRAIT_SLOTS_PHYSICAL = "Slot Tratti Fisici",
+	STATTRAIT_SLOTS_MENTAL = "Slot Tratti Mentali",
+	STATTRAIT_SLOTS_MAGIC = "Slot Tratti Magici",
+	STATTRAIT_SLOTS_RELIGIOUS = "Slot Tratti Religiosi",
+	STATTRAIT_SLOTS_PHYSICALDESCRIPT = "Quanti tratti fisici può avere il personaggio",
+	STATTRAIT_SLOTS_MENTALDESCRIPT = "Quanti tratti mentali può avere il personaggio",
+	STATTRAIT_SLOTS_MAGICDESCRIPT = "Quanti tratti magici può avere il personaggio",
+	STATTRAIT_SLOTS_RELIGIOUSDESCRIPT = "Quanti tratti religiosi può avere il personaggio",
 	TRAITTRAINER = "Allenatore",
 	TRAITTRAINERDESCRIPT = "Può supervisionare gli schiavi",
 	CHARACTER_STANDING_ANTIPATHY = "Antipatia",
@@ -3731,7 +3722,7 @@ Danno +15%, Salute +20.""",
 	EVENT_EFFECT_RELATIONSHIP = "%s e %s: Relazione %s",
 	EVENT_EFFECT_TRAIT_GAINED = "Tratto %s acquisito",
 	EVENT_EFFECT_TRAIT_LOST = "Tratto %s perso",
-	EVENT_EFFECT_TRAIT_REVEALED = """%s Trait revealed""", # MISSING TRANSLATION
+	EVENT_EFFECT_TRAIT_REVEALED = "Tratto %s rivelato",
 	STATRESISTANCE = "Resistenza",
 	STATRESISTANCEDESCRIPT = "Resistenza DESCRIPT PLACEHOLDER.",
 	STATLUST = "Lussuria",
@@ -3757,7 +3748,7 @@ Danno +15%, Salute +20.""",
 	STATMOD_TAILOR = "Sarto",
 	STATMOD_ALCHEMY = "Alchimia",
 	STATMOD_FARM = "Agricoltura",
-	STATMOD_SERVICE = "Servizio",
+	STATMOD_SERVICE = "Servizio non sessuale",
 	STATMOD_PROS = "Prostituzione",
 	STATMOD_TASK_EFFICIECNY = "Efficienza dell'attività",
 	STATMOD_WAITRESS = "Reddito cameriera",
@@ -3773,7 +3764,7 @@ Danno +15%, Salute +20.""",
 	STATMOD_TAILORDESCRIPT = "Modifica l'efficienza del Cucire",
 	STATMOD_ALCHEMYDESCRIPT = "Modifica l'efficienza dell'Alchimia",
 	STATMOD_FARMDESCRIPT = "Modifica l'efficienza agricola",
-	STATMOD_SERVICEDESCRIPT = "Modifica l'efficienza del Servire",
+	STATMOD_SERVICEDESCRIPT = "Modifica l'efficienza del Servizio non sessuale",
 	STATMOD_PROSDESCRIPT = "Modifica l'efficienza dei servizi sessuali",
 	STATMOD_TASK_EFFICIECNYDESCRIPT = "Modifica l'efficienza dei compiti",
 	STATMOD_WAITRESSDESCRIPT = "Modifica il reddito delle cameriere",
@@ -3796,8 +3787,8 @@ Danno +15%, Salute +20.""",
 	STATRESIST_CURSED = "Resistenza alla Maledizione",
 	STATRESIST_DISARM = "Resistenza al Disarmo",
 	STATRESIST_SHRED = "Resistenza alla Lacerazione",
-	STATRESIST_KNOCK_PRONE = """Knock Prone Resist""", # MISSING TRANSLATION
-	STATRESIST_ENSNARE = """Ensnare Resist""", # MISSING TRANSLATION
+	STATRESIST_KNOCK_PRONE = "Resistenza ad Atterramento",
+	STATRESIST_ENSNARE = "Resistenza a Intrappolamento",
 	STATRESIST_FEAR = "Resistenza alla Paura",
 	STATRESIST_FREEZE = "Resistenza al congelamento",
 	STATRESIST_HEAL = "Resistenza alla Cura",
@@ -3832,8 +3823,8 @@ Danno +15%, Salute +20.""",
 	STATRESIST_RANGEDDESCRIPT = "Resistenza ai Danni a Distanza",
 	STATRESIST_SHOCKDESCRIPT = "Resistenza all'effetto Shock",
 	STATRESIST_SILENCEDESCRIPT = "Resistenza all'effetto Silenzio",
-	STATRESIST_KNOCK_PRONEDESCRIPT = """Resistance to Knock Prone effect""", # MISSING TRANSLATION
-	STATRESIST_ENSNAREDESCRIPT = """Resistance to Ensnare effect""", # MISSING TRANSLATION
+	STATRESIST_KNOCK_PRONEDESCRIPT = "Resistenza all'effetto Atterramento",
+	STATRESIST_ENSNAREDESCRIPT = "Resistenza all'effetto Intrappolamento",
 	STATRESIST_SLEEPDESCRIPT = "Resistenza all'effetto Sonno",
 	STATRESIST_STUNDESCRIPT = "Resistenza all'effetto Stordimento",
 	STATRESIST_WETDESCRIPT = "Resistenza all'effetto Bagnato",
@@ -3871,10 +3862,8 @@ Danno +15%, Salute +20.""",
 	BREAKDOWN_SOUL = "[name] ha avuto un crollo a causa dell'uso della Pietra dell'Anima",
 	BREAKDOWN_OBLIVION = "[name] ha avuto un crollo a causa dell'uso della pozione Oblivion",
 	BREAKDOWN_SHRINE = "[name] ha avuto un crollo a causa della schiavitù al Santuario di Hybris",
-	BREAKDOWN_ENTHRALL = "[name] ha avuto un crollo a causa dell'affascinamento.",
-	BREAKDOWN_ENTHRALLRELEASE = "[name] ha avuto un crollo a causa della perdita del legame con il suo maestro demoniaco.",
-	BREAKDOWN_NOBED = """[name] had a breakdown due to having no bed to sleep in""", # MISSING TRANSLATION
-	ESCAPE_NOBED = """[name] has run away during the night. With no bed to call [his] own, there was little left to keep [him] in your household.""", # MISSING TRANSLATION
+	BREAKDOWN_NOBED = "[name] ha avuto un crollo per non avere un letto in cui dormire",
+	ESCAPE_NOBED = "[name] è scappata durante la notte. Senza un letto da poter chiamare [his], c'era poco che la trattenesse nella tua casa.",
 	STATFAME = "Fama",
 	STATFAMEDESCRIPT = "",
 	STATFAME_DEGRADE_TIMER = "Timer di degradazione della fama",
@@ -3898,10 +3887,10 @@ Danno +15%, Salute +20.""",
 	FAME_RISE_MANIFEST = "La fama cresce! [He] ora è %s.",
 	FAME_DEGRADE_MANIFEST = "La fama diminuisce! [He] ora è %s.",
 	TAGSTABLE_FAME = "Fama Stabile: la fama non diminuisce nel tempo.",
-	TAGNOBLE = """Noble: not available to slaves.""", # MISSING TRANSLATION
-	NOBLE_LOSS_CONFIRM = """A slave can't keep a noble class: [name] will forget {classes}. Continue?""", # MISSING TRANSLATION
-	UNIQUE_LOSS_CONFIRM = """[name] is a unique character: once [he] leaves your party, [he] is gone for good. Continue?""", # MISSING TRANSLATION
-	HYBRIS_NOBLE_LOSS = """{color=yellow|A slave can't keep a noble class: [name] will forget {classes}.}""", # MISSING TRANSLATION
+	TAGNOBLE = "Nobile: non disponibile per gli schiavi.",
+	NOBLE_LOSS_CONFIRM = "Uno schiavo non può mantenere una classe nobile: [name] dimenticherà {classes}. Continuare?",
+	UNIQUE_LOSS_CONFIRM = "[name] è un personaggio unico: una volta uscita dal tuo gruppo, sarà perduta per sempre. Continuare?",
+	HYBRIS_NOBLE_LOSS = "{color=yellow|Uno schiavo non può mantenere una classe nobile: [name] dimenticherà {classes}.}",
 	FAMEDESC_PRICE_BONUS = "Valore del Personaggio",
 	FAMEDESC_UPKEEP = "Manutenzione settimanale subordinata",
 	FAMEDESC_LOYALTY_BONUS = "Lealtà per il tirocinante",
@@ -3949,37 +3938,27 @@ Danno +15%, Salute +20.""",
 Il consenso rappresenta l'accettazione generale del personaggio verso varie azioni sessuali, ma è anche fortemente influenzato dai partner e dalla situazione.""",
 	INFOSEX_TRAITS = "I tratti sessuali forniscono effetti aggiuntivi durante l'interazione sessuale. Possono essere appresi, attivati e disattivati. Il numero massimo di tratti attivabili si basa sul fattore sessuale.",
 	INFORULES_CONDS = "Le condizioni e le regole possono essere attivate o disattivate sul personaggio, influenzando alcune delle sue statistiche e del suo comportamento.",
-	INFOPERSONALITY = """La personalità dei personaggi influenzerà le loro battute e fornirà accesso a determinati tratti e bonus.
-La personalità è definita da due assi, Audace-Timido e Gentile-Serio, e si può spostare offrendo bevande alcoliche al personaggio.
-[center]Neutro[/center]
-Nessun bonus
+	INFOPERSONALITY = """La personalità del personaggio influenzerà le sue battute e fornirà accesso a determinati tratti e bonus.
+La personalità può essere rimodellata dal rito di Cambio Personalità nella Sala dei Rituali.
 [center]Audace[/center]
-Gli effetti negativi in arrivo durano 1 turno in meno
 +5% Produttività
 [center]Gentile[/center]
-I buff positivi in uscita durano 1 turno in più
-+10% Servizio
++10% Servizio non sessuale
 [center]Serio[/center]
-Riduzione del tempo di ricarica delle Abilità di Combattimento di 1 turno (non può essere inferiore a 1 turno)
-+3% di Critico per Attività
++3% Critico per Attività
 [center]Timido[/center]
-Costo di Mana per gli Incantesimi ridotto del 15%
-Guadagno di Lealtà +15%
--10% Imposta settimanale subordinato
++15% Guadagno di Lealtà
+-10% Tassa settimanale subordinato
 	""",
 	INFOPERSONALITYBOLD = """Audace
-Gli effetti negativi in arrivo durano 1 turno in meno
 +5% Produttività""",
 	INFOPERSONALITYKIND = """Gentile
-I buff positivi in uscita durano 1 turno in più
-+10% Servizio""",
++10% Servizio non sessuale""",
 	INFOPERSONALITYSERIOUS = """Serio
-Riduzione del tempo di ricarica delle Abilità di Combattimento di 1 turno (non può essere inferiore a 1 turno)
-+3% di Critico per Attività""",
++3% Critico per Attività""",
 	INFOPERSONALITYSHY = """Timido
-Costo di Mana per gli Incantesimi ridotto del 15%
-+15% Guadagno di lealtà, -10% Tassa settimanale subordinata""",
-	INFOSLAVE_CLASS = "Il tipo di personaggio definirà le sue opzioni e il suo comportamento. Gli schiavi possono essere costretti a svolgere servizi sessuali senza consenso e hanno una maggiore tolleranza per la mancanza di consenso nel sesso. I subordinati diventano leali più velocemente, ma non possono essere venduti o regalati.",
++15% Guadagno di Lealtà, -10% Tassa settimanale subordinato""",
+	INFOSLAVE_CLASS = "Il tipo di personaggio definirà le sue opzioni e il suo comportamento. Gli schiavi possono essere costretti a svolgere servizi sessuali senza consenso e hanno una maggiore tolleranza per la mancanza di consenso nel sesso, ma non possono usare la maestria Leadership. I subordinati diventano leali più velocemente, ma non possono essere venduti o regalati.",
 	INFOCONSENT = "Il consenso definisce quali azioni sessuali il personaggio sarà disposto a eseguire. Il consenso può essere aumentato spingendo il carattere verso nuove pratiche attraverso gli appuntamenti e le opzioni sessuali. Il consenso influenzerà i lavori legati alla prostituzione.",
 	INFOCONSENTMASTER = """Il consenso definisce quali azioni di natura sessuale il personaggio sarà disposto a compiere. Il consenso può essere aumentato spingendo il personaggio verso nuove pratiche attraverso opzioni relative agli appuntamenti e al sesso.
 {color=green|[Master] non richiede alcun consenso per alcuna azione.}""",
@@ -4058,10 +4037,10 @@ Costo di Mana per gli Incantesimi ridotto del 15%
 {color=green|Il Fattore Sesso Massimo fornisce un bonus di Velocità}.""",
 	PHYSICS_FACTORBONUSDESCRIPT = "Fattore Fisico: Salute Rigenerazione: x2",
 	WITS_FACTORBONUSDESCRIPT = "Fattore Ingegno: Guadagno di esperienza: +20%%",
-	CHARM_FACTORBONUSDESCRIPT = "Fattore Fascino: Abilità sociali Efficienza: +20%%",
+	CHARM_FACTORBONUSDESCRIPT = "Fattore Fascino: Servizio non sessuale: +25%%, Cariche massime di Persuasione: +1",
 	SEXUALS_FACTORBONUSDESCRIPT = "Fattore Sesso: Velocità: +10",
 	MAGIC_FACTORBONUSDESCRIPT = "Fattore Magico: MATK: +10%%",
-	TAME_FACTORBONUSDESCRIPT = "Fattore Addomesticamento: I danni allo Spirito dagli addestramenti sono dimezzati",
+	TAME_FACTORBONUSDESCRIPT = "Fattore Addomesticamento: i punti addestramento ottenuti dagli addestramenti sono raddoppiati. 50%% di probabilità di accettare all'istante di sbloccare le richieste gratuitamente invece del 20%%",
 	TIMID_FACTORBONUSDESCRIPT = "Fattore Autorità: Danni subiti: -15%%",
 	STATFOOD_LOVE = "Cibo Amato",
 	STATFOOD_HATE = "Cibo Odiato",
@@ -4072,10 +4051,10 @@ Costo di Mana per gli Incantesimi ridotto del 15%
 	STATFED = "Sazietà",
 	STATFEDDESCRIPT = "Turni di cibo rimasti a un personaggio. Diminuisce di uno ogni turno e viene ripristinato quando mangia. A zero mangia di nuovo, oppure patisce la fame se non c'è nulla disponibile.",
 	STATTASK_EFFICIENCY_TOOL = "Bonus Efficienza Incarico",
-	STATTASK_EFFICIENCY_AXE = "Efficienza Compito - Ascia",
-	STATTASK_EFFICIENCY_AXEDESCRIPT = "Bonus Efficienza Compito con l'Ascia",
-	STATTASK_EFFICIENCY_PICKAXE = "Efficienza Compito - Piccone",
-	STATTASK_EFFICIENCY_PICKAXEDESCRIPT = "Bonus Efficienza Compito con il Piccone",
+	STATTASK_EFFICIENCY_AXE = "Efficienza Compito - Taglio del legno",
+	STATTASK_EFFICIENCY_AXEDESCRIPT = "Bonus Efficienza Compito per il taglio del legno con Ascia e Piccone",
+	STATTASK_EFFICIENCY_PICKAXE = "Efficienza Compito - Estrazione",
+	STATTASK_EFFICIENCY_PICKAXEDESCRIPT = "Bonus Efficienza Compito per l'estrazione con Ascia e Piccone",
 	STATTASK_EFFICIENCY_ROD = "Efficienza Compito - Canna da Pesca",
 	STATTASK_EFFICIENCY_RODDESCRIPT = "Bonus Efficienza Compito con la Canna da Pesca",
 	STATTASK_EFFICIENCY_HAMMER = "Efficienza Compito - Martello",
@@ -4084,13 +4063,13 @@ Costo di Mana per gli Incantesimi ridotto del 15%
 	STATTASK_EFFICIENCY_SICKLEDESCRIPT = "Bonus Efficienza Compito con la Falce",
 	STATTASK_EFFICIENCY_HUNT_KNIFE = "Efficienza Compito - Coltello",
 	STATTASK_EFFICIENCY_HUNT_KNIFEDESCRIPT = "Bonus Efficienza Compito con il Coltello da Caccia",
-	STATTASK_EFFICIENCY_DISHWARE = """Task Efficiency - Dishware""", # MISSING TRANSLATION
-	STATTASK_EFFICIENCY_DISHWAREDESCRIPT = """Task Efficiency Bonus for cooking and alchemy with Dishware""", # MISSING TRANSLATION
+	STATTASK_EFFICIENCY_DISHWARE = "Efficienza Compiti - Stoviglie",
+	STATTASK_EFFICIENCY_DISHWAREDESCRIPT = "Bonus di Efficienza Compiti per cucina e alchimia con le Stoviglie",
 	STATTASK_CRIT_CHANCE = "% di Critico dell'Incarico",
-	STATTASK_CRIT_AXE = "Probabilità Critico Compito - Ascia",
-	STATTASK_CRIT_AXEDESCRIPT = "Probabilità Critico Compito con l'Ascia",
-	STATTASK_CRIT_PICKAXE = "Probabilità Critico Compito - Piccone",
-	STATTASK_CRIT_PICKAXEDESCRIPT = "Probabilità Critico Compito con il Piccone",
+	STATTASK_CRIT_AXE = "Probabilità Critico Compito - Taglio del legno",
+	STATTASK_CRIT_AXEDESCRIPT = "Probabilità Critico Compito per il taglio del legno con Ascia e Piccone",
+	STATTASK_CRIT_PICKAXE = "Probabilità Critico Compito - Estrazione",
+	STATTASK_CRIT_PICKAXEDESCRIPT = "Probabilità Critico Compito per l'estrazione con Ascia e Piccone",
 	STATTASK_CRIT_ROD = "Probabilità Critico Compito - Canna da Pesca",
 	STATTASK_CRIT_RODDESCRIPT = "Probabilità Critico Compito con la Canna da Pesca",
 	STATTASK_CRIT_HAMMER = "Probabilità Critico Compito - Martello",
@@ -4099,8 +4078,8 @@ Costo di Mana per gli Incantesimi ridotto del 15%
 	STATTASK_CRIT_SICKLEDESCRIPT = "Probabilità Critico Compito con la Falce",
 	STATTASK_CRIT_HUNT_KNIFE = "Probabilità Critico Compito - Coltello",
 	STATTASK_CRIT_HUNT_KNIFEDESCRIPT = "Probabilità Critico Compito con il Coltello da Caccia",
-	STATTASK_CRIT_DISHWARE = """Task Crit Chance - Dishware""", # MISSING TRANSLATION
-	STATTASK_CRIT_DISHWAREDESCRIPT = """Task Crit Chance for cooking and alchemy with Dishware""", # MISSING TRANSLATION
+	STATTASK_CRIT_DISHWARE = "Probabilità di Critico Compiti - Stoviglie",
+	STATTASK_CRIT_DISHWAREDESCRIPT = "Probabilità di Critico dei Compiti per cucina e alchimia con le Stoviglie",
 	STATMAGIC_FIND = "Scoperta Magica",
 	STATMAGIC_FINDDESCRIPT = "Migliora la qualità degli oggetti trovati",
 	STATMANHUNT = "Caccia all'Uomo",
@@ -4340,156 +4319,129 @@ Lealtà: +25, massima obbedienza.""",
 	DIALOGUECLASS_COPYREPORT = "Seleziona una classe che [name] impari da [targetname].",
 	DIALOGUECLASS_COPYREPORT_FAILED = "Nessuna classe che [name] possa imparare da [targetname].",
 	SKILLENTHRALL = "Affascinare",
-	SKILLENTHRALLDESCRIPT = "Seleziona un personaggio per trasformarlo in uno Schiavo dell'incantatore. Ogni Schiavo aumenta il desiderio massimo, la rigenerazione del desiderio e fornisce punti sblocco.",
-	DIALOGUEENTHRALLREPORT = "[targetname] è stata conquistata da [name]. [targetname] si sente completamente innamorata di [him].",
-	DIALOGUEENTHRALLREPORT_FAILED = "[targetname] è riuscito a resistere al fascino di [name].",
+	SKILLENTHRALLDESCRIPT = "Rende il bersaglio uno Schiavo dell'incantatore. Funziona sempre, fino al numero di Schiavi che l'incantatore ha a disposizione come slot. L'affetto di uno Schiavo cresce a ogni turno, più in fretta nello stesso luogo, e ogni Schiavo fornisce Lussuria ed esperienza da Succube a ogni turno.",
+	DIALOGUEENTHRALLREPORT = "[targetname] è stata conquistata da [name]. Qualunque cosa [targethe] provasse contro [name] è svanita - ciò che [targethe] prova ora per [him] non può che crescere.",
 	SKILLRELEASE_THRALL = "Rilascia Schiavo",
-	SKILLRELEASE_THRALLDESCRIPT = "Rimuovi lo status di Schiavo dal personaggio. Questo lo renderà deluso e potrebbe causargli un esaurimento nervoso.",
-	DIALOGUERELEASE_THRALLREPORT = """Quando [name] rilascia il suo fascino su [targetname], [targethe] non è più ammaliato...
-
-{color=yellow|Il loro rapporto peggiora notevolmente.}""",
+	SKILLRELEASE_THRALLDESCRIPT = "Rimuove lo status di Schiavo dal personaggio. Qualsiasi status concesso allo Schiavo andrà perso con esso.",
+	DIALOGUERELEASE_THRALLREPORT = "Quando [name] rilascia il suo fascino su [targetname], [targethe] non è più ammaliato...",
 	SKILLCORRUPT = "Corrompere",
 	SKILLCORRUPTDESCRIPT = """Usa la magia della lussuria per corrompere la mente di un individuo, rendendolo più curioso sessualmente e aumentando il suo Consenso. La probabilità di successo dipende dal Fattore Sessuale, ma è garantita sugli Schiavi.""",
 	DIALOGUECORRUPTREPORT = "La magia seducente di [name] ha avvolto la mente di [targetname], aumentando il suo consenso.",
 	DIALOGUECORRUPTREPORT_FAILED = "La magia seducente di [name] è stata respinta dalla mente di [targetname]...",
 	SKILLALLURE = "Fascino",
-	SKILLALLUREDESCRIPT = """Attira il bersaglio, aumentando la sua fedeltà e riducendo la sua resistenza. Funziona solo sui tuoi Schiavi.""",
+	SKILLALLUREDESCRIPT = "Attira il bersaglio, concedendogli Punti Addestramento. Usata sullo Schiavo dell'incantatore, sblocca per sempre anche un'azione di addestramento per lui, chiunque lo addestri.",
 	DIALOGUEALLUREREPORT = "[name] ha usato i suoi poteri per influenzare [targetname], promettendo piaceri inimmaginabili.",
-	DIALOGUEALLURE_UNLOCK = """Under [name]'s allure, [targetname] would go further than before. Which training action should be open to [targethim] for good?""", # MISSING TRANSLATION
-	DIALOGUEALLURE_UNLOCKED = """[name] can now be put through {color=yellow|{action}} by any trainer.""", # MISSING TRANSLATION
-	SKILLPERVERTED_MIND = """Perverted Mind""", # MISSING TRANSLATION
-	SKILLPERVERTED_MINDDESCRIPT = """Pour some of the caster's experience into the target's mind, raising one of their sex skills a step, never past the caster's own level. The caster's Penetration teaches Vaginal or Anal, and Vaginal or Anal teach Penetration; other skills teach themselves.""", # MISSING TRANSLATION
-	DIALOGUEPERVERTED_MIND_SELECT = """[name] slips into [targetname]'s thoughts, ready to leave something of [his] own experience behind.
-
-What should [targethe] learn?""", # MISSING TRANSLATION
-	DIALOGUEPERVERTED_MIND_NOTHING = """[name] slips into [targetname]'s thoughts, but has nothing to teach [targethim] that [targethe] does not already know.""", # MISSING TRANSLATION
-	DIALOGUEPERVERTED_MIND_TAUGHT = """Images and sensations flood [targetname]'s mind. When they fade, [targethe] knows things [targethe] never knew before.""", # MISSING TRANSLATION
-	SKILLGRANT_ASCENDED_THRALL = """Ascend Thrall""", # MISSING TRANSLATION
-	SKILLGRANT_ASCENDED_THRALLDESCRIPT = """Make a devoted Thrall an Ascended Thrall: a Lust bar of their own and the Corrupt, Allure and Genitalia Manipulation spells. Takes the magic trait slot. The Thrall needs 75 Affection, or 75 relationship with a caster who is not the Master. A Thrall holds one type at a time.""", # MISSING TRANSLATION
-	DIALOGUEGRANT_ASCENDED_THRALLREPORT = """[name] lets a thread of [his] own lust settle in [targetname]. [targetname] feels it stir inside, waiting to be used.""", # MISSING TRANSLATION
-	SKILLGRANT_LESSER_SUCCUBUS = """Turn into Lesser Succubus""", # MISSING TRANSLATION
-	SKILLGRANT_LESSER_SUCCUBUSDESCRIPT = """Turn a devoted Ascended Thrall into a Lesser Succubus or Incubus: Change Form, and up to 2 Thralls of their own, while still serving the caster. At most 2 for each succubus.""", # MISSING TRANSLATION
-	DIALOGUEGRANT_LESSER_SUCCUBUSREPORT = """[name]'s essence takes root in [targetname]. Something demonic wakes in [targethim] - and it still answers to [name].""", # MISSING TRANSLATION
-	SKILLGRANT_LUST_DOLL = """Turn into Lust Doll""", # MISSING TRANSLATION
-	SKILLGRANT_LUST_DOLLDESCRIPT = """Turn a devoted Thrall into a Lust Doll, who feeds the caster twice the Lust. Takes the mental trait slot, pushing out a slave status. A Thrall holds one type at a time.""", # MISSING TRANSLATION
-	DIALOGUEGRANT_LUST_DOLLREPORT = """[name] empties [targetname]'s mind of everything but desire. [targetname] looks up at [him] with a hungry, vacant smile.""", # MISSING TRANSLATION
-	SKILLGRANT_CHOSEN_CONSORT = """Turn into Consort""", # MISSING TRANSLATION
-	SKILLGRANT_CHOSEN_CONSORTDESCRIPT = """Name a devoted Thrall the caster's Chosen Consort, stronger at the caster's side. Takes no trait slot. Only one for each succubus. A Thrall holds one type at a time.""", # MISSING TRANSLATION
-	DIALOGUEGRANT_CHOSEN_CONSORTREPORT = """[name] names [targetname] [his] Chosen Consort. [targetname] stands a little taller at [his] side.""", # MISSING TRANSLATION
-	SKILLTURN_SUCCUBUS = "Trasforma in Succube",
-	SKILLTURN_SUCCUBUSDESCRIPT = """Trasforma il tuo Schiavo in una Succube (o Incubo) a tempo pieno. Il bersaglio deve avere un livello di consenso pari o superiore a Perverso. """,
-	DIALOGUETURN_SUCCUBUSREPORT = "Una parte dell'essenza della lussuria di [name] si infiltra in [targetname], trasformando [targethim] in una [targetsuccubus].",
+	DIALOGUEALLURE_UNLOCK = "Sotto il fascino di [name], [targetname] si spingerebbe oltre di prima. Quale azione di addestramento dovrebbe essere aperta per sempre a [targethim]?",
+	DIALOGUEALLURE_UNLOCKED = "[name] ora può essere sottoposta a {color=yellow|{action}} da qualsiasi addestratore.",
+	SKILLPERVERTED_MIND = "Mente Perversa",
+	SKILLPERVERTED_MINDDESCRIPT = "Riversa parte dell'esperienza del lanciatore nella mente del bersaglio, aumentando di un livello una delle sue abilità sessuali, mai oltre il livello del lanciatore. La Penetrazione del lanciatore insegna Vaginale o Anale, e Vaginale o Anale insegnano Penetrazione; le altre abilità insegnano se stesse.",
+	DIALOGUEPERVERTED_MIND_SELECT = "[name] scivola nei pensieri di [targetname], pronta a lasciarvi qualcosa della propria esperienza.\n\nCosa dovrebbe imparare [targethe]?",
+	DIALOGUEPERVERTED_MIND_NOTHING = "[name] scivola nei pensieri di [targetname], ma non ha nulla da insegnare a [targethim] che [targethe] non sappia già.",
+	DIALOGUEPERVERTED_MIND_TAUGHT = "Immagini e sensazioni inondano la mente di [targetname]. Quando svaniscono, [targethe] conosce cose che prima non conosceva.",
+	SKILLGRANT_ASCENDED_THRALL = "Eleva Asservito",
+	SKILLGRANT_ASCENDED_THRALLDESCRIPT = "Rendi un Asservito devoto un Asservito Asceso: una propria barra di Lussuria e gli incantesimi Corrompi, Fascino e Manipolazione dei Genitali. Occupa lo slot del tratto magico. L'Asservito richiede 75 di Affetto, o 75 di relazione con un incantatore che non sia il Padrone. Un Asservito ha un solo tipo alla volta.",
+	DIALOGUEGRANT_ASCENDED_THRALLREPORT = "[name] lascia che un filo della propria lussuria si depositi in [targetname]. [targetname] lo sente agitarsi dentro, in attesa di essere usato.",
+	SKILLGRANT_LESSER_SUCCUBUS = "Trasforma in Succube Minore",
+	SKILLGRANT_LESSER_SUCCUBUSDESCRIPT = "Trasforma un Asservito Asceso devoto in una Succube Minore o Incubo: Cambia Forma, e fino a 2 Asserviti propri, pur continuando a servire il lanciatore. Al massimo 2 per ogni succube.",
+	DIALOGUEGRANT_LESSER_SUCCUBUSREPORT = "L'essenza di [name] mette radici in [targetname]. Qualcosa di demoniaco si risveglia in [targethim] - e risponde ancora a [name].",
+	SKILLGRANT_LUST_DOLL = "Trasforma in Bambola della Lussuria",
+	SKILLGRANT_LUST_DOLLDESCRIPT = "Trasforma un Asservito devoto in una Bambola della Lussuria, che nutre il lanciatore con il doppio di Lussuria. Occupa lo slot del tratto mentale, scacciando uno stato di schiavo. Un Asservito ha un solo tipo alla volta.",
+	DIALOGUEGRANT_LUST_DOLLREPORT = "[name] svuota la mente di [targetname] di tutto tranne il desiderio. [targetname] la guarda con un sorriso affamato e vacuo.",
+	SKILLGRANT_CHOSEN_CONSORT = "Trasforma in Consorte",
+	SKILLGRANT_CHOSEN_CONSORTDESCRIPT = "Nomina un Asservito devoto Consorte Prescelto del lanciatore, più forte al suo fianco. Non occupa alcuno slot di tratto. Solo uno per ogni succube. Un Asservito ha un solo tipo alla volta.",
+	DIALOGUEGRANT_CHOSEN_CONSORTREPORT = "[name] nomina [targetname] suo Consorte Prescelto. [targetname] si erge un po' più alto al suo fianco.",
 	DIALOGUECORRUPTIVE_ESSENCEREPORT = "Mentre [name] consuma un'essenza corruttrice, [he] viene sopraffatto da vertigini e dolore. Lentamente, il suo organismo si ricostruisce in un nuovo stato.",
 	SKILLSWAP_FORM = "Cambia Forma",
 	SKILLSWAP_FORMDESCRIPT = "Passa dalla forma demoniaca a quella normale e viceversa. La forma demoniaca conferisce +15% di danno, +10 a Fisica e Intelligenza. La forma normale conferisce +20 a Fascino e +25% a Produttività.",
 	DIALOGUESWAP_FORMREPORT = "",
-	SKILLGENITALIA_MANIPULATION = """Genitalia Manipulation""", # MISSING TRANSLATION
-	SKILLGENITALIA_MANIPULATIONDESCRIPT = """Shape lust into flesh: grow a cock of the chosen size, with or without testicles. Once grown, the cock and the testicles can be resized, the testicles absorbed, or the cock absorbed completely.""", # MISSING TRANSLATION
-	DIALOGUEGM_SELECT = """[name] lets [his] lust pool low in [his] belly, warm and pliant, waiting to be given a shape.
-
-What will [he] make of it?""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_SMALL = """Grow a small cock""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_AVERAGE = """Grow an average cock""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_BIG = """Grow a big cock""", # MISSING TRANSLATION
-	DIALOGUEGM_COCK_MENU = """Change the size of the cock""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_MENU = """Change the testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_ABSORB_COCK = """Absorb the cock completely""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_ASK = """The flesh between [name]'s legs grows hot and begins to swell.
-
-Should the cock come with testicles?""", # MISSING TRANSLATION
-	DIALOGUEGM_WITH_TESTICLES = """With testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_WITHOUT_TESTICLES = """Without testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_PICK = """The lust sinks lower still. How big should the testicles be?""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_SMALL = """Small testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_AVERAGE = """Average testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_BIG = """Big testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_COCK_SIZE = """[name] runs a hand along [his] cock as lust gathers under the skin.
-
-What size should it be?""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_SMALL = """Make it small""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_AVERAGE = """Make it average""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_BIG = """Make it big""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES = """[name] lets the lust sink lower, beneath [his] cock.
-
-What should become of what lies there?""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_TESTICLES_SMALL = """Grow small testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_TESTICLES_AVERAGE = """Grow average testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_GROW_TESTICLES_BIG = """Grow big testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_TESTICLES_SMALL = """Make them small""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_TESTICLES_AVERAGE = """Make them average""", # MISSING TRANSLATION
-	DIALOGUEGM_MAKE_TESTICLES_BIG = """Make them big""", # MISSING TRANSLATION
-	DIALOGUEGM_ABSORB_TESTICLES = """Absorb the testicles""", # MISSING TRANSLATION
-	DIALOGUEGM_GROWN = """[name] closes [his] eyes and pulls the pooled lust down between [his] legs. The flesh there swells and takes shape — moments later a brand new cock stands where there was none, sensitive and untouched.""", # MISSING TRANSLATION
-	DIALOGUEGM_GROWN_TESTICLES = """A pair of testicles settles beneath it, heavy and warm.""", # MISSING TRANSLATION
-	DIALOGUEGM_COCK_RESIZED = """[name] wraps a hand around [his] cock and lets the lust flow into it. The flesh shifts under [his] fingers until it settles at the size [he] wanted.""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_GROWN = """Lust gathers beneath [name]'s cock, and a pair of testicles swells into place, heavy and warm.""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_RESIZED = """[name]'s testicles tighten and shift as the lust reshapes them, settling at the size [he] wanted.""", # MISSING TRANSLATION
-	DIALOGUEGM_TESTICLES_ABSORBED = """[name]'s testicles soften and draw back into [his] body until only smooth skin remains beneath [his] cock.""", # MISSING TRANSLATION
-	DIALOGUEGM_COCK_ABSORBED = """[name] lets out a long breath as [his] cock softens and sinks back into [his] body, melting away until only smooth skin remains. The borrowed flesh returns to [him] as a pleasant, lingering warmth.""", # MISSING TRANSLATION
+	SKILLGENITALIA_MANIPULATION = "Manipolazione dei Genitali",
+	SKILLGENITALIA_MANIPULATIONDESCRIPT = "Plasma la lussuria in carne: fa crescere un cazzo della dimensione scelta, con o senza testicoli. Una volta cresciuti, il cazzo e i testicoli possono essere ridimensionati, i testicoli assorbiti, o il cazzo assorbito del tutto.",
+	DIALOGUEGM_SELECT = "[name] lascia che la propria lussuria si raccolga in basso nel ventre, calda e docile, in attesa di ricevere una forma.\n\nCosa ne farà [he]?",
+	DIALOGUEGM_GROW_SMALL = "Fai crescere un cazzo piccolo",
+	DIALOGUEGM_GROW_AVERAGE = "Fai crescere un cazzo medio",
+	DIALOGUEGM_GROW_BIG = "Fai crescere un cazzo grande",
+	DIALOGUEGM_COCK_MENU = "Cambia la dimensione del cazzo",
+	DIALOGUEGM_TESTICLES_MENU = "Cambia i testicoli",
+	DIALOGUEGM_ABSORB_COCK = "Assorbi del tutto il cazzo",
+	DIALOGUEGM_TESTICLES_ASK = "La carne tra le gambe di [name] si scalda e inizia a gonfiarsi.\n\nIl cazzo deve avere i testicoli?",
+	DIALOGUEGM_WITH_TESTICLES = "Con testicoli",
+	DIALOGUEGM_WITHOUT_TESTICLES = "Senza testicoli",
+	DIALOGUEGM_TESTICLES_PICK = "La lussuria scende ancora più in basso. Quanto grandi devono essere i testicoli?",
+	DIALOGUEGM_TESTICLES_SMALL = "Testicoli piccoli",
+	DIALOGUEGM_TESTICLES_AVERAGE = "Testicoli medi",
+	DIALOGUEGM_TESTICLES_BIG = "Testicoli grandi",
+	DIALOGUEGM_COCK_SIZE = "[name] fa scorrere una mano lungo il proprio cazzo mentre la lussuria si addensa sotto la pelle.\n\nChe dimensione deve avere?",
+	DIALOGUEGM_MAKE_SMALL = "Rendilo piccolo",
+	DIALOGUEGM_MAKE_AVERAGE = "Rendilo medio",
+	DIALOGUEGM_MAKE_BIG = "Rendilo grande",
+	DIALOGUEGM_TESTICLES = "[name] lascia scendere la lussuria più in basso, sotto il proprio cazzo.\n\nCosa deve diventare ciò che si trova lì?",
+	DIALOGUEGM_GROW_TESTICLES_SMALL = "Fai crescere testicoli piccoli",
+	DIALOGUEGM_GROW_TESTICLES_AVERAGE = "Fai crescere testicoli medi",
+	DIALOGUEGM_GROW_TESTICLES_BIG = "Fai crescere testicoli grandi",
+	DIALOGUEGM_MAKE_TESTICLES_SMALL = "Rendili piccoli",
+	DIALOGUEGM_MAKE_TESTICLES_AVERAGE = "Rendili medi",
+	DIALOGUEGM_MAKE_TESTICLES_BIG = "Rendili grandi",
+	DIALOGUEGM_ABSORB_TESTICLES = "Assorbi i testicoli",
+	DIALOGUEGM_GROWN = "[name] chiude gli occhi e tira la lussuria raccolta fra le proprie gambe. La carne lì si gonfia e prende forma — pochi istanti dopo un cazzo nuovo di zecca si erge dove prima non c'era nulla, sensibile e intatto.",
+	DIALOGUEGM_GROWN_TESTICLES = "Un paio di testicoli si adagia sotto di esso, pesante e caldo.",
+	DIALOGUEGM_COCK_RESIZED = "[name] stringe una mano attorno al proprio cazzo e vi lascia fluire la lussuria. La carne si modifica sotto le sue dita fino a stabilizzarsi alla dimensione desiderata.",
+	DIALOGUEGM_TESTICLES_GROWN = "La lussuria si raccoglie sotto il cazzo di [name], e un paio di testicoli si gonfia al suo posto, pesante e caldo.",
+	DIALOGUEGM_TESTICLES_RESIZED = "I testicoli di [name] si contraggono e si spostano mentre la lussuria li rimodella, stabilizzandosi alla dimensione desiderata.",
+	DIALOGUEGM_TESTICLES_ABSORBED = "I testicoli di [name] si ammorbidiscono e rientrano nel suo corpo finché sotto il cazzo non resta che pelle liscia.",
+	DIALOGUEGM_COCK_ABSORBED = "[name] emette un lungo respiro mentre il proprio cazzo si ammorbidisce e rientra nel corpo, sciogliendosi finché non resta che pelle liscia. La carne presa in prestito le ritorna come un piacevole calore persistente.",
 	DEMONFORMDESCRIPT = "Forma Demoniaca",
 	HUMANFORMDESCRIPT = "Forma Normale",
 	MAGATTUNEMENTDESCRIPT = "Sintonizzazione Magica",
 	COMBATATTUNEMENTDESCRIPT = "Sintonizzazione Combattimento",
-	SUCCUBUSLEVEL1DESCRIPT = """Succubus level 1""", # MISSING TRANSLATION
-	SUCCUBUSLEVEL2DESCRIPT = """Succubus level 2""", # MISSING TRANSLATION
-	SUCCUBUSLEVEL3DESCRIPT = """Succubus level 3""", # MISSING TRANSLATION
-	SUCCUBUSLEVEL4DESCRIPT = """Succubus level 4""", # MISSING TRANSLATION
-	SUCCUBUSLEVEL5DESCRIPT = """Succubus level 5""", # MISSING TRANSLATION
-	SUCCUBUSLEVEL6DESCRIPT = """Succubus level 6""", # MISSING TRANSLATION
-	SUCCUBUS_LEVEL_UP = """[name]'s demonic power grows: Succubus level {level}.""", # MISSING TRANSLATION
-	SUCCUBUS_LEVEL_UP_POINTS = """+%d Unlock Points.""", # MISSING TRANSLATION
-	SUCCUBUS_LEVELS_TOOLTIP = """[name] grows in power with [his] Succubus level, earned from [his] Thralls. Levels bring the Unlock Points for Succubus Powers.""", # MISSING TRANSLATION
-	SUCCUBUS_LEVELS_TOOLTIP_POINTS = """+%d Unlock Points""", # MISSING TRANSLATION
-	SUCCUBUS_LEVELS_TOOLTIP_SLOTS = """Thrall slots:""", # MISSING TRANSLATION
-	SUCCUBUS_LUST_PER_TURN = """Lust +%s / turn""", # MISSING TRANSLATION
-	SUCCUBUS_LUST_FROM_THRALLS = """Lust from Thralls, every turn""", # MISSING TRANSLATION
-	SUCCUBUS_SLOT_LOCKED = """Opens at Succubus Level %d (%d experience).""", # MISSING TRANSLATION
-	SUCCUBUS_BOND_TOOLTIP = """{color=yellow|%s: %d}
-+%d every turn in the same place, +%d apart.
-At %d a type can be chosen for [name].""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_READY = """Choose a type for [name]""", # MISSING TRANSLATION
-	SUCCUBUS_RAISE_READY = """Raise [name] to %s""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_CHOOSE = """Choose""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_RAISE = """Raise""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_CANT_TAKE = """Cannot be granted now""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_USED = """Used today""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_ON_QUEST = """Away on a quest""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_AWAY = """Not in the same place""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_ONLY_ONE = """Only one for each succubus""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_AT_MOST = """At most %d for each succubus""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_REPLACES_SLAVE_STATUS = """Replaces a slave status""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_CAN_RAISE = """Can grow into %s""", # MISSING TRANSLATION
-	SUCCUBUS_NOT_ENOUGH = """Not enough %s""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_NOT_READY = """Once [his] %s grows, [name] can take on a new role.""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_LEARNED = """Learned""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_ANIM_TITLE = """Power Unlocked""", # MISSING TRANSLATION
-	SUCCUBUS_TRANSFORM_ANIM_TITLE = """Transformation""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_UNLOCK = """Unlock: %d pt""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_NEEDS = """Needs %d pt""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_COST = """%d pt""", # MISSING TRANSLATION
-	SUCCUBUS_TYPE_NEEDS_SPECIALIZATION = """Learn %s among the Succubus Powers to give Thralls a role.""", # MISSING TRANSLATION
-	SUCCUBUS_SLOT_ENTHRALL = """Choose a character: Enthrall will be cast on them, and they will become a Thrall.""", # MISSING TRANSLATION
-	SUCCUBUS_SLOT_NEEDS_POWER = """Learn %s among the Succubus Powers to take Thralls.""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_EXCLUSIVE = """Other path chosen""", # MISSING TRANSLATION
-	SUCCUBUS_SPELL_COOLDOWN = """On cooldown: %s""", # MISSING TRANSLATION
-	SUCCUBUS_REQUIRES = """Requires""", # MISSING TRANSLATION
-	SUCCUBUS_GIVES = """Gives""", # MISSING TRANSLATION
-	SUCCUBUS_COST = """Cost:""", # MISSING TRANSLATION
-	DIALOGUETHRALLTYPE_OFFER = """[name] holds [targetname]'s gaze. What [targethe] feels for [him] runs deep enough now to be shaped into something more.""", # MISSING TRANSLATION
-	SUCCUBUS_POWERS = """Succubus Powers""", # MISSING TRANSLATION
-	SUCCUBUS_CHOOSE_ONE = """choose one""", # MISSING TRANSLATION
-	SUCCUBUS_POWER_CLOSES = """%s will be closed for good.""", # MISSING TRANSLATION
-	SUCCUBUS_OR = """OR""", # MISSING TRANSLATION
-	SUCCUBUS_SPELLS = """Spells""", # MISSING TRANSLATION
-	THRALLDESCRIPT = """Schiavo
-Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente ridotto.""",
-	THRALLS6DESCRIPT = "Ha 6 servi",
-	THRALLS5DESCRIPT = "Ha 5 servi",
-	THRALLS4DESCRIPT = "Ha 4 servi",
-	THRALLS3DESCRIPT = "Ha 3 servi",
-	THRALLS2DESCRIPT = "Ha 2 servi",
-	THRALLS1DESCRIPT = "Ha un servo",
-	THRALLS0DESCRIPT = "Non ha servi",
+	SUCCUBUSLEVEL1DESCRIPT = "Succube livello 1",
+	SUCCUBUSLEVEL2DESCRIPT = "Succube livello 2",
+	SUCCUBUSLEVEL3DESCRIPT = "Succube livello 3",
+	SUCCUBUSLEVEL4DESCRIPT = "Succube livello 4",
+	SUCCUBUSLEVEL5DESCRIPT = "Succube livello 5",
+	SUCCUBUSLEVEL6DESCRIPT = "Succube livello 6",
+	SUCCUBUS_LEVEL_UP = "Il potere demoniaco di [name] cresce: Succube livello {level}.",
+	SUCCUBUS_LEVEL_UP_POINTS = "+%d Punti Sblocco.",
+	SUCCUBUS_LEVELS_TOOLTIP = "[name] diventa più potente con il proprio livello da Succube, ottenuto dai suoi Asserviti. I livelli portano i Punti Sblocco per i Poteri della Succube.",
+	SUCCUBUS_LEVELS_TOOLTIP_POINTS = "+%d Punti Sblocco",
+	SUCCUBUS_LEVELS_TOOLTIP_SLOTS = "Slot Asserviti:",
+	SUCCUBUS_LUST_PER_TURN = "Lussuria +%s / turno",
+	SUCCUBUS_LUST_FROM_THRALLS = "Lussuria dagli Asserviti, a ogni turno",
+	SUCCUBUS_SLOT_LOCKED = "Si apre al Livello da Succube %d (%d esperienza).",
+	SUCCUBUS_BOND_TOOLTIP = "{color=yellow|%s: %d}\n+%d a ogni turno nello stesso luogo, +%d se distanti.\nA %d si può scegliere un tipo per [name].",
+	SUCCUBUS_TYPE_READY = "Scegli un tipo per [name]",
+	SUCCUBUS_RAISE_READY = "Eleva [name] a %s",
+	SUCCUBUS_TYPE_CHOOSE = "Scegli",
+	SUCCUBUS_TYPE_RAISE = "Eleva",
+	SUCCUBUS_TYPE_CANT_TAKE = "Non può essere concesso ora",
+	SUCCUBUS_TYPE_USED = "Usato oggi",
+	SUCCUBUS_TYPE_ON_QUEST = "Via per una missione",
+	SUCCUBUS_TYPE_AWAY = "Non nello stesso luogo",
+	SUCCUBUS_TYPE_ONLY_ONE = "Solo uno per ogni succube",
+	SUCCUBUS_TYPE_AT_MOST = "Al massimo %d per ogni succube",
+	SUCCUBUS_TYPE_REPLACES_SLAVE_STATUS = "Sostituisce uno stato di schiavo",
+	SUCCUBUS_TYPE_CAN_RAISE = "Può evolversi in %s",
+	SUCCUBUS_NOT_ENOUGH = "%s insufficiente",
+	SUCCUBUS_TYPE_NOT_READY = "Quando il suo %s crescerà, [name] potrà assumere un nuovo ruolo.",
+	SUCCUBUS_POWER_LEARNED = "Appreso",
+	SUCCUBUS_POWER_ANIM_TITLE = "Potere Sbloccato",
+	SUCCUBUS_TRANSFORM_ANIM_TITLE = "Trasformazione",
+	SUCCUBUS_POWER_UNLOCK = "Sblocca: %d pt",
+	SUCCUBUS_POWER_NEEDS = "Richiede %d pt",
+	SUCCUBUS_POWER_COST = "%d pt",
+	SUCCUBUS_TYPE_NEEDS_SPECIALIZATION = "Apprendi %s fra i Poteri della Succube per dare un ruolo agli Asserviti.",
+	SUCCUBUS_SLOT_ENTHRALL = "Scegli un personaggio: su di lui verrà lanciato Ammalia e diventerà un Asservito.",
+	SUCCUBUS_SLOT_NEEDS_POWER = "Apprendi %s fra i Poteri della Succube per prendere Asserviti.",
+	SUCCUBUS_POWER_EXCLUSIVE = "Altra via scelta",
+	SUCCUBUS_SPELL_COOLDOWN = "In ricarica: %s",
+	SUCCUBUS_REQUIRES = "Richiede",
+	SUCCUBUS_GIVES = "Dà",
+	SUCCUBUS_COST = "Costo:",
+	DIALOGUETHRALLTYPE_OFFER = "[name] sostiene lo sguardo di [targetname]. Ciò che [targethe] prova per [him] è ormai abbastanza profondo da essere plasmato in qualcosa di più.",
+	SUCCUBUS_POWERS = "Poteri della Succube",
+	SUCCUBUS_CHOOSE_ONE = "scegline uno",
+	SUCCUBUS_POWER_CLOSES = "%s verrà chiuso per sempre.",
+	SUCCUBUS_OR = "OPPURE",
+	SUCCUBUS_SPELLS = "Incantesimi",
 	EFFECTNAME_E_THRALL = "È un servo",
 	EFFECTNAME_FLIGHT = "Volo",
 	EFFECTNAME_INSPIRE = "Ispira",
@@ -4535,27 +4487,28 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	TOOLTIP_RANGE_MELEE = "Corpo a corpo",
 	TOOLTIP_RANGE_NOT_CASTER = "Tutti tranne l'incantatore",
 	TOOLTIP_RANGE_DEAD = "Solo morti",
-	SKILLTIP_READY = """Ready""", # MISSING TRANSLATION
-	SKILLTIP_READY_IN = """Ready in""", # MISSING TRANSLATION
-	SKILLTIP_REQS_UNMET = """Requirements not met""", # MISSING TRANSLATION
-	SKILLTIP_NOT_ENOUGH = """Not enough""", # MISSING TRANSLATION
-	SKILLTIP_NO_MATERIALS = """Not enough materials""", # MISSING TRANSLATION
-	SKILLTIP_NO_CHARGES = """No charges left""", # MISSING TRANSLATION
-	SKILLTIP_BLOCKED = """Can't be used now""", # MISSING TRANSLATION
-	SKILLTIP_HAVE = """have""", # MISSING TRANSLATION
-	SKILLTIP_OWNED = """owned""", # MISSING TRANSLATION
-	SKILLTIP_TURN = """turn""", # MISSING TRANSLATION
-	SKILLTIP_TURNS = """turns""", # MISSING TRANSLATION
-	SKILLTIP_DAY = """day""", # MISSING TRANSLATION
-	SKILLTIP_DAYS = """days""", # MISSING TRANSLATION
-	SKILLTIP_COOLDOWN = """cooldown""", # MISSING TRANSLATION
-	SKILLTIP_LEFT = """left""", # MISSING TRANSLATION
-	SKILLTIP_CHARGES = """charges""", # MISSING TRANSLATION
-	SKILLTIP_BACK_IN = """back in""", # MISSING TRANSLATION
-	SKILLTIP_APPLIES = """Applies""", # MISSING TRANSLATION
-	SKILLTIP_PROPERTIES = """Properties""", # MISSING TRANSLATION
-	SKILLTIP_PROP_INSTANT = """Instant: does not end the turn""", # MISSING TRANSLATION
-	SKILLTIP_PROP_STEALTH = """Does not break stealth""", # MISSING TRANSLATION
+	SKILLTIP_READY = "Pronta",
+	SKILLTIP_READY_IN = "Pronta tra",
+	SKILLTIP_REQS_UNMET = "Requisiti non soddisfatti",
+	SKILLTIP_NOT_ENOUGH = "Insufficiente",
+	SKILLTIP_NO_MATERIALS = "Materiali insufficienti",
+	SKILLTIP_NO_CHARGES = "Nessuna carica rimasta",
+	SKILLTIP_BLOCKED = "Non utilizzabile ora",
+	SKILLTIP_HAVE = "posseduti",
+	SKILLTIP_OWNED = "posseduti",
+	SKILLTIP_TURN = "turno",
+	SKILLTIP_TURNS = "turni",
+	SKILLTIP_DAY = "giorno",
+	SKILLTIP_DAYS = "giorni",
+	SKILLTIP_COOLDOWN = "ricarica",
+	SKILLTIP_LEFT = "rimasti",
+	SKILLTIP_CHARGES = "cariche",
+	SKILLTIP_BACK_IN = "disponibile tra",
+	SKILLTIP_APPLIES = "Applica",
+	SKILLTIP_FROM_RANK = """Rank %d""", # MISSING TRANSLATION
+	SKILLTIP_PROPERTIES = "Proprietà",
+	SKILLTIP_PROP_INSTANT = "Istantanea: non termina il turno",
+	SKILLTIP_PROP_STEALTH = "Non interrompe la furtività",
 	SKILL_SWITCH_TOOLTIP = "Abilità sociali/di combattimento",
 	SLAVE_LOYALTY = "Lealtà",
 	RACE_BONUSES = "Bonus di Razza",
@@ -4565,7 +4518,7 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	RACE_EXCLUSIVE_CLASS_LABEL = "Classe Esclusiva: %s",
 	CLASS_SOCIAL_SKILL_LABEL = "Abilità Sociale",
 	CLASS_COMBAT_SKILL_LABEL = "Abilità di Combattimento",
-	CLASS_MASTERIES_LABEL = """Masteries""", # MISSING TRANSLATION
+	CLASS_MASTERIES_LABEL = "Maestrie",
 	PERSONAL_STAT = "Statistiche personali",
 	PERSONAL_METRICS = "Metriche",
 	REMOVE_BUTTON = "Liberare",
@@ -4591,6 +4544,16 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	SKILLS_CAT_HEAL_DESC = "Guarire",
 	UNLOCK_REQS = "Requisiti di sblocco",
 	CLASSES_LABEL = "Classi",
+	CLASSPANEL_LEARNED = """Learned""", # MISSING TRANSLATION
+	CLASSPANEL_AVAILABLE = """Available""", # MISSING TRANSLATION
+	CLASSPANEL_LOCKED = """Locked""", # MISSING TRANSLATION
+	CLASSPANEL_CONFLICT = """Conflicts with""", # MISSING TRANSLATION
+	CLASSPANEL_GUILD = """Sold by the guild""", # MISSING TRANSLATION
+	CLASSPANEL_UNKNOWN = """Unknown class. It is unlocked somewhere in the world.""", # MISSING TRANSLATION
+	CLASSPANEL_ALREADY_LEARNED = """Already learned""", # MISSING TRANSLATION
+	CLASSPANEL_REQS_UNMET = """Requirements not met""", # MISSING TRANSLATION
+	CLASSPANEL_NO_EXP = """Not enough experience""", # MISSING TRANSLATION
+	CLASSPANEL_COST = """Experience cost""", # MISSING TRANSLATION
 	CHARINFO_PROGRESSION = "Progressione del personaggio",
 	CHARINFO_MASTERIES_TAB = "Maestrie",
 	SKILLS_LABEL = "Abilità",
@@ -4611,8 +4574,8 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	ICON2_BUTTON_TEXT = "Crea un ritratto casuale",
 	BODY_BUTTON_TEXT = "Seleziona corpo personalizzato",
 	USPRITE_BUTTON_TEXT = "Seleziona Sprite unico",
-	UPAPERDOLL_BUTTON_TEXT = """Use Paperdoll""", # MISSING TRANSLATION
-	UPAPERDOLL_BUTTON_TOOLTIP = """Draw this character with the paperdoll instead of their own sprites. Their artwork is kept and comes back when this is switched off. Has no effect while paperdolls are turned off in the options.""", # MISSING TRANSLATION
+	UPAPERDOLL_BUTTON_TEXT = "Usa Paperdoll",
+	UPAPERDOLL_BUTTON_TOOLTIP = "Disegna questo personaggio con il paperdoll invece dei suoi sprite. Le sue illustrazioni vengono conservate e tornano quando lo disattivi. Non ha effetto mentre i paperdoll sono disattivati nelle opzioni.",
 	DETAILS_LABEL = "Dettagli",
 	DESCRIPT2_BUTTON_TEXT = "Aggiungi descrizione personalizzata (inizia con # per nascondere)",
 	DESCRIPT_LABEL = "descrizione",
@@ -4647,19 +4610,19 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	FACTION_POINTS = "Punti di fazione",
 	UNSPENT_POINTS = "Punti non spesi",
 	UPGRADES_INFO = "Gli effetti dei miglioramenti e le impostazioni delle missioni si aggiornano dopo un po' di tempo.",
-	SETTLEMENT_MANAGEMENT_LABEL = "Gestione della città",
-	SETTLEMENT_MANAGEMENT_INFO = "Si paga con il tesoro. Ogni miglioria ha effetto immediato.",
+	SETTLEMENT_MANAGEMENT_LABEL = "Gestione dell'Insediamento",
+	SETTLEMENT_MANAGEMENT_INFO = "Pagata dalla tesoreria. Ogni miglioramento ha effetto immediato.",
 	SETTLEMENT_MANAGEMENT_GOLD = "Oro: %d",
 	SETTLEMENT_MANAGEMENT_SATURATION = "Saturazione: %d",
 	SETTLEMENT_MANAGEMENT_SATURATION_BONUS = "Saturazione: %d (+%d%%)",
-	SETTLEMENT_MANAGEMENT_UNLOCKED = "Ora disponibile: %s",
-	SETTLEMENT_MANAGEMENT_UNLOCKED_LOG = "La Gestione della città è ora disponibile: %s. È la prima opzione del menu della città.",
+	SETTLEMENT_MANAGEMENT_UNLOCKED = "Ora disponibile a %s",
+	SETTLEMENT_MANAGEMENT_UNLOCKED_LOG = "La Gestione dell'Insediamento è ora disponibile a %s: è la prima voce del menu della città.",
 	SETTLEMENT_UPGRADE_PRICE = "Costo: %d oro",
 	SETTLEMENT_UPGRADE_BUILT = "Costruito",
-	SETTLEMENT_UPGRADE_TRADE_POST = "Emporio",
-	SETTLEMENT_UPGRADE_TRADE_POST_DISC = "I mercanti portano le merci di questa città al Mercato di Aliron, dove vengono vendute insieme a tutto il resto.",
+	SETTLEMENT_UPGRADE_TRADE_POST = "Emporio Commerciale",
+	SETTLEMENT_UPGRADE_TRADE_POST_DISC = "I mercanti portano le merci di questa città al Mercato di Aliron, dove vengono messe in vendita insieme a tutte le altre.",
 	SETTLEMENT_UPGRADE_TRADE_POST_NOW = "Le sue merci sono in vendita al Mercato di Aliron.",
-	SETTLEMENT_UPGRADE_TAVERN = "Osteria",
+	SETTLEMENT_UPGRADE_TAVERN = "Taverna",
 	SETTLEMENT_UPGRADE_TAVERN_DISC = "Attira più clienti in cerca di compagnia.",
 	SETTLEMENT_UPGRADE_TAVERN_NEXT = "Prossimo: saturazione +%d%% (%d → %d a settimana).",
 	SETTLEMENT_UPGRADE_TAVERN_NOW = "Saturazione +%d%%.",
@@ -4740,11 +4703,11 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	SELECT_CHAR_BEFORE_ADV = "Seleziona almeno 1 personaggio prima di avanzare.",
 	NO_STAMINA_LABEL = "Nessuna stamina",
 	LOC_COMPLETE = "Posizione completata",
-	LOC_CLEARED = """Cleared""", # MISSING TRANSLATION
-	LOC_ABANDONED = """Abandoned""", # MISSING TRANSLATION
-	LOC_CLEARED_TOOLTIP = """There is nothing left to do here. The location no longer counts toward the region's limit and will leave the map on its own once none of your characters are here or on the road to or from it.""", # MISSING TRANSLATION
-	LOC_ABANDONED_TOOLTIP = """This place was left behind unfinished. It no longer counts toward the region's limit and will leave the map on its own once none of your characters are here or on the road to or from it.""", # MISSING TRANSLATION
-	LOC_REMOVAL_TIMER_LEFT = """Turns left: %d""", # MISSING TRANSLATION
+	LOC_CLEARED = "Ripulito",
+	LOC_ABANDONED = "Abbandonato",
+	LOC_CLEARED_TOOLTIP = "Non resta più nulla da fare qui. Il luogo non conta più per il limite della regione e uscirà dalla mappa da solo quando nessuno dei tuoi personaggi sarà qui o in viaggio da o verso di esso.",
+	LOC_ABANDONED_TOOLTIP = "Questo posto è stato lasciato incompiuto. Non conta più per il limite della regione e uscirà dalla mappa da solo quando nessuno dei tuoi personaggi sarà qui o in viaggio da o verso di esso.",
+	LOC_REMOVAL_TIMER_LEFT = "Turni rimasti: %d",
 	CANT_PAY_COSTS_LABEL = "Non può pagare le spese",
 	NO_CHARGES_LEFT_LABEL = "Nessuna carica rimasta",
 	CANT_USE_TODAY_LABEL = "Non posso più usare questa abilità oggi",
@@ -4779,7 +4742,7 @@ Intelligenza: -10; Guadagno EXP: -10%; Il prezzo di vendita è notevolmente rido
 	SPEND_REP_QUESTION_LABEL = "Sei sicuro di voler spendere",
 	REP_POINTS_LABEL = "punti reputazione per ",
 	DISLIKED_ACTIONS_LABEL = "Azioni non gradite",
-	SEXTRAIT_CONFLICTS_LABEL = """Incompatible with""", # MISSING TRANSLATION
+	SEXTRAIT_CONFLICTS_LABEL = "Incompatibile con",
 	NOSERVITUDE = "-Servitù",
 	COMBAT_ABILS_LABEL = "Abilità di combattimento",
 	ONQUESTLABEL = "[name] non è disponibile al momento.",
@@ -4982,15 +4945,15 @@ Anche se questa è stata un'esperienza spiacevole per [name], di sicuro gli inse
 {color=green|Umore Affettuoso}: Il tempo trascorso insieme lascia [name] più vicina a te.""",
 	DATING_LOW_FEAR_WARNING = """
 {color=yellow|[name] si è sentita troppo a suo agio con te, indebolendo il suo rispetto.}""",
-	DATING_PRESUMPTION_ASK = """[name] has been entirely at ease in your company. There is a new familiarity in the way [he] speaks to you, and you find yourself thinking [he] has grown presumptuous.""", # MISSING TRANSLATION
-	DATING_PRESUMPTION_DISCIPLINE = """Put [him] in [his] place""", # MISSING TRANSLATION
-	DATING_PRESUMPTION_ENDORSE = """Endorse it""", # MISSING TRANSLATION
+	DATING_PRESUMPTION_ASK = "[name] si è sentita del tutto a proprio agio in tua compagnia. C'è una nuova confidenza nel modo in cui [he] ti parla, e ti viene da pensare che abbia preso troppe libertà.",
+	DATING_PRESUMPTION_DISCIPLINE = "Riafferma la tua autorità",
+	DATING_PRESUMPTION_ENDORSE = "Assecondala",
 	DATING_PRESUMPTION_DISCIPLINE_RESULT = """
 
-{color=yellow|You remind [name] exactly where [he] stands. [He] takes the correction, and the date ends on a cooler note than it began.}""", # MISSING TRANSLATION
+{color=yellow|Ricordi a [name] esattamente quale sia il suo posto. [He] accetta la correzione, e l'appuntamento finisce con un tono più freddo di come era iniziato.}""",
 	DATING_PRESUMPTION_ENDORSE_RESULT = """
 
-{color=yellow|You decide to play along, showing your willingness to let [name] treat you with less respect.}""", # MISSING TRANSLATION
+{color=yellow|Decidi di stare al gioco, mostrando di essere disposto a lasciare che [name] ti tratti con meno rispetto.}""",
 	DATING_FEARFUL_RESULT_1 = """
 
 {color=red|Umore Timoroso}: L'appuntamento lascia [name] scossa, ma più consapevole del tuo potere.""",
@@ -5080,16 +5043,13 @@ Sopraffà il bersaglio con soggezione e rispetto per l'incantatore. Aumenta note
 Effetti Base:
 Lealtà: +25, Massima Obbedienza.""",
 	SKILLINSPIRE = "Ispira",
-	SKILLINSPIREDESCRIPT = "Potenzia l'intera squadra, aumentando il danno, la DEF e la MDEF del 20% per 1 combattimento.",
+	SKILLINSPIREDESCRIPT = "Aumenta danni, DEF e MDEF dell'intero gruppo fino alla fine del combattimento. Una volta al giorno.",
 	SKILLHIDE = "Nascondi",
-
-
-
-	SKILLHIDEDESCRIPT = "Applica lo stato Nascosto su te stesso per 3 turni. Nascosto: gli incantesimi nemici a bersaglio singolo hanno il 50% di probabilità di mancarti. Le abilità ad area possono mancarti. La tua probabilità minima base di schivata è del 20%. Penetrazione Armatura +20. Viene rimosso quando lanci abilità che non sono di Maestria Furtiva. Può essere usato solo se non indossi armatura pesante. Istantaneo.",
+	SKILLHIDEDESCRIPT = "Entra nell'ombra (Nell'Ombra): gli incantesimi a bersaglio singolo ti mancano il 50% delle volte. Un'abilità che non si può usare dall'ombra la interrompe. Non con armatura pesante; non consuma il turno.",
 	SKILLBARRIER = "Barriera",
 	SKILLBARRIERDESCRIPT = "Fornisce uno scudo magico che assorbe 100 danni. Lo scudo dura per 3 turni.",
 	SKILLASSASSINATE = "Assassinare",
-	SKILLASSASSINATEDESCRIPT = "Colpisce con il 175% dell'ATK. Se l'utente è Nascosto, il danno aumenta al 225% dell'ATK.",
+	SKILLASSASSINATEDESCRIPT = "Un colpo letale, solo dall'ombra (Nell'Ombra). 3 cariche al giorno.",
 	SKILLPROTECT = "Proteggi",
 	SKILLPROTECTDESCRIPT = "Subisce danni al posto di un alleato per 2 turni.",
 	SKILLSHAREDTOY = "Giocattolo condiviso",
@@ -5180,7 +5140,7 @@ Alla fine, sembra che anche i tuoi servitori più mansueti siano rimasti soddisf
 	SKILLPET_LUST_SKILL = "Lussuria Servire",
 	SKILLPET_LUST_SKILLDESCRIPT = "Utilizza la Lussuria personale per fornire al bersaglio un bonus specifico. Richiede almeno 50 lussuria.",
 	SKILLMAKE_UNDEAD = "Trasforma in non-morto",
-	SKILLMAKE_UNDEADDESCRIPT = """Trasforma il personaggio selezionato in Non Morto. Il fascino dei non morti è ridotto di 100, il consumo di cibo è impostato su 0. I non morti non possono ingravidare o rimanere incinta. I non morti hanno una resistenza all'Oscurità aumentata e una resistenza alla Luce ridotta.
+	SKILLMAKE_UNDEADDESCRIPT = """Trasforma il personaggio selezionato in Non Morto e rimuove tutti i suoi tratti fisici. Non Morto: Fascino -30, Velocità -15, Precisione -10, ATK +15, DIF +20, PF Max +20%, Resistenza al Fuoco -50, Resistenza alla Luce -50, Resistenza all'Oscurità +25, Esperienza guadagnata -50%. La guarigione di Luce non funziona sui non morti. I non morti non possono ingravidare o rimanere incinta.
 
 Non può essere utilizzato su personaggi unici.""",
 	DIALOGUEPET_LUST_SKILLTEXT = """Prima di avvicinarti a [targetname], dovresti decidere per cosa verrà utilizzata la Lussuria accumulata da [name].
@@ -5217,32 +5177,33 @@ L'allenamento ha maggiori possibilità di successo.""",
 	TRAITBREEDERDESCRIPT = """Permette l'accoppiamento con qualsiasi razza.
 I debuff della gravidanza sono più deboli
 La prole erediterà solo le statistiche di questo genitore.""",
-	TRAITSUCCUBUS = """Succubus""", # MISSING TRANSLATION
-	TRAITSUCCUBUSALT = """Incubus""", # MISSING TRANSLATION
-	TRAITSUCCUBUSDESCRIPT = """Le attività sessuali forniscono il 50% in più di esperienza.
-Può reclutare infallibilmente personaggi casuali usando la Lussuria.
-Le azioni di Addestramento Sessuale hanno meno possibilità di fallire.""",
-	TRAITSUCCUBUSFLAVOR = """Demonic essence has remade [him] for good. Lust is no longer something [he] feels, but something [he] wields.""", # MISSING TRANSLATION
-	TRAITASCENDED_THRALL = """Ascended Thrall""", # MISSING TRANSLATION
-	TRAITASCENDED_THRALLDESCRIPT = """{color=green|Has personal Lust resource based on Consent level}
-{color=green|Can cast Corrupt, Allure and Genitalia Manipulation}
-Can be further transformed into Lesser Succubus""", # MISSING TRANSLATION
-	TRAITLESSER_SUCCUBUS = """Lesser Succubus""", # MISSING TRANSLATION
-	TRAITLESSER_SUCCUBUSALT = """Lesser Incubus""", # MISSING TRANSLATION
-	TRAITLESSER_SUCCUBUSDESCRIPT = """{color=green|Has personal Lust resource based on Consent level}
-{color=green|can cast Enthrall, Corrupt, Allure, Genitalia Manipulation and Change Form}
-{color=green|Holds up to 2 Thralls of [his] own}""", # MISSING TRANSLATION
-	TRAITLUST_DOLL = """Lust Doll""", # MISSING TRANSLATION
-	TRAITLUST_DOLLDESCRIPT = """{color=green|Prostitution: +30%}
-{color=green|Desirability: +5 per Consent level}
-{color=green|Gives [his] master 4 Lust every turn instead of 2}
-{color=red|Wits: -10}
-{color=red|Damage: -25%}""", # MISSING TRANSLATION
-	TRAITCHOSEN_CONSORT = """Chosen Consort""", # MISSING TRANSLATION
-	TRAITCHOSEN_CONSORTDESCRIPT = """In the same place as [his] master:
-{color=green|Productivity: +15%}
-{color=green|Damage: +15%}
-{color=green|Damage taken: -10%}""", # MISSING TRANSLATION
+	TRAITSUCCUBUS = "Succube",
+	TRAITSUCCUBUSALT = "Incubo",
+	TRAITSUCCUBUSDESCRIPT = """50% di esperienza in più dalle attività sessuali
++2 Resistenza Sessuale
++1 Slot Addestramento
++1 Punto Maestria Magica.""",
+	TRAITSUCCUBUSFLAVOR = "L'essenza demoniaca ha rimodellato questo corpo per sempre. La lussuria non è più qualcosa che si prova, ma qualcosa che si brandisce.",
+	TRAITASCENDED_THRALL = "Asservito Asceso",
+	TRAITASCENDED_THRALLDESCRIPT = """{color=green|Ha una risorsa di Lussuria personale basata sul livello di Consenso}
+{color=green|Può lanciare Corrompere, Allettare e Manipolazione dei Genitali}
+Può essere ulteriormente trasformato in Succube Minore""",
+	TRAITLESSER_SUCCUBUS = "Succube Minore",
+	TRAITLESSER_SUCCUBUSALT = "Incubo Minore",
+	TRAITLESSER_SUCCUBUSDESCRIPT = """{color=green|Ha una risorsa di Lussuria personale basata sul livello di Consenso}
+{color=green|Può lanciare Ammaliare, Corrompere, Allettare, Manipolazione dei Genitali e Cambia Forma}
+{color=green|Può avere fino a 2 Asserviti propri}""",
+	TRAITLUST_DOLL = "Bambola di Lussuria",
+	TRAITLUST_DOLLDESCRIPT = """{color=green|Prostituzione: +30%}
+{color=green|Desiderabilità: +5 per livello di Consenso}
+{color=green|Dona al suo padrone 4 Lussuria a ogni turno invece di 2}
+{color=red|Acume: -10}
+{color=red|Danno: -25%}""",
+	TRAITCHOSEN_CONSORT = "Consorte Prescelta",
+	TRAITCHOSEN_CONSORTDESCRIPT = """Nello stesso luogo del suo padrone:
+{color=green|Produttività: +15%}
+{color=green|Danno: +15%}
+{color=green|Danno subito: -10%}""",
 	TRAITPETDESCRIPT = "La prostituzione è più efficiente del 25%.",
 	TRAITSEXTOYDESCRIPT = "La prostituzione è più efficiente del 50%.",
 	TRAITWITCRITDESCRIPT = "Aumenta la probabilità di critico del 3% per ogni Fattore di Ingegno.",
@@ -5256,7 +5217,8 @@ Can be further transformed into Lesser Succubus""", # MISSING TRANSLATION
 Gli attacchi abilità possiedono l'elemento Oscurità.""",
 	TRAITTEMPLAR_TRAITDESCRIPT = "Dopo aver usato Scherno o Provocazione, recupera un po' di salute e ottiene un aumento di MDEF per 3 turni.",
 	TRAITNINJADESCRIPT = "Ottieni l'evasione in base al tuo MDEF. La probabilità minima di schivare il colpo è ridotta al 5%.",
-	TRAITWITCHDESCRIPT = "I tuoi colpi critici con gli incantesimi applicano un debuff casuale. Gli incantesimi di guarigione hanno la possibilità di applicare la guarigione nel tempo.",
+	TRAITWITCHDESCRIPT = """I colpi critici con incantesimi offensivi applicano un debuff casuale per 1 turno: Bruciatura, Veleno, Sanguinamento, Cecità, Stordimento, Confusione o Sonno.
+Gli incantesimi di guarigione hanno il 50% di probabilità di concedere al bersaglio Rigenerazione (cura il 15% dei PF massimi a ogni turno) o Barriera Magica (ATK +25%, MDIF +40) per 2 turni.""",
 	TRAITWARLOCKDESCRIPT = "Gli incantesimi a bersaglio singolo ottengono il 15% di probabilità di critico in più.",
 	TRAITTRUE_SUCCUBUSDESCRIPT = "Quando si subisce un colpo in combattimento, si genera un po' di Lussuria.",
 	TRAITBASIC_COMBAT = "Combattimento di Base",
@@ -5311,27 +5273,24 @@ Le azioni di allenamento fisico e sessuale hanno un impatto maggiore del 25%."""
 	TRAITWEAPON_MASTERYDESCRIPT = "Consente l'uso di armi da mischia",
 	TRAITRANGED_WEAPON_MASTERYDESCRIPT = "Consente l'uso di armi a distanza.",
 	TRAITMAGIC_TOOLSDESCRIPT = "Consente l'uso di strumenti magici come i bastoni.",
-	TRAITUNDEAD = """Undead""", # MISSING TRANSLATION
-	TRAITUNDEADDESCRIPT = "[name] non è più un essere vivente. Il consumo di cibo è impostato su 0; Il fascino si riduce di 100; Resistenza alla luce -50; Resistenza oscura +50; Danni oscuri +20%%; Non può fecondare o rimanere incinta.",
-	TRAITUNDEADFLAVOR = """[name] is no longer a living being.""", # MISSING TRANSLATION
+	TRAITUNDEAD = "Non Morto",
+	TRAITUNDEADDESCRIPT = "Fascino -30, Velocità -15, Precisione -10, ATK +15, DIF +20, PF Max +20%, Resistenza al Fuoco -50, Resistenza alla Luce -50, Resistenza all'Oscurità +25, Esperienza guadagnata -50%. La guarigione di Luce non ha effetto. Non può fecondare o rimanere incinta.",
+	TRAITUNDEADFLAVOR = "[name] non è più un essere vivente.",
 	TRAITNIXX_CHAMPIONDESCRIPT = "Le abilità dell'elemento oscuro hanno una percentuale di successo di +30 e ignorano DEF e MDEF del bersaglio",
 	TRAITNIXX_CHAMPION2DESCRIPT = "Le abilità dell'elemento oscuro ignorano DEF e MDEF del bersaglio. Le abilità da mischia aggiungono danno oscuro extra quando colpiscono.",
 	TRAITSPOUSE = "Coniuge",
 	TRAITSPOUSEDESCRIPT = "I futuri figli tra [Master] e il coniuge ricevono lo status di erede invece di schiavo o peone. ",
 	TRAITPRODIGY = "Prodigio",
-	TRAITPASSIVE = "Passivo",
 	TRAITNIMBLE = "Agile",
 	TRAITQUICK = "Rapido",
 	TRAITHANDY = "Maneggevole",
 	TRAITDEADLY = "Mortale",
 	TRAITLIVELY = "Vivace",
 	TRAITMVORTEX = "Vortice Magico",
-	TRAITGIFTED = "Dotato",
-	TRAITBELLIGERENT = "Belligerante",
+	TRAITGIFTED = "Affinità Ancestrale",
 	TRAITHIDDENPOWERS = "Poteri Nascosti",
 	TRAITHEALTHY = "Sano",
 	TRAITDIM = "Oscuro",
-	TRAITREBEL = "Ribelle",
 	TRAITSLOW = "Lento",
 	TRAITCLUMSY = "Goffo",
 	TRAITINEPT = "Inetto",
@@ -5343,37 +5302,32 @@ Le azioni di allenamento fisico e sessuale hanno un impatto maggiore del 25%."""
 	TRAITPACIFIST = "Pacifista",
 	TRAITWHIMP = "Fifone",
 	TRAITM_INEPT = "Magicamente inetto",
-	TRAITWASTEFUL_CASTING = """Wasteful Casting""", # MISSING TRANSLATION
-	TRAITSNUFFED = """Snuffed""", # MISSING TRANSLATION
-	TRAITUNEARTHED = """Unearthed""", # MISSING TRANSLATION
-	TRAITBECALMED = """Becalmed""", # MISSING TRANSLATION
+	TRAITWASTEFUL_CASTING = "Lancio Dispendioso",
+	TRAITSNUFFED = "Spento",
+	TRAITUNEARTHED = "Dissotterrato",
+	TRAITBECALMED = "Impantanato",
 	TRAITSELFISH = "Egoista",
 	TRAITCOWARD = "Codardo",
-	TRAITFRIGID = "Frigido",
 	TRAITBAWDY = "Osceno",
-	TRAITFORAGER = "Forager", #
 	TRAITTALENTED = "Talentuoso",
 	TRAITMENIAL = "Umile",
 	TRAITSTURDY = "Robusto",
-	TRAITFRAIL = "Fragile",
+	TRAITFRAIL = "Gracile",
 	TRAITSLAVE = "Schiavo",
 	TRAITSLAVE1 = "Schiavo",
 	TRAITSLAVE_TRAINED = "Schiavo addestrato",
 	TRAITPRODIGYDESCRIPT = "Guadagna il 25% in più di punti EXP.",
-	TRAITPASSIVEDESCRIPT = "Guadagno di fedeltà +2.",
 	TRAITNIMBLEDESCRIPT = "La velocità è aumentata di 10.",
 	TRAITQUICKDESCRIPT = "Modificatore di raccolta +20%.",
 	TRAITHANDYDESCRIPT = "Modificatore di artigianato +20%.",
 	TRAITDEADLYDESCRIPT = "Probabilità di Critico +6%.",
 	TRAITLIVELYDESCRIPT = "+3 rigenerazione Salute",
-	TRAITMVORTEXDESCRIPT = "+1 rigenerazione Mana",
-	TRAITGIFTEDDESCRIPT = "Mana massimo +50%.",
-	TRAITGIFTEDFLAVOR = """Ancient magic resides in [his] body.""", # MISSING TRANSLATION
-	TRAITBELLIGERENTDESCRIPT = "ATT +15%.",
+	TRAITMVORTEXDESCRIPT = "+2 rigenerazione Mana",
+	TRAITGIFTEDDESCRIPT = "Mana massimo +40%, ATK MAG +5%.",
+	TRAITGIFTEDFLAVOR = "Un'antica magia risiede nel suo corpo.",
 	TRAITHIDDENPOWERSDESCRIPT = "MATK +10%.", #
 	TRAITHEALTHYDESCRIPT = "+10 Salute massima.",
 	TRAITDIMDESCRIPT = "Guadagna il 25% in meno di punti EXP.",
-	TRAITREBELDESCRIPT = "Guadagno di fedeltà -2.",
 	TRAITSLOWDESCRIPT = "La velocità è ridotta di 10.",
 	TRAITCLUMSYDESCRIPT = "Modificatore di raccolta -80%.",
 	TRAITINEPTDESCRIPT = "Modificatore di artigianato -80%.",
@@ -5382,225 +5336,223 @@ Le azioni di allenamento fisico e sessuale hanno un impatto maggiore del 25%."""
 	TRAITBLUNDERINGDESCRIPT = "Incarichi di raccolta, pesca, agricoltura -80% di efficienza.",
 	TRAITCRUDEDESCRIPT = "Compiti di sarto, fabbro, alchimia -80% di efficienza.",
 	TRAITCHASTEDESCRIPT = "Compito di prostituzione -80% di efficienza.",
-	TRAITPACIFISTDESCRIPT = "ATK -50%.", #
+	TRAITPACIFISTDESCRIPT = "Non può usare abilità offensive. Velocità +25.",
 	TRAITWHIMPDESCRIPT = "HP MAX -40%.", #
 	TRAITM_INEPTDESCRIPT = "MATK -50%.", #
-	TRAITWASTEFUL_CASTINGDESCRIPT = """Ability mana costs +25%.""", # MISSING TRANSLATION
-	TRAITSNUFFEDDESCRIPT = """No Fire or Light magic.""", # MISSING TRANSLATION
-	TRAITUNEARTHEDDESCRIPT = """No Earth or Dark magic.""", # MISSING TRANSLATION
-	TRAITBECALMEDDESCRIPT = """No Water or Air magic.""", # MISSING TRANSLATION
-	TRAITSELFISHDESCRIPT = "Non può usare le abilità di supporto al combattimento.",
+	TRAITWASTEFUL_CASTINGDESCRIPT = "Costo di Mana delle abilità +25%.",
+	TRAITSNUFFEDDESCRIPT = "Nessuna magia di Fuoco o Luce.",
+	TRAITUNEARTHEDDESCRIPT = "Nessuna magia di Terra o Oscurità.",
+	TRAITBECALMEDDESCRIPT = "Nessuna magia di Acqua o Aria.",
+	TRAITSELFISHDESCRIPT = "Non può usare abilità di supporto in combattimento sugli alleati, solo su se stesso. Quelle rivolte ai nemici, come Schernire, sono consentite.",
 	TRAITCOWARDDESCRIPT = "Percentuale di successo -50.",
-	TRAITFRIGIDDESCRIPT = "Non può acquisire nuovi tratti sessuali. La lussuria massima è ridotta del 50%.",
-	TRAITBAWDYDESCRIPT = "Mod di servizio +25%.",
-	TRAITFORAGERDESCRIPT = "Non consuma mai cibo.",
+	TRAITBAWDYDESCRIPT = "Mod. Servizio sessuale +25%.",
 	TRAITTALENTEDDESCRIPT = "Probabilità di critico dell'incarico +15%.",
 	TRAITMENIALDESCRIPT = "La probabilità di critico dell'incarico è impostata su 0.",
 	TRAITSTURDYDESCRIPT = "+10 DIF.",
 	TRAITFRAILDESCRIPT = "-10 DIF.",
-	TRAITATHLETIC = """Athletic""", # MISSING TRANSLATION
-	TRAITATHLETICDESCRIPT = """+10 Physics.""", # MISSING TRANSLATION
-	TRAITLITHE = """Lithe""", # MISSING TRANSLATION
-	TRAITLITHEDESCRIPT = """Evasion +10.""", # MISSING TRANSLATION
-	TRAITFAST_HEALER = """Fast Healer""", # MISSING TRANSLATION
-	TRAITFAST_HEALERDESCRIPT = """Healing received +25%.""", # MISSING TRANSLATION
-	TRAITKEEN_NOSE = """Keen Nose""", # MISSING TRANSLATION
-	TRAITKEEN_NOSEDESCRIPT = """Hunt +20%.""", # MISSING TRANSLATION
-	TRAITHEAVY_HITTER = """Heavy Hitter""", # MISSING TRANSLATION
-	TRAITHEAVY_HITTERDESCRIPT = """Skills (not spells) that cost mana: mana cost doubled, damage +30%.""", # MISSING TRANSLATION
-	TRAITBLENDING_SHADOWS = """Blending with Shadows""", # MISSING TRANSLATION
-	TRAITBLENDING_SHADOWSDESCRIPT = """While In The Shadows, ranged skills get Crit Chance +25% and Crit Damage +25%.""", # MISSING TRANSLATION
-	TRAITPUNY = """Puny""", # MISSING TRANSLATION
-	TRAITPUNYDESCRIPT = """-10 Physics.""", # MISSING TRANSLATION
-	TRAITNEARSIGHTED = """Nearsighted""", # MISSING TRANSLATION
-	TRAITNEARSIGHTEDDESCRIPT = """Hit Rate -10.""", # MISSING TRANSLATION
-	TRAITSTIFF = """Stiff""", # MISSING TRANSLATION
-	TRAITSTIFFDESCRIPT = """Evasion -10.""", # MISSING TRANSLATION
-	TRAITSLOW_HEALER = """Slow Healer""", # MISSING TRANSLATION
-	TRAITSLOW_HEALERDESCRIPT = """Healing received -25%.""", # MISSING TRANSLATION
-	TRAITFRAIL_CONSTITUTION = """Frail Constitution""", # MISSING TRANSLATION
-	TRAITFRAIL_CONSTITUTIONDESCRIPT = """Can't get pregnant.""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_1 = """Troll Blood""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_1DESCRIPT = """+2 Health Regen, Fire Resist -10.""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_2 = """Troll Blood II""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_2DESCRIPT = """+4 Health Regen, Fire Resist -20.""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_3 = """Troll Blood III""", # MISSING TRANSLATION
-	TRAITTROLL_BLOOD_3DESCRIPT = """+4 Health Regen. In combat, restores 5% of Max Health every turn. Fire Resist -30.""", # MISSING TRANSLATION
-	TRAITSTONE_SKIN_1 = """Stone Skin""", # MISSING TRANSLATION
-	TRAITSTONE_SKIN_1DESCRIPT = """+5 DEF, Earth Resist +10.""", # MISSING TRANSLATION
-	TRAITSTONE_SKIN_2 = """Stone Skin II""", # MISSING TRANSLATION
-	TRAITSTONE_SKIN_2DESCRIPT = """+15 DEF, Earth Resist +20, Speed -5.""", # MISSING TRANSLATION
-	TRAITBEAST_BLOOD_1 = """Beast Blood""", # MISSING TRANSLATION
-	TRAITBEAST_BLOOD_1DESCRIPT = """ATK +4, Crit Chance +3%.""", # MISSING TRANSLATION
-	TRAITBEAST_BLOOD_2 = """Beast Blood II""", # MISSING TRANSLATION
-	TRAITBEAST_BLOOD_2DESCRIPT = """ATK +6, Crit Chance +4%, Wits -10.""", # MISSING TRANSLATION
-	TRAITSUN_SICK_1 = """Sun-Sick""", # MISSING TRANSLATION
-	TRAITSUN_SICK_1DESCRIPT = """Morning and day: Hit Rate -10, Productivity -15%.""", # MISSING TRANSLATION
-	TRAITSUN_SICK_1FLAVOR = """Nothing is more annoying than being blinded by sunlight.""", # MISSING TRANSLATION
-	TRAITSUN_SICK_2 = """Night-Born""", # MISSING TRANSLATION
-	TRAITSUN_SICK_2DESCRIPT = """Morning and day: Hit Rate -10, Productivity -15%. Evening and night: Speed +10, Crit Chance +8%, Dark Resist +25.""", # MISSING TRANSLATION
-	TRAITLIGHT_WEIGHT_1 = """Light-weight""", # MISSING TRANSLATION
-	TRAITLIGHT_WEIGHT_1DESCRIPT = """-6 DEF, Evasion +5.""", # MISSING TRANSLATION
-	TRAITLIGHT_WEIGHT_2 = """Light-weight II""", # MISSING TRANSLATION
-	TRAITLIGHT_WEIGHT_2DESCRIPT = """-5 DEF, Speed +5, Evasion +10.""", # MISSING TRANSLATION
-	TRAITGROWN = """[name]'s {old} has grown into {new}.""", # MISSING TRANSLATION
-	TRAITBRAVE = """Brave""", # MISSING TRANSLATION
-	TRAITBRAVEDESCRIPT = """Damage taken -10%.""", # MISSING TRANSLATION
-	TRAITSPELL_FOCUS = """Otherworldly Affinity""", # MISSING TRANSLATION
-	TRAITSPELL_FOCUSDESCRIPT = """Ability mana costs -15%.""", # MISSING TRANSLATION
-	TRAITSPELL_FOCUSFLAVOR = """Demonic powers serve [his] cause.""", # MISSING TRANSLATION
-	TRAITEMBER_SOUL = """Ember Soul""", # MISSING TRANSLATION
-	TRAITEMBER_SOULDESCRIPT = """Fire Damage +15%, Fire Resist +15. Water Resist -15. Immune to Burn.""", # MISSING TRANSLATION
-	TRAITTIDECALLER = """Tidecaller""", # MISSING TRANSLATION
-	TRAITTIDECALLERDESCRIPT = """Water Damage +15%, Water Resist +15. Fire Resist -15. Immune to Freeze.""", # MISSING TRANSLATION
-	TRAITSTORMBORN = """Stormborn""", # MISSING TRANSLATION
-	TRAITSTORMBORNDESCRIPT = """Air Damage +15%, Air Resist +15. Earth Resist -15. Immune to Shock.""", # MISSING TRANSLATION
-	TRAITSTONEHEART = """Stoneheart""", # MISSING TRANSLATION
-	TRAITSTONEHEARTDESCRIPT = """Earth Damage +15%, Earth Resist +15. Air Resist -15. Immune to Knock Prone.""", # MISSING TRANSLATION
-	TRAITRADIANT = """Radiant""", # MISSING TRANSLATION
-	TRAITRADIANTDESCRIPT = """Light Damage +15%, Light Resist +15. Dark Resist -15. Immune to Blind.""", # MISSING TRANSLATION
-	TRAITUMBRAL = """Umbral""", # MISSING TRANSLATION
-	TRAITUMBRALDESCRIPT = """Dark Damage +15%, Dark Resist +15. Light Resist -15. Immune to Ensnare.""", # MISSING TRANSLATION
-	TRAITLUCID_MIND = """Lucid Mind""", # MISSING TRANSLATION
-	TRAITLUCID_MINDDESCRIPT = """Mind Damage +15%, Mind Resist +15. Normal Resist -10. Immune to Silence.""", # MISSING TRANSLATION
-	TRAITUNNATURAL_CONSTITUTION = """Unnatural Constitution""", # MISSING TRANSLATION
-	TRAITUNNATURAL_CONSTITUTIONDESCRIPT = """+1 Physical trait slot. Losing this trait also loses the physical trait in that slot.""", # MISSING TRANSLATION
-	TRAITUNNATURAL_CONSTITUTIONFLAVOR = """Wild magic has caused [his] body to have exceptional capabilities.""", # MISSING TRANSLATION
-	TRAITSPLIT_MIND = """Split Mind""", # MISSING TRANSLATION
-	TRAITSPLIT_MINDDESCRIPT = """+1 Religious trait slot. Losing this trait also loses the religious trait in that slot.""", # MISSING TRANSLATION
-	TRAITSPLIT_MINDFLAVOR = """Duality.""", # MISSING TRANSLATION
-	TRAITWORLDLY = """Worldly""", # MISSING TRANSLATION
-	TRAITWORLDLYDESCRIPT = """Follows no faith.""", # MISSING TRANSLATION
-	TRAITWORLDLYFLAVOR = """[His] life is already full of concern even without spirituality.""", # MISSING TRANSLATION
-	TRAITAIRHEAD = """Featherbrained""", # MISSING TRANSLATION
-	TRAITAIRHEADDESCRIPT = """Faithless by nature. Mind Resist +15, Charm +5.""", # MISSING TRANSLATION
-	TRAITAIRHEADFLAVOR = """Deities? Can you eat it?""", # MISSING TRANSLATION
-	TRAITMORTAL_PRIDE = """Mortal Pride""", # MISSING TRANSLATION
-	TRAITMORTAL_PRIDEDESCRIPT = """All Resists +5.""", # MISSING TRANSLATION
-	TRAITMORTAL_PRIDEFLAVOR = """I'm the only person who deserves my worship.""", # MISSING TRANSLATION
-	TRAITTRANSCENDENT = """Transcendent""", # MISSING TRANSLATION
-	TRAITTRANSCENDENTDESCRIPT = """Immune to Fear, Sleep, Taunt and Shatter.""", # MISSING TRANSLATION
-	TRAITTRANSCENDENTVOWS = """Won't gather, farm or build.""", # MISSING TRANSLATION
-	TRAITTRANSCENDENTFLAVOR = """Omniscience.""", # MISSING TRANSLATION
-	TRAITLONER = """Loner""", # MISSING TRANSLATION
-	TRAITLONERDESCRIPT = """With allies in a fight (summons don't count): Hit Rate -10, ATK -5.""", # MISSING TRANSLATION
-	TRAITLONERFLAVOR = """[name] likes to be left alone.""", # MISSING TRANSLATION
-	TRAITLONE_WOLF = """Lone Wolf""", # MISSING TRANSLATION
-	TRAITLONE_WOLFDESCRIPT = """Alone in a fight (summons don't count): acts twice a round. With allies: Damage -20%, Hit Rate -10.""", # MISSING TRANSLATION
-	TRAITLONE_WOLFFLAVOR = """[name] is exceptionally resourceful when left alone.""", # MISSING TRANSLATION
-	TRAITHAPPY_SLAVE = """Happy in Slavery""", # MISSING TRANSLATION
-	TRAITHAPPY_SLAVEDESCRIPT = """Price +20%. Service +15%. Takes well to positive training.""", # MISSING TRANSLATION
-	TRAITHAPPY_SLAVEFLAVOR = """Right at [his] place. Happy to serve.""", # MISSING TRANSLATION
-	TRAITDEFIANT = """Defiant""", # MISSING TRANSLATION
-	TRAITDEFIANTDESCRIPT = """Price -30%. Service -25%. Damage +10%. Resists positive training.""", # MISSING TRANSLATION
-	TRAITDEFIANTFLAVOR = """I've been turned into a slave against my will!""", # MISSING TRANSLATION
-	TRAITDEVOTED = """Devoted""", # MISSING TRANSLATION
-	TRAITDEVOTEDDESCRIPT = """Productivity +15%. Protection mastery +1.""", # MISSING TRANSLATION
-	TRAITDEVOTEDFLAVOR = """Slave or not, I shall serve my [master].""", # MISSING TRANSLATION
-	TRAITNAIVE = """Naive""", # MISSING TRANSLATION
-	TRAITNAIVEDESCRIPT = """Mind Resist -15. +2 Training Points from trainings by the master. Sex without consent weighs 25% less.""", # MISSING TRANSLATION
-	TRAITNAIVEFLAVOR = """These people are caring for me...""", # MISSING TRANSLATION
-	TRAITMEEK = """Meek""", # MISSING TRANSLATION
-	TRAITMEEKDESCRIPT = """+1 Training Point from every training. In the back row: Evasion +15. DEF -10.""", # MISSING TRANSLATION
-	TRAITMEEKFLAVOR = """Nothing bad will happen if I follow orders?""", # MISSING TRANSLATION
-	TRAITBRIDLED = """Bridled""", # MISSING TRANSLATION
-	TRAITBRIDLEDDESCRIPT = """Damage +10%. Service -5%. DEF +5, MDEF +5.""", # MISSING TRANSLATION
-	TRAITBRIDLEDFLAVOR = """I've changed so much that I started to like it...""", # MISSING TRANSLATION
-	TRAITBROKEN = """Broken""", # MISSING TRANSLATION
-	TRAITBROKENDESCRIPT = """Price -50%. Productivity -30%. Damage -25%. No food or lodging demands, even when free. Sex without consent weighs 75% less.""", # MISSING TRANSLATION
-	TRAITBROKENFLAVOR = """There's nothing but pain and suffering...""", # MISSING TRANSLATION
-	TRAITINSECURE = """Insecure""", # MISSING TRANSLATION
-	TRAITINSECUREDESCRIPT = """Without the master: Damage -20%, Evasion -15, Productivity -20%.""", # MISSING TRANSLATION
-	TRAITINSECUREFLAVOR = """Being left with no base is worse than slavery to some.""", # MISSING TRANSLATION
-	TRAITOBSESSED = """Obsessed""", # MISSING TRANSLATION
-	TRAITOBSESSEDDESCRIPT = """With the master: Damage +15%, Speed +10, Productivity +10%.""", # MISSING TRANSLATION
-	TRAITOBSESSEDFLAVOR = """Life for my [master]...""", # MISSING TRANSLATION
-	TRAITSELF_RIGHTEOUS = """Self-Righteous""", # MISSING TRANSLATION
-	TRAITSELF_RIGHTEOUSDESCRIPT = """Armor Penetration +5, Crit Chance +3%, Evasion -10.""", # MISSING TRANSLATION
-	TRAITSELF_RIGHTEOUSFLAVOR = """I must be the main character of the story.""", # MISSING TRANSLATION
-	TRAITFIRE_FORGED = """Fire-Forged""", # MISSING TRANSLATION
-	TRAITFIRE_FORGEDDESCRIPT = """All Resists +10. Counterattacks once a round, or once more with a shieldbearer's shield. Authority +1.""", # MISSING TRANSLATION
-	TRAITFIRE_FORGEDFLAVOR = """Went through hell and survived.""", # MISSING TRANSLATION
-	TRAINING_STATUS_CHANGED = """[name] is now {new}.""", # MISSING TRANSLATION
-	TRAITFAITH_TIER_1 = """Follower""", # MISSING TRANSLATION
-	TRAITFAITH_TIER_2 = """Disciple""", # MISSING TRANSLATION
-	TRAITFAITH_TIER_3 = """Adept""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_1 = """Follower of Celena""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_1DESCRIPT = """+2 Health Regen, Farming +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_2 = """Disciple of Celena""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_2DESCRIPT = """+3 Health Regen, Farming +15%, Healing +15%.""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_2VOWS = """No dark magic.""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_3 = """Adept of Celena""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_3DESCRIPT = """+5 Health Regen, Farming +20%, Healing +25%. Positive effects cast last 1 additional turn.""", # MISSING TRANSLATION
-	TRAITFAITH_CELENA_3VOWS = """No dark magic. As a trainer, won't use physical or humiliating trainings.""", # MISSING TRANSLATION
-	TRAITFAITH_CELENAFLAVOR = """Despite the darkness of this world, Celena's mercifulness still guides the weak.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_1 = """Follower of Freya""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_1DESCRIPT = """+0.5 Mana Regen, Alchemy +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_2 = """Disciple of Freya""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_2DESCRIPT = """+1 Mana Regen, Alchemy +15%, +2 Health Regen.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_2VOWS = """Won't eat meat: eating it lowers the faith.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_3 = """Adept of Freya""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_3DESCRIPT = """+2 Mana Regen, Alchemy +20%, +3 Health Regen, Earth Resist +15.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYA_3VOWS = """Won't eat meat: eating it lowers the faith. Won't cut wood.""", # MISSING TRANSLATION
-	TRAITFAITH_FREYAFLAVOR = """The ancient power of wild nature and flora.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_1 = """Follower of Erebus""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_1DESCRIPT = """Upgrading +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_2 = """Disciple of Erebus""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_2DESCRIPT = """Upgrading +15%, +5 DEF.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_2VOWS = """Service -20%.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_3 = """Adept of Erebus""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_3DESCRIPT = """Upgrading +20%, +10 DEF, Earth Resist +20, Mana Cost -15%.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUS_3VOWS = """Service -40%.""", # MISSING TRANSLATION
-	TRAITFAITH_EREBUSFLAVOR = """The dull sound of stones echoes through their souls.""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_1 = """Follower of Hybris""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_1DESCRIPT = """Manhunt +1.""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_2 = """Disciple of Hybris""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_2DESCRIPT = """Manhunt +1, Loyalty for trainee +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_2VOWS = """Healing received -25%.""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_3 = """Adept of Hybris""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_3DESCRIPT = """Manhunt +2, Loyalty for trainee +20%, +1 Training Slot. Combat ability cooldowns -1 turn (not below 1).""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRIS_3VOWS = """Healing received -50%. Can't use combat supporting abilities.""", # MISSING TRANSLATION
-	TRAITFAITH_HYBRISFLAVOR = """Dominance is an addictive substance.""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_1 = """Follower of Alios""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_1DESCRIPT = """Air Damage +5%.""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_2 = """Disciple of Alios""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_2DESCRIPT = """Air Damage +10%, Evasion +5.""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_2VOWS = """Loyalty from Training -2.""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_3 = """Adept of Alios""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_3DESCRIPT = """Speed +5, Air Damage +15%, Air Resist +20. Incoming negative effects last 1 fewer turn (those of 2+ turns).""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOS_3VOWS = """Loyalty from Training -4. Can't be a trainer.""", # MISSING TRANSLATION
-	TRAITFAITH_ALIOSFLAVOR = """Unbound wind.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_1 = """Follower of Nixx""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_1DESCRIPT = """Dark Resist +10.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_2 = """Disciple of Nixx""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_2DESCRIPT = """Dark Resist +15, Dark Damage +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_2VOWS = """Light Resist -10. No light magic. Morning and day: Productivity -10%, Max Health -10%.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_3 = """Adept of Nixx""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_3DESCRIPT = """Dark Resist +25, Dark Damage +15%, Crit Chance +4%.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXX_3VOWS = """Light Resist -25. No light magic. Morning and day: Productivity -20%, Max Health -20%.""", # MISSING TRANSLATION
-	TRAITFAITH_NIXXFLAVOR = """The Darkest Night.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_1 = """Way of the Spirits""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_1DESCRIPT = """Hunt +10%.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_2 = """Way of the Spirits II""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_2DESCRIPT = """Hunt +15%, +1 Mana Regen, +1 Sex Stamina.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_2VOWS = """Charm -5. No Waitress or Hostess work.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_3 = """Way of the Spirits III""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_3DESCRIPT = """Hunt +20%, +1 Mana Regen, +2 Sex Stamina.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITS_3VOWS = """Charm -10. No Waitress, Hostess, Dancer or Stripper work.""", # MISSING TRANSLATION
-	TRAITFAITH_SPIRITSFLAVOR = """One with nature.""", # MISSING TRANSLATION
-	TRAITFAITH_DARKNESS_1 = """Follower of Darkness""", # MISSING TRANSLATION
-	TRAITFAITH_DARKNESS_2 = """Disciple of Darkness""", # MISSING TRANSLATION
-	TRAITFAITH_DARKNESS_3 = """Adept of Darkness""", # MISSING TRANSLATION
-	TRAITFAITH_DARKNESSFLAVOR = """Nixx is no more, yet the darkness she ruled still answers those who pray to it.""", # MISSING TRANSLATION
-	TRAITALIOS = """Chosen of Alios""", # MISSING TRANSLATION
-	TRAITNIXX_CHAMPION = """Chosen of Nixx""", # MISSING TRANSLATION
-	TRAITNIXX_CHAMPION2 = """Vessel of Nixx""", # MISSING TRANSLATION
-	VOWBAN_NO_WOOD = """{trait}: won't cut wood.""", # MISSING TRANSLATION
-	VOWBAN_NO_LABOR = """{trait}: won't gather, farm or build.""", # MISSING TRANSLATION
-	VOWBAN_NO_SERVICE = """{trait}: won't do this work.""", # MISSING TRANSLATION
-	VOWBAN_NO_TRAINER = """{trait}: can't be a trainer.""", # MISSING TRANSLATION
-	VOWBAN_GENTLE_TRAINER = """Trainer ({trait}): no physical or humiliating trainings.""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_VOW_MEAT = """[name] had nothing but meat to eat. [His] faith weakens.""", # MISSING TRANSLATION
+	TRAITATHLETIC = "Atletico",
+	TRAITATHLETICDESCRIPT = "+10 Fisico.",
+	TRAITLITHE = "Agile",
+	TRAITLITHEDESCRIPT = "Evasione +10.",
+	TRAITFAST_HEALER = "Guarigione Rapida",
+	TRAITFAST_HEALERDESCRIPT = "Guarigione ricevuta +25%.",
+	TRAITKEEN_NOSE = "Fiuto Acuto",
+	TRAITKEEN_NOSEDESCRIPT = "Caccia +20%.",
+	TRAITHEAVY_HITTER = "Picchiatore Pesante",
+	TRAITHEAVY_HITTERDESCRIPT = "Abilità (non incantesimi) che costano mana: costo di Mana raddoppiato, danno +30%.",
+	TRAITBLENDING_SHADOWS = "Fusione con le Ombre",
+	TRAITBLENDING_SHADOWSDESCRIPT = "Mentre è Nell'Ombra, le abilità a distanza ottengono Probabilità di Critico +25% e Danno Critico +25%.",
+	TRAITPUNY = "Mingherlino",
+	TRAITPUNYDESCRIPT = "-10 Fisico.",
+	TRAITNEARSIGHTED = "Miope",
+	TRAITNEARSIGHTEDDESCRIPT = "Probabilità di Colpire -10.",
+	TRAITSTIFF = "Rigido",
+	TRAITSTIFFDESCRIPT = "Evasione -10.",
+	TRAITSLOW_HEALER = "Guarigione Lenta",
+	TRAITSLOW_HEALERDESCRIPT = "Guarigione ricevuta -25%.",
+	TRAITFRAIL_CONSTITUTION = "Costituzione Fragile",
+	TRAITFRAIL_CONSTITUTIONDESCRIPT = "Non può rimanere incinta.",
+	TRAITTROLL_BLOOD_1 = "Sangue di Troll",
+	TRAITTROLL_BLOOD_1DESCRIPT = "+2 Rigenerazione Salute, Resistenza al Fuoco -10.",
+	TRAITTROLL_BLOOD_2 = "Sangue di Troll II",
+	TRAITTROLL_BLOOD_2DESCRIPT = "+4 Rigenerazione Salute, Resistenza al Fuoco -20.",
+	TRAITTROLL_BLOOD_3 = "Sangue di Troll III",
+	TRAITTROLL_BLOOD_3DESCRIPT = "+4 Rigenerazione Salute. In combattimento, ripristina il 5% della Salute massima a ogni turno. Resistenza al Fuoco -30.",
+	TRAITSTONE_SKIN_1 = "Pelle di Pietra",
+	TRAITSTONE_SKIN_1DESCRIPT = "+5 DEF, Resistenza alla Terra +10.",
+	TRAITSTONE_SKIN_2 = "Pelle di Pietra II",
+	TRAITSTONE_SKIN_2DESCRIPT = "+15 DEF, Resistenza alla Terra +20, Velocità -5.",
+	TRAITBEAST_BLOOD_1 = "Sangue di Bestia",
+	TRAITBEAST_BLOOD_1DESCRIPT = "ATT +4, Probabilità di Critico +3%.",
+	TRAITBEAST_BLOOD_2 = "Sangue di Bestia II",
+	TRAITBEAST_BLOOD_2DESCRIPT = "ATT +6, Probabilità di Critico +4%, Acume -10.",
+	TRAITSUN_SICK_1 = "Malato di Sole",
+	TRAITSUN_SICK_1DESCRIPT = "Mattina e giorno: Probabilità di Colpire -10, Produttività -15%.",
+	TRAITSUN_SICK_1FLAVOR = "Niente è più fastidioso dell'essere accecati dalla luce del sole.",
+	TRAITSUN_SICK_2 = "Nato dalla Notte",
+	TRAITSUN_SICK_2DESCRIPT = "Mattina e giorno: Probabilità di Colpire -10, Produttività -15%. Sera e notte: Velocità +10, Probabilità di Critico +8%, Resistenza all'Oscurità +25.",
+	TRAITLIGHT_WEIGHT_1 = "Peso Piuma",
+	TRAITLIGHT_WEIGHT_1DESCRIPT = "-6 DEF, Evasione +5.",
+	TRAITLIGHT_WEIGHT_2 = "Peso Piuma II",
+	TRAITLIGHT_WEIGHT_2DESCRIPT = "-5 DEF, Velocità +5, Evasione +10.",
+	TRAITGROWN = "{old} di [name] si è trasformato in {new}.",
+	TRAITBRAVE = "Coraggioso",
+	TRAITBRAVEDESCRIPT = "Danno subito -10%.",
+	TRAITSPELL_FOCUS = "Affinità Ultraterrena",
+	TRAITSPELL_FOCUSDESCRIPT = "Costo di Mana delle abilità -15%.",
+	TRAITSPELL_FOCUSFLAVOR = "I poteri demoniaci servono la sua causa.",
+	TRAITEMBER_SOUL = "Anima di Brace",
+	TRAITEMBER_SOULDESCRIPT = "Danno da Fuoco +15%, Resistenza al Fuoco +15. Resistenza all'Acqua -15. Immune a Ustione.",
+	TRAITTIDECALLER = "Evocamarea",
+	TRAITTIDECALLERDESCRIPT = "Danno da Acqua +15%, Resistenza all'Acqua +15. Resistenza al Fuoco -15. Immune a Congelamento.",
+	TRAITSTORMBORN = "Nato dalla Tempesta",
+	TRAITSTORMBORNDESCRIPT = "Danno da Aria +15%, Resistenza all'Aria +15. Resistenza alla Terra -15. Immune a Shock.",
+	TRAITSTONEHEART = "Cuore di Pietra",
+	TRAITSTONEHEARTDESCRIPT = "Danno da Terra +15%, Resistenza alla Terra +15. Resistenza all'Aria -15. Immune a Atterramento.",
+	TRAITRADIANT = "Radioso",
+	TRAITRADIANTDESCRIPT = "Danno da Luce +15%, Resistenza alla Luce +15. Resistenza all'Oscurità -15. Immune a Accecamento.",
+	TRAITUMBRAL = "Umbrale",
+	TRAITUMBRALDESCRIPT = "Danno da Oscurità +15%, Resistenza all'Oscurità +15. Resistenza alla Luce -15. Immune a Intrappolamento.",
+	TRAITLUCID_MIND = "Mente Lucida",
+	TRAITLUCID_MINDDESCRIPT = "Danno Mentale +15%, Resistenza Mentale +15. Resistenza Normale -10. Immune a Silenzio.",
+	TRAITUNNATURAL_CONSTITUTION = "Costituzione Innaturale",
+	TRAITUNNATURAL_CONSTITUTIONDESCRIPT = "+1 slot per tratti Fisici. Perdere questo tratto fa perdere anche il tratto fisico in quello slot.",
+	TRAITUNNATURAL_CONSTITUTIONFLAVOR = "La magia selvaggia ha dato al suo corpo capacità eccezionali.",
+	TRAITSPLIT_MIND = "Mente Divisa",
+	TRAITSPLIT_MINDDESCRIPT = "+1 slot per tratti Religiosi. Perdere questo tratto fa perdere anche il tratto religioso in quello slot.",
+	TRAITSPLIT_MINDFLAVOR = "Dualità.",
+	TRAITWORLDLY = "Mondano",
+	TRAITWORLDLYDESCRIPT = "Non segue alcuna fede.",
+	TRAITWORLDLYFLAVOR = "La sua vita è già piena di preoccupazioni anche senza spiritualità.",
+	TRAITAIRHEAD = "Testa tra le Nuvole",
+	TRAITAIRHEADDESCRIPT = "Privo di fede per natura. Resistenza Mentale +15, Fascino +5.",
+	TRAITAIRHEADFLAVOR = "Divinità? Si mangiano?",
+	TRAITMORTAL_PRIDE = "Orgoglio Mortale",
+	TRAITMORTAL_PRIDEDESCRIPT = "Tutte le Resistenze +5.",
+	TRAITMORTAL_PRIDEFLAVOR = "Sono l'unica persona che merita la mia adorazione.",
+	TRAITTRANSCENDENT = "Trascendente",
+	TRAITTRANSCENDENTDESCRIPT = "Immune a Paura, Sonno, Provocazione e Frantumazione.",
+	TRAITTRANSCENDENTVOWS = "Non raccoglie, coltiva né costruisce.",
+	TRAITTRANSCENDENTFLAVOR = "Onniscienza.",
+	TRAITLONER = "Solitario",
+	TRAITLONERDESCRIPT = "Con alleati in combattimento (le evocazioni non contano): Precisione -10, ATT -5.",
+	TRAITLONERFLAVOR = "A [name] piace essere lasciata in pace.",
+	TRAITLONE_WOLF = "Lupo Solitario",
+	TRAITLONE_WOLFDESCRIPT = "Da solo in combattimento (le evocazioni non contano): agisce due volte per round. Con alleati: Danno -20%, Precisione -10.",
+	TRAITLONE_WOLFFLAVOR = "[name] è eccezionalmente ingegnosa quando viene lasciata sola.",
+	TRAITHAPPY_SLAVE = "Felice in Schiavitù",
+	TRAITHAPPY_SLAVEDESCRIPT = "Prezzo +20%. Servizio non sessuale +15%. Reagisce bene all'addestramento positivo.",
+	TRAITHAPPY_SLAVEFLAVOR = "Esattamente al suo posto. Felice di servire.",
+	TRAITDEFIANT = "Ribelle",
+	TRAITDEFIANTDESCRIPT = "Prezzo -30%. Servizio non sessuale -25%. Danno +10%. Resiste all'addestramento positivo.",
+	TRAITDEFIANTFLAVOR = "Sono stata resa schiava contro la mia volontà!",
+	TRAITDEVOTED = "Devoto",
+	TRAITDEVOTEDDESCRIPT = "Produttività +15%. Maestria Protezione +1.",
+	TRAITDEVOTEDFLAVOR = "Schiava o no, servirò il mio [master].",
+	TRAITNAIVE = "Ingenuo",
+	TRAITNAIVEDESCRIPT = "Resistenza Mentale -15. +2 Punti Addestramento dagli addestramenti del padrone. Il sesso senza consenso pesa il 25% in meno.",
+	TRAITNAIVEFLAVOR = "Queste persone si prendono cura di me...",
+	TRAITMEEK = "Mansueto",
+	TRAITMEEKDESCRIPT = "+1 Punto Addestramento da ogni addestramento. In seconda fila: Evasione +15. DIF -10.",
+	TRAITMEEKFLAVOR = "Non mi succederà nulla di male se obbedisco agli ordini?",
+	TRAITBRIDLED = "Imbrigliato",
+	TRAITBRIDLEDDESCRIPT = "Danno +10%. Servizio non sessuale -5%. DEF +5, MDEF +5.",
+	TRAITBRIDLEDFLAVOR = "Sono cambiata così tanto che ho iniziato a farci il gusto...",
+	TRAITBROKEN = "Spezzato",
+	TRAITBROKENDESCRIPT = "Prezzo -50%. Produttività -30%. Danno -25%. Nessuna pretesa di cibo o alloggio, nemmeno se gratuiti. Il sesso senza consenso pesa il 75% in meno.",
+	TRAITBROKENFLAVOR = "Non c'è altro che dolore e sofferenza...",
+	TRAITINSECURE = "Insicuro",
+	TRAITINSECUREDESCRIPT = "Senza il padrone: Danno -20%, Evasione -15, Produttività -20%.",
+	TRAITINSECUREFLAVOR = "Rimanere senza un punto di riferimento è peggio della schiavitù, per alcuni.",
+	TRAITOBSESSED = "Ossessionato",
+	TRAITOBSESSEDDESCRIPT = "Con il padrone: Danno +15%, Velocità +10, Produttività +10%.",
+	TRAITOBSESSEDFLAVOR = "La vita per il mio [master]...",
+	TRAITSELF_RIGHTEOUS = "Presuntuoso",
+	TRAITSELF_RIGHTEOUSDESCRIPT = "Penetrazione dell'Armatura +5, Probabilità di Critico +3%, Evasione -10.",
+	TRAITSELF_RIGHTEOUSFLAVOR = "Devo essere la protagonista di questa storia.",
+	TRAITFIRE_FORGED = "Forgiato dal Fuoco",
+	TRAITFIRE_FORGEDDESCRIPT = "Tutte le Resistenze +10. Contrattacca una volta per round, o una volta in più con lo scudo di uno scudiero. Autorità +1.",
+	TRAITFIRE_FORGEDFLAVOR = "È passata attraverso l'inferno ed è sopravvissuta.",
+	TRAINING_STATUS_CHANGED = "[name] ora è {new}.",
+	TRAITFAITH_TIER_1 = "Seguace",
+	TRAITFAITH_TIER_2 = "Discepolo",
+	TRAITFAITH_TIER_3 = "Adepto",
+	TRAITFAITH_CELENA_1 = "Seguace di Celena",
+	TRAITFAITH_CELENA_1DESCRIPT = "+2 Rigenerazione Salute, Agricoltura +10%.",
+	TRAITFAITH_CELENA_2 = "Discepolo di Celena",
+	TRAITFAITH_CELENA_2DESCRIPT = "+3 Rigenerazione Salute, Agricoltura +15%, Cura +15%.",
+	TRAITFAITH_CELENA_2VOWS = "Niente magia oscura.",
+	TRAITFAITH_CELENA_3 = "Adepto di Celena",
+	TRAITFAITH_CELENA_3DESCRIPT = "+5 Rigenerazione Salute, Agricoltura +20%, Cura +25%. Gli effetti positivi lanciati durano 1 turno in più.",
+	TRAITFAITH_CELENA_3VOWS = "Niente magia oscura. Come addestratore, non userà addestramenti fisici o umilianti.",
+	TRAITFAITH_CELENAFLAVOR = "Nonostante l'oscurità di questo mondo, la misericordia di Celena guida ancora i deboli.",
+	TRAITFAITH_FREYA_1 = "Seguace di Freya",
+	TRAITFAITH_FREYA_1DESCRIPT = "+0.5 Rigenerazione Mana, Alchimia +10%.",
+	TRAITFAITH_FREYA_2 = "Discepolo di Freya",
+	TRAITFAITH_FREYA_2DESCRIPT = "+1 Rigenerazione Mana, Alchimia +15%, +2 Rigenerazione Salute.",
+	TRAITFAITH_FREYA_2VOWS = "Non mangia carne: mangiarla riduce la fede.",
+	TRAITFAITH_FREYA_3 = "Adepto di Freya",
+	TRAITFAITH_FREYA_3DESCRIPT = "+2 Rigenerazione Mana, Alchimia +20%, +3 Rigenerazione Salute, Resistenza Terra +15.",
+	TRAITFAITH_FREYA_3VOWS = "Non mangia carne: mangiarla riduce la fede. Non taglia legna.",
+	TRAITFAITH_FREYAFLAVOR = "L'antico potere della natura selvaggia e della flora.",
+	TRAITFAITH_EREBUS_1 = "Seguace di Erebus",
+	TRAITFAITH_EREBUS_1DESCRIPT = "Potenziamento +10%.",
+	TRAITFAITH_EREBUS_2 = "Discepolo di Erebus",
+	TRAITFAITH_EREBUS_2DESCRIPT = "Potenziamento +15%, +5 DIF.",
+	TRAITFAITH_EREBUS_2VOWS = "Servizio non sessuale -20%.",
+	TRAITFAITH_EREBUS_3 = "Adepto di Erebus",
+	TRAITFAITH_EREBUS_3DESCRIPT = "Potenziamento +20%, +10 DIF, Resistenza Terra +20, Costo di Mana -15%.",
+	TRAITFAITH_EREBUS_3VOWS = "Servizio non sessuale -40%.",
+	TRAITFAITH_EREBUSFLAVOR = "Il suono sordo delle pietre echeggia nelle loro anime.",
+	TRAITFAITH_HYBRIS_1 = "Seguace di Hybris",
+	TRAITFAITH_HYBRIS_1DESCRIPT = "Caccia all'Uomo +1.",
+	TRAITFAITH_HYBRIS_2 = "Discepolo di Hybris",
+	TRAITFAITH_HYBRIS_2DESCRIPT = "Caccia all'Uomo +1, Lealtà dell'addestrando +10%.",
+	TRAITFAITH_HYBRIS_2VOWS = "Cure ricevute -25%.",
+	TRAITFAITH_HYBRIS_3 = "Adepto di Hybris",
+	TRAITFAITH_HYBRIS_3DESCRIPT = "Caccia all'Uomo +2, Lealtà dell'addestrando +20%, +1 Slot di Addestramento. Ricarica delle abilità di combattimento -1 turno (non sotto 1).",
+	TRAITFAITH_HYBRIS_3VOWS = "Cure ricevute -50%. Non può usare abilità di supporto in combattimento sugli alleati, solo su di sé. Quelle rivolte ai nemici, come Schernire, sono consentite.",
+	TRAITFAITH_HYBRISFLAVOR = "Il dominio è una sostanza che dà dipendenza.",
+	TRAITFAITH_ALIOS_1 = "Seguace di Alios",
+	TRAITFAITH_ALIOS_1DESCRIPT = "Danno d'Aria +5%.",
+	TRAITFAITH_ALIOS_2 = "Discepolo di Alios",
+	TRAITFAITH_ALIOS_2DESCRIPT = "Danno d'Aria +10%, Evasione +5.",
+	TRAITFAITH_ALIOS_2VOWS = "Docilità all'Addestramento -2.",
+	TRAITFAITH_ALIOS_3 = "Adepto di Alios",
+	TRAITFAITH_ALIOS_3DESCRIPT = "Velocità +5, Danno d'Aria +15%, Resistenza Aria +20. Gli effetti negativi subiti durano 1 turno in meno (quelli da 2+ turni).",
+	TRAITFAITH_ALIOS_3VOWS = "Docilità all'Addestramento -4. Non può essere un addestratore.",
+	TRAITFAITH_ALIOSFLAVOR = "Vento senza catene.",
+	TRAITFAITH_NIXX_1 = "Seguace di Nixx",
+	TRAITFAITH_NIXX_1DESCRIPT = "Resistenza Oscurità +10.",
+	TRAITFAITH_NIXX_2 = "Discepolo di Nixx",
+	TRAITFAITH_NIXX_2DESCRIPT = "Resistenza Oscurità +15, Danno Oscuro +10%.",
+	TRAITFAITH_NIXX_2VOWS = "Resistenza Luce -10. Niente magia della luce. Mattina e giorno: Produttività -10%, Salute Massima -10%.",
+	TRAITFAITH_NIXX_3 = "Adepto di Nixx",
+	TRAITFAITH_NIXX_3DESCRIPT = "Resistenza Oscurità +25, Danno Oscuro +15%, Probabilità di Critico +4%.",
+	TRAITFAITH_NIXX_3VOWS = "Resistenza Luce -25. Niente magia della luce. Mattina e giorno: Produttività -20%, Salute Massima -20%.",
+	TRAITFAITH_NIXXFLAVOR = "La Notte Più Oscura.",
+	TRAITFAITH_SPIRITS_1 = "Via degli Spiriti",
+	TRAITFAITH_SPIRITS_1DESCRIPT = "Caccia +10%.",
+	TRAITFAITH_SPIRITS_2 = "Via degli Spiriti II",
+	TRAITFAITH_SPIRITS_2DESCRIPT = "Caccia +15%, +1 Rigenerazione Mana, +1 Resistenza Sessuale.",
+	TRAITFAITH_SPIRITS_2VOWS = "Fascino -5. Niente lavoro da Cameriera o Ostessa.",
+	TRAITFAITH_SPIRITS_3 = "Via degli Spiriti III",
+	TRAITFAITH_SPIRITS_3DESCRIPT = "Caccia +20%, +1 Rigenerazione Mana, +2 Resistenza Sessuale.",
+	TRAITFAITH_SPIRITS_3VOWS = "Fascino -10. Niente lavoro da Cameriera, Ostessa, Ballerina o Spogliarellista.",
+	TRAITFAITH_SPIRITSFLAVOR = "Una cosa sola con la natura.",
+	TRAITFAITH_DARKNESS_1 = "Seguace dell'Oscurità",
+	TRAITFAITH_DARKNESS_2 = "Discepolo dell'Oscurità",
+	TRAITFAITH_DARKNESS_3 = "Adepto dell'Oscurità",
+	TRAITFAITH_DARKNESSFLAVOR = "Nixx non esiste più, eppure l'oscurità che governava risponde ancora a chi la prega.",
+	TRAITALIOS = "Prescelto di Alios",
+	TRAITNIXX_CHAMPION = "Prescelto di Nixx",
+	TRAITNIXX_CHAMPION2 = "Recipiente di Nixx",
+	VOWBAN_NO_WOOD = "{trait}: non taglia legna.",
+	VOWBAN_NO_LABOR = "{trait}: non raccoglie, coltiva né costruisce.",
+	VOWBAN_NO_SERVICE = "{trait}: non svolge questo lavoro.",
+	VOWBAN_NO_TRAINER = "{trait}: non può essere un addestratore.",
+	VOWBAN_GENTLE_TRAINER = "Addestratore ({trait}): niente addestramenti fisici o umilianti.",
+	MANSION_ACTIVITY_VOW_MEAT = "[name] non aveva altro che carne da mangiare. La [his] fede si indebolisce.",
 	TRAITSTUN_IMMUNITYDESCRIPT = "Rende l'utente immune allo stordimento.",
 	TRAITETIQUETTE = "Galateo",
 	TRAITETIQUETTEDESCRIPT = "Formazione nel galateo di corte per muoversi nell'alta società. I personaggi imparano il comportamento appropriato da tenere nei raduni nobiliari, anche se alcuni potrebbero scegliere di sfidare le convenzioni.",
@@ -5719,10 +5671,10 @@ Richiede: Sesso:Nozioni di base""",
 
 Richiede: Sesso:Avanzato""",
 	TRAITMASTER_MENTOR = "Mentore",
-	TRAITMASTER_MENTORDESCRIPT = "Le sessioni di addestramento che conduci concedono il 25% in più di Punti Addestramento.",
+	TRAITMASTER_MENTORDESCRIPT = " ",
 	TRAITUNTRAINED = "Ribelle",
 	TRAITUNTRAINEDDESCRIPT = """[name] non è ancora stata sottoposta ad alcun addestramento. Il suo atteggiamento ribelle rende difficile assegnarle un lavoro o venderla. Esegui almeno un addestramento riuscito per spezzarla.
--50% Produttività, -30% Danni, Valore di vendita -66%, Non può essere assegnata alle missioni.""",
+-50% Produttività, -30% Danni, Valore di vendita -66%, Non può essere assegnata alle missioni.'""",
 	TRAITTRAINING_BROKE_IN = "Domare",
 	TRAITTRAINING_BROKE_INDESCRIPT = "Rompi lo stato ribelle di [name], facendo sì che [him] rispetti il tuo possesso di [him] e segua i tuoi ordini senza alcuna riluttanza visibile.",
 	TRAITTRAINING_OBEDIENCE = "Obbedienza",
@@ -5768,7 +5720,7 @@ Richiede il Consenso 'Curioso' o superiore.}""",
 {color=yellow|Sblocca opzioni avanzate di servizi sessuali.
 Richiede il Consenso 'Disponibile' o superiore.}""",
 	TRAITMASTER_HARLOTRY = "Prostituzione",
-	TRAITMASTER_HARLOTRYDESCRIPT = "Durante il servizio si continuano a ricevere i benefici di riposo.",
+	TRAITMASTER_HARLOTRYDESCRIPT = "Le compagne notturne miglioreranno le loro abilità sessuali fino a Maestro.",
 	TRAITMASTER_PROGENECY = "Progenie",
 	TRAITMASTER_PROGENECYDESCRIPT = "La tua progenie avrà il 50% di probabilità che ogni fattore aumenti di 1.",
 	TRAITMASTER_COMMUNICATIVE = "Comunicativo",
@@ -5776,7 +5728,7 @@ Richiede il Consenso 'Disponibile' o superiore.}""",
 	TRAITMASTER_RESILENCE = "Resilienza",
 	TRAITMASTER_RESILENCEDESCRIPT = " ",
 	TRAITMASTER_FORTUNE = "Fortuna",
-	TRAITMASTER_FORTUNEDESCRIPT = "La probabilità di Critico aumenta del 10%. Aumenta leggermente il Ritrovamento Magico.",
+	TRAITMASTER_FORTUNEDESCRIPT = " ",
 	TRAITMASTER_INT = "Intelligenza",
 	TRAITMASTER_INTDESCRIPT = " ",
 	TRAITMASTER_FORTITUDE = "Coraggio",
@@ -5789,44 +5741,32 @@ Richiede il Consenso 'Disponibile' o superiore.}""",
 	TRAITSUCCUBUS_COMBAT = "Sintonizzazione al Combattimento",
 	TRAITSUCCUBUS_COMBATDESCRIPT = """HP Factor: +20%; HP Regen: +100%; Ottieni desiderio quando subisci danni.
 È possibile effettuare una sola sintonizzazione""",
-	TRAITENTHRALLMENT = """Enthrallment""", # MISSING TRANSLATION
-	TRAITENTHRALLMENTDESCRIPT = """The succubus learns Enthrall, to make a character her Thrall, and Release Thrall, to let one go.""", # MISSING TRANSLATION
-	TRAITTHRALL_SPECIALIZATION = """Thrall Specialization""", # MISSING TRANSLATION
-	TRAITTHRALL_SPECIALIZATIONDESCRIPT = """The succubus can give her Thralls a role: Ascended Thrall, Lust Doll or Chosen Consort, and raise an Ascended Thrall into a Lesser Succubus.""", # MISSING TRANSLATION
+	TRAITENTHRALLMENT = "Asservimento",
+	TRAITENTHRALLMENTDESCRIPT = "La succube impara Ammalia, per rendere un personaggio il suo Schiavo mentale, e Libera Schiavo mentale, per lasciarne andare uno.",
+	TRAITTHRALL_SPECIALIZATION = "Specializzazione degli Schiavi mentali",
+	TRAITTHRALL_SPECIALIZATIONDESCRIPT = "La succube può dare ai suoi Schiavi mentali un ruolo: Schiavo mentale Asceso, Bambola di Lussuria o Consorte Prescelta, e elevare uno Schiavo mentale Asceso a Succube Minore.",
 	TRAITTRAINING_VALUE = "Spec. addestrata",
 	TRAITTRAINING_VALUEDESCRIPT = "+25% Valore",
-	TRAITTRAINING_STUN = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_STUNDESCRIPT = """Immune to stun""", # MISSING TRANSLATION
-	TRAITTRAINING_STEALTH = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_STEALTHDESCRIPT = """+2 Stealth mastery, +1 Marksmanship mastery""", # MISSING TRANSLATION
-	TRAITTRAINING_COLLECT = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_COLLECTDESCRIPT = """+30% Collection""", # MISSING TRANSLATION
-	TRAITTRAINING_PRODUCTIVITY = "Spec. addestrata",
-	TRAITTRAINING_PRODUCTIVITYDESCRIPT = "+30% Produttività",
-	TRAITTRAINING_XP = "Spec. addestrata",
-	TRAITTRAINING_XPDESCRIPT = "+20% guadagno EXP",
-	TRAITTRAINING_HP = "Spec. addestrata",
-	TRAITTRAINING_HPDESCRIPT = "+25 salute",
-	TRAITTRAINING_ATK = "Spec. addestrata",
-	TRAITTRAINING_ATKDESCRIPT = "+10 ATT",
-	TRAITTRAINING_MATK = "Spec. addestrata",
-	TRAITTRAINING_MATKDESCRIPT = "+10 MATT",
+	TRAITTRAINING_STUN = "Specializzazione addestrata",
+	TRAITTRAINING_STUNDESCRIPT = "Immune allo stordimento",
+	TRAITTRAINING_STEALTH = "Specializzazione addestrata",
+	TRAITTRAINING_STEALTHDESCRIPT = "+2 maestria Furtività, +1 maestria Tiro",
+	TRAITTRAINING_COLLECT = "Specializzazione addestrata",
+	TRAITTRAINING_COLLECTDESCRIPT = "+30% Raccolta",
 	TRAITTRAINING_DEF = "Spec. addestrata",
-	TRAITTRAINING_DEFDESCRIPT = "+10 DIF",
-	TRAITTRAINING_PROS = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_PROSDESCRIPT = """+30% Sex Service income""", # MISSING TRANSLATION
-	TRAITTRAINING_DANCER = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_DANCERDESCRIPT = """+20% Dancer and Hostess income""", # MISSING TRANSLATION
-	TRAITTRAINING_FARM = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_FARMDESCRIPT = """+1 farm product, +25% farm output""", # MISSING TRANSLATION
-	TRAITTRAINING_MDEF = "Spec. addestrata",
-	TRAITTRAINING_MDEFDESCRIPT = "+15 MDIF",
+	TRAITTRAINING_DEFDESCRIPT = "+10 DIF, +5 MDIF",
+	TRAITTRAINING_PROS = "Specializzazione addestrata",
+	TRAITTRAINING_PROSDESCRIPT = "+30% guadagno dai Servizi Sessuali",
+	TRAITTRAINING_DANCER = "Specializzazione addestrata",
+	TRAITTRAINING_DANCERDESCRIPT = "+20% guadagno da Ballerina e Ostessa",
+	TRAITTRAINING_FARM = "Specializzazione addestrata",
+	TRAITTRAINING_FARMDESCRIPT = "+1 prodotto agricolo, +25% resa agricola",
 	TRAITTRAINING_TRAINER = "Spec. addestrata",
-	TRAITTRAINING_TRAINERDESCRIPT = "+3 slot addestratore e stato addestratore",
+	TRAITTRAINING_TRAINERDESCRIPT = "Stato addestratore, +2 slot apprendista",
 	TRAITTRAINING_HEAL = "Spec. addestrata",
-	TRAITTRAINING_HEALDESCRIPT = "+50% efficienza di cura",
-	TRAITTRAINING_HUNTER = """Trained spec""", # MISSING TRANSLATION
-	TRAITTRAINING_HUNTERDESCRIPT = """+2 Manhunt, +20% Crit Mod""", # MISSING TRANSLATION
+	TRAITTRAINING_HEALDESCRIPT = "+40% efficienza di cura",
+	TRAITTRAINING_HUNTER = "Specializzazione addestrata",
+	TRAITTRAINING_HUNTERDESCRIPT = "+2 Caccia all'Uomo, +20% Mod Critico",
 	TRAITEFFECTVIRGIN = """[center]{color=yellow|Verginità}[/center]
 [name] ha verginità osservabile, questo lo rende più desiderabile per certi individui.
 {color=yellow|Il prezzo di vendita è aumentato del 25%%}""",
@@ -5876,7 +5816,7 @@ Aumento della Salute, DEF e MDEF""",
 	TRAITEFFECTHARDWORK = "Duro lavoro: +50%% di produttività",
 	TRAITEFFECTPHYSBUF = "Elisir della Forza dell'Orco: +80 Fisica",
 	TRAITEFFECTWITSBUF = "Elisir della Mente Espansa: +80 Ingegno",
-	TRAITEFFECTALCOHOL = "Sprecato: -1 Guadagno di Lealtà, +1 Guadagno di Spirito, -15%% Produttività",
+	TRAITEFFECTALCOHOL = "Ubriaco: +1 Punti Addestramento dall'Addestramento, -15%% Produttività",
 	TRAITEFFECTFAVFOOD = "Cibo preferito: +5%% produttività, +5%% guadagno esperienza",
 	TRAITEFFECTHATEDFOOD = "Cibo odiato: -10%% di produttività.",
 	TRAITEFFECTSTARVE = "Affamato: -10 Rispetto, -5 Affetto, nessuna rigenerazione della Salute e rigenerazione del Mana dimezzata a ogni turno finché non si sfama.",
@@ -5897,7 +5837,6 @@ Aumento della Salute, DEF e MDEF""",
 	TRAITEFFECTDISCIPLINE = "Disciplina: +50%% di efficienza lavorativa e artigianale.",
 	TRAITEFFECTSEDUCE = "Sedurre: -7 Drenaggio dell'obbedienza",
 	TRAITEFFECTGREATSEDUCE = "Grande Seduzione: Previene le fughe; -9 Prosciugamento di obbedienza, +50%% di crescita di lussuria.",
-	TRAITEFFECTALLURE = "Fascino: -5 Prosciugamento di obbedienza, +1 guadagno di Lealtà.",
 	TRAITEFFECTSEDATED = "Sedati: -10 Drenaggio dell'obbedienza",
 	TRAITEFFECTFEAR = "Paura: -6 Prosciugamento di obbedienza, -1 guadagno di lealtà.",
 	TRAITEFFECTMINDCONTROLLED = "Controllato Mentalmente",
@@ -6056,11 +5995,11 @@ Effetto abilità sociali: +10%.""",
 	BUFFDESCRIPTCONFUSE = "Confusione",
 	BUFFDESCRIPTFREEUSE = "Permette di utilizzare un oggetto senza fare un turno",
 	BUFFDESCRIPTPALADINGUARD = "Contrattacca gli attacchi corpo a corpo che infliggono danni con un attacco base. Per i personaggi del giocatore, richiede uno scudo con bonus Evasione.",
-	BUFFDESCRIPTLONEWOLF = """Lone Wolf: alone in the fight, acts twice a round.""", # MISSING TRANSLATION
-	BUFFDESCRIPTINSECURE = """Insecure: no master in the fight. Damage -20%%, Evasion -15.""", # MISSING TRANSLATION
-	BUFFDESCRIPTOBSESSED = """Obsessed: the master fights alongside. Damage +15%%, Speed +10.""", # MISSING TRANSLATION
+	BUFFDESCRIPTLONEWOLF = "Lupo Solitario: da solo nello scontro, agisce due volte per round.",
+	BUFFDESCRIPTINSECURE = "Insicuro: nessun padrone nello scontro. Danno -20%%, Evasione -15.",
+	BUFFDESCRIPTOBSESSED = "Ossessionato: il padrone combatte al fianco. Danno +15%%, Velocità +10.",
 	BUFFDESCRIPTSHRED = "Triturato: il DEF è ridotta del 25%%",
-	BUFFDESCRIPTSHATTER = "Frammentato: MDEF è ridotta del 50%%",
+	BUFFDESCRIPTSHATTER = "Frammentato: MDEF è ridotta del 25%%",
 	BUFFDESCRIPTGROWL = "Velocità ed evasione diminuite",
 	BUFFDESCRIPTCURSEATTACK = "Attacco diminuito",
 	BUFFDESRIPTCURSEATTACKTR = "Attaccare questo bersaglio causa una diminuzione dell'ATK",
@@ -6197,8 +6136,7 @@ Tutti i danni inflitti sono ridotti del 15%%, uno shock aggiuntivo ha la possibi
 	TRAIT_HECTOR_VAIN_PRIDE_S = 'Orgoglio Vano: +10 Att e +10 Precisione. Richiesto per alcune abilità. Può accumularsi fino a 10 volte.',
 	EFFECTNAME_DARK_GIFT = 'Dono Oscuro',
 	EFFECT_DARK_GIFT = '+20 ATT e ATT MAG, -20 DIF e DIF MAG.',
-	TRAIT_GRASHA_MIND_CONTROLLED = """-50 Mind resist. Devour Magic spell also deal 150% MATK damage when cast on this unit""", # MISSING TRANSLATION
-	TRAIT_KURDAN_MIND_CONTROLLED = '-50 Resistenza Mentale. L\'incantesimo Divora Magia infligge inoltre il 150% di danno ATT MAG se lanciato su questa unità',
+	TRAIT_GRASHA_MIND_CONTROLLED = "-50 Resistenza Mentale. L'incantesimo Divora Magia infligge anche il 150% di danno ATT MAG se lanciato su questa unità",
 	EFFECTNAME_UNDERWATCHED = 'Vigilanza di Aire',
 	TRAIT_OVERWATCH_ASSIGNMENT = """Fino a 5 volte per turno: quando un alleato viene colpito, scaglia una freccia contro l'attaccante.
 Quando un alleato muore, scaglia un attacco più forte contro chi l'ha ucciso.
@@ -6270,7 +6208,7 @@ Alla fine del suo turno successivo, guadagna Inarrestabile.""",
 	EFFECTNAME_KING_GUARD_AUTOMATION = 'protezione del golem',
 	EFFECT_KING_GUARD_AUTOMATION = 'Il Re Nano ottiene +80 MDIF e ha +25% di resistenza a Disarmo e Silenzio finché questa unità è in vita',
 	EFFECTNAME_KNOCK_PRONE = 'Atterramento',
-	EFFECT_KNOCKPRONE = '-40 Resistenza alla Terra, -50% Elusione e Precisione, gli incantesimi lanciati da questa unità hanno il 30% di probabilità di fallire.',
+	EFFECT_KNOCKPRONE = '-40 Resistenza alla Terra, -50 Probabilità di colpire ed Evasione. Gli incantesimi d\'attacco lanciati da questa unità hanno il 30% di probabilità di mancare.',
 	EFFECTNAME_UNSTOPPABLE = 'Inarrestabile',
 	EFFECT_UNSTOPPABLE = 'Immune a Stordimento, Sonno e Congelamento',
 	EFFECTNAME_EXECUTION_ORDER = 'Ordine di Esecuzione',
@@ -6278,98 +6216,101 @@ Alla fine del suo turno successivo, guadagna Inarrestabile.""",
 Se viene uccisa: se l'uccisore è un nano, ottiene Promozione""",
 	EFFECTNAME_DWARF_PROMOTION = 'Promozione',
 	EFFECT_DWARF_PROMOTION = '+20% danni inflitti. +50 Precisione. +30% probabilità di Critico. +10 Velocità.',
-	EFFECTNAME_COAL_PARALYSIS = """Paralysis""", # MISSING TRANSLATION
-	EFFECT_COAL_PARALYSIS = """Paralysed: -50 Speed, -80 Evasion and -75 Hitrate. Counts as an affliction.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_CALAMITY = """Contagious Calamity""", # MISSING TRANSLATION
-	EFFECT_COAL_CALAMITY = """Contagious Calamity: counts as Poison. Healing received is halved and 20% of max HP is lost every turn.
-When it runs its course it spreads to up to 2 other allies.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_LAND_MINE = """Land Mine Deterrence""", # MISSING TRANSLATION
-	EFFECT_COAL_LAND_MINE = """A melee attack on this unit sets the mine off: the attacker takes heavy {color=yellow|Fire} damage and is Shredded for 2 turns. Any party-wide attack clears the mine harmlessly.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_CLAIM_BONE = """To Claim Their Bone""", # MISSING TRANSLATION
-	EFFECT_COAL_CLAIM_BONE = """HP cannot drop below 10% and damage taken is halved. The next melee hit that lands is answered with an unmissable counter that inflicts Bleed. Lasts one hit or one turn.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_DRAGON_MIGHT = """Dragon Might""", # MISSING TRANSLATION
-	EFFECT_COAL_DRAGON_MIGHT = """+25% damage dealt and +25% armor for the rest of the battle.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_GNOMES_WIT = """Gnome's Wit""", # MISSING TRANSLATION
-	EFFECT_COAL_GNOMES_WIT = """+15% critical chance while Bolthar is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_GNOMES_WIT_BANE = """Gnome's Wit""", # MISSING TRANSLATION
-	EFFECT_COAL_GNOMES_WIT_BANE = """-10% critical chance while Bolthar is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_KOBOLD_TREASURE = """Kobold's Treasure""", # MISSING TRANSLATION
-	EFFECT_COAL_KOBOLD_TREASURE = """+20 resistance to every element and immunity to Burn while the Kobold Coalitionist is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_RATKIN_GIFT = """Ratkin's Gift""", # MISSING TRANSLATION
-	EFFECT_COAL_RATKIN_GIFT = """Regenerates 50 HP per turn and immune to Poison while the Ratkin Coalitionist is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_GOBLIN_INVENTION = """Goblin's Invention""", # MISSING TRANSLATION
-	EFFECT_COAL_GOBLIN_INVENTION = """+10% damage dealt and immunity to Blind while the Goblin Coalitionist is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_DWARF_PENANCE = """Dwarf's Penance""", # MISSING TRANSLATION
-	EFFECT_COAL_DWARF_PENANCE = """70% less damage taken from area attacks while the Dwarf Coalitionist is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_BEAD_WATCH = """Bead of Healing""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_TOXIC_SALT = """Toxic Salt to the Wound""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_LIT_WICK = """Lit Wick for the Rested""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_ASSIST_DEFENCE = """Assist Defence""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_BUTTON_PRESSED = """Button Pressed""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_CRUMBLE_USED = """Mountain Crumbled""", # MISSING TRANSLATION
-	EFFECT_COAL_EARTH_SHIELD = """Earth Shield: +150 Armor and +120 MDEF.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_ERUPTION_LOCK = """Flames Spent""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_SPREAD_LOCK = """Plague Spread""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_RECOVERED = """Recovered""", # MISSING TRANSLATION
-	TRAIT_COAL_FLASH_STEP = """Flash Step Mastery: melee attacks from the back row lose no damage.
-Single-target spells can be dodged with half of this unit's Evasion.""", # MISSING TRANSLATION
-	TRAIT_COAL_CHAMESH_AVANIM = """Practitioner of Chamesh Avanim: immune to Disarm.
-Attacks against a target with 5 or more afflictions always crit.
-Flash-steps in to counterattack whenever an attack is dodged, up to 5 times per turn.""", # MISSING TRANSLATION
-	TRAIT_COAL_BEAD_OF_HEALING = """Scavenged Artifact: Bead of Healing. Once per turn, when an ally ends their turn below 25% HP and this unit is neither immobilised nor Silenced, heal that ally and cure their Bleed.""", # MISSING TRANSLATION
-	TRAIT_COAL_TOXIC_SALT = """Toxic Salt to the Wound: once per turn, when an ally lands a critical hit and this unit is neither immobilised nor Blinded, follow up with Dip Poison on the victim.""", # MISSING TRANSLATION
-	TRAIT_COAL_LIT_WICK = """Lit Wick for the Rested: once per turn, when an enemy is healed and this unit is neither immobilised nor Disarmed, throw a random grenade at them.""", # MISSING TRANSLATION
-	TRAIT_COAL_ASSIST_DEFENCE = """Assist Defence: once per turn, while this unit is neither immobilised nor Ensnared, a single-target attack aimed at an ally below 50% HP is taken by this unit instead.""", # MISSING TRANSLATION
-	TRAIT_COAL_FINAL_COUNTDOWN = """Final Countdown: three warnings, then it explodes on its fourth turn. Destroy it before it wipes you and everything around it off the map! Freezing it buys time; nothing resets the fuse.""", # MISSING TRANSLATION
-	EFFECT_COAL_FUSE_1 = """Fuse lit: the bomb explodes in 3 turns.""", # MISSING TRANSLATION
-	EFFECT_COAL_FUSE_2 = """Fuse burning down: the bomb explodes in 2 turns.""", # MISSING TRANSLATION
-	EFFECT_COAL_FUSE_3 = """Fuse almost out: the bomb explodes on its next turn.""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_FUSE_1 = """Fuse""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_FUSE_2 = """Fuse""", # MISSING TRANSLATION
-	EFFECTNAME_COAL_FUSE_3 = """Fuse""", # MISSING TRANSLATION
-	EFFECTNAME_JD_WARD = """Warding Field""", # MISSING TRANSLATION
-	EFFECT_JD_WARD_DIAMOND = """Warding Field: Diamond Shell. Clears Shred on arrival; immune to Shred, Poison and Bleed.
-+100 Armor and half damage from physical attacks. A spell landing on her flips it to the Plasma Shell, unless she is Silenced.""", # MISSING TRANSLATION
-	EFFECT_JD_WARD_PLASMA = """Warding Field: Plasma Shell. Clears Shatter on arrival; immune to Shatter, Burn and Wet.
-+100 MDEF and half damage from magic. A physical blow flips it to the Diamond Shell, unless she is Silenced.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_MOUTH_SHUT = """Second Mouth Shut""", # MISSING TRANSLATION
-	EFFECT_JD_MOUTH_SHUT = """The demon's own mouth has been burned shut: no Silence immunity and no extra {color=yellow|Light} weakness for 2 turns. When it opens again, any Silence on her is cleared.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_QUICKSAND = """Quicksand""", # MISSING TRANSLATION
-	EFFECT_JD_QUICKSAND = """Quicksand: -75% Evasion, -50 Speed, and this unit's melee attacks always miss. Counts as a trap.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_LINGERING_STORM = """Lingering Storm""", # MISSING TRANSLATION
-	EFFECT_JD_LINGERING_STORM = """Lingering Storm: at the start of each round the weather may pick this unit out for a bolt, dealing {color=yellow|Air} damage and Shocking them for 2 turns.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_ENRAGE = """Enrage""", # MISSING TRANSLATION
-	EFFECT_JD_ENRAGE = """Enraged: +20% damage dealt, 20% less damage taken, -20 {color=yellow|Mind} resistance.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_UNSILENCED = """Torn Gag""", # MISSING TRANSLATION
-	EFFECT_JD_UNSILENCED = """Five hundred years of being shut up were enough. Immune to Silence for the rest of the battle.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_EMPOWERMENT = """Empowerment""", # MISSING TRANSLATION
-	EFFECT_JD_EMPOWERMENT = """+10% ATK and MATK per stack.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_DEEP_SLEEP = """Deep Sleep""", # MISSING TRANSLATION
-	EFFECT_JD_DEEP_SLEEP = """Deep Sleep: cannot act.
-Any ability an ally aims at them burns one helping off, and so does Clarity at the end of their turn. Let it reach 8 layers and it becomes Comatose.""", # MISSING TRANSLATION
-	EFFECTNAME_JD_COMATOSE = """Comatose""", # MISSING TRANSLATION
-	EFFECT_JD_COMATOSE = """Comatose: cannot act, and cannot be woken before the battle is over.""", # MISSING TRANSLATION
-	TRAIT_JD_DEMON_ARROGANCE = """Undefilable Arrogance of a Demon: damage over time is cut further still.
-Too proud to be Taunted, too sure of itself to feel Fear, too damned to be Cursed.""", # MISSING TRANSLATION
-	TRAIT_JD_SECOND_MOUTH = """Second Mouth: the demon speaks in her place, so she is immune to Silence - but its mouth is an opening, and she takes far more {color=yellow|Light} damage.
-A hit of {color=yellow|Light} shuts it for 2 turns; when it opens again it clear out any Silence effect on self.""", # MISSING TRANSLATION
-	TRAIT_JD_DREAM_EATER = """Dream Eater's Self-Made Vessel: immune to Sleep and Disarm. Every blow that lands on a Sleeping, {color=aqua|Deep Sleeping} or {color=aqua|Comatose} enemy restores 20% of its maximum health.""", # MISSING TRANSLATION
-	TRAIT_JD_ENNUI = """500 Years of Ennui and Resentment: being held down - immobilised or Ensnared - sends it into {color=aqua|Enrage} for 3 turns.
-The first time it is driven below half health it tears off any Silence and cannot be Silenced again.""", # MISSING TRANSLATION
-	EFFECTNAME_SYLAS_ARENA_MARK = """Memory of the Arena""", # MISSING TRANSLATION
-	EFFECT_SYLAS_ARENA_MARK = """Critical hits remembered. At 3, Sylas gains {color=aqua|Indelible Taste of Fanfare}.""", # MISSING TRANSLATION
-	EFFECTNAME_SYLAS_ARENA_REST = """Memory of the Arena: Spent""", # MISSING TRANSLATION
-	EFFECT_SYLAS_ARENA_REST = """The crowd has had its moment: Sylas's critical hits are not counted for now.""", # MISSING TRANSLATION
-	EFFECTNAME_SYLAS_FANFARE = """Indelible Taste of Fanfare""", # MISSING TRANSLATION
-	EFFECT_SYLAS_FANFARE = """Indelible Taste of Fanfare: +35 ATK, 20% less damage taken. Enables Gruesome Showstopper.""", # MISSING TRANSLATION
-	EFFECTNAME_SYLAS_DOMINEERING = """Domineering Performance""", # MISSING TRANSLATION
-	EFFECT_SYLAS_DOMINEERING = """Domineering Performance: 20% less damage taken. Counterattacks every enemy who hits him in melee. Lasts until his next turn or 3 counterattacks.""", # MISSING TRANSLATION
-	TRAIT_SYLAS_MEMORY_OF_ARENA = """Memory of the Arena: after dealing 3 critical hits, Sylas gains {color=aqua|Indelible Taste of Fanfare}. His critical hits are then not counted for his next 2 turns.""", # MISSING TRANSLATION
-	TRAIT_SYLAS_VITALITY = """Vitality and Power from ???: damage over time is cut further still. +35 {color=yellow|Mind} and {color=yellow|Dark} resistance, -35 {color=yellow|Light} resistance. Regenerates 50 health every turn.
-+20 Crit Rate while not Disarmed or Blind.""", # MISSING TRANSLATION
-	TRAIT_SYLAS_QUICK_RETRIEVAL = """Quick Retrieval: any Disarm on Sylas is removed at the end of his turn.""", # MISSING TRANSLATION
-	TRAIT_SYLAS_REINFORCEMENT = """Monstrous Reinforcement: opens the fight with 2 Mutants and 2 Deformed, then calls in another at the start of every round while fewer than 5 fighters stand on his side. The battle ends when Sylas falls.""", # MISSING TRANSLATION
-	TRAIT_SYLAS_MINION = """Arena Monster: fights for Sylas. The battle ends when Sylas falls, whether it still stands or not.""", # MISSING TRANSLATION
+	#coalition finale statuses, auras and passives
+	EFFECTNAME_COAL_PARALYSIS = "Paralisi",
+	EFFECT_COAL_PARALYSIS = "Paralizzato: -50 Velocità, -80 Evasione e -75 Precisione. Conta come afflizione.",
+	EFFECTNAME_COAL_CALAMITY = "Calamità Contagiosa",
+	EFFECT_COAL_CALAMITY = """Calamità Contagiosa: conta come Veleno. La guarigione ricevuta è dimezzata e ogni turno si perde il 20% dei PV massimi.
+Quando termina il suo corso si diffonde fino a 2 altri alleati.""",
+	EFFECTNAME_COAL_LAND_MINE = "Deterrenza della Mina",
+	EFFECT_COAL_LAND_MINE = "Un attacco in mischia contro questa unità fa esplodere la mina: l'attaccante subisce pesanti danni da {color=yellow|Fuoco} ed è Lacerato per 2 turni. Qualsiasi attacco ad area sul gruppo disinnesca la mina senza danni.",
+	EFFECTNAME_COAL_CLAIM_BONE = "Per Reclamare il Loro Osso",
+	EFFECT_COAL_CLAIM_BONE = "I PV non possono scendere sotto il 10% e i danni subiti sono dimezzati. Il prossimo colpo in mischia a segno riceve un contrattacco infallibile che infligge Sanguinamento. Dura un colpo o un turno.",
+	EFFECTNAME_COAL_DRAGON_MIGHT = "Potenza del Drago",
+	EFFECT_COAL_DRAGON_MIGHT = "+25% di danni inflitti e +25% di armatura per il resto della battaglia.",
+	EFFECTNAME_COAL_GNOMES_WIT = "Ingegno del Gnomo",
+	EFFECT_COAL_GNOMES_WIT = "+15% di probabilità di critico finché Bolthar è vivo.",
+	EFFECTNAME_COAL_GNOMES_WIT_BANE = "Ingegno del Gnomo",
+	EFFECT_COAL_GNOMES_WIT_BANE = "-10% di probabilità di critico finché Bolthar è vivo.",
+	EFFECTNAME_COAL_KOBOLD_TREASURE = "Tesoro del Coboldo",
+	EFFECT_COAL_KOBOLD_TREASURE = "+20 di resistenza a ogni elemento e immunità all'Ustione finché il Coalizzato Coboldo è vivo.",
+	EFFECTNAME_COAL_RATKIN_GIFT = "Dono dell'Uomo-Ratto",
+	EFFECT_COAL_RATKIN_GIFT = "Rigenera 50 PV per turno e immune al Veleno finché il Coalizzato Uomo-Ratto è vivo.",
+	EFFECTNAME_COAL_GOBLIN_INVENTION = "Invenzione del Goblin",
+	EFFECT_COAL_GOBLIN_INVENTION = "+10% di danni inflitti e immunità alla Cecità finché il Coalizzato Goblin è vivo.",
+	EFFECTNAME_COAL_DWARF_PENANCE = "Penitenza del Nano",
+	EFFECT_COAL_DWARF_PENANCE = "70% di danni in meno dagli attacchi ad area finché il Coalizzato Nano è vivo.",
+	EFFECTNAME_COAL_BEAD_WATCH = "Perla della Guarigione",
+	EFFECTNAME_COAL_TOXIC_SALT = "Sale Tossico sulla Ferita",
+	EFFECTNAME_COAL_LIT_WICK = "Miccia Accesa per i Riposati",
+	EFFECTNAME_COAL_ASSIST_DEFENCE = "Difesa di Supporto",
+	EFFECTNAME_COAL_BUTTON_PRESSED = "Pulsante Premuto",
+	EFFECTNAME_COAL_CRUMBLE_USED = "Montagna Crollata",
+	EFFECT_COAL_EARTH_SHIELD = "Scudo di Terra: +150 Armatura e +120 MDEF.",
+	EFFECTNAME_COAL_ERUPTION_LOCK = "Fiamme Esaurite",
+	EFFECTNAME_COAL_SPREAD_LOCK = "Piaga Diffusa",
+	EFFECTNAME_COAL_RECOVERED = "Ripreso",
+	TRAIT_COAL_FLASH_STEP = """Maestria del Passo Lampo: gli attacchi in mischia dalla seconda fila non perdono danni.
+Gli incantesimi a bersaglio singolo possono essere schivati con metà dell'Evasione di questa unità.""",
+	TRAIT_COAL_CHAMESH_AVANIM = """Praticante di Chamesh Avanim: immune al Disarmo.
+Gli attacchi contro un bersaglio con 5 o più afflizioni sono sempre critici.
+Scatta con un passo lampo per contrattaccare ogni volta che un attacco viene schivato, fino a 5 volte per turno.""",
+	TRAIT_COAL_BEAD_OF_HEALING = "Artefatto Recuperato: Perla della Guarigione. Una volta per turno, quando un alleato termina il turno sotto il 25% dei PV e questa unità non è né immobilizzata né Silenziata, cura quell'alleato e ne rimuove il Sanguinamento.",
+	TRAIT_COAL_TOXIC_SALT = "Sale Tossico sulla Ferita: una volta per turno, quando un alleato mette a segno un colpo critico e questa unità non è né immobilizzata né Accecata, prosegue con Intingi nel Veleno sulla vittima.",
+	TRAIT_COAL_LIT_WICK = "Miccia Accesa per i Riposati: una volta per turno, quando un nemico viene curato e questa unità non è né immobilizzata né Disarmata, gli lancia una granata a caso.",
+	TRAIT_COAL_ASSIST_DEFENCE = "Difesa di Supporto: una volta per turno, finché questa unità non è né immobilizzata né Intrappolata, un attacco a bersaglio singolo diretto a un alleato sotto il 50% dei PV viene incassato da questa unità al suo posto.",
+	TRAIT_COAL_FINAL_COUNTDOWN = "Conto alla Rovescia Finale: tre avvertimenti, poi esplode al suo quarto turno. Distruggilo prima che spazzi via te e tutto ciò che lo circonda dalla mappa! Congelarlo fa guadagnare tempo; nulla azzera la miccia.",
+	EFFECT_COAL_FUSE_1 = "Miccia accesa: la bomba esplode tra 3 turni.",
+	EFFECT_COAL_FUSE_2 = "La miccia si consuma: la bomba esplode tra 2 turni.",
+	EFFECT_COAL_FUSE_3 = "Miccia quasi finita: la bomba esplode al suo prossimo turno.",
+	EFFECTNAME_COAL_FUSE_1 = "Miccia",
+	EFFECTNAME_COAL_FUSE_2 = "Miccia",
+	EFFECTNAME_COAL_FUSE_3 = "Miccia",
+	#Jean quest finale
+	EFFECTNAME_JD_WARD = "Campo Protettivo",
+	EFFECT_JD_WARD_DIAMOND = """Campo Protettivo: Guscio di Diamante. Rimuove la Lacerazione all'arrivo; immune a Lacerazione, Veleno e Sanguinamento.
++100 Armatura e metà dei danni dagli attacchi fisici. Un incantesimo che la colpisce lo trasforma nel Guscio di Plasma, a meno che non sia Silenziata.""",
+	EFFECT_JD_WARD_PLASMA = """Campo Protettivo: Guscio di Plasma. Rimuove la Frantumazione all'arrivo; immune a Frantumazione, Ustione e Bagnato.
++100 MDEF e metà dei danni dalla magia. Un colpo fisico lo trasforma nel Guscio di Diamante, a meno che non sia Silenziata.""",
+	EFFECTNAME_JD_MOUTH_SHUT = "Seconda Bocca Chiusa",
+	EFFECT_JD_MOUTH_SHUT = "La bocca del demone è stata bruciata e sigillata: nessuna immunità al Silenzio e nessuna debolezza extra alla {color=yellow|Luce} per 2 turni. Quando si riapre, ogni Silenzio su di lei viene rimosso.",
+	EFFECTNAME_JD_QUICKSAND = "Sabbie Mobili",
+	EFFECT_JD_QUICKSAND = "Sabbie Mobili: -75% Evasione, -50 Velocità, e gli attacchi in mischia di questa unità mancano sempre il bersaglio. Conta come trappola.",
+	EFFECTNAME_JD_LINGERING_STORM = "Tempesta Persistente",
+	EFFECT_JD_LINGERING_STORM = "Tempesta Persistente: all'inizio di ogni round il maltempo può scegliere questa unità per un fulmine, infliggendo danni da {color=yellow|Aria} e Folgorandola per 2 turni.",
+	EFFECTNAME_JD_ENRAGE = "Furia",
+	EFFECT_JD_ENRAGE = "Infuriato: +20% di danni inflitti, 20% di danni in meno subiti, -20 di resistenza alla {color=yellow|Mente}.",
+	EFFECTNAME_JD_UNSILENCED = "Bavaglio Strappato",
+	EFFECT_JD_UNSILENCED = "Cinquecento anni passati a tacere sono bastati. Immune al Silenzio per il resto della battaglia.",
+	EFFECTNAME_JD_EMPOWERMENT = "Potenziamento",
+	EFFECT_JD_EMPOWERMENT = "+10% ATK e MATK per cumulo.",
+	EFFECTNAME_JD_DEEP_SLEEP = "Sonno Profondo",
+	EFFECT_JD_DEEP_SLEEP = """Sonno Profondo: non può agire.
+Ogni abilità che un alleato gli rivolge brucia uno strato, e lo stesso fa Chiarezza alla fine del suo turno. Se raggiunge 8 strati diventa Comatoso.""",
+	EFFECTNAME_JD_COMATOSE = "Comatoso",
+	EFFECT_JD_COMATOSE = "Comatoso: non può agire e non può essere svegliato prima della fine della battaglia.",
+	TRAIT_JD_DEMON_ARROGANCE = """Arroganza Incontaminabile di un Demone: i danni nel tempo sono ridotti ulteriormente.
+Troppo orgoglioso per essere Provocato, troppo sicuro di sé per provare Paura, troppo dannato per essere Maledetto.""",
+	TRAIT_JD_SECOND_MOUTH = """Seconda Bocca: il demone parla al suo posto, quindi lei è immune al Silenzio - ma la sua bocca è un varco, e lei subisce molti più danni da {color=yellow|Luce}.
+Un colpo di {color=yellow|Luce} la chiude per 2 turni; quando si riapre, rimuove da sé ogni effetto di Silenzio.""",
+	TRAIT_JD_DREAM_EATER = "Vaso Autocreato del Mangiasogni: immune a Sonno e Disarmo. Ogni colpo a segno su un nemico Addormentato, in {color=aqua|Sonno Profondo} o {color=aqua|Comatoso} ripristina il 20% della sua salute massima.",
+	TRAIT_JD_ENNUI = """500 Anni di Noia e Risentimento: essere trattenuto - immobilizzato o Intrappolato - lo manda in {color=aqua|Furia} per 3 turni.
+La prima volta che scende sotto metà salute si strappa via ogni Silenzio e non può più essere Silenziato.""",
+	#Jean quest - Sylas
+	EFFECTNAME_SYLAS_ARENA_MARK = "Memoria dell'Arena",
+	EFFECT_SYLAS_ARENA_MARK = "Colpi critici ricordati. A 3, Sylas ottiene {color=aqua|Gusto Indelebile delle Fanfare}.",
+	EFFECTNAME_SYLAS_ARENA_REST = "Memoria dell'Arena: Esaurita",
+	EFFECT_SYLAS_ARENA_REST = "La folla ha avuto il suo momento: i colpi critici di Sylas per ora non vengono contati.",
+	EFFECTNAME_SYLAS_FANFARE = "Gusto Indelebile delle Fanfare",
+	EFFECT_SYLAS_FANFARE = "Gusto Indelebile delle Fanfare: +35 ATK, 20% di danni in meno subiti. Abilita Sconvolgente Gran Finale.",
+	EFFECTNAME_SYLAS_DOMINEERING = "Esibizione Prepotente",
+	EFFECT_SYLAS_DOMINEERING = "Esibizione Prepotente: 20% di danni in meno subiti. Contrattacca ogni nemico che lo colpisce in mischia. Dura fino al suo prossimo turno o a 3 contrattacchi.",
+	TRAIT_SYLAS_MEMORY_OF_ARENA = "Memoria dell'Arena: dopo aver inflitto 3 colpi critici, Sylas ottiene {color=aqua|Gusto Indelebile delle Fanfare}. I suoi colpi critici non vengono poi contati per i suoi 2 turni successivi.",
+	TRAIT_SYLAS_VITALITY = """Vitalità e Potere da ???: i danni nel tempo sono ridotti ulteriormente. +35 di resistenza a {color=yellow|Mente} e {color=yellow|Oscurità}, -35 di resistenza alla {color=yellow|Luce}. Rigenera 50 salute ogni turno.
++20 Tasso di Critico finché non è Disarmato o Accecato.""",
+	TRAIT_SYLAS_QUICK_RETRIEVAL = "Recupero Rapido: ogni Disarmo su Sylas viene rimosso alla fine del suo turno.",
+	TRAIT_SYLAS_REINFORCEMENT = "Rinforzi Mostruosi: apre lo scontro con 2 Mutanti e 2 Deformi, poi ne richiama un altro all'inizio di ogni round finché dalla sua parte restano in piedi meno di 5 combattenti. La battaglia termina quando Sylas cade.",
+	TRAIT_SYLAS_MINION = "Mostro dell'Arena: combatte per Sylas. La battaglia termina quando Sylas cade, che sia ancora in piedi o meno.",
 	EFFECTNAME_OVERLOADED_GOLEM_CORE = 'Nucleo del Golem Sovraccarico',
 	EFFECT_OVERLOADED_GOLEM_CORE = """Tutti gli attacchi hanno ora il 70% di probabilità di infliggere bruciatura.
 A fine turno: infligge un piccolo danno da fuoco a tutti i nemici.
@@ -6571,99 +6512,99 @@ Questo effetto viene rimosso se l'applicatore cade vittima di una provocazione o
 	EFFECTNAME_BLACKEN_BLADE = "Lama Annerita",
 	EFFECT_BLACKEN_BLADE_DESCRIPT = """Infligge un ulteriore 50% di MATK del lanciatore come danno {color=yellow|Oscuro} a ogni colpo
 Tutti gli attacchi hanno il 20% di probabilità di infliggere Sanguinamento.""",
-	EFFECT_ERDYNA_HARDY_CONSTITUTION_DESCRIPT = """Hardy Constitution:
-Take further reduced damage from DoT effects.
-Immune to Burn. +50 Fire resist.
-30% chance to reduce physical damage taken by 50%.
-Gain Unstoppable when HP drops below 50%.""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_DRACONIC_CONSTITUTION_DESCRIPT = """Draconic Constitution:
-Take further reduced damage from DoT effects.
-Immune to Burn. +50 Fire resist.
-30% chance to reduce physical damage taken by 50%.
-Gain Unstoppable when HP drops below 50%.""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_KING_OF_BANDITS_DESCRIPT = """King of Bandits:
-Immune to Provoke.
-When being melee attacked while Disarmed, 50% chance to remove Disarm from self and Disarm the attacker for 2 turns.
-At the start of combat, and when HP drops below 50% for the first time, use Equalizer on a random enemy.""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_HOARDER_INCISOR_DESCRIPT = """Hoarder Incisor:
-While not Disarmed, physical attacks have a 25% chance to inflict Bleed for 2 turns and a 30% chance to remove a random positive effect from the target.
-A target that cannot be Disarmed, such as one under Hardened Grip, keeps its positive effects.""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_HOW_COULD_YOU_DESCRIPT = """How could you...:
-Deal 20% more damage to you.""", # MISSING TRANSLATION
-	EFFECTNAME_ERDYNA_OBSERVING = """Observing""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_OBSERVING = """+150 Evasion. Allows the use of How Predictable~.
-When struck by a physical attack or Blinded, lose this effect and free every enemy from Subject of Observation.""", # MISSING TRANSLATION
-	EFFECTNAME_ERDYNA_SUBJECT_OF_OBSERVATION = """Subject of Observation""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_SUBJECT_OF_OBSERVATION = """-25% ATK and MATK. -25 Hit Rate and Evasion.
-Removed when Erdyna loses Observing or when the battle ends.""", # MISSING TRANSLATION
-	EFFECTNAME_ERDYNA_EVALUATED = """Evaluated""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_EVALUATED = """-50% ATK and MATK. -50 Hit Rate and Evasion. Take 20% more damage.
-Removed when the battle ends.""", # MISSING TRANSLATION
-	EFFECTNAME_ERDYNA_BATTLE_PRECOGNITION = """Battle Precognition""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_BATTLE_PRECOGNITION = """+20 ATK, +10% Crit Rate, +20 Hit Rate and +10% damage reduction per stack (Max 6).
-At 3+ stacks: immune to Disarm.""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_EQUALIZER_FOCUS = """Taunted by the target of Equalizer.""", # MISSING TRANSLATION
-	EFFECTNAME_ERDYNA_SUBDUED = """Subdued""", # MISSING TRANSLATION
-	EFFECT_ERDYNA_SUBDUED = """-50 Hit Rate. Damaging spells have a 25% chance to miss.
-Melee attacks and non-damaging skills used on enemies always miss.
--75% outgoing healing.
-Under Blood Boil, the duration drops by one extra turn at the end of each turn.""", # MISSING TRANSLATION
+	EFFECT_ERDYNA_HARDY_CONSTITUTION_DESCRIPT = """Costituzione Robusta:
+Subisce danni ulteriormente ridotti dagli effetti nel tempo.
+Immune all'Ustione. +50 resistenza al Fuoco.
+30% di probabilità di ridurre del 50% i danni fisici subiti.
+Ottiene Inarrestabile quando i PV scendono sotto il 50%.""",
+	EFFECT_ERDYNA_DRACONIC_CONSTITUTION_DESCRIPT = """Costituzione Draconica:
+Subisce danni ulteriormente ridotti dagli effetti nel tempo.
+Immune all'Ustione. +50 resistenza al Fuoco.
+30% di probabilità di ridurre del 50% i danni fisici subiti.
+Ottiene Inarrestabile quando i PV scendono sotto il 50%.""",
+	EFFECT_ERDYNA_KING_OF_BANDITS_DESCRIPT = """Re dei Banditi:
+Immune alla Provocazione.
+Quando subisce un attacco in mischia mentre è Disarmato, 50% di probabilità di rimuovere da sé il Disarmo e di Disarmare l'attaccante per 2 turni.
+All'inizio del combattimento, e quando i PV scendono sotto il 50% per la prima volta, usa Livellatore su un nemico a caso.""",
+	EFFECT_ERDYNA_HOARDER_INCISOR_DESCRIPT = """Incisivo dell'Accumulatore:
+Finché non è Disarmato, gli attacchi fisici hanno il 25% di probabilità di infliggere Sanguinamento per 2 turni e il 30% di probabilità di rimuovere un effetto positivo a caso dal bersaglio.
+Un bersaglio che non può essere Disarmato, come uno sotto Presa Salda, conserva i suoi effetti positivi.""",
+	EFFECT_ERDYNA_HOW_COULD_YOU_DESCRIPT = """Come hai potuto...:
+Infligge a te il 20% di danni in più.""",
+	EFFECTNAME_ERDYNA_OBSERVING = "Osservazione",
+	EFFECT_ERDYNA_OBSERVING = """+150 Evasione. Consente l'uso di Che Prevedibile~.
+Quando viene colpita da un attacco fisico o Accecata, perde questo effetto e libera ogni nemico da Oggetto di Osservazione.""",
+	EFFECTNAME_ERDYNA_SUBJECT_OF_OBSERVATION = "Oggetto di Osservazione",
+	EFFECT_ERDYNA_SUBJECT_OF_OBSERVATION = """-25% ATK e MATK. -25 Precisione ed Evasione.
+Rimosso quando Erdyna perde Osservazione o quando la battaglia termina.""",
+	EFFECTNAME_ERDYNA_EVALUATED = "Valutato",
+	EFFECT_ERDYNA_EVALUATED = """-50% ATK e MATK. -50 Precisione ed Evasione. Subisce il 20% di danni in più.
+Rimosso quando la battaglia termina.""",
+	EFFECTNAME_ERDYNA_BATTLE_PRECOGNITION = "Precognizione di Battaglia",
+	EFFECT_ERDYNA_BATTLE_PRECOGNITION = """+20 ATK, +10% Tasso di Critico, +20 Precisione e +10% riduzione dei danni per cumulo (Max 6).
+A 3+ cumuli: immune al Disarmo.""",
+	EFFECT_ERDYNA_EQUALIZER_FOCUS = "Provocato dal bersaglio di Livellatore.",
+	EFFECTNAME_ERDYNA_SUBDUED = "Sottomesso",
+	EFFECT_ERDYNA_SUBDUED = """-50 Precisione. Gli incantesimi dannosi hanno il 25% di probabilità di mancare.
+Gli attacchi in mischia e le abilità non dannose usate sui nemici mancano sempre.
+-75% di guarigione inflitta.
+Sotto Sangue in Ebollizione, la durata cala di un turno extra alla fine di ogni turno.""",
 	ERDYNA_EQUALIZER_OPENING = """
-Erdyna: Let's even the odds a little.
-""", # MISSING TRANSLATION
+Erdyna: Pareggiamo un po' le sorti.
+""",
 	ERDYNA_EQUALIZER_HALF_HP = """
-Erdyna: Fine. No more playing around!
-""", # MISSING TRANSLATION
+Erdyna: Bene. Basta giocare!
+""",
 	ERDYNA_OBSERVATION_BROKEN = """
-Erdyna loses her focus - the observation is broken!""", # MISSING TRANSLATION
+Erdyna perde la concentrazione - l'osservazione è interrotta!""",
 	ERDYNA_DISARM_REVERSAL = """
-Erdyna snatches her blade back and turns the grip against the attacker!""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_DUTY_DESCRIPT = """Thalendir Duty:
-Immune to Fear. +30 Fire and Physical resist. Takes reduced damage from Burn.
-Deals 15% more damage to Dragons, Dragonkin and targets affected by Draconic Accusation.
-On death, every other ally under Thalendir Duty gains 1 Vengeance.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_FIRING_SOLUTION_DESCRIPT = """Firing Solution Calculator:
-When an enemy evades an attack from an ally, it gains Mark for Staking.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_UNYIELDING_DESCRIPT = """Unyielding Dragonslayer:
-At 3 stacks of Vengeance, single-target melee attacks against a Dracalista are redirected to this unit.
-At 3 stacks of Vengeance, counterattacks enemies that attack it in melee range, once per round for each stack.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_PHALANX_DESCRIPT = """Phalanx Formation:
-While this unit is alive, all allies take 20% less AoE damage.
-Counterattacks enemies that attack it in melee range, once per round.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_MLADY_DESCRIPT = """M'lady is Under my Protection:
-While above 30% HP, single-target ranged attacks against Vaeloria are redirected to this unit.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_ADAMETEOR_DESCRIPT = """Adameteor-718 Superalloy:
-+80 Fire resist, +50 Physical resist, +30 Light and Water resist.
-Takes 30% less AoE damage. Immune to Shred.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_BALLISTA_DESCRIPT = """Anti-Dragon Ballista:
-While this unit is alive, all enemies have Flight Deterrence.
-Deals 20% more damage to Dragons, Dragonkin and targets affected by Draconic Accusation.""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_FLIGHT_DETERRENCE = """Flight Deterrence:
-At the end of this unit's turn, if it has Flight or Wing Dash, the Dracalista that applied this attacks it, unless that Dracalista is Disarmed or Blinded.
-Lasts while that Dracalista is alive.""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_VENGEANCE = """Vengeance""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_VENGEANCE = """Vengeance:
-Per stack: deal 10% more damage, take 10% less damage and counterattack one more time per round (Max 3).""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_DRACONIC_ACCUSATION = """Draconic Accusation""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_DRACONIC_ACCUSATION = """Draconic Accusation:
-Counts as a dragon for House Thalendir.""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_MARK_FOR_STAKING = """Mark for Staking""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_MARK_FOR_STAKING = """Mark for Staking:
-Can be targeted by the Dracalista's Stake Flak Salvo.""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_STAKED = """Staked""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_STAKED = """Staked:
-Evasion is set to 0. -50 Earth resist.""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_NESTED_SPEAR = """Nested Spear""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_NESTED_SPEAR = """Nested Spear:
--30 Speed, -30 Armor, -20 Evasion. Healing received is reduced by 50%.
-Lasts until the battle ends or Vaeloria uses Recall Spear.""", # MISSING TRANSLATION
-	EFFECTNAME_THALENDIR_SECURITY_GLYPH = """Security Glyph""", # MISSING TRANSLATION
-	EFFECT_THALENDIR_SECURITY_GLYPH = """Security Glyph:
-Trap. When this unit casts a spell: it takes 120 Air damage, is Silenced and Ensnared for 2 turns and loses In the Shadow.""", # MISSING TRANSLATION
+Erdyna si riprende la lama e rivolge la presa contro l'attaccante!""",
+	EFFECT_THALENDIR_DUTY_DESCRIPT = """Dovere dei Thalendir:
+Immune alla Paura. +30 resistenza a Fuoco e Fisico. Subisce meno danni dall'Ustione.
+Infligge il 15% di danni in più a Draghi, Draconici e bersagli colpiti da Accusa Draconica.
+Quando muore, ogni altro alleato sotto Dovere dei Thalendir ottiene 1 Vendetta.""",
+	EFFECT_THALENDIR_FIRING_SOLUTION_DESCRIPT = """Calcolatore della Soluzione di Tiro:
+Quando un nemico schiva un attacco di un alleato, ottiene Marchio per l'Impalamento.""",
+	EFFECT_THALENDIR_UNYIELDING_DESCRIPT = """Ammazzadraghi Irremovibile:
+A 3 cumuli di Vendetta, gli attacchi in mischia a bersaglio singolo contro una Dracalista vengono reindirizzati a questa unità.
+A 3 cumuli di Vendetta, contrattacca i nemici che la attaccano a portata di mischia, una volta per round per ogni cumulo.""",
+	EFFECT_THALENDIR_PHALANX_DESCRIPT = """Formazione a Falange:
+Finché questa unità è viva, tutti gli alleati subiscono il 20% di danni ad area in meno.
+Contrattacca i nemici che la attaccano a portata di mischia, una volta per round.""",
+	EFFECT_THALENDIR_MLADY_DESCRIPT = """Mia Signora è Sotto la Mia Protezione:
+Finché ha più del 30% dei PV, gli attacchi a distanza a bersaglio singolo contro Vaeloria vengono reindirizzati a questa unità.""",
+	EFFECT_THALENDIR_ADAMETEOR_DESCRIPT = """Superlega Adameteor-718:
++80 resistenza al Fuoco, +50 resistenza Fisica, +30 resistenza a Luce e Acqua.
+Subisce il 30% di danni ad area in meno. Immune alla Lacerazione.""",
+	EFFECT_THALENDIR_BALLISTA_DESCRIPT = """Balista Anti-Drago:
+Finché questa unità è viva, tutti i nemici hanno Deterrenza al Volo.
+Infligge il 20% di danni in più a Draghi, Draconici e bersagli colpiti da Accusa Draconica.""",
+	EFFECT_THALENDIR_FLIGHT_DETERRENCE = """Deterrenza al Volo:
+Alla fine del turno di questa unità, se ha Volo o Scatto Alato, la Dracalista che l'ha applicata la attacca, a meno che quella Dracalista non sia Disarmata o Accecata.
+Dura finché quella Dracalista è viva.""",
+	EFFECTNAME_THALENDIR_VENGEANCE = "Vendetta",
+	EFFECT_THALENDIR_VENGEANCE = """Vendetta:
+Per cumulo: infligge il 10% di danni in più, subisce il 10% di danni in meno e contrattacca una volta in più per round (Max 3).""",
+	EFFECTNAME_THALENDIR_DRACONIC_ACCUSATION = "Accusa Draconica",
+	EFFECT_THALENDIR_DRACONIC_ACCUSATION = """Accusa Draconica:
+Conta come drago per la Casata Thalendir.""",
+	EFFECTNAME_THALENDIR_MARK_FOR_STAKING = "Marchio per l'Impalamento",
+	EFFECT_THALENDIR_MARK_FOR_STAKING = """Marchio per l'Impalamento:
+Può essere bersaglio della Salva di Paletti Antiaerea della Dracalista.""",
+	EFFECTNAME_THALENDIR_STAKED = "Impalato",
+	EFFECT_THALENDIR_STAKED = """Impalato:
+L'Evasione è portata a 0. -50 resistenza alla Terra.""",
+	EFFECTNAME_THALENDIR_NESTED_SPEAR = "Lancia Incastrata",
+	EFFECT_THALENDIR_NESTED_SPEAR = """Lancia Incastrata:
+-30 Velocità, -30 Armatura, -20 Evasione. La guarigione ricevuta è ridotta del 50%.
+Dura fino alla fine della battaglia o finché Vaeloria non usa Richiama Lancia.""",
+	EFFECTNAME_THALENDIR_SECURITY_GLYPH = "Glifo di Sicurezza",
+	EFFECT_THALENDIR_SECURITY_GLYPH = """Glifo di Sicurezza:
+Trappola. Quando questa unità lancia un incantesimo: subisce 120 danni da Aria, è Silenziata e Intrappolata per 2 turni e perde Nell'Ombra.""",
 	THALENDIR_DETERRENCE_VOLLEY = """
-%s fires at the airborne target!""", # MISSING TRANSLATION
+%s spara al bersaglio in volo!""",
 	THALENDIR_SECURITY_GLYPH_TRIGGERED = """
-A Security Glyph flares up under %s!""", # MISSING TRANSLATION
+Un Glifo di Sicurezza divampa sotto %s!""",
 	EFFECT_CURSED_GIRL_DESCRIPT = "Ragazza Maledetta: se colpita dall'incantesimo magico Divora, subisce Shock e 3 cariche di Fragile. Se colpita da danno di Luce, ha il 20% di probabilità di essere stordita.",
 	EFFECT_GUARDIAN_SPIRIT_PROTECTION_FRENZIED_DESCRIPT = "Protezione dello Spirito Guardiano [Frenesia]: quando colpita da danno non di Luce, ha il 30% di probabilità di infliggere Maledizione all'attaccante. Quando colpita da un nemico Maledetto, riduce il danno subito del 30% e infligge danno Oscuro di ritorno all'attaccante.",
 	SEB_RILU_ATTACK = """
@@ -7033,17 +6974,17 @@ Azioni positive, sociali, fisiche e di umiliazione forniscono maggiore lealtà."
 	BODYPARTHAIR_STYLEBRAID = "treccia",
 	BODYPARTHAIR_STYLETWINBRAIDS = "trecce gemelle",
 	BODYPARTHAIR_STYLEBUN = "panino",
-	BODYPARTHAIR_STYLEBOB = """bob""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEMESSY = """messy""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEMESSY_EYEHIDE = """messy, over one eye""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLELAYERED = """layered""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEFRINGE = """fringe""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLECROWNBRAID = """crown braid""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLETWINTAILS = """twin tails""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLECURLS = """curls""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLESHAVED = """scraped back""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEUNDERCUT = """undercut""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEHIME = """hime cut""", # MISSING TRANSLATION
+	BODYPARTHAIR_STYLEBOB = "caschetto",
+	BODYPARTHAIR_STYLEMESSY = "scompigliati",
+	BODYPARTHAIR_STYLEMESSY_EYEHIDE = "scompigliati, su un occhio",
+	BODYPARTHAIR_STYLELAYERED = "scalati",
+	BODYPARTHAIR_STYLEFRINGE = "frangia",
+	BODYPARTHAIR_STYLECROWNBRAID = "treccia a corona",
+	BODYPARTHAIR_STYLETWINTAILS = "code gemelle",
+	BODYPARTHAIR_STYLECURLS = "boccoli",
+	BODYPARTHAIR_STYLESHAVED = "tirati indietro",
+	BODYPARTHAIR_STYLEUNDERCUT = "undercut",
+	BODYPARTHAIR_STYLEHIME = "taglio hime",
 	BODYPARTEYE_COLORDEFAULT = "predefinito",
 	BODYPARTEYE_SHAPENORMAL = "normale",
 	BODYPARTEYE_SHAPESLIT = "feritoia",
@@ -7222,17 +7163,17 @@ Azioni positive, sociali, fisiche e di umiliazione forniscono maggiore lealtà."
 	BODYPARTHAIR_STYLEBRAIDDESCRIPT = "È pettinato in un'unica [url=hair][color=aqua]treccia[/color][/url].",
 	BODYPARTHAIR_STYLETWINBRAIDSDESCRIPT = "È pettinato in [url=hair][color=aqua]due trecce[/color][/url].",
 	BODYPARTHAIR_STYLEBUNDESCRIPT = "È legato in un ordinato [url=hair][color=aqua]chignon[/color][/url].",
-	BODYPARTHAIR_STYLEBOBDESCRIPT = """It is cut into a neat [url=hair][color=aqua]bob[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEMESSYDESCRIPT = """It falls in a [url=hair][color=aqua]dishevelled[/color][/url] tangle.""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEMESSY_EYEHIDEDESCRIPT = """It falls in a [url=hair][color=aqua]dishevelled[/color][/url] tangle over one eye.""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLELAYEREDDESCRIPT = """It is cut in [url=hair][color=aqua]layers[/color][/url] that frame [his] face.""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEFRINGEDESCRIPT = """It is swept into a long [url=hair][color=aqua]side fringe[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLECROWNBRAIDDESCRIPT = """It is gathered back behind a [url=hair][color=aqua]braided crown[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLETWINTAILSDESCRIPT = """It is gathered into [url=hair][color=aqua]twin tails[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLECURLSDESCRIPT = """It falls in loose [url=hair][color=aqua]ringlets[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLESHAVEDDESCRIPT = """It is [url=hair][color=aqua]scraped back[/color][/url] tight against [his] skull.""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEUNDERCUTDESCRIPT = """The sides are shaved into an [url=hair][color=aqua]undercut[/color][/url].""", # MISSING TRANSLATION
-	BODYPARTHAIR_STYLEHIMEDESCRIPT = """It is cut in a blunt fringe with long straight [url=hair][color=aqua]side locks[/color][/url].""", # MISSING TRANSLATION
+	BODYPARTHAIR_STYLEBOBDESCRIPT = "Sono tagliati in un ordinato [url=hair][color=aqua]caschetto[/color][/url].",
+	BODYPARTHAIR_STYLEMESSYDESCRIPT = "Ricadono in un groviglio [url=hair][color=aqua]scompigliato[/color][/url].",
+	BODYPARTHAIR_STYLEMESSY_EYEHIDEDESCRIPT = "Ricadono in un groviglio [url=hair][color=aqua]scompigliato[/color][/url] su un occhio.",
+	BODYPARTHAIR_STYLELAYEREDDESCRIPT = "Sono tagliati a [url=hair][color=aqua]scalare[/color][/url] e incorniciano il suo viso.",
+	BODYPARTHAIR_STYLEFRINGEDESCRIPT = "Sono sistemati in una lunga [url=hair][color=aqua]frangia laterale[/color][/url].",
+	BODYPARTHAIR_STYLECROWNBRAIDDESCRIPT = "Sono raccolti all'indietro in una [url=hair][color=aqua]treccia a corona[/color][/url].",
+	BODYPARTHAIR_STYLETWINTAILSDESCRIPT = "Sono raccolti in due [url=hair][color=aqua]code gemelle[/color][/url].",
+	BODYPARTHAIR_STYLECURLSDESCRIPT = "Ricadono in morbidi [url=hair][color=aqua]boccoli[/color][/url].",
+	BODYPARTHAIR_STYLESHAVEDDESCRIPT = "Sono [url=hair][color=aqua]tirati indietro[/color][/url] stretti contro il suo cranio.",
+	BODYPARTHAIR_STYLEUNDERCUTDESCRIPT = "I lati sono rasati in un [url=hair][color=aqua]undercut[/color][/url].",
+	BODYPARTHAIR_STYLEHIMEDESCRIPT = "Sono tagliati con una frangia dritta e lunghe [url=hair][color=aqua]ciocche laterali[/color][/url] lisce.",
 	HAIRCOLOR_GRADIENT = "colorato",
 	HAIRCOLOR_BROWN = "marrone",
 	HAIRCOLOR_ORANGE = "arancia",
@@ -7255,7 +7196,7 @@ Azioni positive, sociali, fisiche e di umiliazione forniscono maggiore lealtà."
 	BODYPARTEARSELVENDESCRIPT = "[He] ha orecchie lunghe e diritte [color=aqua]appuntite[/color].",
 	BODYPARTEARSELVEN2DESCRIPT = "[He] ha orecchie lunghe e diritte [color=aqua]appuntite[/color].",
 	BODYPARTEARSORCISHDESCRIPT = "[He] ha orecchie [color=aqua]tozze appuntite[/color].",
-	BODYPARTEARSGOBLINDESCRIPT = "[He] ha orecchie [color=aqua]tozze appuntite[/color].",
+	BODYPARTEARSGOBLINDESCRIPT = "[He] ha orecchie [color=aqua]grandi e larghe[/color] che sporgono dalla testa.",
 	BODYPARTEARSCATDESCRIPT = "[He] ha un paio di vivaci orecchie [color=aqua]da gatto[/color].",
 	BODYPARTEARSWOLFDESCRIPT = "[He] ha un paio di tozze orecchie da [color=aqua]lupo[/color].",
 	BODYPARTEARSFOXDESCRIPT = "[He] ha un paio di lunghe orecchie espressive da [color=aqua]volpe[/color].",
@@ -7290,8 +7231,8 @@ Azioni positive, sociali, fisiche e di umiliazione forniscono maggiore lealtà."
 	BODYPARTSKIN_COVERAGESCALEDESCRIPT = "La sua pelle è parzialmente ricoperta da [color=aqua]squame[/color].",
 	BODYPARTSKIN_COVERAGESCALE2DESCRIPT = "La sua pelle è parzialmente ricoperta da [color=aqua]squame[/color].",
 	BODYPARTSKIN_COVERAGESCALE3DESCRIPT = "La sua pelle è parzialmente ricoperta da [color=aqua]squame[/color].",
-	BODYPARTSKIN_COVERAGEKOBOLDDESCRIPT = """[His] skin is covered in small, fine [color=aqua]scales[/color].""", # MISSING TRANSLATION
-	BODYPARTSKIN_COVERAGEKOBOLD_SPOTSDESCRIPT = """[His] skin is covered in small, fine [color=aqua]spotted scales[/color].""", # MISSING TRANSLATION
+	BODYPARTSKIN_COVERAGEKOBOLDDESCRIPT = "La sua pelle è ricoperta di piccole e fini [color=aqua]squame[/color].",
+	BODYPARTSKIN_COVERAGEKOBOLD_SPOTSDESCRIPT = "La sua pelle è ricoperta di piccole e fini [color=aqua]squame screziate[/color].",
 	BODYPARTSKIN_COVERAGEFEATHERSDESCRIPT = "Il suo corpo è ricoperto di piume simili a quelle di [color=aqua]uccelli[/color] in molti punti.",
 	BODYPARTSKIN_COVERAGEFUR_WHITEDESCRIPT = "Il suo corpo è ricoperto da una spessa e morbida pelliccia di [color=aqua]color marmo[/color].",
 	BODYPARTSKIN_COVERAGEFUR_GREYDESCRIPT = "Il suo corpo è ricoperto da una folta e morbida pelliccia di [color=aqua]colore grigio[/color].",
@@ -7488,7 +7429,7 @@ Costringe il bersaglio a raggiungere l'orgasmo contro la sua volontà, con un li
 	DIALOGUEESCAPECLOSE = "Questo è un peccato",
 	LOSE_MESSAGE = "Purtroppo, sembra che il tuo regno sia finito.",
 	LOSE_MONEY_MESSAGE = "Hai finito l'oro. Purtroppo, sembra che il tuo regno sia finito.",
-	TOOLTIPRIGHTCLICKABILITY = "Fare clic con il pulsante destro del mouse per assegnare un'altra abilità",
+	TOOLTIPRIGHTCLICKABILITY = "Clic destro per cambiare",
 	TIPLOADFINISHED = "Caricamento terminato, premere un tasto qualsiasi",
 	SQ_MAX_QUESTS = "Non puoi accettare più del %s delle missioni degli schiavi.",
 	SQ_CUR_MAX_QUESTS = "Per ora puoi accettare solo il %s delle missioni degli schiavi.",
@@ -7593,7 +7534,7 @@ Costringe il bersaglio a raggiungere l'orgasmo contro la sua volontà, con un li
 	STATREQ_IS_FREE = "Deve essere libero da missioni e trovarsi nella villa",
 	STATREQ_IS_NOT_FREE = "Deve essere in missione o fuori dalla villa",
 	STATREQ_TRAINING_OBEDIENCE = "L'obbedienza deve essere allenata",
-	STATREQ_WORKRULE_LOCK = "Il personaggio è Bloccato",
+	STATREQ_WORKRULE_LOCK = "Non deve essere Bloccato",
 	DIALOGUECLOSE = "Chiudi",
 	DIALOGUECONFIRM = "Conferma",
 	DIALOGUECONTINUE = "Continua",
@@ -7635,7 +7576,7 @@ Costringe il bersaglio a raggiungere l'orgasmo contro la sua volontà, con un li
 	DIALOGUEATTACK = "Attacca",
 	DIALOGUEATTACKMIMIC = "Attacca il Mimic",
 	DIALOGUEMIMICOPENANYWAY = "Apri comunque",
-	DIALOGUEMISSIONCOMPLETE = "Il tuo gruppo ha completato l'incarico e torna alla villa. ",
+	DIALOGUEMISSIONCOMPLETE = "Il tuo gruppo ha completato l'incarico ed è pronto a ripartire. ",
 	DIALOGUESLAVEREMOVETEXT = """Puoi congedare e liberarti [name] dal tuo possesso.
 
 {color=red|Questa azione è definitiva e non può essere annullata.}""",
@@ -7719,6 +7660,7 @@ Costringe il bersaglio a raggiungere l'orgasmo contro la sua volontà, con un li
 	INTERACTION_ORGASM_PENIS_GIVER_FLOOR = " {^sperma:seme:sborra} {^si riversa su:schizza su:cade su} il {^terreno:pavimento} mentre [he1] eiacula.",
 	INTERACTION_ORGASM_PENIS_GIVER_INTO = " {^sperma:seme:sborra} {^si riversa:schizza:pompa:spruzza} dentro %s di [names2] mentre [he1] eiacula.",
 	INTERACTION_ORGASM_PENIS_GIVER_NIPPLES = " {^sperma:seme:sborra} riempie i capezzoli cavi di [names2]. ",
+	INTERACTION_ORGASM_PENIS_GIVER_HAND = """ seed spills over [names2] hand.""", # MISSING TRANSLATION
 	INTERACTION_ORGASM_PENIS_GIVER_ON_PENIS = " {^sperma:seme:sborra} {^si riversa:schizza:spruzza}, ricoprendo il [penis2] di [names2]. ",
 	INTERACTION_ORGASM_PENIS_TAKER_FEEL = "[name2] sente {^un'ondata di:un'intensa} {^piacere:euforia} {^attraversare il:percorrere il:crescere nel} suo [penis2] e in tutto il corpo",
 	INTERACTION_ORGASM_PENIS_TAKER_THRUST = "[name2] {^spinge:scatta con} i fianchi in avanti e un {^denso :caldo :}{^getto:fiotto:carico} di",
@@ -8110,8 +8052,21 @@ e può agire solo su [him]. """,
 	INTERACTION_FINISH = "Finisci",
 	INTERACTION_ACTION_VIS = "Visibilità Azioni",
 	INTERACTION_ONLY_WATCH = "Solo Osserva",
+	INTERACTION_ANIM_SPEED = "Velocità",
+	INTERACTION_ANIM_SPEED_TOOLTIP = "Quanto velocemente si muove il personaggio sullo schermo.",
+	INTERACTION_TEST_CATEGORY = "Prova",
+	INTERACTION_TEST_CATEGORY_TOOLTIP = "Anteprima di abiti e animazioni sul personaggio mostrato.",
+	INTERACTION_TEST_EQUIPPED_OUTFIT = "Abito del personaggio",
+	INTERACTION_TEST_TRIGGER_ORGASM = "Provoca orgasmo",
+	INTERACTION_TEST_SELECT_PARTICIPANT = "Seleziona un partecipante.",
+	INTERACTION_TEST_ORGASM_ON_HOLD = "Risolvi prima la scelta dell'orgasmo in corso.",
+	INTERACTION_TEST_NO_DOLL = "Seleziona un partecipante con un figurino.",
+	INTERACTION_TEST_NO_ORGASM = "Questo modello non ha un'animazione dell'orgasmo.",
 	INTERACTION_ACTORS = "Attori",
 	INTERACTION_RECEIVERS = "Riceventi",
+	INTERACTION_SWAP_SIDES = "Scambia attori e riceventi",
+	INTERACTION_PIN_PORTRAIT = "Mantieni questo personaggio nel ritratto",
+	INTERACTION_STRIP_SLOT_HINT = "Clic sinistro: sposta nell'altro gruppo\nClic destro: rimuovi dalla selezione",
 	INTERACTION_HIDE_ACTIONS_HINT = "Puoi nascondere le azioni indesiderate deselezionandole.",
 	INTERACTION_SELECTION_TO = "lo farà ... a ",
 	INTERACTION_INTERRUPT = "Interrompi",
@@ -8250,19 +8205,19 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	INTERACTION_SPEECH_RESISTORGASM_1 = "Ahh-hh... No...",
 	INTERACTION_SPEECH_RESISTORGASM_2 = "*Singhiozzo* perché... è così bello...",
 	INTERACTION_SPEECH_RESISTORGASM_3 = "No, per favore fermati, prima che io... Ahh... No *singhiozzo*",
-	INTERACTION_SPEECH_HESITANT_1 = """W-wait... I'm not sure about this...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANT_2 = """This is so embarrassing...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANT_3 = """D-don't stare at me like that, [name2]...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANT_4 = """Are we really doing this...?""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANT_5 = """I-if you really want to... I guess...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTHORNY_1 = """I shouldn't be enjoying this so much...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTHORNY_2 = """Ah... so embarrassing... but don't stop...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTHORNY_3 = """Why does this feel so good... I'm so ashamed...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTHORNY_4 = """Don't tell anyone how much I liked this, [name2]...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTHORNY_5 = """My face is burning... and not only my face...""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTORGASM_1 = """Ah... ahh! D-don't look at me...!""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTORGASM_2 = """I-I can't hold it... ahh!""", # MISSING TRANSLATION
-	INTERACTION_SPEECH_HESITANTORGASM_3 = """So embarrassing... I'm... cumming...!""", # MISSING TRANSLATION
+	INTERACTION_SPEECH_HESITANT_1 = "A-aspetta... non sono sicura di questo...",
+	INTERACTION_SPEECH_HESITANT_2 = "Che imbarazzo...",
+	INTERACTION_SPEECH_HESITANT_3 = "N-non guardarmi così, [name2]...",
+	INTERACTION_SPEECH_HESITANT_4 = "Lo stiamo facendo davvero...?",
+	INTERACTION_SPEECH_HESITANT_5 = "S-se proprio lo vuoi... suppongo...",
+	INTERACTION_SPEECH_HESITANTHORNY_1 = "Non dovrei goderne così tanto...",
+	INTERACTION_SPEECH_HESITANTHORNY_2 = "Ah... che imbarazzo... ma non fermarti...",
+	INTERACTION_SPEECH_HESITANTHORNY_3 = "Perché è così bello... mi vergogno tanto...",
+	INTERACTION_SPEECH_HESITANTHORNY_4 = "Non dire a nessuno quanto mi è piaciuto, [name2]...",
+	INTERACTION_SPEECH_HESITANTHORNY_5 = "Il mio viso sta andando a fuoco... e non solo il viso...",
+	INTERACTION_SPEECH_HESITANTORGASM_1 = "Ah... ahh! N-non guardarmi...!",
+	INTERACTION_SPEECH_HESITANTORGASM_2 = "N-non resisto... ahh!",
+	INTERACTION_SPEECH_HESITANTORGASM_3 = "Che imbarazzo... sto... venendo...!",
 	INTERACTION_SPEECH_MUTE_1 = "...",
 	INTERACTION_SPEECH_MUTE_2 = "...!",
 	INTERACTION_SPEECH_MUTE_3 = "......",
@@ -8423,14 +8378,14 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_KISS_REACT_AROUSAL1_NICE_2 = "[name2] resta immobile",
 	SEXACTION_KISS_REACT_AROUSAL1_MEAN_1 = "[name2] serra la mascella",
 	SEXACTION_KISS_REACT_AROUSAL1_MEAN_2 = "[name2] gira leggermente il viso",
-	SEXACTION_KISS_REACT_AROUSAL4_HESITANT_1 = """[name2] kiss[es/2] back {^eagerly:hungrily}, [his2] cheeks burning""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL4_HESITANT_2 = """[name2] {^melt[s/2]:sink[s/2]} into the kiss, {^forgetting:abandoning} [his2] shyness""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL3_HESITANT_1 = """[name2] {^shyly:timidly} kiss[es/2] back""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL3_HESITANT_2 = """[name2] let[s/2] out a {^muffled:small} {^squeak:sound} into the kiss""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL2_HESITANT_1 = """[name2] {^blush[es/2]:flush[es/2]} {^deeply:furiously}, [his2] lips trembling""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL2_HESITANT_2 = """[name2] {^hesitate[s/2]:falter[s/2]}, then {^slowly:carefully} return[s/2] the kiss""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL1_HESITANT_1 = """[name2] {^blush[es/2]:flush[es/2]} {^to the tips of [his2] ears:a deep red}""", # MISSING TRANSLATION
-	SEXACTION_KISS_REACT_AROUSAL1_HESITANT_2 = """[name2] {^lower[s/2]:avert[s/2]} [his2] eyes {^bashfully:shyly}""", # MISSING TRANSLATION
+	SEXACTION_KISS_REACT_AROUSAL4_HESITANT_1 = "[name2] ricambia il bacio {^con ardore:con fame}, le sue guance in fiamme",
+	SEXACTION_KISS_REACT_AROUSAL4_HESITANT_2 = "[name2] {^si scioglie:affonda} nel bacio, {^dimenticando:abbandonando} la sua timidezza",
+	SEXACTION_KISS_REACT_AROUSAL3_HESITANT_1 = "[name2] ricambia il bacio {^timidamente:con ritrosia}",
+	SEXACTION_KISS_REACT_AROUSAL3_HESITANT_2 = "[name2] lascia sfuggire un {^suono:gridolino} {^soffocato:sommesso} nel bacio",
+	SEXACTION_KISS_REACT_AROUSAL2_HESITANT_1 = "[name2] {^arrossisce:si imporpora} {^profondamente:furiosamente}, le sue labbra tremanti",
+	SEXACTION_KISS_REACT_AROUSAL2_HESITANT_2 = "[name2] {^esita:vacilla}, poi ricambia il bacio {^lentamente:con cautela}",
+	SEXACTION_KISS_REACT_AROUSAL1_HESITANT_1 = "[name2] {^arrossisce:si imporpora} {^fino alla punta delle orecchie:di un rosso intenso}",
+	SEXACTION_KISS_REACT_AROUSAL1_HESITANT_2 = "[name2] {^abbassa:distoglie} lo sguardo {^con pudore:timidamente}",
 	SEXACTION_FONDLETITS_FROM_BEHIND_NICE_1 = "[name1] allunga le braccia da dietro e {^stringe:accarezza:palpeggia} le [tits2] di [names2].",
 	SEXACTION_FONDLETITS_FROM_BEHIND_NICE_2 = "[name1] {^fa scivolare:porta} le sue mani da dietro, {^coppando:impastando:stringendo} [tits2] di [names2].",
 	SEXACTION_FONDLETITS_FROM_BEHIND_MEAN_1 = "[name1] allunga le mani da dietro e {^afferra:agguanta} [tits2] di [names2].",
@@ -8518,12 +8473,12 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_FINGERING_REACT_AROUSAL1_NICE_1 = "[pussy2] di [names2] si {^apre:cede} {^prontamente:volentieri} intorno alle dita di [names1]",
 	SEXACTION_FINGERING_REACT_AROUSAL1_MEAN_1 = "[pussy2] di [names2] si stringe contro le dita di [names1]",
 	SEXACTION_FINGERING_REACT_AROUSAL1_MEAN_2 = "[name2] si irrigidisce e distoglie lo sguardo",
-	SEXACTION_FINGERING_REACT_AROUSAL4_HESITANT_1 = """[name2] {^hide[s/2]:cover[s/2]} [his2] {^flushed:burning} face, [his2] [pussy2] clenching {^eagerly:tightly} around [names1] fingers""", # MISSING TRANSLATION
-	SEXACTION_FINGERING_REACT_AROUSAL4_HESITANT_2 = """[name2] {^moan[s/2]:gasp[s/2]} aloud, then {^clap[s/2]:press[es/2]} a hand over [his2] mouth""", # MISSING TRANSLATION
-	SEXACTION_FINGERING_REACT_AROUSAL3_HESITANT_1 = """[name2] {^squirm[s/2]:fidget[s/2]}, {^mortified:embarrassed} by how wet [he2] [is2] getting""", # MISSING TRANSLATION
-	SEXACTION_FINGERING_REACT_AROUSAL2_HESITANT_1 = """[name2] {^blush[es/2]:flush[es/2]} and {^instinctively:reflexively} {^press[es/2]:squeeze[s/2]} [his2] thighs together""", # MISSING TRANSLATION
-	SEXACTION_FINGERING_REACT_AROUSAL1_HESITANT_1 = """[name2] {^stiffen[s/2]:tense[s/2]} {^shyly:nervously}, unsure what to do with [his2] hands""", # MISSING TRANSLATION
-	SEXACTION_FINGERING_REACT_AROUSAL1_HESITANT_2 = """[name2] {^avert[s/2]:lower[s/2]} [his2] eyes, [his2] cheeks {^reddening:flushing}""", # MISSING TRANSLATION
+	SEXACTION_FINGERING_REACT_AROUSAL4_HESITANT_1 = "[name2] {^nasconde:copre} il suo viso {^arrossato:in fiamme}, [pussy2] che si stringe {^avidamente:forte} intorno alle dita di [names1]",
+	SEXACTION_FINGERING_REACT_AROUSAL4_HESITANT_2 = "[name2] {^geme:ansima} ad alta voce, poi {^si tappa:si preme} la bocca con una mano",
+	SEXACTION_FINGERING_REACT_AROUSAL3_HESITANT_1 = "[name2] {^si contorce:si agita}, {^mortificata:imbarazzata} per quanto si sta bagnando",
+	SEXACTION_FINGERING_REACT_AROUSAL2_HESITANT_1 = "[name2] {^arrossisce:si imporpora} e {^d'istinto:per riflesso} {^preme:stringe} le cosce una contro l'altra",
+	SEXACTION_FINGERING_REACT_AROUSAL1_HESITANT_1 = "[name2] {^si irrigidisce:si tende} {^timidamente:nervosamente}, incerta su cosa fare con le mani",
+	SEXACTION_FINGERING_REACT_AROUSAL1_HESITANT_2 = "[name2] {^distoglie:abbassa} lo sguardo, le sue guance {^che si arrossano:che si imporporano}",
 	SEXACTION_FINGERING_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} a trovare {^l'angolazione:la profondità:il ritmo} giusto.",
 	SEXACTION_FINGERING_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] riesce a strappare una reazione nonostante la sua {^inesperienza:mancanza di pratica}.",
 	SEXACTION_FINGERING_REACT_SKILL_SKILLED_LOW_1 = ". [name1] {^mantiene:conserva} un movimento {^costante:esperto} per tutto il tempo.",
@@ -8557,8 +8512,8 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXDICT_START_1_MISSIONARY_INSERT_NICE_2 = "[name2] si {^sposta:muove} sulla sua schiena, lasciando che [name1] {^si sistemi:si arrampichi} {^sopra:su} [him2]",
 	SEXDICT_START_1_MISSIONARY_INSERT_MEAN_1 = "[name2] si {^dimena:divincola} mentre [name1] {^blocca:tiene} [him2] giù{^ sulla sua schiena:}",
 	SEXDICT_START_1_MISSIONARY_INSERT_MEAN_2 = "[name1] {^forza:spinge} [name2] sulla sua schiena mentre [he2] {^cerca di resistere:protesta}",
-	SEXDICT_START_1_MISSIONARY_REPEAT_HESITANT_1 = """[name2] {^shyly:timidly} {^part[s/2]:open[s/2]} [his2] legs for [name1] again""", # MISSING TRANSLATION
-	SEXDICT_START_1_MISSIONARY_REPEAT_HESITANT_2 = """[name2] {^blush[es/2]:flush[es/2]} and look[s/2] away, but [his2] legs stay parted for [name1]""", # MISSING TRANSLATION
+	SEXDICT_START_1_MISSIONARY_REPEAT_HESITANT_1 = "[name2] {^timidamente:con ritrosia} {^schiude:apre} di nuovo le gambe per [name1]",
+	SEXDICT_START_1_MISSIONARY_REPEAT_HESITANT_2 = "[name2] {^arrossisce:si imporpora} e guarda altrove, ma le sue gambe restano schiuse per [name1]",
 	SEXDICT_START_1_DOGGY_REPEAT_NICE_1 = "[name2] {^spinge:ondeggia} indietro contro [name1]",
 	SEXDICT_START_1_DOGGY_REPEAT_NICE_2 = "[name2] {^inarca:solleva} la schiena, {^invitando:accogliendo} [name1] più a fondo",
 	SEXDICT_START_1_DOGGY_REPEAT_NICE_3 = "[name2] {^stringe:afferra} {^le lenzuola:la biancheria} mentre [name1] continua",
@@ -8581,10 +8536,10 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXDICT_START_1_DOGGY_INSERT_NICE_2 = "[name2] {^inarca:solleva} la schiena, {^presentandosi:offrendosi} a [name1]",
 	SEXDICT_START_1_DOGGY_INSERT_MEAN_1 = "[name2] {^si divincola:resiste} mentre [name1] {^forza:spinge} [him2] sulle sue mani e ginocchia",
 	SEXDICT_START_1_DOGGY_INSERT_MEAN_2 = "[name1] {^blocca:tiene} [name2] giù {^a quattro zampe:sulle sue ginocchia} mentre [he2] {^si dimena:protesta}",
-	SEXDICT_START_1_DOGGY_REPEAT_HESITANT_1 = """[name2] {^bur[ies/y2]:hide[s/2]} [his2] {^flushed:burning} face in the {^sheets:bedding}""", # MISSING TRANSLATION
-	SEXDICT_START_1_DOGGY_REPEAT_HESITANT_2 = """[name2] {^stay[s/2]:remain[s/2]} on all fours, too {^flustered:embarrassed} to look back at [name1]""", # MISSING TRANSLATION
-	SEXDICT_START_1_DOGGY_INSERT_HESITANT_1 = """[name2] {^slowly:hesitantly} get[s/2] on all fours, [his2] {^cheeks burning:face flushed}""", # MISSING TRANSLATION
-	SEXDICT_START_1_DOGGY_INSERT_HESITANT_2 = """[name2] {^lower[s/2]:hang[s/2]} [his2] head {^shyly:bashfully} as [name1] move[s/1] behind [him2]""", # MISSING TRANSLATION
+	SEXDICT_START_1_DOGGY_REPEAT_HESITANT_1 = "[name2] {^seppellisce:nasconde} il suo viso {^arrossato:in fiamme} tra {^le lenzuola:la biancheria}",
+	SEXDICT_START_1_DOGGY_REPEAT_HESITANT_2 = "[name2] {^resta:rimane} a quattro zampe, troppo {^agitata:imbarazzata} per voltarsi a guardare [name1]",
+	SEXDICT_START_1_DOGGY_INSERT_HESITANT_1 = "[name2] si mette {^lentamente:con esitazione} a quattro zampe, {^le guance in fiamme:il viso arrossato}",
+	SEXDICT_START_1_DOGGY_INSERT_HESITANT_2 = "[name2] {^china:abbassa} la testa {^timidamente:con pudore} mentre [name1] si posiziona dietro di [him2]",
 	SEXDICT_START_1_LOTUS_REPEAT_NICE_1 = "[name1] {^tiene:afferra:sostiene} [name2] per i suoi [hips2]",
 	SEXDICT_START_1_LOTUS_REPEAT_NICE_2 = "[name1] {^stringe:impasta:massaggia} le {^chiappe:natiche} di [names2]",
 	SEXDICT_START_1_LOTUS_REPEAT_NICE_3 = "[name1] {^abbraccia:tiene:stringe} [name2] vicino al proprio corpo",
@@ -8717,14 +8672,14 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXDICT_MAIN_1_SEXA_NICE_2 = "[name2] {^allarga:apre} le cosce {^per lasciare [name1] andare più a fondo:per dare a [name1] un accesso migliore}",
 	SEXDICT_MAIN_1_SEXA_MEAN_1 = "[name2] {^impotente :inutilmente :}lotta contro [name1]",
 	SEXDICT_MAIN_1_SEXA_DEFAULT_1 = "il {^buco del culo:foro anale} di [names2] {^avvolge:si stringe intorno a:tira} il [penis1] di [names1]",
-	SEXDICT_MAIN_1_SEX_HESITANT_1 = """[name2] {^bite[s/2] [his2] lip:squeeze[s/2] [his2] eyes shut}, {^flustered:embarrassed}""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_HESITANT_2 = """[name2] {^hide[s/2]:cover[s/2]} [his2] {^flushed:burning} face with [his2] hands""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_FACING_HESITANT_1 = """[name2] {^glance[s/2]:peek[s/2]} up at [name1], then quickly look[s/2] away""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_FACING_HESITANT_2 = """[name2] can't bring [himself2] to meet [names1] eyes""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_NONFACING_HESITANT_1 = """[name2] keep[s/2] [his2] face turned away, glad [name1] can't see [him2] blush""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_NONFACING_HESITANT_2 = """[name2] {^sneak[s/2]:steal[s/2]} a {^shy:bashful} glance back at [name1]""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_VIRGIN_HESITANT_1 = """[name2] {^tremble[s/2]:shiver[s/2]} with nerves, [his2] breath catching""", # MISSING TRANSLATION
-	SEXDICT_MAIN_1_SEX_VIRGIN_HESITANT_2 = """[name2] {^squeeze[s/2] [his2] eyes shut:hold[s/2] [his2] breath}, {^nervous:anxious} but not pulling away""", # MISSING TRANSLATION
+	SEXDICT_MAIN_1_SEX_HESITANT_1 = "[name2] {^si morde il labbro:strizza gli occhi}, {^agitata:imbarazzata}",
+	SEXDICT_MAIN_1_SEX_HESITANT_2 = "[name2] {^nasconde:copre} il suo viso {^arrossato:in fiamme} con le mani",
+	SEXDICT_MAIN_1_SEX_FACING_HESITANT_1 = "[name2] {^lancia un'occhiata:getta uno sguardo furtivo} a [name1], poi distoglie in fretta lo sguardo",
+	SEXDICT_MAIN_1_SEX_FACING_HESITANT_2 = "[name2] non riesce a incontrare lo sguardo di [names1]",
+	SEXDICT_MAIN_1_SEX_NONFACING_HESITANT_1 = "[name2] tiene il viso voltato, felice che [name1] non possa vederla arrossire",
+	SEXDICT_MAIN_1_SEX_NONFACING_HESITANT_2 = "[name2] {^lancia:ruba} un'occhiata {^timida:pudica} a [name1]",
+	SEXDICT_MAIN_1_SEX_VIRGIN_HESITANT_1 = "[name2] {^trema:rabbrividisce} per il nervosismo, il suo respiro che si spezza",
+	SEXDICT_MAIN_1_SEX_VIRGIN_HESITANT_2 = "[name2] {^strizza gli occhi:trattiene il respiro}, {^nervosa:in ansia} ma senza ritrarsi",
 	SEXDICT_MAIN_2_SEXV_VIRGIN_1 = " mentre [color=#ff5df8][he1] {^lacera:squarcia:rompe} {^completamente:da parte a parte} l'imene di [partners2][/color]",
 	SEXDICT_MAIN_2_SEXV_VIRGIN_2 = " mentre [color=#ff5df8][he1] reclama la {^verginità:passera vergine} di [partners2][/color]",
 	SEXDICT_MAIN_2_SEXV_VIRGIN_3 = " mentre [color=#ff5df8][he1] {^deflora:sverga} la passera {^intatta:vergine} di [partners2][/color]",
@@ -8784,21 +8739,21 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXDICT_REACT_1_SEX_TAKER_SKILLED_MEAN_1 = "[name2] {^cerca di restare:si sforza di rimanere} ferma mentre i suoi fianchi {^sussultano:si muovono} da soli",
 	SEXDICT_REACT_1_SEX_TAKER_NOVICE_MEAN_1 = "[name2] {^si blocca:si irrigidisce}, il corpo rigido per lo {^shock:panico}",
 	SEXDICT_REACT_1_SEX_TAKER_NOVICE_MEAN_2 = "[name2] {^rabbrividisce:sussulta} ad ogni spinta, incapace di adattarsi",
-	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_1 = """[name2] hide[s/2] [his2] face, but [his2] hips keep {^moving:rocking} on their own""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_2 = """[name2] {^moan[s/2]:cr[ies/y2] out} loudly, then {^flush[es/2]:blush[es/2]} {^bright red:crimson} at [his2] own voice""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_3 = """[name2] {^gasp[s/2]:pant[s/2]} {^helplessly:breathlessly}, too far gone to {^hide:mind} how [he2] sound[s/2]""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_1 = """[name2] cover[s/2] [his2] mouth, {^stifling:muffling} an {^embarrassing:unexpected} moan""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_2 = """[name2] {^squirm[s/2]:fidget[s/2]}, [his2] cheeks burning at how {^eagerly:readily} [his2] body responds""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_3 = """[name2] {^gasp[s/2]:whimper[s/2]} and quickly bite[s/2] [his2] lip""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_1 = """[name2] {^blush[es/2]:flush[es/2]} and avert[s/2] [his2] eyes""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_2 = """[name2] let[s/2] out a {^small:timid} sound, then fall[s/2] silent in embarrassment""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_3 = """[name2] {^peek[s/2]:glance[s/2]} at [name1], then look[s/2] away, flustered""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_1 = """[name2] {^stiffen[s/2]:hold[s/2] [his2] breath}, unsure what to do with [himself2]""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_2 = """[name2] {^shyly:timidly} turn[s/2] [his2] face away""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_3 = """[name2] fidget[s/2] {^nervously:uneasily}, [his2] cheeks {^reddening:flushing}""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_TAKER_MASTERED_HESITANT_1 = """[name2] move[s/2] with [name1] {^skillfully:expertly}, though [he2] can't bring [himself2] to look at [him1]""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_TAKER_SKILLED_HESITANT_1 = """[name2] {^tentatively:timidly} match[es/2] [names1] rhythm, blushing all the while""", # MISSING TRANSLATION
-	SEXDICT_REACT_1_SEX_TAKER_NOVICE_HESITANT_1 = """[name2] {^freeze[s/2]:stiffen[s/2]} up, too embarrassed to {^move:do anything}""", # MISSING TRANSLATION
+	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_1 = "[name2] nasconde il suo viso, ma i suoi fianchi continuano a {^muoversi:dondolare} da soli",
+	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_2 = "[name2] {^geme:grida} ad alta voce, poi {^arrossisce:si imporpora} {^di rosso acceso:di cremisi} alla sua stessa voce",
+	SEXDICT_REACT_1_SEX_AROUSAL_4_HESITANT_3 = "[name2] {^ansima:rantola} {^impotente:senza fiato}, troppo persa per {^nascondere:badare a} come suona",
+	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_1 = "[name2] si copre la bocca, {^soffocando:attutendo} un gemito {^imbarazzante:inaspettato}",
+	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_2 = "[name2] {^si contorce:si agita}, le sue guance in fiamme per quanto {^avidamente:prontamente} il suo corpo risponde",
+	SEXDICT_REACT_1_SEX_AROUSAL_3_HESITANT_3 = "[name2] {^ansima:geme piano} e si morde in fretta il labbro",
+	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_1 = "[name2] {^arrossisce:si imporpora} e distoglie lo sguardo",
+	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_2 = "[name2] lascia sfuggire un suono {^lieve:timido}, poi tace per l'imbarazzo",
+	SEXDICT_REACT_1_SEX_AROUSAL_2_HESITANT_3 = "[name2] {^sbircia:lancia un'occhiata a} [name1], poi guarda altrove, agitata",
+	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_1 = "[name2] {^si irrigidisce:trattiene il respiro}, incerta su cosa fare di [himself2]",
+	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_2 = "[name2] {^timidamente:con ritrosia} volta il viso dall'altra parte",
+	SEXDICT_REACT_1_SEX_AROUSAL_1_HESITANT_3 = "[name2] si agita {^nervosamente:a disagio}, le sue guance {^che si arrossano:che si imporporano}",
+	SEXDICT_REACT_1_SEX_TAKER_MASTERED_HESITANT_1 = "[name2] si muove con [name1] {^con abilità:da esperta}, anche se non riesce a guardar[him1] negli occhi",
+	SEXDICT_REACT_1_SEX_TAKER_SKILLED_HESITANT_1 = "[name2] asseconda {^timidamente:con esitazione} il ritmo di [names1], arrossendo per tutto il tempo",
+	SEXDICT_REACT_1_SEX_TAKER_NOVICE_HESITANT_1 = "[name2] {^si blocca:si irrigidisce}, troppo imbarazzata per {^muoversi:fare qualsiasi cosa}",
 	SEXDICT_REACT_1_FSEX_AROUSAL_4_1 = "[name1] lascia penzolare la sua lingua fuori dalla sua bocca",
 	SEXDICT_REACT_1_FSEX_AROUSAL_4_2 = "[name2] perde la concentrazione e roteia i suoi occhi all'indietro",
 	SEXDICT_REACT_1_FSEX_AROUSAL_4_3 = "[name2] {^grida:geme} {^selvaggiamente:appassionatamente} ad ogni movimento",
@@ -8835,17 +8790,17 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXDICT_REACT_2_SEX_GIVER_MASTERED_MEAN_1 = ", il suo corpo {^che si arrende:che cede} al controllo {^esperto:esercitato} di [names1], nonostante [himself2]",
 	SEXDICT_REACT_2_SEX_GIVER_SKILLED_MEAN_1 = ", la sua resistenza {^che crolla:che vacilla} sotto il ritmo {^sicuro:incessante} di [names1]",
 	SEXDICT_REACT_2_SEX_GIVER_NOVICE_MEAN_1 = ", {^persino attraverso:nonostante} il modo {^goffo:impacciato} con cui [names1] la maneggia",
-	SEXDICT_REACT_2_SEX_AROUSAL_4_HESITANT_1 = """, {^teetering:trembling} on the edge before [he2] know[s/2] it""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_4_HESITANT_2 = """, {^mortified:flustered} by how close to the edge [he2] already [is2]""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_3_HESITANT_1 = """, [his2] breathing {^quickening:growing ragged}""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_3_HESITANT_2 = """, [his2] {^reserve:hesitation} slowly giving way to pleasure""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_2_HESITANT_1 = """, {^shy:bashful} but not unwilling""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_2_HESITANT_2 = """, {^slowly:gradually} {^warming:opening} up to [name1]""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_1_HESITANT_1 = """, [his2] heart {^pounding:racing}""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_AROUSAL_1_HESITANT_2 = """, torn between curiosity and {^nerves:embarrassment}""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_GIVER_MASTERED_HESITANT_1 = """, [his2] {^doubts:hesitation} melting under [names1] {^expert:practiced} touch""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_GIVER_SKILLED_HESITANT_1 = """, {^gradually:slowly} put at ease by [names1] {^steady:confident} rhythm""", # MISSING TRANSLATION
-	SEXDICT_REACT_2_SEX_GIVER_NOVICE_HESITANT_1 = """, [names1] {^clumsy:fumbling} movements {^only making things more awkward:not helping [his2] nerves}""", # MISSING TRANSLATION
+	SEXDICT_REACT_2_SEX_AROUSAL_4_HESITANT_1 = ", {^in bilico:tremante} sull'orlo prima ancora di accorgersene",
+	SEXDICT_REACT_2_SEX_AROUSAL_4_HESITANT_2 = ", {^mortificata:agitata} per quanto è già vicina al limite",
+	SEXDICT_REACT_2_SEX_AROUSAL_3_HESITANT_1 = ", il suo respiro {^che accelera:che si fa irregolare}",
+	SEXDICT_REACT_2_SEX_AROUSAL_3_HESITANT_2 = ", la sua {^riservatezza:esitazione} che lascia piano piano spazio al piacere",
+	SEXDICT_REACT_2_SEX_AROUSAL_2_HESITANT_1 = ", {^timida:pudica} ma non riluttante",
+	SEXDICT_REACT_2_SEX_AROUSAL_2_HESITANT_2 = ", {^piano piano:gradualmente} {^si scioglie:si apre} con [name1]",
+	SEXDICT_REACT_2_SEX_AROUSAL_1_HESITANT_1 = ", il suo cuore {^che martella:che galoppa}",
+	SEXDICT_REACT_2_SEX_AROUSAL_1_HESITANT_2 = ", divisa tra curiosità e {^nervosismo:imbarazzo}",
+	SEXDICT_REACT_2_SEX_GIVER_MASTERED_HESITANT_1 = ", le sue {^insicurezze:esitazioni} che si sciolgono sotto il tocco {^esperto:esercitato} di [names1]",
+	SEXDICT_REACT_2_SEX_GIVER_SKILLED_HESITANT_1 = ", {^gradualmente:piano piano} messa a suo agio dal ritmo {^costante:sicuro} di [names1]",
+	SEXDICT_REACT_2_SEX_GIVER_NOVICE_HESITANT_1 = ", i movimenti {^goffi:impacciati} di [names1] {^che rendono tutto più imbarazzante:che non aiutano i suoi nervi}",
 	SEXDICT_REACT_2_FSEX_AROUSAL_4_1 = ", {^rapidamente:velocemente} {^avvicinandosi a:approssimandosi a:sfiorando} {^orgasmo:suo apice:suo culmine}",
 	SEXDICT_REACT_2_FSEX_AROUSAL_4_2 = ", {^in bilico:vacillando} sulla {^soglia:orlo} dell'{^orgasmo:culmine}",
 	SEXDICT_REACT_2_FSEX_AROUSAL_3_1 = ", il suo {^godimento:piacere:soddisfazione} {^chiaramente :}{^visibile:evidente}",
@@ -9355,11 +9310,11 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_ASSFINGERING_REACT_AROUSAL1_NICE_1 = "il [anus2] di [names2] {^cede:si apre} alle dita di [names1]",
 	SEXACTION_ASSFINGERING_REACT_AROUSAL1_MEAN_1 = "il [anus2] di [names2] si stringe {^con forza:duramente} contro le dita di [names1]",
 	SEXACTION_ASSFINGERING_REACT_AROUSAL1_MEAN_2 = "[name2] si irrigidisce e {^distoglie lo sguardo:guarda altrove con rabbia}",
-	SEXACTION_ASSFINGERING_REACT_AROUSAL4_HESITANT_1 = """[name2] push[es/2] back against [names1] hand[s/1], {^mortified:flushed} at [his2] own eagerness""", # MISSING TRANSLATION
-	SEXACTION_ASSFINGERING_REACT_AROUSAL3_HESITANT_1 = """[name2] hide[s/2] [his2] {^flushed:burning} face, [his2] [anus2] {^quivering:twitching} around [names1] fingers""", # MISSING TRANSLATION
-	SEXACTION_ASSFINGERING_REACT_AROUSAL2_HESITANT_1 = """[name2] let[s/2] out an embarrassed {^squeak:whimper}, unsure whether [he2] like[s/2] it""", # MISSING TRANSLATION
-	SEXACTION_ASSFINGERING_REACT_AROUSAL1_HESITANT_1 = """[name2] {^tense[s/2]:clench[es/2]} {^nervously:shyly}, [his2] face {^burning:reddening}""", # MISSING TRANSLATION
-	SEXACTION_ASSFINGERING_REACT_AROUSAL1_HESITANT_2 = """[name2] glance[s/2] back at [name1] {^uncertainly:nervously}""", # MISSING TRANSLATION
+	SEXACTION_ASSFINGERING_REACT_AROUSAL4_HESITANT_1 = "[name2] si spinge contro la mano di [names1], {^mortificata:rossa in viso} per la sua stessa avidità",
+	SEXACTION_ASSFINGERING_REACT_AROUSAL3_HESITANT_1 = "[name2] nasconde il suo viso {^arrossato:in fiamme}, [anus2] che {^freme:si contrae} intorno alle dita di [names1]",
+	SEXACTION_ASSFINGERING_REACT_AROUSAL2_HESITANT_1 = "[name2] lascia sfuggire un {^gridolino:lamento} imbarazzato, incerta se le piaccia",
+	SEXACTION_ASSFINGERING_REACT_AROUSAL1_HESITANT_1 = "[name2] {^si tende:si contrae} {^nervosamente:timidamente}, il suo viso {^in fiamme:che si arrossa}",
+	SEXACTION_ASSFINGERING_REACT_AROUSAL1_HESITANT_2 = "[name2] lancia un'occhiata a [name1] {^con incertezza:nervosamente}",
 	SEXACTION_ASSFINGERING_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} con {^l'angolazione:l'approccio}, {^ancora imparando:senza trovare il modo giusto}.",
 	SEXACTION_ASSFINGERING_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] riesce a strappare una reazione nonostante la sua {^inesperienza:mancanza di tecnica}.",
 	SEXACTION_ASSFINGERING_REACT_SKILL_SKILLED_LOW_1 = ". [name1] {^mantiene:conserva} un ritmo {^costante:esperto} con {^evidente:chiara} esperienza.",
@@ -9390,11 +9345,11 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_SUCKNIPPLES_REACT_AROUSAL1_NICE_1 = "[name2] {^sussulta:rabbrividisce} leggermente mentre la bocca di [names1] si {^chiude:posa} sui suoi capezzoli",
 	SEXACTION_SUCKNIPPLES_REACT_AROUSAL1_MEAN_1 = "[name2] {^si dimena:trasale} mentre la bocca di [names1] serra i denti sui suoi capezzoli",
 	SEXACTION_SUCKNIPPLES_REACT_AROUSAL1_MEAN_2 = "[name2] mostra poca reazione, ancora {^a disagio:turbata}",
-	SEXACTION_SUCKNIPPLES_REACT_AROUSAL4_HESITANT_1 = """[name2] {^arch[es/2]:press[es/2]} into [names1] mouth[/s1], then hide[s/2] [his2] face in embarrassment""", # MISSING TRANSLATION
-	SEXACTION_SUCKNIPPLES_REACT_AROUSAL4_HESITANT_2 = """[name2] {^moan[s/2]:whimper[s/2]} {^breathlessly:helplessly}, [his2] cheeks {^burning:aflame}""", # MISSING TRANSLATION
-	SEXACTION_SUCKNIPPLES_REACT_AROUSAL3_HESITANT_1 = """[name2] bite[s/2] [his2] lip, {^embarrassed:flustered} at how quickly [his2] nipples {^stiffen:harden}""", # MISSING TRANSLATION
-	SEXACTION_SUCKNIPPLES_REACT_AROUSAL2_HESITANT_1 = """[name2] {^shiver[s/2]:squirm[s/2]}, [his2] cheeks {^reddening:flushing}""", # MISSING TRANSLATION
-	SEXACTION_SUCKNIPPLES_REACT_AROUSAL1_HESITANT_1 = """[name2] {^tense[s/2]:stiffen[s/2]} {^nervously:awkwardly}, unsure where to look""", # MISSING TRANSLATION
+	SEXACTION_SUCKNIPPLES_REACT_AROUSAL4_HESITANT_1 = "[name2] {^si inarca:si preme} contro la bocca di [names1], poi nasconde il suo viso per l'imbarazzo",
+	SEXACTION_SUCKNIPPLES_REACT_AROUSAL4_HESITANT_2 = "[name2] {^geme:mugola} {^senza fiato:impotente}, le sue guance {^in fiamme:ardenti}",
+	SEXACTION_SUCKNIPPLES_REACT_AROUSAL3_HESITANT_1 = "[name2] si morde il labbro, {^imbarazzata:agitata} per quanto in fretta i suoi capezzoli {^si irrigidiscono:si induriscono}",
+	SEXACTION_SUCKNIPPLES_REACT_AROUSAL2_HESITANT_1 = "[name2] {^rabbrividisce:si agita}, le sue guance {^che si arrossano:che si imporporano}",
+	SEXACTION_SUCKNIPPLES_REACT_AROUSAL1_HESITANT_1 = "[name2] {^si tende:si irrigidisce} {^nervosamente:con impaccio}, incerta su dove guardare",
 	SEXACTION_SUCKNIPPLES_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^allatta:succhia} in modo un po' {^goffo:inesperto}, {^ancora alla ricerca:non ancora sicura} del {^ritmo:tecnica} giusto.",
 	SEXACTION_SUCKNIPPLES_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] riesce a strappare una reazione nonostante la sua {^inesperienza:mancanza di pratica}.",
 	SEXACTION_SUCKNIPPLES_REACT_SKILL_SKILLED_LOW_1 = ". [name1] {^lavora:si dedica} ai capezzoli di [names2] con {^evidente:chiara} esperienza.",
@@ -9423,11 +9378,11 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_NICE_1 = "[name2] {^si apre:si schiude} {^volentieri:apertamente} per la bocca di [names1]",
 	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_MEAN_1 = "[name2] {^si dimena:si irrigidisce} al tocco di [names1], {^cercando:tentando} di {^tirarsi indietro:chiudere le cosce}",
 	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_MEAN_2 = "[name2] {^fissa:guarda} altrove, {^rifiutandosi di:cercando di non} riconoscere le azioni di [names1]",
-	SEXACTION_CUNNILINGUS_REACT_AROUSAL4_HESITANT_1 = """[name2] {^clamp[s/2]:press[es/2]} [his2] thighs around [names1] head, moaning despite [his2] embarrassment""", # MISSING TRANSLATION
-	SEXACTION_CUNNILINGUS_REACT_AROUSAL3_HESITANT_1 = """[name2] {^cover[s/2]:clap[s/2] a hand over} [his2] mouth to {^stifle:muffle} a moan""", # MISSING TRANSLATION
-	SEXACTION_CUNNILINGUS_REACT_AROUSAL2_HESITANT_1 = """[name2] {^blush[es/2]:flush[es/2]}, not daring to watch [name1] between [his2] thighs""", # MISSING TRANSLATION
-	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_HESITANT_1 = """[name2] {^shyly:bashfully} tr[ies/y2] to cover [himself2]""", # MISSING TRANSLATION
-	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_HESITANT_2 = """[name2] {^squirm[s/2]:fidget[s/2]}, [his2] face {^burning:aflame} at being {^seen:looked at} so closely""", # MISSING TRANSLATION
+	SEXACTION_CUNNILINGUS_REACT_AROUSAL4_HESITANT_1 = "[name2] {^stringe:preme} le cosce intorno alla testa di [names1], gemendo nonostante l'imbarazzo",
+	SEXACTION_CUNNILINGUS_REACT_AROUSAL3_HESITANT_1 = "[name2] {^si copre:si tappa con una mano} la bocca per {^soffocare:attutire} un gemito",
+	SEXACTION_CUNNILINGUS_REACT_AROUSAL2_HESITANT_1 = "[name2] {^arrossisce:si imporpora}, senza osare guardare [name1] tra le sue cosce",
+	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_HESITANT_1 = "[name2] {^timidamente:con pudore} cerca di coprirsi",
+	SEXACTION_CUNNILINGUS_REACT_AROUSAL1_HESITANT_2 = "[name2] {^si contorce:si agita}, il suo viso {^in fiamme:ardente} per essere {^guardata:osservata} così da vicino",
 	SEXACTION_CUNNILINGUS_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} a trovare {^i punti:il ritmo:l'approccio} giusto.",
 	SEXACTION_CUNNILINGUS_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] riesce a strappare una reazione nonostante la sua tecnica {^inesperta:acerba}.",
 	SEXACTION_CUNNILINGUS_REACT_SKILL_SKILLED_LOW_1 = ". [name1] {^lecca:lavora} con {^evidente:chiara} abilità, leggendo il corpo di [names2] {^bene:con precisione}.",
@@ -9473,12 +9428,12 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_HANDJOB_REACT_AROUSAL1_NICE_1 = "[name2] {^accetta:permette} il tocco di [names1] senza opporre resistenza",
 	SEXACTION_HANDJOB_REACT_AROUSAL1_MEAN_1 = "[name2] si irrigidisce al tocco di [names1]",
 	SEXACTION_HANDJOB_REACT_AROUSAL1_MEAN_2 = "[name2] {^fissa:guarda} altrove",
-	SEXACTION_HANDJOB_REACT_AROUSAL4_HESITANT_1 = """[name2] {^buck[s/2]:rock[s/2]} into [names1] hand[s/1], too far gone to hide it""", # MISSING TRANSLATION
-	SEXACTION_HANDJOB_REACT_AROUSAL4_HESITANT_2 = """[name2] let[s/2] out an {^embarrassing:unguarded} {^moan:groan} and quickly cover[s/2] [his2] mouth""", # MISSING TRANSLATION
-	SEXACTION_HANDJOB_REACT_AROUSAL3_HESITANT_1 = """[name2] bite[s/2] [his2] lip to keep quiet, [his2] face {^flushing:reddening}""", # MISSING TRANSLATION
-	SEXACTION_HANDJOB_REACT_AROUSAL2_HESITANT_1 = """[name2] {^exhale[s/2]:breathe[s/2]} {^shakily:unsteadily}, not sure where to look""", # MISSING TRANSLATION
-	SEXACTION_HANDJOB_REACT_AROUSAL1_HESITANT_1 = """[name2] {^shift[s/2]:fidget[s/2]} {^awkwardly:nervously} under [names1] touch""", # MISSING TRANSLATION
-	SEXACTION_HANDJOB_REACT_AROUSAL1_HESITANT_2 = """[name2] {^blush[es/2]:flush[es/2]}, avoiding [names1] eyes""", # MISSING TRANSLATION
+	SEXACTION_HANDJOB_REACT_AROUSAL4_HESITANT_1 = "[name2] {^si inarca:dondola} contro la mano di [names1], troppo persa per nasconderlo",
+	SEXACTION_HANDJOB_REACT_AROUSAL4_HESITANT_2 = "[name2] lascia sfuggire un {^gemito:mugolio} {^imbarazzante:incontrollato} e si copre in fretta la bocca",
+	SEXACTION_HANDJOB_REACT_AROUSAL3_HESITANT_1 = "[name2] si morde il labbro per restare in silenzio, il suo viso {^che avvampa:che si arrossa}",
+	SEXACTION_HANDJOB_REACT_AROUSAL2_HESITANT_1 = "[name2] {^espira:respira} {^tremante:in modo instabile}, incerta su dove guardare",
+	SEXACTION_HANDJOB_REACT_AROUSAL1_HESITANT_1 = "[name2] {^si sposta:si agita} {^con impaccio:nervosamente} sotto il tocco di [names1]",
+	SEXACTION_HANDJOB_REACT_AROUSAL1_HESITANT_2 = "[name2] {^arrossisce:si imporpora}, evitando lo sguardo di [names1]",
 	SEXACTION_HANDJOB_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} per mantenere un ritmo costante.",
 	SEXACTION_HANDJOB_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] {^si sforza:fatica} per stare al passo mentre [he2] si avvicina all'orgasmo.",
 	SEXACTION_HANDJOB_REACT_SKILL_SKILLED_LOW_1 = ". [name1] {^mantiene:tiene} un ritmo {^costante:regolare} per tutto il tempo.",
@@ -9515,12 +9470,12 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_BLOWJOB_REACT_AROUSAL1_NICE_1 = "[name2] {^lascia:permette a} [name1] lavorare, {^rilassata:senza fretta}",
 	SEXACTION_BLOWJOB_REACT_AROUSAL1_MEAN_1 = "[name2] si irrigidisce mentre [name1] inizia",
 	SEXACTION_BLOWJOB_REACT_AROUSAL1_MEAN_2 = "[name2] {^fissa:guarda} altrove",
-	SEXACTION_BLOWJOB_REACT_AROUSAL4_HESITANT_1 = """[name2] {^grip[s/2]:clutch[es/2]} [names1] hair[/s1], then let[s/2] go {^sheepishly:in embarrassment}""", # MISSING TRANSLATION
-	SEXACTION_BLOWJOB_REACT_AROUSAL4_HESITANT_2 = """[name2] {^moan[s/2]:groan[s/2]} aloud and {^hastily:quickly} cover[s/2] [his2] mouth""", # MISSING TRANSLATION
-	SEXACTION_BLOWJOB_REACT_AROUSAL3_HESITANT_1 = """[name2] let[s/2] out a {^low:soft} moan, [his2] face {^reddening:flushing}""", # MISSING TRANSLATION
-	SEXACTION_BLOWJOB_REACT_AROUSAL2_HESITANT_1 = """[name2] peek[s/2] down at [name1], then look[s/2] away {^flushed:blushing}""", # MISSING TRANSLATION
-	SEXACTION_BLOWJOB_REACT_AROUSAL1_HESITANT_1 = """[name2] fidget[s/2] {^awkwardly:uneasily}, unsure what to do with [his2] hands""", # MISSING TRANSLATION
-	SEXACTION_BLOWJOB_REACT_AROUSAL1_HESITANT_2 = """[name2] {^blush[es/2]:flush[es/2]} and look[s/2] away""", # MISSING TRANSLATION
+	SEXACTION_BLOWJOB_REACT_AROUSAL4_HESITANT_1 = "[name2] {^afferra:stringe} i capelli di [names1], poi li lascia {^con aria colpevole:per l'imbarazzo}",
+	SEXACTION_BLOWJOB_REACT_AROUSAL4_HESITANT_2 = "[name2] {^geme:mugola} ad alta voce e si copre {^in fretta:subito} la bocca",
+	SEXACTION_BLOWJOB_REACT_AROUSAL3_HESITANT_1 = "[name2] lascia sfuggire un gemito {^basso:sommesso}, il suo viso {^che si arrossa:che avvampa}",
+	SEXACTION_BLOWJOB_REACT_AROUSAL2_HESITANT_1 = "[name2] sbircia in basso verso [name1], poi guarda altrove {^accaldata:arrossita}",
+	SEXACTION_BLOWJOB_REACT_AROUSAL1_HESITANT_1 = "[name2] si agita {^con impaccio:a disagio}, incerta su cosa fare con le mani",
+	SEXACTION_BLOWJOB_REACT_AROUSAL1_HESITANT_2 = "[name2] {^arrossisce:si imporpora} e guarda altrove",
 	SEXACTION_BLOWJOB_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} con l'angolazione.",
 	SEXACTION_BLOWJOB_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] {^si sforza:fatica} per tenere il ritmo mentre [he2] si avvicina all'orgasmo.",
 	SEXACTION_BLOWJOB_REACT_SKILL_SKILLED_LOW_1 = ". [name1] si assesta su un ritmo {^costante:comodo}.",
@@ -9555,10 +9510,10 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_TITJOB_REACT_AROUSAL1_NICE_1 = "[name2] osserva [name1] con {^tranquillo:lieve} interesse",
 	SEXACTION_TITJOB_REACT_AROUSAL1_MEAN_1 = "[name2] si irrigidisce mentre [name1] inizia",
 	SEXACTION_TITJOB_REACT_AROUSAL1_MEAN_2 = "[name2] {^fissa:guarda} altrove",
-	SEXACTION_TITJOB_REACT_AROUSAL4_HESITANT_1 = """[name2] {^rock[s/2]:thrust[s/2]} between [names1] [tits1], [his2] cheeks burning at [his2] own eagerness""", # MISSING TRANSLATION
-	SEXACTION_TITJOB_REACT_AROUSAL3_HESITANT_1 = """[name2] {^squirm[s/2]:fidget[s/2]}, embarrassed by how good it feels""", # MISSING TRANSLATION
-	SEXACTION_TITJOB_REACT_AROUSAL2_HESITANT_1 = """[name2] {^glance[s/2]:peek[s/2]} down at [names1] [tits1], then {^quickly:hastily} look[s/2] away""", # MISSING TRANSLATION
-	SEXACTION_TITJOB_REACT_AROUSAL1_HESITANT_1 = """[name2] {^fidget[s/2]:shift[s/2]} {^awkwardly:nervously}, not sure where to look""", # MISSING TRANSLATION
+	SEXACTION_TITJOB_REACT_AROUSAL4_HESITANT_1 = "[name2] {^dondola:spinge} tra [tits1] di [names1], le sue guance in fiamme per la sua stessa avidità",
+	SEXACTION_TITJOB_REACT_AROUSAL3_HESITANT_1 = "[name2] {^si contorce:si agita}, imbarazzata per quanto è piacevole",
+	SEXACTION_TITJOB_REACT_AROUSAL2_HESITANT_1 = "[name2] {^lancia un'occhiata:sbircia} in basso verso [tits1] di [names1], poi {^subito:in fretta} guarda altrove",
+	SEXACTION_TITJOB_REACT_AROUSAL1_HESITANT_1 = "[name2] {^si agita:si sposta} {^con impaccio:nervosamente}, incerta su dove guardare",
 	SEXACTION_TITJOB_REACT_SKILL_NOVICE_LOW_1 = ". [name1] {^armeggia goffamente:fatica} per mantenere un movimento costante.",
 	SEXACTION_TITJOB_REACT_SKILL_NOVICE_HIGH_1 = ". [name1] {^si sforza:fatica} per mantenere il ritmo mentre [he2] si avvicina all'orgasmo.",
 	SEXACTION_TITJOB_REACT_SKILL_SKILLED_LOW_1 = ". [name1] dondola con ritmo {^costante:regolare}.",
@@ -9908,8 +9863,8 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_EMPATHIC_INSIGHT_RESULT = "[name1] comprende con più chiarezza la natura del momento, individuando i punti fragili in cui la fiducia può ancora essere costruita.", 
 	SEXACTION_REFRESHING_PULSE_INITIATE = "Una luce soffusa si raccoglie attorno a [name1] prima di diffondersi nella stanza in un caldo impulso.", 
 	SEXACTION_REFRESHING_PULSE_RESULT = "Il bagliore lascia tutti più saldi e vigili, pronti a continuare.", 
-	SEXACTION_MANIFEST_COCK_INITIATE = """[name1] slide[s/1] a hand between [his1] thighs as demonic heat gathers under [his1] fingers, and a cock swells into being there.""", # MISSING TRANSLATION
-	SEXACTION_MANIFEST_COCK_RESULT = """[name1] give[s/1] the new shaft a slow, testing stroke. It will last until the encounter is over.""", # MISSING TRANSLATION
+	SEXACTION_MANIFEST_COCK_INITIATE = "[name1] fa scivolare una mano tra le sue cosce mentre un calore demoniaco si raccoglie sotto le sue dita, e un cazzo prende forma lì.",
+	SEXACTION_MANIFEST_COCK_RESULT = "[name1] dà una lenta carezza di prova al nuovo membro. Durerà fino alla fine dell'incontro.",
 	SEXACTION_TEASING_WINDS_INITIATE = "[name1] sorride come se sapesse esattamente cosa vuole [name2], poi muove le sue dita e manda una sottile corrente d'aria sotto ogni angolo vulnerabile del corpo di [names2].", 
 	SEXACTION_TEASING_WINDS_RESULT = "La brezza si avvolge e preme con una crudeltà quasi deliberata, sfiorando i punti più sensibili di [names2] finché il suo respiro non si spezza e il suo corpo non si tende, provocato fino allo sfinimento ma tenuto appena al di sotto dell'orgasmo.", 
 	SEXACTION_DARK_RAPTURE_INITIATE_1 = "[name1] coglie l'attimo con uno sguardo freddo e possessivo, radunando potere oscuro nella sua mano prima di spingerlo a fondo nel corpo tremante di [names2].", 
@@ -9934,6 +9889,14 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_DOUBLE_DILDO = "Doppio Dildo",
 	SEXACTION_DOUBLE_KISS = "Bacio Doppio",
 	SEXACTION_DOUBLE_PENETRATE = "Doppia Penetrazione",
+	SEXACTION_TRIPLEPEN = """Triple Penetration""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_INITIATE_1 = """[name2] take[s/2] [name1_1] in [his2] [pussy2], [name1_2] in [his2] [anus2] and [name1_3] in [his2] mouth{^ all at once: at the same time:}.""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_ONGOING_1 = """[name2] with [name1_1] in [his2] pussy, [name1_2] in [his2] ass and [name1_3] in [his2] mouth.""", # MISSING TRANSLATION
+	SEXACTION_TRIPLEPEN_ONGOING_DESC_1 = """With [name2] between them, [name1_1] keep[s/1_1] {^pounding:thrusting into} [his2] [pussy2], [name1_2] [his2] [anus2] and [name1_3] [his2] mouth.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN = """Quintuple Penetration""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_INITIATE_1 = """[name2] take[s/2] [name1_1] in [his2] [pussy2], [name1_2] in [his2] [anus2] and [name1_3] in [his2] mouth, then reach[es/2] for [name1_4] with [his2] left hand and [name1_5] with [his2] right.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_ONGOING_1 = """[name2] with [name1_1] in [his2] pussy, [name1_2] in [his2] ass, [name1_3] in [his2] mouth, [name1_4] and [name1_5] in [his2] hands.""", # MISSING TRANSLATION
+	SEXACTION_QUINTUPLEPEN_ONGOING_DESC_1 = """With [name2] in the middle, [name1_1] keep[s/1_1] {^pounding:thrusting into} [his2] [pussy2], [name1_2] [his2] [anus2] and [name1_3] [his2] mouth, while [he2] stroke[s/2] [name1_4] with [his2] left hand and [name1_5] with [his2] right.""", # MISSING TRANSLATION
 	SEXACTION_EARJOB = "Auricolare",
 	SEXACTION_EMPATHIC_INSIGHT = "Intuizione Empatica", 
 	SEXACTION_ENEMA_PLUG = "Clistere + Plug",
@@ -9954,7 +9917,7 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	SEXACTION_LOTUS = "Loto",
 	SEXACTION_LOTUS_ANAL = "Loto Anale",
 	SEXACTION_LOTUS_PEGGING = "Loto Pegging",
-	SEXACTION_MANIFEST_COCK = """Manifest Cock""", # MISSING TRANSLATION
+	SEXACTION_MANIFEST_COCK = "Manifesta Cazzo",
 	SEXACTION_MASSAGE_WITH_FOOT = "Massaggio con Piede",
 	SEXACTION_MILKER = "Mungitrice",
 	SEXACTION_MISSIONARY = "Missionario",
@@ -10009,7 +9972,7 @@ I feromoni sono stati usati su %s, ma non hanno avuto effetto su [him]. """,
 	DIALOGUESHRINEITEM = "Fai un'offerta",
 	DIALOGUESHRINEEQUIP = "Offri un pezzo di equipaggiamento",
 	DIALOGUESHRINECHARACTER = "Lascia che [name] preghi all'altare",
-	DIALOGUESHRINEENSLAVE = """Bend [name]'s will at the altar""", # MISSING TRANSLATION
+	DIALOGUESHRINEENSLAVE = "Piega la volontà di [name] all'altare",
 	DIALOGUESHRINEDESTROY = "Demolisci il Santuario",
 	DIALOGUECHESTLOCKPICK = "Tentativo di scassinare",
 	DIALOGUECHESTLOCKPICKFAILURE = "[name] non è riuscito a scassinare la serratura del forziere e il meccanismo si è inceppato. Non c'è altra scelta, se non lasciarla ora...",
@@ -10103,7 +10066,7 @@ Se hai abbastanza soldi...""",
 	DIALOGUEFALLENBRIDGEBREAK = "Cerca un percorso diverso (10 resistenza)",
 	DIALOGUEFALLENBRIDGEPASS = "[name] vola sopra l'abisso, atterrando in sicurezza con gli strumenti necessari per riparare il percorso davanti a sé.",
 	DIALOGUEFALLENBRIDGE2 = "Il sentiero davanti a sé conduce improvvisamente a un ponte rotto che attraversa la voragine. La ricerca di un percorso alternativo richiederà molto tempo, tuttavia è possibile stabilizzarlo con alcuni materiali aggiuntivi...",
-	DIALOGUEFALLENBRIDGESELECT2 = "Ripara il Ponte [10 Legno]",
+	DIALOGUEFALLENBRIDGESELECT2 = "Ripara il Ponte [10 Legno] (3 Stamina)",
 	DIALOGUEFALLENBRIDGEPASS2 = "Il gruppo ripara il ponte con i materiali forniti e può andare avanti",
 	DIALOGUESMALLCRACK = "La strada davanti a sé è bloccata da un pesante meccanismo comandato dall'altra parte. Prenderlo a mano richiederà un po' di tempo, tuttavia c'è una piccola crepa in un muro solido accanto ad esso, che può essere superato da qualcuno di dimensioni {color=yellow|più piccole}. ",
 	DIALOGUESMALLCRACKSELECT = "[Dexterity Challenge] Seleziona personaggio (3 Resistenza)",
@@ -10198,12 +10161,12 @@ Tutto il gruppo recupera il 35% di HP.""",
 
 Dato che il [boy] è reso il tuo schiavo, [he] può essere un'aggiunta molto utile al tuo posatoio o guadagnare una buona somma dai collezionisti.""",
 	DIALOGUEVENTFAIRYLEAVEREPLY = "Dopo aver chiacchierato per un po', ti separi dalla fata. ",
-	DIALOGUETUTELAGETEXT = """Hai deciso di tenere il neonato, tuttavia devi decidere la sua educazione futura che potrebbe migliorare o correggere il suo potenziale. In entrambi i casi, per crescere ci vorranno 2 settimane.
+	DIALOGUETUTELAGETEXT = """Hai deciso di tenere il neonato, tuttavia devi decidere la sua educazione futura che potrebbe migliorare o correggere il suo potenziale. In entrambi i casi, per crescere ci vorranno 2 settimane. Le educazioni a pagamento vanno prima sbloccate con i potenziamenti dell'Ufficio del Padrone.
 
 {color=aqua|Nessun allenamento}— {color=yellow|Nessun costo}, ma ha la possibilità di ottenere un nuovo tratto negativo;
-{color=aqua|Addestramento degli Schiavi}— {color=yellow|500 oro}, fornisce un grande aumento alla Lealtà con la possibilità di migliorare i fattori Addomesticamento o Autorità;
+{color=aqua|Addestramento degli Schiavi} (solo per schiavi)— {color=yellow|500 oro}, completa l'addestramento base da schiavo, migliora il fattore Addomesticamento o Autorità e insegna una specializzazione: Manodopera, Guerriero o Servizio;
 {color=aqua|Accademia}— {color=yellow|1.500 oro}, fornisce un potenziamento alla Fisica e all'Ingegno e una buona quantità di EXP;
-{color=aqua|Istruzione Erede} (solo per potenziali Eredi)— {color=yellow|5.000 oro}, fornisce un potenziamento a tutte le statistiche e fattori, una grande quantità di EXP e 1 tratto positivo casuale.""",
+{color=aqua|Istruzione Erede} (solo per potenziali Eredi)— {color=yellow|5.000 oro}, fornisce un grande potenziamento a Fisica, Ingegno e Fascino, migliora due fattori casuali, una grande quantità di EXP e 1 tratto positivo casuale.""",
 	DIALOGUETUTNOTHING = "Nessuna formazione (gratuito)",
 	DIALOGUETUTSLAVE = "Addestramento Schiavi (500 oro)",
 	DIALOGUETUTSLAVE1 = "Addestramento Schiavi: Forza Lavoro (500 Oro)",
@@ -10240,19 +10203,10 @@ Dato che il [boy] è reso il tuo schiavo, [he] può essere un'aggiunta molto uti
 	DIALOGUEEVENTREBELSBEASTINTIMIDATEFAILURE = """[center]{color=red|Fallimento!}[/center]
 [name] non è riuscito a intimidire i ribelli e si stanno preparando ad attaccarti. """,
 	DIALOGUEINTIMIDATE = "Intimidisci",
-	DIALOGUEALCOHOL_1REPORT = """[name] has drank the beverage and feels tipsy now.""", # MISSING TRANSLATION
-	DIALOGUEALCOHOL_2REPORT = """[name] has drank the beverage and feels tipsy now.""", # MISSING TRANSLATION
-	DIALOGUEALCOHOL_3REPORT = """[name] has drank the beverage and feels tipsy now.""", # MISSING TRANSLATION
-	DIALOGUEALCOHOL_4REPORT = """[name] has drank the beverage and feels tipsy now.""", # MISSING TRANSLATION
-	DIALOGUEALCOHOL_1TEXT = "Usa questa bevanda per ubriacarti o cambiare personalità?",
-	DIALOGUEALCOHOL_2TEXT = "Usa questa bevanda per ubriacarti o cambiare personalità?",
-	DIALOGUEALCOHOL_3TEXT = "Usa questa bevanda per ubriacarti o cambiare personalità?",
-	DIALOGUEALCOHOL_4TEXT = "Usa questa bevanda per ubriacarti o cambiare personalità?",
-	DIALOGUEALCO_DEFAULTREPORT = "[name] ha bevuto la bevanda e ora si sente brillo.",
-	DIALOGUEALCO_KINDREPORT = "[name] si sente più rilassato dopo aver digerito il vino.",
-	DIALOGUEALCO_SHYREPORT = "[name] si sente più morbido dopo aver digerito il vino.",
-	DIALOGUEALCO_BOLDREPORT = "[name] si sente più coraggioso con l'aiuto della birra.",
-	DIALOGUEALCO_SERIOUSREPORT = "[name] diventa più cauto riguardo all'ambiente circostante dopo aver ingerito whisky.",
+	DIALOGUEALCOHOL_1REPORT = "[name] ha bevuto la bevanda e ora si sente brillo.",
+	DIALOGUEALCOHOL_2REPORT = "[name] ha bevuto la bevanda e ora si sente brillo.",
+	DIALOGUEALCOHOL_3REPORT = "[name] ha bevuto la bevanda e ora si sente brillo.",
+	DIALOGUEALCOHOL_4REPORT = "[name] ha bevuto la bevanda e ora si sente brillo.",
 	DIALOGUEUNLOCKINFINITEDUNGEON = "Cammini per una delle strade della città quando noti un debole bagliore emesso da uno dei vicoli ciechi. Nessuno, a parte te, sembra averlo notato nonostante sia un evento chiaramente insolito. Mentre ti avvicini ad esso, qualcosa cambia nell'aria circostante. L'oscurità di un vicolo ti circonda fino a quando non scompare improvvisamente, rivelando una vista ipnotica. ",
 	DIALOGUEUNLOCKINFINITEDUNGEON1 = "Davanti a te si erge una torre gigantesca, completamente inadatta alle grotte sotterranee in cui ti trovi. La sua cima è nascosta dall'oscurità del sottosuolo e la sua base sembra estendersi per un buon miglio. A quanto pare sei ancora in grado di attraversare verso di esso.",
 	DIALOGUEUNLOCKINFINITEDUNGEON2 = """Dopo un periodo di tempo incerto, ti trovi proprio davanti alle porte giganti. Proprio mentre cerchi di avvicinarti a loro, senti una presenza alle tue spalle. Mentre ti giri, vedi una bellissima donna che fluttua nell'aria.
@@ -10391,8 +10345,7 @@ La donna scompare con la stessa rapidità con cui è apparsa davanti a te, lasci
 	ENEMYGREG = "Greg", #
 	ENEMYGREG_ACT4 = "Greg, il Rinnegato",
 	ENEMYAIRE = "Aire", #
-	ENEMYGRASHA = """Grasha""", # MISSING TRANSLATION
-	ENEMYKURDAN = "Kurdan", #
+	ENEMYGRASHA = "Grasha",
 	ENEMYLEON = "Leon", #
 	ENEMYFAT_BANDIT = 'Bandito Grasso',
 	ENEMYREDHEAD_BOSS_BANDIT = 'Capo Bandito',
@@ -10415,19 +10368,19 @@ La donna scompare con la stessa rapidità con cui è apparsa davanti a te, lasci
 	ENEMYDWARVEN_SKIRMISHER = 'Incursore Nano', 
 	ENEMYDWARVEN_SHIELDER = 'Scudiero Nano', 
 	ENEMYOBSIDIAN_GOLEM = "Golem d'Ossidiana", 
-	ENEMYCOAL_BOLTHAR = """Bolthar""", # MISSING TRANSLATION
-	ENEMYCOAL_KOBOLD = """Kobold Coalitionist""", # MISSING TRANSLATION
-	ENEMYCOAL_RATKIN = """Ratkin Coalitionist""", # MISSING TRANSLATION
-	ENEMYCOAL_GOBLIN = """Goblin Coalitionist""", # MISSING TRANSLATION
-	ENEMYCOAL_DWARF = """Dwarf Coalitionist""", # MISSING TRANSLATION
-	ENEMYCOAL_MOAB = """Mother of All Bombs""", # MISSING TRANSLATION
+	ENEMYCOAL_BOLTHAR = "Bolthar",
+	ENEMYCOAL_KOBOLD = "Coalizionista Coboldo",
+	ENEMYCOAL_RATKIN = "Coalizionista Uomo-ratto",
+	ENEMYCOAL_GOBLIN = "Coalizionista Goblin",
+	ENEMYCOAL_DWARF = "Coalizionista Nano",
+	ENEMYCOAL_MOAB = "Madre di Tutte le Bombe",
 	ENEMYKURO = "Kuro", #
 	ENEMYERDYNA = "Erdyna", #
-	ENEMYERDYNA_BETRAYAL = """Erdyna""", # MISSING TRANSLATION
-	ENEMYTHALENDIR_VAELORIA = """Vaeloria""", # MISSING TRANSLATION
-	ENEMYTHALENDIR_DRACALISTA = """Dracalista""", # MISSING TRANSLATION
-	ENEMYTHALENDIR_CAPTAIN = """Thalendir Captain""", # MISSING TRANSLATION
-	ENEMYTHALENDIR_GUARD = """Thalendir Guard""", # MISSING TRANSLATION
+	ENEMYERDYNA_BETRAYAL = "Erdyna",
+	ENEMYTHALENDIR_VAELORIA = "Vaeloria",
+	ENEMYTHALENDIR_DRACALISTA = "Dracalista",
+	ENEMYTHALENDIR_CAPTAIN = "Capitano di Thalendir",
+	ENEMYTHALENDIR_GUARD = "Guardia di Thalendir",
 	ENEMYNIXX = "Nixx", #
 	ENEMYUNLIT_BRAZIER = 'Braciere Spento',
 	ENEMYLIGHTED_BRAZIER = 'Braciere Acceso',
@@ -10436,8 +10389,8 @@ La donna scompare con la stessa rapidità con cui è apparsa davanti a te, lasci
 	ENEMYMUTANT2 = "Deforme",
 	ENEMYSYLAS = "Sylas",
 	ENEMYSYLAS_WEAK = "Sylas indebolito",
-	ENEMYSYLAS_MUTANT = """Mutant""", # MISSING TRANSLATION
-	ENEMYSYLAS_DEFORMED = """Deformed""", # MISSING TRANSLATION
+	ENEMYSYLAS_MUTANT = "Mutante",
+	ENEMYSYLAS_DEFORMED = "Deforme",
 	ENEMYJEAN_EVIL = "Jean",
 	ENEMYJEAN_DEMON = "Demone",
 	ENEMYCLANSMAN_GUARD = "Guardia del Clan", 
@@ -10533,7 +10486,7 @@ In basso a sinistra puoi selezionare gli elementi, sbloccare nuove classi e conf
 
 Il menu 'Viaggi' ti permette di selezionare altri luoghi e fare in modo che i personaggi viaggino verso di essi. Viaggiare richiede tempo, ma molte risorse possono essere raccolte solo fuori città. """,
 	TUTORIAL_LOCATIONS_RESOURCES = "Altre posizioni consentono di raccogliere le risorse presentate su di esse. Le posizioni di tipo insediamento consentono di raccogliere risorse all'infinito, ma hanno un limite al numero di personaggi che possono raccoglierle contemporaneamente. I luoghi di combattimento consentono di raccogliere una quantità limitata di risorse dopo che sono state eliminate. ",
-	TUTORIAL_TATTOO_1 = "Una volta sbloccato il salone di bellezza, puoi applicare i tatuaggi ai tuoi personaggi. I tatuaggi forniscono bonus permanenti e richiedono inchiostro creato nella scheda Alchimia. Per accedere al menu Tatuaggio, utilizzare il pulsante corrispondente nella schermata dell'inventario.",
+	TUTORIAL_TATTOO_1 = "Una volta costruito un Salone di Bellezza, puoi applicare i tatuaggi ai tuoi personaggi. I tatuaggi forniscono bonus permanenti e richiedono inchiostro creato nella scheda Alchimia. Per applicarne uno, apri la scheda della stanza e premi Applicazione tatuaggio.",
 	TUTORIAL_TATTOO_2 = "Ogni tipo di tatuaggio ha determinati bonus, richiede un inchiostro speciale e si applica solo a parti del corpo selezionate. Alcuni potrebbero anche avere requisiti aggiuntivi. I tatuaggi possono essere rimossi o sostituiti, ma l'inchiostro non viene rimborsato.",
 	TUTORIAL_BREAKDOWN_1 = "Segnaposto tutorial dettagliato",
 	TRAVELINGTUTORIAL1 = "Questa è la mappa del mondo. Sul lato sinistro è possibile selezionare le località in cui viaggiare. Sul lato destro verranno mostrate le informazioni sulla posizione selezionata. Fai clic su 'Invia' per inviare i tuoi personaggi in un'altra posizione. ",
@@ -10556,9 +10509,9 @@ Il menu 'Viaggi' ti permette di selezionare altri luoghi e fare in modo che i pe
 	ITEMMAJORUS_POTIONDESCRIPT = "Una pozione speciale, che può essere utilizzata per aumentare le dimensioni specifiche della parte del corpo di una persona. Può essere utilizzato su seno, glutei, peni e testicoli.",
 	ITEMEXP_SCROLL = "Pergamena della Conoscenza",
 	ITEMEXP_SCROLLDESCRIPT = "Concede 100 punti esperienza all'utente. Richiede Alfabetizzazione.",
-	ITEMHALLOWEEN_CANDY = """Halloween Candy""", # MISSING TRANSLATION
-	ITEMHALLOWEEN_CANDYDESCRIPT = """A sweet in an orange and black wrapper, found only around Halloween. Eating it grants 25 points of experience. On a date it can be offered as a treat that is always to the other's liking.""", # MISSING TRANSLATION
-	DIALOGUEHALLOWEEN_CANDYREPORT = """[name] unwraps the candy and pops it into [his] mouth. The rush of sugar seems to sharpen [his] mind a little.""", # MISSING TRANSLATION
+	ITEMHALLOWEEN_CANDY = "Caramella di Halloween",
+	ITEMHALLOWEEN_CANDYDESCRIPT = "Un dolcetto in una carta arancione e nera, che si trova solo intorno a Halloween. Mangiarlo conferisce 25 punti esperienza. In un appuntamento può essere offerto come sfizio sempre gradito all'altra persona.",
+	DIALOGUEHALLOWEEN_CANDYREPORT = "[name] scarta la caramella e se la mette in bocca. La botta di zucchero sembra schiarirle un po' la mente.",
 	ITEMBOUQUET = "Mazzo di Fiori",
 	ITEMBOUQUETDESCRIPT = "Un mazzo di fiori freschi. Donarlo aumenta l'Affetto verso chi lo regala.",
 	DIALOGUEBOUQUETREPORT = "Doni a [name] un mazzo di fiori. [He] sorride calorosamente per il pensiero gentile.",
@@ -10574,7 +10527,7 @@ Il menu 'Viaggi' ti permette di selezionare altri luoghi e fare in modo che i pe
 	ITEMSEXSWAP_POTION = "Pozione di scambio di sesso",
 	ITEMSEXSWAP_POTIONDESCRIPT = "Cambia il sesso del personaggio in senso opposto. Non funziona su personaggi unici.",
 	ITEMUSECONFIRM = "Sei sicuro di voler usare {color=yellow|%s}?",
-	ITEMUSEAMOUNT = """Use %s""", # MISSING TRANSLATION
+	ITEMUSEAMOUNT = "Usa %s",
 	DIALOGUEEVENTMINORUSSELECT = "Seleziona quale parte del corpo [name] deve essere ridotta.",
 	DIALOGUEEVENTMAJORUSSELECT = "Seleziona quale parte del corpo [name] dovrebbe crescere.",
 	DIALOGUEPOTIONNOEFFECT = "Sfortunatamente, questa pozione era del tutto inefficace.",
@@ -10711,20 +10664,20 @@ Flusso temporale""",
 	ACHIEVEMENT_WED_ROUGE_DESC = "Matrimonio con Rouge",
 	ACHIEVEMENT_WED_ROUGE_HINT = "Sposa Rouge",
 	ACHIEVEMENT_MAX_TAILOR_NAME = "Maestro sarto",
-	ACHIEVEMENT_MAX_TAILOR_DESC = "Sartoria potenziata al livello 3",
-	ACHIEVEMENT_MAX_TAILOR_HINT = "Potenzia la Sartoria al livello 3",
+	ACHIEVEMENT_MAX_TAILOR_DESC = "Una Sartoria con ogni potenziamento costruito",
+	ACHIEVEMENT_MAX_TAILOR_HINT = "Costruisci ogni potenziamento offerto da una Sartoria",
 	ACHIEVEMENT_MAX_FORGE_NAME = "Maestro fabbro",
-	ACHIEVEMENT_MAX_FORGE_DESC = "Forgia potenziata al livello 3",
-	ACHIEVEMENT_MAX_FORGE_HINT = "Potenzia la Forgia al livello 3",
+	ACHIEVEMENT_MAX_FORGE_DESC = "Una Forgia con ogni potenziamento costruito, banco di recupero compreso",
+	ACHIEVEMENT_MAX_FORGE_HINT = "Costruisci ogni potenziamento offerto da una Forgia, compreso il banco di recupero insegnato dalla Gilda dei Lavoratori",
 	ACHIEVEMENT_MAX_ALCHEMY_NAME = "Maestro alchimista",
-	ACHIEVEMENT_MAX_ALCHEMY_DESC = "Laboratorio di Alchimia potenziato al livello 3",
-	ACHIEVEMENT_MAX_ALCHEMY_HINT = "Potenzia il Laboratorio di Alchimia al livello 3",
-	ACHIEVEMENT_MAX_KITCHEN_NAME = """Master cook""", # MISSING TRANSLATION
-	ACHIEVEMENT_MAX_KITCHEN_DESC = """A Kitchen with every improvement built""", # MISSING TRANSLATION
-	ACHIEVEMENT_MAX_KITCHEN_HINT = """Build every improvement a Kitchen offers""", # MISSING TRANSLATION
+	ACHIEVEMENT_MAX_ALCHEMY_DESC = "Un Laboratorio di Alchimia con ogni potenziamento costruito",
+	ACHIEVEMENT_MAX_ALCHEMY_HINT = "Costruisci ogni potenziamento offerto da un Laboratorio di Alchimia",
+	ACHIEVEMENT_MAX_KITCHEN_NAME = "Cuoco provetto",
+	ACHIEVEMENT_MAX_KITCHEN_DESC = "Una Cucina con ogni miglioramento costruito",
+	ACHIEVEMENT_MAX_KITCHEN_HINT = "Costruisci ogni miglioramento che una Cucina offre",
 	ACHIEVEMENT_UPGRADES_NAME = "Maestro artigiano",
-	ACHIEVEMENT_UPGRADES_DESC = "Tutti e tre i laboratori potenziati",
-	ACHIEVEMENT_UPGRADES_HINT = "Potenzia i tre laboratori al livello 3",
+	ACHIEVEMENT_UPGRADES_DESC = "Ogni tipo di laboratorio della tenuta completato",
+	ACHIEVEMENT_UPGRADES_HINT = "Potenzia al massimo una forgia, una sartoria, un laboratorio di alchimia e una cucina",
 	ACHIEVEMENT_DUNG_BANDEN_NAME = "Covo dei Banditi",
 	ACHIEVEMENT_DUNG_BANDEN_DESC = "Covo dei Banditi completato",
 	ACHIEVEMENT_DUNG_BANDEN_HINT = "Completa il dungeon Covo dei Banditi",
@@ -10833,9 +10786,9 @@ Flusso temporale""",
 	ACHIBONUS_MASTER_FACTORS = "Dotato",
 	ACHIBONUS_MASTER_FACTORS_DESC = "Inizi con +4 punti per i miglioramenti dei fattori del master",
 	ACHIBONUS_CRAFTSMAN = "Artigiano",
-	ACHIBONUS_CRAFTSMAN_DESC = "Inizia con forgia, sartoria e alchimia al livello 1",
+	ACHIBONUS_CRAFTSMAN_DESC = "Inizia con una forgia, una sartoria e un laboratorio di alchimia già pronti",
 	ACHIBONUS_ROOMS = "Pensione",
-	ACHIBONUS_ROOMS_DESC = "Inizia con le stanze potenziate al livello 1",
+	ACHIBONUS_ROOMS_DESC = "Inizia con un letto in più rispetto a quelli della villa",
 	ACHIBONUS_LITERATE = "Letterato",
 	ACHIBONUS_LITERATE_DESC = "Inizi con il tratto Alfabetizzazione",
 	ACHIBONUS_ALL_RACES = "Cosmopolita", 
@@ -11396,7 +11349,7 @@ Puoi continuare a giocare all'infinito.""",
 	LOAN_SUCCESS4 = "Presero {custom_text_function=GetLoanSum#3|} oro e partirono rapidamente. Questo è stato il tuo ultimo pagamento e ora sei libero di fare quello che vuoi...",
 	LOAN_FAILURE = "Tuttavia, non avevi denaro disponibile. Non sei riuscito a completare i requisiti e la banca ti porta via la tua proprietà, lasciandoti per strada.",
 	SEXTRAITHELP = "I tratti sessuali possono fornire effetti speciali durante le interazioni sessuali. I tratti hanno la possibilità di essere sbloccati nell'interazione sessuale eseguendo azioni specifiche ad esso correlate. Dopo lo sblocco, i tratti possono essere attivati e disattivati. Il numero massimo di tratti che possono essere attivi contemporaneamente è deciso da {color=yellow|Fattore sessuale}. Aumenta anche la possibilità di sbloccare un tratto.",
-	SEXTRAITDISLIKES = "I tratti di antipatia sono le preferenze naturali del personaggio rispetto a determinate azioni. Non possono essere disattivati, ma possono essere rimossi con un po' di sforzo e fortuna.",
+	SEXTRAITDISLIKES = "I tratti di antipatia sono le preferenze naturali del personaggio rispetto a determinate azioni. Non possono essere disattivati, ma possono essere rimossi con un po' di sforzo e fortuna, o imparando un tratto che li contraddica.",
 	GINNYVISIT = """Al mattino la tua villa ha un visitatore. Quando apri la porta, vedi una giovane ragazza in abito da suora.
 
 {color=yellow|— Salve, [Sir]. Sono Ginny. Ho sentito che ti sei appena trasferito qui e speravo di catturare il tuo interesse dato che lavoro alla chiesa di Celena.}""",
@@ -11574,7 +11527,7 @@ Chiudi questo menu.""",
 	#work. The TUTORIAL_WORK* keys above belong to the old chapter, which went through the craft
 	#button and the job screen instead, and are no longer read by anything.
 	TUTORIAL_WORK_ROOM1 = "La tenuta ti è arrivata mezza in rovina. Molte delle sue stanze sono ancora sepolte sotto le macerie, e sgomberarle è il modo in cui la casa cresce - la pianta non offre altro.",
-	TUTORIAL_WORK_ROOM1_1 = "La pianta della casa si trova dietro la lista dei personaggi. Premi {color=yellow|Lavoro} a sinistra per farla comparire, oppure richiudi la lista con la maniglia nel suo angolo - le persone senza nulla da fare aspettano sulla striscia sotto la barra, pronte per essere prese e messe al lavoro.",
+	TUTORIAL_WORK_ROOM1_1 = "La pianta della casa si trova dietro la lista dei personaggi. Richiudi la lista con la maniglia nel suo angolo - le persone senza nulla da fare aspettano sulla striscia sotto la barra, pronte per essere prese e messe al lavoro.",
 	TUTORIAL_WORK_ROOM2 = "Clicca sulla stanza ingombra per aprirne la scheda.",
 	TUTORIAL_WORK_ROOM3 = "Sgomberare non costa materiali, solo tempo. Avvialo.",
 	TUTORIAL_WORK_ROOM4 = "Serve manodopera per lavorare. Daisy al momento non ha niente da fare - prendila dalla striscia Riposo.",
@@ -11588,30 +11541,18 @@ Chiudi questo menu.""",
 	TUTORIAL_WORK_ROOM12 = "La costruzione si misura in lavoro anziché in giorni, quindi un costruttore migliore alza una stanza più in fretta. Questa è quasi pronta - finisci il turno.",
 	TUTORIAL_WORK_ROOM14 = "La cucina è in piedi. Aprila.",
 	TUTORIAL_WORK_ROOM15 = "Una stanza di fabbricazione apre il laboratorio sul proprio mestiere. Aprilo da qui.",
-	TUTORIAL_WORK_CRAFT1 = "Questo è il laboratorio. La scheda Cucina, il mestiere di questa stanza, è già aperta, e le sue ricette sono elencate al centro. Scegli il pane.",
-	TUTORIAL_WORK_CRAFT2 = "Il banco mostra cosa produce un ciclo e cosa consuma. L'ordine vero e proprio si imposta sotto la coda, a destra: un {color=yellow|Lotto} di cicli, {color=yellow|Mantieni scorta} tra due numeri, oppure {color=yellow|Senza fine}. Aumenta questo lotto di 10 cicli.",
+	TUTORIAL_WORK_CRAFT1 = "Questo è il laboratorio. Il mestiere della cucina, la Cucina, è già aperto e le sue ricette sono elencate al centro. Scegli il pane.",
+	TUTORIAL_WORK_CRAFT2 = "Il banco mostra cosa produce un ciclo e cosa richiede. L'ordine vero e proprio si imposta sotto la coda a destra: un {color=yellow|Lotto} di cicli, {color=yellow|Mantieni in scorta} fra due numeri, oppure {color=yellow|Senza fine}. Aumenta questo lotto di 10 cicli.",
 	TUTORIAL_WORK_CRAFT3 = "Premi {color=yellow|Aggiungi alla coda}.",
-	TUTORIAL_WORK_CRAFT4 = "Gli ordini si accodano invece di sostituirsi a vicenda, e ogni stanza di un mestiere li lavora dall'alto. Aggiungine un secondo - scegli la zuppa di carne.",
+	TUTORIAL_WORK_CRAFT4 = "Gli ordini si accodano invece di sostituirsi a vicenda, e ogni stanza di un mestiere li lavora dall'alto. Aggiungine un secondo: scegli la zuppa di carne.",
 	TUTORIAL_WORK_CRAFT5 = "Aggiungi anche questo alla coda.",
-	TUTORIAL_WORK_CRAFT6 = "Ora entrambi gli ordini attendono in coda. Un ordine può essere modificato, spostato su o giù, o annullato - clicca sulla zuppa per aprirlo.",
+	TUTORIAL_WORK_CRAFT6 = "Ora entrambi gli ordini sono in attesa nella coda. Un ordine può essere modificato, spostato su o giù, o annullato: clicca sulla zuppa per aprirlo.",
 	TUTORIAL_WORK_CRAFT7 = "Annullalo.",
-	TUTORIAL_WORK_CRAFT8 = "E confermalo.",
-	TUTORIAL_WORK_CRAFT9 = "Un ordine è solo un progetto finché qualcuno non ci lavora. La colonna di sinistra contiene le stanze del mestiere e i loro posti - premi {color=yellow|+ Aggiungi artigiano}.",
-	TUTORIAL_WORK_CRAFT10 = "Viene proposto chiunque nella villa possa prendere il posto, con quanto lavoro metterebbe a ogni turno. Scegli Daisy.",
+	TUTORIAL_WORK_CRAFT8 = "E conferma.",
+	TUTORIAL_WORK_CRAFT9 = "Un ordine è solo un piano finché qualcuno non lo lavora. La colonna a sinistra contiene le stanze del mestiere e i loro posti: premi {color=yellow|+ Aggiungi un artigiano}.",
+	TUTORIAL_WORK_CRAFT10 = "Ti viene proposto chiunque nella villa potrebbe occupare il posto, con quanto lavoro svolgerebbe a ogni turno. Scegli Daisy.",
 	TUTORIAL_WORK_CRAFT11 = "La cucina ha il suo ordine e la sua cuoca. Chiudi il laboratorio.",
-	TUTORIAL_WORK_ROOM16 = "Il mestiere proprio della cucina è già selezionato. Scegli il pane.",
-	TUTORIAL_WORK_ROOM17 = "Conferma.",
-	TUTORIAL_WORK_ROOM18 = "Puoi regolare la quantità. Aggiungi altre 10 unità.",
-	TUTORIAL_WORK_ROOM19 = "Conferma.",
-	TUTORIAL_WORK_ROOM20 = "Gli ordini si accodano invece di sostituirsi a vicenda. Aggiungine un secondo - zuppa di carne.",
-	TUTORIAL_WORK_ROOM21 = "Conferma.",
-	TUTORIAL_WORK_ROOM22 = "Conferma.",
-	TUTORIAL_WORK_ROOM23 = "Entrambi gli ordini adesso attendono sulla destra. Un ordine può essere annullato del tutto - rimuovi la zuppa.",
-	TUTORIAL_WORK_ROOM24 = "E confermalo.",
-	TUTORIAL_WORK_ROOM25 = "Chiudi la finestra di fabbricazione.",
-	TUTORIAL_WORK_ROOM26 = "Un ordine è solo un progetto finché qualcuno non si mette nella stanza a lavorarlo. Prendi Daisy.",
-	TUTORIAL_WORK_ROOM27 = "Mettila al posto di lavoro della cucina.",
-	TUTORIAL_WORK_ROOM28 = "Finisci il turno. Daisy non è ancora una gran cuoca, quindi un ciclo di pane le richiede qualche turno - la coda del laboratorio mostra a che punto è, e ogni ciclo completato è elencato nel registro della tenuta.",
+	TUTORIAL_WORK_ROOM28 = "Finisci il turno. Daisy non è ancora una gran cuoca, quindi una infornata di pane le richiede alcuni turni - la coda del laboratorio mostra a che punto è, e ogni infornata completata è elencata nel registro della tenuta.",
 	TUTORIAL_WORK_ROOM29 = "Non tutto il lavoro della tenuta si svolge al chiuso. Apri Compiti Locali.",
 	TUTORIAL_WORK_ROOM30 = "I terreni hanno edifici propri, e ognuno viene lavorato dalla propria manodopera. Prendi Aeris.",
 	TUTORIAL_WORK_ROOM31 = "Mettila nell'orto. Porterà verdure ogni turno.",
@@ -11634,8 +11575,9 @@ Chiudi questo menu.""",
 	TUTORIAL_LEVELING8 = "La scheda Classi è aperta. L'esperienza serve per sbloccare classi, ognuna delle quali concede bonus, passivi e abilità. Seleziona la classe Guerriero.",
 	TUTORIAL_LEVELING9 = "Non c'è limite al numero di classi che un personaggio può avere, ma ogni classe aggiuntiva richiede più esperienza. Generalmente è meglio specializzarsi presto e aggiungere classi secondarie in seguito.",
 	TUTORIAL_LEVELING10 = "Le classi sbloccate sono elencate sul lato sinistro della finestra. Ora passa alla scheda Maestrie.",
-	TUTORIAL_LEVELING11 = "Sbloccare la classe Guerriero concede punti maestria. Usali per sbloccare maestrie di combattimento o magia che forniscono abilità di combattimento. Sblocca la maestria Leadership.",
-	TUTORIAL_LEVELING12 = "Ci sono due tipi di punti maestria. I punti universali possono essere usati per maestrie di combattimento o magia, mentre i punti specializzati sono limitati a un tipo.",
+	TUTORIAL_LEVELING11 = "Sbloccare la classe Guerriero concede punti maestria. Ogni maestria è un albero delle abilità. Seleziona la maestria Guerra.",
+	TUTORIAL_LEVELING12_0 = "I punti maestria sono in fondo alla finestra. Clicca su quello luminoso per assegnarlo a Guerra: ogni punto maestria dà 3 punti da spendere nell'albero. I punti da combattimento vanno alle maestrie di combattimento, i punti magici a quelle magiche, i punti universali a entrambe.",
+	TUTORIAL_LEVELING12 = "Ora clicca su Prelievo di sangue per apprenderne il primo rango. Ogni rango costa 1 punto dell'albero, e i gradi più profondi si aprono man mano che vi spendi punti.",
 	TUTORIAL_LEVELING13 = "Le maestrie forniscono anche piccoli bonus passivi alle statistiche, quindi tienili a mente.",
 	TUTORIAL_COMBAT0 = "Ora usciamo dalla villa.",
 	TUTORIAL_COMBAT1 = "Puoi trovare il pannello di navigazione in alto. Per ora, è disponibile solo la città locale di Aliron.",
@@ -11644,11 +11586,11 @@ Chiudi questo menu.""",
 	TUTORIAL_COMBAT4 = "Tutte le missioni forniscono ricompense in oggetti e reputazione di gilda. La reputazione può essere usata per acquistare servizi speciali della gilda. Risoluzione Problemi richiede di viaggiare verso un luogo generato proceduralmente.",
 	TUTORIAL_COMBAT5 = "Apri il menu mappa per imparare come inviare personaggi in un nuovo luogo.",
 	TUTORIAL_COMBAT5_0 = "Chiudi la bacheca.",
-	TUTORIAL_MARKET1 = "Prima di lasciare Aliron, visita il suo {color=yellow|Mercato degli schiavi}: compra e vende schiavi e accetta ordini per loro. Aprilo.",
-	TUTORIAL_MARKET2 = "Il mercato si apre sugli ordini pubblicati dalle grandi casate. Consegna uno schiavo che ne soddisfi uno per guadagnare oro e rango di schiavista - in questo momento una casata vuole un umano.",
-	TUTORIAL_MARKET3 = "Qui si vendono anche schiavi. Apri {color=yellow|Assumere}.",
+	TUTORIAL_MARKET1 = "Prima di lasciare Aliron, visita il suo {color=yellow|Mercato degli Schiavi}: compra e vende schiavi e accetta ordini per loro. Aprilo.",
+	TUTORIAL_MARKET2 = "Il mercato si apre sugli ordini pubblicati dalle grandi casate. Consegna uno schiavo che ne soddisfi uno per guadagnare oro e rango da schiavista: una casata vuole un umano proprio ora.",
+	TUTORIAL_MARKET3 = "Qui sono in vendita anche degli schiavi. Apri {color=yellow|Assumi}.",
 	TUTORIAL_MARKET4 = "Gli schiavi in vendita sono elencati con i loro prezzi; il pulsante sotto la scheda di uno schiavo lo acquista.",
-	TUTORIAL_MARKET5 = "Premi di nuovo il pulsante {color=yellow|Mercato degli schiavi} per chiuderlo.",
+	TUTORIAL_MARKET5 = "Premi di nuovo il pulsante {color=yellow|Mercato degli Schiavi} per chiuderlo.",
 	TUTORIAL_COMBAT6 = "Seleziona due personaggi che viaggeranno per completare il compito.",
 	TUTORIAL_COMBAT8 = "Nell'elenco dei luoghi, trova il luogo speciale della missione che devi visitare.",
 	TUTORIAL_COMBAT9 = "Clicca Invia per iniziare il viaggio.",
@@ -11669,10 +11611,10 @@ Chiudi questo menu.""",
 	TUTORIAL_COMBAT22 = "Le abilità di supporto funzionano in modo simile ma prendono di mira gli alleati. Applica Scudo di Terra al tuo Master.",
 	TUTORIAL_COMBAT24 = "Termina il combattimento.",
 	TUTORIAL_COMBAT26 = "La finestra del bottino mostra i risultati della battaglia.",
-	TUTORIAL_COMBAT26_1 = "I combattimenti lasciano spesso dei prigionieri, e questo ne ha lasciati due. Il primo soddisfa l'ordine che hai visto al mercato degli schiavi: consegnalo proprio qui con la striscia verde {color=yellow|Consegna}.",
-	TUTORIAL_COMBAT26_1A = "Un prigioniero può soddisfare più ordini contemporaneamente, quindi scegli tu a quale va. Scegli l'ordine che hai visto al mercato degli schiavi.",
-	TUTORIAL_COMBAT26_2 = "Consegnare un prigioniero viene pagato subito, proprio come al mercato, e conta per il tuo rango di schiavista.",
-	TUTORIAL_COMBAT27 = "Hai ottenuto un personaggio casuale dopo la battaglia, cosa comune negli scontri nei dungeon. Selezionalo per ispezionarlo.",
+	TUTORIAL_COMBAT26_1 = "I combattimenti lasciano spesso dei prigionieri, e questo ne ha lasciati due. Il primo corrisponde all'ordine che hai visto al mercato degli schiavi: consegnalo proprio qui con la striscia verde {color=yellow|Consegna}.",
+	TUTORIAL_COMBAT26_1A = "Un prigioniero può soddisfare più ordini contemporaneamente, quindi sei tu a scegliere quale lo riceve. Scegli l'ordine che hai visto al mercato degli schiavi.",
+	TUTORIAL_COMBAT26_2 = "Consegnare un prigioniero paga subito, proprio come al mercato, e conta per il tuo rango da schiavista.",
+	TUTORIAL_COMBAT27 = "L'altro prigioniero potrebbe unirsi a te. Selezionalo per ispezionarlo.",
 	TUTORIAL_COMBAT28 = "I personaggi indesiderati possono essere venduti immediatamente, reclutati o schiavizzati.",
 	TUTORIAL_COMBAT29 = "Tenta di persuaderlo selezionando l'opzione appropriata.",
 	TUTORIAL_COMBAT30 = "I tentativi di persuasione favoriscono i personaggi con alto Fascino.",
@@ -11995,10 +11937,10 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	BROTHELMINCONSENT = "Livello di consenso: {color=aqua|%s}",
 	BROTHELSKILLLEVEL = "Livello di abilità: {color=aqua|%s}",
 	BROTHELBLOCKEDBYGEAR = """
-{color=red|[name]'s gear keeps this one off the table.}""", # MISSING TRANSLATION
-	SERVICE_VIRGINITY_OFFER = """A regular of the house waits for [name] after [his] shift. Word has gone round that [he] goes only so far with anyone, and he would like to buy the exception. [His] first time, here and now.""", # MISSING TRANSLATION
-	SERVICE_VIRGINITY_SELL = """Sell [his] virginity (%d gold)""", # MISSING TRANSLATION
-	SERVICE_VIRGINITY_REFUSE = """Turn the offer down""", # MISSING TRANSLATION
+{color=red|L'equipaggiamento di [name] la tiene lontana da questo tavolo.}""",
+	SERVICE_VIRGINITY_OFFER = """Un habitué del locale aspetta [name] dopo il suo turno. In giro si dice che con nessuno si spinga oltre un certo limite, e lui vorrebbe comprare l'eccezione. La sua prima volta, qui e ora.""",
+	SERVICE_VIRGINITY_SELL = "Vendi la sua verginità (%d oro)",
+	SERVICE_VIRGINITY_REFUSE = "Rifiuta l'offerta",
 	ITEMCHEST_ADV_CLOTH = "Cappotto",
 	ITEMLEGS_ADV_CLOTH = "Manto",
 	ITEMCHEST_ADV_LEATHER = "Corazza media avanzata",
@@ -12106,7 +12048,7 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	STATDAMAGE_MOD_PHYSIC = "Danno Fisico",
 	STATDAMAGE_MOD_SPELL = "Danno da Incantesimo",
 	STATDAMAGE_MOD_TRUE = "Danno Vero",
-	STATDAMAGE_MOD_MANA_SKILL = """Mana Skill Damage""", # MISSING TRANSLATION
+	STATDAMAGE_MOD_MANA_SKILL = "Danno delle Abilità a Mana",
 	STATDAMAGE_MOD_FIREDESCRIPT = "Modifica il danno da fuoco",
 	STATDAMAGE_MOD_WATERDESCRIPT = "Modifica i danni causati dall'acqua",
 	STATDAMAGE_MOD_AIRDESCRIPT = "Modifica i danni da Aria",
@@ -12122,7 +12064,7 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	STATDAMAGE_MOD_PHYSICDESCRIPT = "Modifica il danno fisico",
 	STATDAMAGE_MOD_SPELLDESCRIPT = "Modifica il danno degli incantesimi",
 	STATDAMAGE_MOD_TRUEDESCRIPT = "Modifica il danno vero",
-	STATDAMAGE_MOD_MANA_SKILLDESCRIPT = """Modifies damage of skills (not spells) that cost mana""", # MISSING TRANSLATION
+	STATDAMAGE_MOD_MANA_SKILLDESCRIPT = "Modifica il danno delle abilità (non degli incantesimi) che costano mana",
 	ENEMYMANEATER_PLANT = "Pianta Maneater",
 	ENEMYCENTIPEDE = "Centopiedi",
 	ENEMYCENTIPEDE_QUEST = "Centopiedi",
@@ -12146,7 +12088,7 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	ENEMYALCHEMIST = "Alchemista",
 	ENEMYBATTLE_TROLL = "Troll da Battaglia",
 	NO_FIGHT_LOW_OBED = "[name] si rifiuta di partecipare a un combattimento. (Il combattente deve essere sbloccato)",
-	NO_FIGHT_LOW_OBED2 = "[name] si rifiuta di partecipare a una lotta (bassa obbedienza).",
+	NO_FIGHT_LOW_OBED2 = "[name] si rifiuta di partecipare a una lotta (gli schiavi non addestrati necessitano di un addestratore).",
 	CHAR_NO_COMBAT = "[name] ha riportato una grave ferita e non è in grado di partecipare ai combattimenti.",
 	PARTY_LIMIT = "Limite di partecipanti raggiunto.",
 	PARTY_FIXED = "La squadra è fissa! Puoi solo cambiare posizione.",
@@ -12177,14 +12119,10 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	TRAVEL_GROUP_RENAME = "Rinomina",
 	TRAVEL_MOVE_UP = "Avanza",
 	TRAVEL_MOVE_DOWN = "Scenditi",
-	TRAVEL_GROUP_LOCK = """Lock group""", # MISSING TRANSLATION
-	TRAVEL_GROUP_UNLOCK = """Unlock group""", # MISSING TRANSLATION
-	TRAVEL_GROUP_LOCK_DESC = """Random characters won't be added to a locked group. Characters recruited at its location start a group of their own.""", # MISSING TRANSLATION
-	TRAVEL_GROUP_LOCKED_DESC = """This group is locked.""", # MISSING TRANSLATION
-	TRAVEL_GROUP_CLOSE = """Close group""", # MISSING TRANSLATION
-	TRAVEL_GROUP_OPEN = """Open group""", # MISSING TRANSLATION
-	TRAVEL_GROUP_CLOSE_DESC = """A closed group takes no one new: nobody can be moved into it, and characters recruited at its location start a group of their own.""", # MISSING TRANSLATION
-	TRAVEL_GROUP_CLOSED_DESC = """This group is closed to new members.""", # MISSING TRANSLATION
+	TRAVEL_GROUP_LOCK = "Blocca gruppo",
+	TRAVEL_GROUP_UNLOCK = "Sblocca gruppo",
+	TRAVEL_GROUP_LOCK_DESC = "I personaggi casuali non verranno aggiunti a un gruppo bloccato. I personaggi reclutati nella sua posizione si uniscono invece al successivo gruppo sbloccato di lì.",
+	TRAVEL_GROUP_LOCKED_DESC = "Questo gruppo è bloccato.",
 	SKILLPOISON_BITE = "Morso di veleno",
 	SKILLPOISON_BITE_S = "Morso di veleno",
 	SKILLENTANGLE_SA = "Impigliare",
@@ -12206,8 +12144,7 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	SKILLGLACIATION = "Glaciazione",
 	SKILLNORTH_WIND = "Vento da Nord",
 	SKILLCRUELTY = "Crudeltà",
-	SKILLHUNTERS_MARK = """Hunter's Mark""", # MISSING TRANSLATION
-	SKILLHUTERS_MARK = "Marchio del Cacciatore",
+	SKILLHUNTERS_MARK = "Marchio del Cacciatore",
 	SKILLSHRILL_WHISTLE = "Fischio Acuto",
 	SKILLHUNTING = "Caccia",
 	SKILLENCHANTING_WHISPER = "Sussurro Incantevole",
@@ -12225,12 +12162,12 @@ La principessa nota che Aire si irrigidisce alla domanda.
 	SKILLMONSTROUS_SWING = "Fendente Mostruoso",
 	SKILLMONSTROUS_GRIP = "Presa Mostruosa",
 	SKILLBILE_CORROSIVE = "Bile corrosiva",
-	SKILLBLEEDING_STRIKE = """Bleeding Strike""", # MISSING TRANSLATION
-	SKILLPECKING = """Pecking""", # MISSING TRANSLATION
-	SKILLWINDBLAST = """Wind Blast""", # MISSING TRANSLATION
-	SKILLGROWL = """Growl""", # MISSING TRANSLATION
-	SKILLMAGICWARD = """Magic Ward""", # MISSING TRANSLATION
-	SKILLINFERNO_EN = """Inferno""", # MISSING TRANSLATION
+	SKILLBLEEDING_STRIKE = "Colpo Sanguinante",
+	SKILLPECKING = "Beccata",
+	SKILLWINDBLAST = "Raffica di Vento",
+	SKILLGROWL = "Ringhio",
+	SKILLMAGICWARD = "Protezione Magica",
+	SKILLINFERNO_EN = "Inferno",
 	AIRE_AMELIA1 = """
 Amelia entrò nella cella di Aire con una sobria borsa nera e un sorriso sul volto.
 
@@ -12322,57 +12259,35 @@ Fece le fusa tra sé e sé e uscì ancheggiando appena, dando ordini ai carcerie
 	MINES_ARRIVAL_6 = """{color=yellow|— Fantastico, sapevo che potevamo contare su di te. Lo farò sapere agli altri, se non ti dispiace.}
 
 L'uomo scompare nella direzione opposta e procedi verso l'ingresso della miniera.""",
-	HALF_DUNGEON_EXPLORED_START = """Mentre cammini attraverso il pozzo, ti rendi improvvisamente conto che qualcuno sta arrivando da dietro. Mentre ti apposti in agguato per accogliere il nuovo nemico, un orco solitario passa tranquillamente, con un'aria del tutto fuori luogo.
-
-{color=yellow|— Oh, ciao. Non sono un nemico, mi chiamo Kurdan. Piacere di conoscerti, forestiero. Mi sa che mi sono perso, ti dispiacerebbe darmi indicazioni?}""",
 	HALF_DUNGEON_EXPLORED_OPTION_1 = "Hai un'aria sospetta.",
 	HALF_DUNGEON_EXPLORED_OPTION_2 = "Che ci fai qui?",
-	HALF_DUNGEON_EXPLORED_1 = """{color=yellow|— Sono stato invitato a un raduno per i seguaci di Erebus e per coloro che sono interessati. Guarda...}
-
-Ti mostra un braccialetto di metallo opaco e insolito appeso al suo polso.
-
-{color=yellow|— Questa è sia la prova dell'invito che del mio coinvolgimento. Ho pensato di fare un tentativo, dato che di recente è stato difficile sopravvivere come praticante arcano nelle nostre terre, ma sembra che anche questo paese abbia alcuni problemi complessi.}""",
 	HALF_DUNGEON_EXPLORED_OPTION_3 = "Che cosa sta succedendo nelle vostre terre?",
-	HALF_DUNGEON_EXPLORED_OPTION_4 = "Vale davvero la pena lasciare il proprio paese per praticare la magia?",
 	HALF_DUNGEON_EXPLORED_OPTION_5 = "Non ne so nulla.",
-	HALF_DUNGEON_EXPLORED_2 = "{color=yellow|— Eh, immagino che la voce non si sia ancora diffusa. La pratica della magia non è più ben vista dalle autorità orchesche. Colpa della guerra in corso contro i Thoth: chiunque pratichi la stregoneria è considerato una minaccia. Una circostanza davvero sfortunata.}",
-	HALF_DUNGEON_EXPLORED_3 = "{color=yellow|— Non si tratta di magia... Non del tutto, almeno. Vedi, imparare la magia mi ha dato una grande comprensione della natura del mondo. Alcuni mirano a usarla per scopi quotidiani o avventure, ma attingendo alle energie magiche ci si avvicina anche alla comprensione dei principi alla base dell'esistenza stessa.}",
-	HALF_DUNGEON_EXPLORED_4 = "{color=yellow|— Capisco... Bene, in questo caso dovrei continuare il mio piccolo pellegrinaggio. Da quando ho lasciato la mia patria sono in difficoltà, se non trovo un rifugio.}",
-	HALF_DUNGEON_EXPLORED_OPTION_6 = "Sto svolgendo un'indagine per conto delle gilde e preferirei che tu lasciassi questo posto.",
-	HALF_DUNGEON_EXPLORED_OPTION_7 = "Avrei bisogno di un mago. Potresti unirti a me e restare nella mia villa.",
-	HALF_DUNGEON_EXPLORED_OPTION_8 = "Dato che sto per eliminare tutti i ribelli da qui, potresti unirti a me fino ad allora.",
-	HALF_DUNGEON_EXPLORED_5 = "{color=yellow|— Oh... Hmm, capisco, questo è un peccato. Forse verrò a trovarti in un altro momento allora. Addio.}",
-	HALF_DUNGEON_EXPLORED_6 = "{color=yellow|— Beh, a mio parere è un'offerta generosa. Ne sei sicuro? Potrei non riuscire a rifiutare.}",
 	HALF_DUNGEON_EXPLORED_OPTION_9 = "Ne sono certo.",
 	HALF_DUNGEON_EXPLORED_OPTION_10 = "Ripensandoci...",
-	GRASHA_MINES_START = """You hear a boot scrape stone behind you. When you turn, an orc woman is coming down the shaft alone, one hand close to the strange amulet on her chest.
+	GRASHA_MINES_START = """Senti uno stivale strisciare sulla pietra alle tue spalle. Quando ti volti, una donna orchessa sta scendendo da sola lungo il pozzo, con una mano vicino allo strano amuleto che porta sul petto.
 
-She stops before you can draw a weapon, then offers a careful nod.
+Si ferma prima che tu possa estrarre un'arma, poi ti rivolge un cauto cenno del capo.
 
-{color=yellow|— Someone said the cult was meeting below. They did not mention guild blades.}""", # MISSING TRANSLATION
-	GRASHA_MINES_INTRODUCTION = """{color=yellow|— Name's Grasha. A person with a signet shoved a ciphered message into my hands. It named these mines and promised answers about something I have been studying.}
+{color=yellow|— Qualcuno ha detto che il culto si riuniva quaggiù. Non hanno menzionato lame della gilda.}""",
+	GRASHA_MINES_INTRODUCTION = """{color=yellow|— Mi chiamo Grasha. Uno con un sigillo mi ha ficcato in mano un messaggio cifrato. Nominava queste miniere e prometteva risposte su qualcosa che sto studiando.}
 
-She opens her satchel just enough to show folded notes covered in diagrams.""", # MISSING TRANSLATION
-	GRASHA_MINES_OPTION_LETTER = """Is a cultist's letter worth leaving home for?""", # MISSING TRANSLATION
-	GRASHA_MINES_ORC_MAGIC = """{color=yellow|— The war against Thoth left everyone afraid of old rites. Magic practices have been nothing short of outlawed.}""", # MISSING TRANSLATION
-	GRASHA_MINES_AMULET_QUESTION = """{color=yellow|— Maybe not. But this thing's got juice, and who knows what it's after. Playing dumb at home already bit me hard enough, and the letter promised a clue.}""", # MISSING TRANSLATION
-	GRASHA_MINES_NO_ANSWER = """{color=yellow|— Then we are both walking blind. It's a troubling position to be in...}""", # MISSING TRANSLATION
-	GRASHA_MINES_OFFER = """Grasha waits, one hand still near the amulet, to see what you decide.""", # MISSING TRANSLATION
-	GRASHA_MINES_OPTION_LEAVE = """You should leave the mine.""", # MISSING TRANSLATION
-	GRASHA_MINES_OPTION_MANSION = """I could use a magic user. Stay at my mansion.""", # MISSING TRANSLATION
-	GRASHA_MINES_OPTION_FOLLOW = """Come with me while I clear the rebels.""", # MISSING TRANSLATION
-	GRASHA_MINES_LEAVE = """{color=yellow|— Fine. I did not come to spoil someone's job. I will find another way out before the cult decides I am late.}""", # MISSING TRANSLATION
-	GRASHA_MINES_MANSION_OFFER = """Grasha studies you for a moment, then straightens as if accepting a challenge.
+Apre la sua bisaccia quanto basta per mostrare appunti piegati, coperti di diagrammi.""",
+	GRASHA_MINES_OPTION_LETTER = "Vale la pena lasciare casa per la lettera di un cultista?",
+	GRASHA_MINES_ORC_MAGIC = "{color=yellow|— La guerra contro Thoth ha lasciato tutti col terrore degli antichi riti. Le pratiche magiche sono state praticamente messe al bando.}",
+	GRASHA_MINES_AMULET_QUESTION = "{color=yellow|— Forse no. Ma questa cosa ha del potere, e chissà cosa vuole. Fare la finta tonta a casa mi è già costato abbastanza caro, e la lettera prometteva un indizio.}",
+	GRASHA_MINES_NO_ANSWER = "{color=yellow|— Allora stiamo camminando entrambi alla cieca. È una brutta posizione in cui trovarsi...}",
+	GRASHA_MINES_OFFER = "Grasha aspetta, con una mano ancora vicina all'amuleto, di vedere cosa deciderai.",
+	GRASHA_MINES_OPTION_LEAVE = "Dovresti lasciare la miniera.",
+	GRASHA_MINES_OPTION_MANSION = "Mi servirebbe una maga. Resta nella mia villa.",
+	GRASHA_MINES_OPTION_FOLLOW = "Vieni con me mentre sgombero i ribelli.",
+	GRASHA_MINES_LEAVE = "{color=yellow|— D'accordo. Non sono venuta a rovinare il lavoro a nessuno. Troverò un'altra uscita prima che il culto decida che sono in ritardo.}",
+	GRASHA_MINES_MANSION_OFFER = """Grasha ti studia per un istante, poi si raddrizza come se accettasse una sfida.
 
-{color=yellow|— A room, food, and books for useful work? Hell, better than trusting some hooded jackass. You damn well mean it?}""", # MISSING TRANSLATION
-	GRASHA_MINES_MANSION_OFFER_FAILURE = """{color=yellow|— Not bad. But screw that. I didn't crawl all this way just to turn tail now that I'm close. You're going deeper, and I'm going with you. I'd rather get what I'm after than sit around and let it jump me from behind.}""", # MISSING TRANSLATION
-	GRASHA_MINES_ACCEPT_OFFER = """{color=yellow|— Then I am in. I do not know all this thing can do, but I know enough to earn my keep. Give me directions to your estate.}""", # MISSING TRANSLATION
-	GRASHA_MINES_FOLLOW = """{color=yellow|— Fine. Lead on.}""", # MISSING TRANSLATION
-	HALF_DUNGEON_EXPLORED_7 = "{color=yellow|— Mi dispiace, credo di essere tenuto a presenziare all'incontro per cui sono venuto. Ma grazie dell'invito, in futuro lo prenderò in considerazione.}",
-	HALF_DUNGEON_EXPLORED_8 = """{color=yellow|— Va bene, allora accetterò piuttosto che mettermi in pericolo da queste parti.}
-
-Spieghi a Kurdan come arrivare ad Aliron e trovare il tuo posto, dopodiché se ne va.""",
-	HALF_DUNGEON_EXPLORED_9 = "{color=yellow|— Sì, per me va bene. E allora permettimi di accompagnarti in questo viaggio.}",
+{color=yellow|— Una stanza, cibo e libri in cambio di un lavoro utile? Diavolo, meglio che fidarsi di un bastardo incappucciato. Dici sul serio, dannazione?}""",
+	GRASHA_MINES_MANSION_OFFER_FAILURE = "{color=yellow|— Non male. Ma al diavolo. Non mi sono trascinata fin qui per tornare indietro adesso che sono vicina. Tu vai più in fondo, e io vengo con te. Preferisco prendermi ciò che cerco piuttosto che starmene seduta ad aspettare che mi salti addosso alle spalle.}",
+	GRASHA_MINES_ACCEPT_OFFER = "{color=yellow|— Allora ci sto. Non so tutto quello che questa cosa può fare, ma ne so abbastanza da guadagnarmi il pane. Dammi le indicazioni per la tua tenuta.}",
+	GRASHA_MINES_FOLLOW = "{color=yellow|— Va bene. Fai strada.}",
 	PRE_FINAL_BOSS_START = """Quando raggiungi l'ultima stanza ti si para davanti un gruppo di ribelli guidato da una donna di origine demoniaca.
 
 {color=yellow|— Ma guarda, un cavaliere dalla lucente armatura. Immagino che le gilde siano finalmente arrivate. Peccato che abbiamo già finito e non mi tratterrò a lungo.}""",
@@ -12381,11 +12296,6 @@ Spieghi a Kurdan come arrivare ad Aliron e trovare il tuo posto, dopodiché se n
 	PRE_FINAL_BOSS_OPTION_3 = "Faresti meglio ad arrenderti ora se vuoi vivere.",
 	PRE_FINAL_BOSS_1 = "{color=yellow|— Non è molto importante, sono qui solo per una commissione, ma sembra che a questo punto mi farò trascinare dentro.}",
 	PRE_FINAL_BOSS_2_1 = "{color=yellow|— Maschio, femmina, chi se ne frega davvero, tutti questi nomi sono così privi di significato, dopotutto.}",
-	PRE_FINAL_BOSS_2_2 = """{color=yellow|— Maschio, femmina, chi se ne frega davvero, tutti questi nomi sono così privi di significato, dopotutto.}
-
-Il demone si rivolge a Kurdan che stava osservando in silenzio ciò che stava accadendo fino a quel momento.
-
-{color=yellow|— Non sei d'accordo con me, orco?}""",
 	PRE_FINAL_BOSS_3 = """{color=yellow|— Ma per favore, guarda come tremo.}
 
 {color=yellow|— Immagino che tu sia venuto qui per ripristinare la produzione della miniera, e che tu abbia avuto la sfortuna di trovarmi qui. Tuttavia, ho un'offerta per te. Non voglio ancora combattere, quindi se mi lasci prendere i minatori che abbiamo tenuto prigionieri, me ne andrò in pace e potrai fare quello che vuoi con il resto di questi ribelli.}
@@ -12403,46 +12313,18 @@ I prigionieri, che origliavano la conversazione, osservavano con timore la tua r
 	PRE_FINAL_BOSS_5 = """{color=yellow|— Ah, ecco il tipo di eroe che piace a me. Scelta intelligente. Ce ne andremo a breve.}
 
 Osservi come il demone se ne va portando con sé i minatori spaventati.""",
-	PRE_FINAL_BOSS_6 = """{color=yellow|— Non è stato l'esito più nobile, ma sei nel tuo diritto. Mi dispiace, [name], ma io me ne vado.}
-
-Kurdan se ne va seguendo il percorso del demone.""",
 	PRE_FINAL_BOSS_7 = """Ti rivolgi ai ribelli rimasti, ma quelli, consapevoli che non otterranno alcun perdono, non mostrano segni di resa.
 
 {color=yellow|— Fanculo quella puttana demoniaca, non ci prenderai vivi!}""",
-	PRE_FINAL_BOSS_8 = """{color=aqua|Demone: — Quindi vuoi giocartela fino in fondo, eh? E tu che ne pensi... Kurdan, se non sbaglio? Non eri venuto qui in cerca di illuminazione?}
-
-{color=yellow|Kurdan: — A quanto pare mi sbagliavo. Dovrò schierarmi con [name].}
-
-{color=aqua|Demone: — Ah, davvero... Che peccato. Vabbè, una mano in più adesso mi farebbe comodo lo stesso: hai conservato il tuo sigillo d'invito, vero?}""",
 	PRE_FINAL_BOSS_PALADIN_OPTION = "[Paladin] Non accetterei mai un'offerta così ripugnante, proteggerò gli innocenti.",
 	PRE_FINAL_BOSS_KNIGHT_OPTION = "[Knight] Non accetterei mai un'offerta così ripugnante, proteggerò gli innocenti.",
-	PRE_FINAL_BOSS_PALADIN_KNIGHT = """{color=aqua|Demone: — ...Non riesco a credere che tu sia così all'antica. Molto bene, ti farò rimpiangere la tua farsa. Ehi, tu-}
-
-{color=yellow|Kurdan: — Non ho intenzione di aiutare la tua causa, demone. La dedizione di questo [man] mi ha commosso e voglio vedere [him] in azione.}
-
-{color=aqua|Demone: — Hmph, vabbè, non ho bisogno dei tuoi poteri per farlo.}
-""",
-	PRE_FINAL_BOSS_PALADIN_KNIGHT_WIN_KURDAN = """Mentre il demone se ne va, Kurdan ti si avvicina raggiante.
-
-
-{color=yellow|— Hai dato una straordinaria prova d'onore, amico. Il mio errore è stato venire qui in cerca di questo malvagio avversario: vorrei piuttosto unirmi alla tua causa. }""",
-	PRE_FINAL_BOSS_9 = """Il braccialetto al polso di Kurdan si accese di un fioco bagliore viola mentre il demone borbottava un incantesimo. Prima che tu potessi reagire, la postura e i movimenti di Kurdan cambiarono. Con passo fermo si portò al fianco del demone, pronto alla battaglia.
-
-{color=aqua|Demone: — In questa contesa dovresti tornare utile. E ora vediamo se vali il nostro tempo, [name].}""",
 	PRE_FINAL_BOSS_10 = "{color=yellow|— Quindi stai cercando di portarla fino in fondo, eh? Bene, vediamo se sei degno di essere considerato.}",
 	PRE_FINAL_BOSS_11 = "Dopo aver sconfitto gli ultimi ribelli, non c'è più nulla nelle miniere e puoi fare rapporto alla Gilda dei Lavoratori.",
 	PRE_FINAL_BOSS_12 = """{color=yellow|— Devo ammetterlo, non sei affatto male. Beh, per oggi ho finito, questo posto non è divertente dopotutto. Incontriamoci di nuovo, eroe.}
 
 Prima che tu possa fermarla, recita un breve incantesimo e scompare in un vortice magico.""",
-	PRE_FINAL_BOSS_13 = """Mentre il demone se ne va, Kurdan cade a terra riprendendo i sensi.
-
-{color=yellow|— Uugh... Dannazione. Mi dispiace terribilmente per questo. Non riuscivo a controllarmi. Pare che mi abbiano ingannato per farmi venire qui. Come posso espiare le mie colpe?}""",
-	PRE_FINAL_BOSS_OPTION_6 = "Puoi unirti a me.",
 	PRE_FINAL_BOSS_OPTION_7 = "Ti porterò dalle autorità.",
 	PRE_FINAL_BOSS_OPTION_8 = "Dovresti andartene.",
-	PRE_FINAL_BOSS_14 = "{color=yellow|— Hmmh, così sia. Se posso ripagarti in questo modo, lo farò.}",
-	PRE_FINAL_BOSS_15 = "{color=yellow|— Io-io capisco. Così sia, mi affiderò alle tue autorità.}",
-	PRE_FINAL_BOSS_16 = "Kurdan annuisce in segno di assenso e lascia lentamente la sala.",
 	PRE_FINAL_BOSS_17 = """Liberi i minatori imprigionati e ricevi la loro gratitudine.
 
 {color=yellow|— Grazie, [Sir]! Non sappiamo come ripagarti per questo.}""",
@@ -12456,52 +12338,52 @@ Li saluti, lasci le miniere e torni ad Aliron.""",
 Prendi la ricompensa del caposquadra e torni ad Aliron.""",
 	GRASHA_FINALE_AMULET = """
 
-{color=yellow|Demon: — A curious trinket, orc. I wondered who would answer that little invitation.}
+{color=yellow|Demone: — Un curioso ninnolo, orchessa. Mi chiedevo chi avrebbe risposto a quel piccolo invito.}
 
-Grasha's fingers close around the amulet. Her face stays composed, but her weight shifts into a fighter's stance.
+Le dita di Grasha si chiudono attorno all'amuleto. Il suo volto resta composto, ma il suo peso si sposta in una posa da combattente.
 
-{color=aqua|Grasha: — You sent it?}
+{color=aqua|Grasha: — L'hai mandato tu?}
 
-{color=yellow|Demon: — I sent many. You were simply the one who brought something interesting with you.}""", # MISSING TRANSLATION
-	GRASHA_FINALE_AGREE = """{color=yellow|— Wise. We will take the miners and be gone before your guild can decide whom to blame.}""", # MISSING TRANSLATION
-	GRASHA_FINALE_LEAVES = """Grasha watches the prisoners being driven away.
+{color=yellow|Demone: — Ne ho mandati molti. Tu sei stata semplicemente quella che si è portata dietro qualcosa di interessante.}""",
+	GRASHA_FINALE_AGREE = "{color=yellow|— Saggio. Prenderemo i minatori e saremo via prima che la tua gilda decida chi incolpare.}",
+	GRASHA_FINALE_LEAVES = """Grasha guarda i prigionieri che vengono portati via.
 
-{color=yellow|— I didn't think I'd see you sell people because it is easy. Farewell, stranger.}
+{color=yellow|— Non pensavo di vederti vendere persone solo perché è facile. Addio, straniero.}
 
-She follows the cultists into the dark.""", # MISSING TRANSLATION
-	GRASHA_FINALE_CONTROL = """{color=aqua|Demon: — Still trying to play the hero? Then let us see what your new companion thinks of that.}
+Segue i cultisti nell'oscurità.""",
+	GRASHA_FINALE_CONTROL = """{color=aqua|Demone: — Ancora a fare l'eroe? Vediamo allora cosa ne pensa la tua nuova compagna.}
 
-The demoness speaks a short phrase. The amulet on Grasha's chest answers with a thin violet pulse.""", # MISSING TRANSLATION
+La demone pronuncia una breve frase. L'amuleto sul petto di Grasha risponde con un sottile pulsare viola.""",
 	GRASHA_FINALE_CONTROL_KNIGHT = """
 
-{color=aqua|Demon: — Such noble words. Let us see whether they are enough to protect the woman standing beside you.}
+{color=aqua|Demone: — Che nobili parole. Vediamo se bastano a proteggere la donna al tuo fianco.}
 
-{color=yellow|Grasha: — [name], the amulet!}
+{color=yellow|Grasha: — [name], l'amuleto!}
 
-The demon cuts her off with a sharp gesture. Violet light runs along the amulet's edge.""", # MISSING TRANSLATION
-	GRASHA_FINALE_POSSESSED = """Grasha doubles over as the violet glow hardens. For an instant she fights it. Then the tension leaves her face.
+Il demone la zittisce con un gesto secco. Una luce viola corre lungo il bordo dell'amuleto.""",
+	GRASHA_FINALE_POSSESSED = """Grasha si piega in due mentre il bagliore viola si indurisce. Per un istante lotta contro di esso. Poi la tensione abbandona il suo volto.
 
-She raises one hand. Fire coils between her fingers with a skill too smooth to be hers, while her other hand goes for the dagger at her belt out of old habit.
+Solleva una mano. Il fuoco si attorciglia tra le sue dita con un'abilità troppo fluida per essere la sua, mentre l'altra mano corre al pugnale alla cintura per vecchia abitudine.
 
-{color=aqua|Demon: — There. A little focus is all it takes. Show your benefactor what you can do, Grasha.}
+{color=aqua|Demone: — Ecco. Basta un po' di concentrazione. Mostra al tuo benefattore di cosa sei capace, Grasha.}
 
-Grasha turns toward you without recognition in her eyes.""", # MISSING TRANSLATION
-	GRASHA_FINALE_DEMON_FLEES = """{color=yellow|— More trouble than you are worth. Keep the miners, then. I have other work to do.}
+Grasha si volta verso di te senza alcun riconoscimento negli occhi.""",
+	GRASHA_FINALE_DEMON_FLEES = """{color=yellow|— Più guai di quanto valga la pena. Tenetevi pure i minatori. Ho altro da fare.}
 
-She vanishes in a curl of dark magic before you can reach her.""", # MISSING TRANSLATION
-	GRASHA_FINALE_AFTERMATH = """Grasha falls to one knee, clutching the amulet until the violet light dies. When she looks up, she is breathing hard and furious with herself.
+Svanisce in una spirale di magia oscura prima che tu possa raggiungerla.""",
+	GRASHA_FINALE_AFTERMATH = """Grasha cade su un ginocchio, stringendo l'amuleto finché la luce viola non si spegne. Quando alza lo sguardo, ha il fiato corto ed è furiosa con se stessa.
 
-{color=yellow|— Her spell went through the amulet like it was waiting for her. I can't take it off, that's so frustrating...}""", # MISSING TRANSLATION
-	GRASHA_FINALE_OPTION_RECRUIT = """Come with me. We can study it safely.""", # MISSING TRANSLATION
-	GRASHA_FINALE_RECRUIT = """Grasha looks from the darkened amulet to you.
+{color=yellow|— Il suo incantesimo è passato attraverso l'amuleto come se aspettasse lei. Non riesco a toglierlo, che frustrazione...}""",
+	GRASHA_FINALE_OPTION_RECRUIT = "Vieni con me. Potremo studiarlo in sicurezza.",
+	GRASHA_FINALE_RECRUIT = """Grasha guarda l'amuleto ormai spento, poi te.
 
-{color=yellow|— A place to work, a place to hide from whoever sent that message, and no more chasing cultists by myself. Okay. I'll come. I'll pull my weight, and we'll figure out what this thing has done to me.}""", # MISSING TRANSLATION
-	GRASHA_FINALE_AUTHORITIES = """{color=yellow|— All right. I didn't ask for this, but I still went after you. I'll own up to it.}""", # MISSING TRANSLATION
-	GRASHA_FINALE_LEAVE = """Grasha gives a short nod and forces herself to stand.
+{color=yellow|— Un posto dove lavorare, un posto dove nascondermi da chiunque abbia mandato quel messaggio, e basta inseguire cultisti da sola. D'accordo. Vengo. Farò la mia parte, e scopriremo cosa mi ha fatto questa cosa.}""",
+	GRASHA_FINALE_AUTHORITIES = "{color=yellow|— Va bene. Non l'ho chiesto io, ma sono comunque venuta a cercarti. Me ne assumerò la responsabilità.}",
+	GRASHA_FINALE_LEAVE = """Grasha fa un breve cenno col capo e si costringe a rialzarsi.
 
-{color=yellow|— Then I will find my own answer.}
+{color=yellow|— Allora troverò da sola la mia risposta.}
 
-She leaves the chamber slowly, one hand held over the amulet.""", # MISSING TRANSLATION
+Lascia lentamente la camera, con una mano premuta sopra l'amuleto.""",
 	AFTER_MINES_WORKERS_OPTION_1 = "Ho risolto il problema con le miniere.",
 	AFTER_MINES_SIGMUND_START = """{color=yellow|— Questa è un'ottima notizia. Ho già predisposto tutto, quindi riprenderemo il lavoro il prima possibile. La ricompensa te la sei guadagnata.}
 
@@ -14309,187 +14191,180 @@ Spingi Anastasia sul pavimento e lei allarga le gambe per te. La monti e le infi
 	ZEPHYRA_EXTRA_REPLY3 = """{color=yellow|— Dovresti continuare con i tuoi affari e non preoccuparti per me. Mi dispiace, non posso indicarti la giusta direzione, non ne ho nemmeno una. Una volta che la situazione si presenterà, probabilmente la riconosceremo.}
 
 {color=yellow|— Oh, e temo che non sarò in grado di eseguire un altro trucco di barriera per un po'. Non puoi usare i miracoli casualmente. Questo rende il nostro incontro fatale, giusto?}""",
-	GRASHA_EXTRA_GREET = """{color=yellow|— [name]. I have been making notes. Got questions?}""", # MISSING TRANSLATION
-	GRASHA_EXTRA_OPTION1 = """How do you like it here?""", # MISSING TRANSLATION
-	GRASHA_EXTRA_REPLY1 = """{color=yellow|— Safer than being out on the road. Your shelves are better than most libraries I've ever seen. I'm still not used to being so tired after work that should be a piece of cake. Right now, a locked door and a full belly are fine by me.}""", # MISSING TRANSLATION
-	GRASHA_EXTRA_OPTION2 = """About magic...""", # MISSING TRANSLATION
-	GRASHA_EXTRA_REPLY2 = """{color=yellow|— This amulet puts power right in my hands. But that don't mean I know what I'm doing. I can see how it works and do little tricks, but every time I try, I find something else I don't get. That demon showed someone else can use it too.}""", # MISSING TRANSLATION
-	GRASHA_EXTRA_OPTION3 = """About orcs...""", # MISSING TRANSLATION
-	GRASHA_EXTRA_REPLY3 = """{color=yellow|— My people got no time for magic after the war with Thoth. Most of them just want to call this thing cursed and smash it. I don't know who made it or what it wants from me. And that makes it scarier than any damn spellbook.}""", # MISSING TRANSLATION
-	GRASHA_CREW_RUMOR = """Word reaches the mansion that three rough-looking men have been asking around Aliron about an orc woman named Grasha.""", # MISSING TRANSLATION
-	GRASHA_CREW_START = """You are crossing an Aliron side street when three men step away from a shuttered shop. They have knives, scarred knuckles, and the look of people used to taking what they want.
+	GRASHA_EXTRA_GREET = "{color=yellow|— [name]. Ho preso qualche appunto. Hai domande?}",
+	GRASHA_EXTRA_OPTION1 = "Come ti trovi qui?",
+	GRASHA_EXTRA_REPLY1 = "{color=yellow|— Meglio che sulla strada. I tuoi scaffali valgono più di quasi tutte le biblioteche che ho visto. Non mi sono ancora abituata a essere così stanca dopo un lavoro che dovrebbe essere un gioco da ragazzi. Per ora, una porta chiusa a chiave e la pancia piena mi bastano.}",
+	GRASHA_EXTRA_OPTION2 = "A proposito di magia...",
+	GRASHA_EXTRA_REPLY2 = "{color=yellow|— Questo amuleto mi mette il potere in mano. Ma non significa che sappia quello che faccio. Capisco come funziona e riesco a fare qualche trucchetto, ma ogni volta scopro qualcos'altro che non capisco. Quel demone ha dimostrato che può usarlo anche qualcun altro.}",
+	GRASHA_EXTRA_OPTION3 = "A proposito degli orchi...",
+	GRASHA_EXTRA_REPLY3 = "{color=yellow|— Il mio popolo non ha tempo per la magia dopo la guerra contro Thoth. La maggior parte vuole solo dire che questa cosa è maledetta e farla a pezzi. Non so chi l'abbia fatta né cosa voglia da me. E questo la rende più spaventosa di qualsiasi dannato libro di incantesimi.}",
+	GRASHA_CREW_RUMOR = "Alla villa giunge voce che tre uomini dall'aria losca stiano chiedendo in giro per Aliron di una orchessa di nome Grasha.",
+	GRASHA_CREW_START = """Stai attraversando una stradina laterale di Aliron quando tre uomini si staccano da un negozio chiuso. Hanno coltelli, nocche segnate e l'aria di gente abituata a prendersi ciò che vuole.
 
-{color=yellow|Bandit: — Heard you got yourself an orc stashed away here. A Grasha. We wanna have a little chat with her.}""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_WHO = """Who are you to Grasha?""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_BRING = """Fine. Come with me and talk to her.""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_REFUSE = """You are not going near her.""", # MISSING TRANSLATION
-	GRASHA_CREW_WHO = """{color=yellow|Bandit: — Friends. Old friends. She walked off before we settled a few things.}""", # MISSING TRANSLATION
-	GRASHA_CREW_BRING = """You bring the men to the mansion. Grasha sees them from the courtyard and goes still.
+{color=yellow|Bandito: — Abbiamo sentito che hai un'orchessa nascosta qui. Una certa Grasha. Vogliamo fare due chiacchiere con lei.}""",
+	GRASHA_CREW_OPTION_WHO = "Chi siete per Grasha?",
+	GRASHA_CREW_OPTION_BRING = "Va bene. Venite con me e parlatele.",
+	GRASHA_CREW_OPTION_REFUSE = "Non vi avvicinerete a lei.",
+	GRASHA_CREW_WHO = "{color=yellow|Bandito: — Amici. Vecchi amici. Se n'è andata prima che chiudessimo certe questioni.}",
+	GRASHA_CREW_BRING = """Porti gli uomini alla villa. Grasha li vede dal cortile e si irrigidisce.
 
-{color=aqua|Bandit: — There she is. Knew we'd find you living it up.}
+{color=aqua|Bandito: — Eccola. Sapevamo che ti avremmo trovata a vivere nel lusso.}
 
-{color=yellow|Grasha: — What are you doing here?}
+{color=yellow|Grasha: — Che ci fate qui?}
 
-{color=aqua|Bandit: — The band's not the same without you. We need our frontman back.}""", # MISSING TRANSLATION
-	GRASHA_CREW_REFUSE = """{color=yellow|Bandit: — That's not the answer I was looking for.}
+{color=aqua|Bandito: — La banda non è la stessa senza di te. Rivogliamo la nostra leader.}""",
+	GRASHA_CREW_REFUSE = """{color=yellow|Bandito: — Non è la risposta che cercavo.}
 
-His smile twists into a sneer as he takes a step forward, his hand dropping to the hilt of his blade. The other two shift, their own knives glinting in the dim light, ready to close the distance.""", # MISSING TRANSLATION
-	GRASHA_CREW_AFTER_FIGHT = """The last bandit hits the ground hard enough to lose interest in his knife. The other two are still dragging themselves away when Grasha comes into view.
+Il suo sorriso si piega in un ghigno mentre avanza di un passo, con la mano che scende all'elsa della lama. Gli altri due si spostano, con i coltelli che scintillano nella luce fioca, pronti a chiudere la distanza.""",
+	GRASHA_CREW_AFTER_FIGHT = """L'ultimo bandito cade a terra così forte da perdere interesse per il suo coltello. Gli altri due si stanno ancora trascinando via quando Grasha compare.
 
-{color=yellow|Grasha: — What the hell are you doing here? I warned you to leave me alone.}
+{color=yellow|Grasha: — Che diavolo ci fate qui? Vi avevo avvertito di lasciarmi in pace.}
 
-{color=aqua|Bandit: — You owe us, Grasha. You took the score and ran.}
+{color=aqua|Bandito: — Ci devi qualcosa, Grasha. Hai preso il bottino e sei scappata.}
 
-{color=yellow|Grasha: — I took one thing and made it out alive. You got your cut. That was supposed to be the end of it.}""", # MISSING TRANSLATION
-	GRASHA_CREW_REVEAL = """Grasha keeps one hand close to the amulet.
+{color=yellow|Grasha: — Ho preso una cosa sola e sono uscita viva. Avete avuto la vostra parte. Doveva finire lì.}""",
+	GRASHA_CREW_REVEAL = """Grasha tiene una mano vicino all'amuleto.
 
-{color=yellow|Grasha: — They were my crew. We used to... make some people part with their goods. Before I left.}
+{color=yellow|Grasha: — Erano la mia banda. Eravamo soliti... convincere certa gente a separarsi dai propri beni. Prima che me ne andassi.}
 
-{color=aqua|Bandit: — You've left all of a sudden soon after that one mission. We need to know what happened.}
+{color=aqua|Bandito: — Te ne sei andata all'improvviso subito dopo quell'unica missione. Dobbiamo sapere cos'è successo.}
 
-{color=yellow|Grasha: — It's none of your business.}""", # MISSING TRANSLATION
-	GRASHA_CREW_BEATEN = """Grasha looks over the bruised men, then at you.
+{color=yellow|Grasha: — Non sono affari vostri.}""",
+	GRASHA_CREW_BEATEN = """Grasha osserva gli uomini malconci, poi te.
 
-{color=yellow|Grasha: — I told you, it's over already. Leave.}
+{color=yellow|Grasha: — Ve l'ho detto, è già finita. Andatevene.}
 
-The bandit leader spits into the dirt and waves the others away.
+Il capo dei banditi sputa nella polvere e fa cenno agli altri di andare.
 
-{color=aqua|Bandit: — Fine, you've changed after this thing after all. Keep it to yourself.}""", # MISSING TRANSLATION
+{color=aqua|Bandito: — Va bene, dopotutto con quella cosa sei cambiata. Tienitela pure.}""",
 	GRASHA_CREW_BEATEN_LEAVE_STREET = """
 
-The men leave with nothing as you and Grasha return to the mansion.""", # MISSING TRANSLATION
+Gli uomini se ne vanno a mani vuote mentre tu e Grasha tornate alla villa.""",
 	GRASHA_CREW_BEATEN_LEAVE_HOME = """
 
-The men leave with nothing.""", # MISSING TRANSLATION
-	GRASHA_CREW_STANDOFF = """{color=yellow|Grasha: — Forget it. If I planned to stay I would stay.}
+Gli uomini se ne vanno a mani vuote.""",
+	GRASHA_CREW_STANDOFF = """{color=yellow|Grasha: — Lasciate perdere. Se avessi voluto restare, sarei rimasta.}
 
-{color=aqua|Bandit: — This is really unwise of you. You owe us for what we went through together.}
+{color=aqua|Bandito: — È davvero poco saggio da parte tua. Ci devi qualcosa per quello che abbiamo passato insieme.}
 
-You notice that the men ready their weapons as the situation grows more hostile.""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_CHARM = """[Charm 60] This would be unwise for you to start a fight on my territory.""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_FIGHT = """Looks like you don't understand when being told "No". *Fight*""", # MISSING TRANSLATION
-	GRASHA_CREW_OPTION_LEAVE = """I don't need this, get out and settle it outside.""", # MISSING TRANSLATION
-	GRASHA_CREW_CHARM = """{color=aqua|Bandit: — Big words. You think a house and a few guards scare us?}
+Noti che gli uomini preparano le armi mentre la situazione si fa sempre più ostile.""",
+	GRASHA_CREW_OPTION_CHARM = "[Fascino 60] Sarebbe imprudente da parte vostra iniziare una rissa sul mio territorio.",
+	GRASHA_CREW_OPTION_FIGHT = "Pare che non capiate quando vi si dice \"No\". *Combatti*",
+	GRASHA_CREW_OPTION_LEAVE = "Non mi serve questo, andate a risolverla fuori.",
+	GRASHA_CREW_CHARM = """{color=aqua|Bandito: — Grosse parole. Credi che una casa e qualche guardia ci spaventino?}
 
-You make it clear that Grasha chose to stay and that trying to drag her away will cost more than she is worth to them. The leader looks over the mansion walls, then at his two men.
+Fai capire che Grasha ha scelto di restare e che tentare di trascinarla via costerà più di quanto valga per loro. Il capo guarda le mura della villa, poi i suoi due uomini.
 
-{color=aqua|Bandit: — Fine. She picked her side. But we will not wait forever if she changes her mind.}
+{color=aqua|Bandito: — Va bene. Ha scelto il suo lato. Ma non aspetteremo in eterno se cambia idea.}
 
-{color=yellow|Grasha: — I won't.}""", # MISSING TRANSLATION
-	GRASHA_CREW_CHARM_FAIL = """{color=aqua|Bandit: — Is that your big threat? You sound like you are trying to convince yourself.}
+{color=yellow|Grasha: — Non lo farò.}""",
+	GRASHA_CREW_CHARM_FAIL = """{color=aqua|Bandito: — Questa sarebbe la tua grande minaccia? Sembra che tu stia cercando di convincere te stesso.}
 
-The men draw steel.""", # MISSING TRANSLATION
-	GRASHA_CREW_CHARM_2 = """The men depart through the gate. Grasha tracks their exit with a stern look.
+Gli uomini sguainano l'acciaio.""",
+	GRASHA_CREW_CHARM_2 = """Gli uomini se ne vanno attraverso il cancello. Grasha segue la loro uscita con uno sguardo severo.
 
-{color=yellow|— I could've handled that myself. But I guess I owe you one.}""", # MISSING TRANSLATION
-	GRASHA_CREW_AMULET_OPEN_STREET = """Back at the mansion, once the gate closes behind you, Grasha hooks two fingers under the amulet's chain and pulls. Violet sparks crawl over the links and hold it tight against her skin.""", # MISSING TRANSLATION
-	GRASHA_CREW_AMULET_OPEN_HOME = """Once the gate closes behind the last of them, Grasha hooks two fingers under the amulet's chain and pulls. Violet sparks crawl over the links and hold it tight against her skin.""", # MISSING TRANSLATION
+{color=yellow|— Avrei potuto cavarmela da sola. Ma immagino di doverti un favore.}""",
+	GRASHA_CREW_AMULET_OPEN_STREET = "Tornata alla villa, non appena il cancello si chiude dietro di voi, Grasha infila due dita sotto la catena dell'amuleto e tira. Scintille viola serpeggiano sugli anelli e lo tengono saldo contro la sua pelle.",
+	GRASHA_CREW_AMULET_OPEN_HOME = "Non appena il cancello si chiude dietro l'ultimo di loro, Grasha infila due dita sotto la catena dell'amuleto e tira. Scintille viola serpeggiano sugli anelli e lo tengono saldo contro la sua pelle.",
 	GRASHA_CREW_AMULET_REVEAL = """
 
-{color=yellow|— You want to know why I ran? We cracked open a rich bastard's chest and found this thing inside. I put it on to see what it was worth. Then the magic grabbed hold of me.}
+{color=yellow|— Vuoi sapere perché sono scappata? Abbiamo scassinato il forziere di un ricco bastardo e dentro c'era questa cosa. L'ho indossata per vedere quanto valesse. Poi la magia mi ha afferrata.}
 
-{color=yellow|— Can't take it off while that magic has me. Then fire started jumping to my hand when I got mad. Little spells. Light. Heat. Enough to get people staring.}
+{color=yellow|— Non riesco a toglierla finché quella magia mi tiene. Poi il fuoco ha cominciato a saltarmi in mano quando mi arrabbiavo. Piccoli incantesimi. Luce. Calore. Abbastanza da far fissare la gente.}
 
-{color=yellow|— And it takes from me every time. The strength that used to be in my arms is going into its spells instead. Back home, an orc tied to magic gets chained up, sold, or worse. I was not waiting around for you lot to sell my story. So I ran.}""", # MISSING TRANSLATION
-	GRASHA_CREW_LEAVE = """You tell the men to leave your property and let Grasha settle it without you. For a moment, she only stares at you. Then she gives a short, bitter laugh.
+{color=yellow|— E ogni volta mi prende qualcosa. La forza che avevo nelle braccia sta andando nei suoi incantesimi. Nella mia terra, un'orchessa legata alla magia viene messa in catene, venduta, o peggio. Non intendevo aspettare che voi vendeste la mia storia. Così sono scappata.}""",
+	GRASHA_CREW_LEAVE = """Dici agli uomini di lasciare la tua proprietà e di far risolvere la faccenda a Grasha senza di te. Per un momento lei ti fissa soltanto. Poi emette una breve risata amara.
 
-{color=yellow|— Fine. You want out of it? Stay out.}
+{color=yellow|— Bene. Vuoi tirartene fuori? Resta fuori.}
 
-She walks through the gate with them. Their voices carry from the road for a while, then fade.
+Attraversa il cancello con loro. Le loro voci giungono dalla strada per un po', poi svaniscono.
 
-By nightfall, Grasha's room is empty. Her notes are gone. One loose sheet remains, covered in crossed-out symbols you cannot read.""", # MISSING TRANSLATION
-	GRASHA_THOTH_INTRO = """Grasha finds you during the day, one hand pressed over the amulet.
+A notte fatta, la stanza di Grasha è vuota. I suoi appunti sono spariti. Resta un solo foglio sparso, coperto di simboli cancellati che non sai leggere.""",
+	GRASHA_THOTH_INTRO = """Grasha ti trova durante il giorno, con una mano premuta sopra l'amuleto.
 
-{color=yellow|— This damn thing is at it again. It pulls at me when I sleep. When I eat. Like it wants my powers. I know one orc who might know where to start. Kargan. He collects old histories, digs through junk everyone else burns. He lives in the settlement I came from.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_OPTION_WHY_NOT = """Why not go yourself?""", # MISSING TRANSLATION
-	GRASHA_THOTH_OPTION_WHY_KARGAN = """What makes Kargan useful?""", # MISSING TRANSLATION
-	GRASHA_THOTH_OPTION_GO = """Fine. Tell me where he is.""", # MISSING TRANSLATION
-	GRASHA_THOTH_WHY_NOT = """{color=yellow|— Because they would punish me before I got three words out. Taking loot is one thing. Nobody back there loses sleep over that. But not if you practice old magic.}
+{color=yellow|— Questa dannata cosa ci riprova. Mi tira quando dormo. Quando mangio. Come se volesse i miei poteri. Conosco un orco che potrebbe sapere da dove cominciare. Kargan. Colleziona vecchie storie, rovista in quello che tutti gli altri bruciano. Vive nell'insediamento da cui vengo.}""",
+	GRASHA_THOTH_OPTION_WHY_NOT = "Perché non ci vai tu?",
+	GRASHA_THOTH_OPTION_WHY_KARGAN = "Perché Kargan sarebbe utile?",
+	GRASHA_THOTH_OPTION_GO = "Va bene. Dimmi dove si trova.",
+	GRASHA_THOTH_WHY_NOT = """{color=yellow|— Perché mi punirebbero prima che io dica tre parole. Rubare è un conto. Lì nessuno ci perde il sonno. Ma non se pratichi l'antica magia.}
 
-She takes a pause, continuing her explanation.
+Fa una pausa, poi continua la spiegazione.
 
-{color=yellow|— After the war with Thoth, they don't ask whether you chose it. They chain you, sell you, or make sure nobody hears from you again. I am not risking that.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_WHY_KARGAN = """{color=yellow|— He is no mage. But he knows old stories, old symbols, old places. If there is anything written about this cursed piece of metal, Kargan has a better chance of finding it than I do.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_ANSWER = """Grasha gives you the route, then looks toward the road as if she expects someone to be waiting there.
+{color=yellow|— Dopo la guerra contro Thoth, non chiedono se l'hai scelto tu. Ti mettono in catene, ti vendono, o si assicurano che nessuno senta più parlare di te. Non rischio.}""",
+	GRASHA_THOTH_WHY_KARGAN = "{color=yellow|— Non è un mago. Ma conosce vecchie storie, vecchi simboli, vecchi luoghi. Se c'è qualcosa di scritto su questo maledetto pezzo di metallo, Kargan ha più probabilità di trovarlo di me.}",
+	GRASHA_THOTH_ANSWER = """Grasha ti indica il percorso, poi guarda verso la strada come se si aspettasse di trovarci qualcuno ad aspettarla.
 
-{color=yellow|— I know I have no right to ask you to do this, but I trust you can help me.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT = """The settlement is built around low stone halls and training yards. A few warriors notice you before you can ask for anyone. They spread out across the path instead of letting you pass.
+{color=yellow|— So di non avere il diritto di chiederti questo, ma confido che tu possa aiutarmi.}""",
+	GRASHA_THOTH_SETTLEMENT = """L'insediamento è costruito attorno a basse sale di pietra e cortili di addestramento. Alcuni guerrieri ti notano prima che tu possa chiedere di qualcuno. Si dispongono lungo il sentiero invece di lasciarti passare.
 
-{color=yellow|Orc warrior: — [race]. You are asking after Kargan.}
+{color=yellow|Guerriero orco: — [race]. Chiedi di Kargan.}
 
-Another warrior looks you over with open distrust.
+Un altro guerriero ti squadra con aperta diffidenza.
 
-{color=aqua|Orc warrior: — And we hear you keep company with Grasha. The one who ran. Tell us why you are here.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_OPTION_GRASHA = """Grasha sent me to speak with her friend.""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_OPTION_DEFIANT = """I am here for Kargan, it doesn't concern you.""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_OPTION_BOOK = """I need an old history book. Nothing more.""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_GRASHA = """{color=yellow|Orc warrior: — So the runner still sends others to clean up after her.}
+{color=aqua|Guerriero orco: — E sentiamo dire che frequenti Grasha. Quella che è scappata. Dicci perché sei qui.}""",
+	GRASHA_THOTH_SETTLEMENT_OPTION_GRASHA = "Mi manda Grasha a parlare con la sua amica.",
+	GRASHA_THOTH_SETTLEMENT_OPTION_DEFIANT = "Sono qui per Kargan, non vi riguarda.",
+	GRASHA_THOTH_SETTLEMENT_OPTION_BOOK = "Mi serve un vecchio libro di storia. Nient'altro.",
+	GRASHA_THOTH_SETTLEMENT_GRASHA = """{color=yellow|Guerriero orco: — Dunque la fuggiasca manda ancora altri a ripulire dopo di lei.}
 
-The warrior steps aside, but not far.
+Il guerriero si fa da parte, ma non di molto.
 
-{color=yellow|Orc warrior: — Fine, just do it quickly. Then leave before you become another of her problems.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_DEFIANT = """The warrior's eyes narrow.
+{color=yellow|Guerriero orco: — Va bene, ma fai in fretta. Poi vattene prima di diventare un altro dei suoi problemi.}""",
+	GRASHA_THOTH_SETTLEMENT_DEFIANT = """Gli occhi del guerriero si assottigliano.
 
-{color=yellow|Orc warrior: — You have a sharp tongue for a guest.}
+{color=yellow|Guerriero orco: — Hai una lingua tagliente per essere un ospite.}
 
-After a long moment, he points toward a narrow hall at the edge of the settlement.
+Dopo un lungo momento, indica una sala stretta al margine dell'insediamento.
 
-{color=yellow|Orc warrior: — There. We will remember you.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_SETTLEMENT_BOOK = """{color=yellow|Orc warrior: — An outsider who comes for books to an orc settlement? Are you playing us?}
+{color=yellow|Guerriero orco: — Là. Ci ricorderemo di te.}""",
+	GRASHA_THOTH_SETTLEMENT_BOOK = """{color=yellow|Guerriero orco: — Un forestiero che viene a cercare libri in un insediamento orco? Ci prendi in giro?}
 
-He gives a short, humorless laugh and nods toward a narrow hall at the edge of the settlement.
+Emette una breve risata priva di allegria e fa un cenno verso una sala stretta al margine dell'insediamento.
 
-{color=yellow|Orc warrior: — Kargan keeps that kind of trash. Do not make us regret pointing you there.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN = """Kargan's hall is cramped with bundled papers, broken tablets, and old weapons whose rust has been carefully cleaned away. He looks up from a page only after you say Grasha's name.
+{color=yellow|Guerriero orco: — Kargan tiene questo genere di robaccia. Non farci pentire di avertelo indicato.}""",
+	GRASHA_THOTH_KARGAN = """La sala di Kargan è stipata di carte legate in fasci, tavolette spezzate e vecchie armi da cui la ruggine è stata ripulita con cura. Alza lo sguardo da una pagina solo dopo che pronunci il nome di Grasha.
 
-{color=yellow|— Grasha? I thought she was smart enough to stay gone.}
+{color=yellow|— Grasha? Pensavo fosse abbastanza furba da restare lontana.}
 
-You explain what the amulet has done to her. Kargan's expression hardens, and he closes the shutters before answering.
+Spieghi cosa le ha fatto l'amuleto. L'espressione di Kargan si indurisce, e chiude le imposte prima di rispondere.
 
-{color=yellow|— Keep your voice down. The warriors outside hear magic and lose their minds.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_2 = """{color=yellow|— I'll help you for a favor. A chronicle about Thoth was left in old ruins south of the settlement. It was ransacked by us some time ago but that particular book didn't make it into the loot. Find it, bring it to me. I think you are more suited for this than our warriors.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_OPTION_LATER = """Maybe when I have time.""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_OPTION_BRING = """I will bring the book.""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_3 = """Kargan marks a route on a scrap of paper.""", # MISSING TRANSLATION
-	GRASHA_THOTH_RUINS = """The ruins are little more than split walls and a buried store room. Most of the place has been picked clean. You spend some time searching through the rubble before finding a stone chest behind a collapsed shelf.
+{color=yellow|— Abbassa la voce. I guerrieri là fuori sentono parlare di magia e perdono la testa.}""",
+	GRASHA_THOTH_KARGAN_2 = "{color=yellow|— Ti aiuterò in cambio di un favore. Una cronaca su Thoth è stata lasciata nelle antiche rovine a sud dell'insediamento. Furono saccheggiate da noi tempo fa, ma quel libro in particolare non finì nel bottino. Trovalo e portamelo. Credo che tu sia più adatto a questo dei nostri guerrieri.}",
+	GRASHA_THOTH_KARGAN_OPTION_LATER = "Forse quando avrò tempo.",
+	GRASHA_THOTH_KARGAN_OPTION_BRING = "Porterò il libro.",
+	GRASHA_THOTH_KARGAN_3 = "Kargan segna un percorso su un pezzo di carta.",
+	GRASHA_THOTH_RUINS = """Le rovine sono poco più che muri spaccati e un magazzino sepolto. Gran parte del luogo è stata ripulita. Passi un po' di tempo a frugare tra le macerie prima di trovare un forziere di pietra dietro uno scaffale crollato.
 
-Inside lies a dust-choked leather book, its cover stamped with a worn symbol of Thoth.""", # MISSING TRANSLATION
-	GRASHA_THOTH_RUINS_OPTION_TAKE = """Take the Chronicle of Thoth.""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_RETURN = """Kargan takes the book carefully and turns through the brittle pages in silence. At last, he stops at a drawing of an amulet surrounded by damaged notes.
+Dentro giace un libro di cuoio soffocato dalla polvere, con la copertina stampata con un logoro simbolo di Thoth.""",
+	GRASHA_THOTH_RUINS_OPTION_TAKE = "Prendi la Cronaca di Thoth.",
+	GRASHA_THOTH_KARGAN_RETURN = """Kargan prende il libro con cura e sfoglia in silenzio le pagine fragili. Alla fine si ferma su un disegno di un amuleto circondato da appunti danneggiati.
 
-{color=yellow|— Not the same piece. But close enough that I would bet blood on the connection. The shape, the marks, the way it drains the wearer... this is Thoth's work, or someone copying it well.}
+{color=yellow|— Non è lo stesso pezzo. Ma abbastanza simile da scommetterci il sangue sul legame. La forma, i segni, il modo in cui prosciuga chi lo porta... questo è lavoro di Thoth, o di qualcuno che lo copia bene.}
 
-{color=yellow|— The book does not say what it was made to do. It only points to a place where more records were kept. An abandoned temple beyond the eastern ridge.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_OPTION_MORE = """Can you tell me anything else?""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_OPTION_DIRECTIONS = """Give me the directions.""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_MORE = """{color=yellow|— Not without making things up. I know better than that. The temple may have answers. It may have nothing but dead walls. Either way, it is your best lead.}""", # MISSING TRANSLATION
-	GRASHA_THOTH_KARGAN_FINISH = """Kargan copies the route to the abandoned temple onto a clean scrap of paper and presses it into your hand.
+{color=yellow|— Il libro non dice per cosa fu creato. Indica solo un luogo dove si conservavano altri documenti. Un tempio abbandonato oltre la cresta orientale.}""",
+	GRASHA_THOTH_KARGAN_OPTION_MORE = "Puoi dirmi qualcos'altro?",
+	GRASHA_THOTH_KARGAN_OPTION_DIRECTIONS = "Dammi le indicazioni.",
+	GRASHA_THOTH_KARGAN_MORE = "{color=yellow|— Non senza inventare. So di meglio. Il tempio potrebbe avere risposte. Potrebbe non avere altro che muri morti. In ogni caso, è la tua migliore pista.}",
+	GRASHA_THOTH_KARGAN_FINISH = """Kargan copia il percorso per il tempio abbandonato su un pezzo di carta pulito e te lo preme in mano.
 
-{color=yellow|— Keep it hidden. The warriors already know you came for Grasha. Next time, they may decide that is enough reason to stop you.}""", # MISSING TRANSLATION
-	GRASHA_OLD_CREW_QUEST_NAME = """Grasha's Old Crew""", # MISSING TRANSLATION
-	GRASHA_OLD_CREW_QUEST_SUMMARY = """Men from Grasha's past are asking about her around Aliron.""", # MISSING TRANSLATION
-	GRASHA_OLD_CREW_QUEST_STAGE_START = """Visit Aliron while Grasha is at the mansion.""", # MISSING TRANSLATION
-	GRASHA_AMULET_QUEST_NAME = """Grasha: Trace of the Amulet""", # MISSING TRANSLATION
-	GRASHA_AMULET_QUEST_SUMMARY = """The amulet bound to Grasha keeps draining her. Kargan, an orc who collects old histories in her home settlement, may know where it came from.""", # MISSING TRANSLATION
-	GRASHA_AMULET_QUEST_STAGE_FIND_KARGAN = """Travel to Grasha's old settlement in the mountains and find Kargan.""", # MISSING TRANSLATION
-	GRASHA_AMULET_QUEST_STAGE_RETRIEVE_CHRONICLE = """Search the old ruins south of the settlement for the Chronicle of Thoth.""", # MISSING TRANSLATION
-	GRASHA_AMULET_QUEST_STAGE_RETURN_BOOK = """Return the Chronicle of Thoth to Kargan.""", # MISSING TRANSLATION
-	QUEST_GRASHA_SETTLEMENT_NAME = """Grasha's Old Settlement""", # MISSING TRANSLATION
-	QUEST_GRASHA_SETTLEMENT_DESC = """An orc settlement of low stone halls and training yards. Its warriors do not welcome outsiders.""", # MISSING TRANSLATION
-	QUEST_GRASHA_SETTLEMENT_OPTION_KARGAN = """Look for Kargan""", # MISSING TRANSLATION
-	QUEST_GRASHA_SETTLEMENT_OPTION_RETURN = """Return the Chronicle to Kargan""", # MISSING TRANSLATION
-	QUEST_GRASHA_RUINS_NAME = """Old Ruins""", # MISSING TRANSLATION
-	QUEST_GRASHA_RUINS_DESC = """Split walls and a buried store room south of the orc settlement, picked over long ago.""", # MISSING TRANSLATION
-	QUEST_GRASHA_RUINS_OPTION_SEARCH = """Search the ruins""", # MISSING TRANSLATION
-	MATERIALTHOTH_CHRONICLE = """Chronicle of Thoth""", # MISSING TRANSLATION
-	MATERIALTHOTH_CHRONICLEDESCRIPT = """A dust-choked leather book stamped with a worn symbol of Thoth. Kargan is waiting for it.""", # MISSING TRANSLATION
-	KURDAN_EXTRA_GREET = "{color=yellow|— Saluti, [name]. Hai qualche domanda per me?}",
-	KURDAN_EXTRA_OPTION1 = "Ti piace qui?",
-	KURDAN_EXTRA_REPLY1 = "{color=yellow|— Hai una bella casa. Devo ammetterlo, non è come nella mia patria, ma ho accettato, no? Beh, c'è del buono nel non doversi preoccupare di dove dormire e cosa mangiare.}",
-	KURDAN_EXTRA_OPTION2 = "A proposito di magia...",
-	KURDAN_EXTRA_REPLY2 = "{color=yellow|— Studio magia da quando ero un bambino. Mio padre era un praticante esperto, quindi immagino che sia una questione di famiglia. Alcuni lo vedono come uno strumento, solo un mezzo per raggiungere un fine, ma io sono molto più curioso di conoscere i meccanismi sottostanti a come funziona e quale ruolo ha nel mondo. Ho ancora molto da imparare, però.}",
-	KURDAN_EXTRA_OPTION3 = "A proposito di orchi...",
-	KURDAN_EXTRA_REPLY3 = "{color=yellow|— Coloro che hanno unito le mie terre d'origine hanno deciso di mettere completamente fuori legge la pratica della magia. Oggi si trovano in una posizione difficile, dopo essere stati governati per così tanto tempo con il pugno di ferro dal culto di Thoth. Ora il culto è perseguitato e noi... Hanno sostituito la magia con la tecnologia come fondamento del loro potere. Penso che sia inevitabile che un giorno li incontrerai.}",
+{color=yellow|— Tienilo nascosto. I guerrieri sanno già che sei venuto per Grasha. La prossima volta potrebbero decidere che basta come motivo per fermarti.}""",
+	GRASHA_OLD_CREW_QUEST_NAME = "La vecchia banda di Grasha",
+	GRASHA_OLD_CREW_QUEST_SUMMARY = "Uomini del passato di Grasha chiedono di lei in giro per Aliron.",
+	GRASHA_OLD_CREW_QUEST_STAGE_START = "Visita Aliron mentre Grasha è alla villa.",
+	GRASHA_AMULET_QUEST_NAME = "Grasha: sulle tracce dell'amuleto",
+	GRASHA_AMULET_QUEST_SUMMARY = "L'amuleto legato a Grasha continua a prosciugarla. Kargan, un orco che colleziona vecchie storie nel suo insediamento d'origine, potrebbe sapere da dove viene.",
+	GRASHA_AMULET_QUEST_STAGE_FIND_KARGAN = "Raggiungi il vecchio insediamento di Grasha sulle montagne e trova Kargan.",
+	GRASHA_AMULET_QUEST_STAGE_RETRIEVE_CHRONICLE = "Cerca nelle antiche rovine a sud dell'insediamento la Cronaca di Thoth.",
+	GRASHA_AMULET_QUEST_STAGE_RETURN_BOOK = "Riporta la Cronaca di Thoth a Kargan.",
+	QUEST_GRASHA_SETTLEMENT_NAME = "Il vecchio insediamento di Grasha",
+	QUEST_GRASHA_SETTLEMENT_DESC = "Un insediamento orco di basse sale di pietra e cortili di addestramento. I suoi guerrieri non accolgono i forestieri.",
+	QUEST_GRASHA_SETTLEMENT_OPTION_KARGAN = "Cerca Kargan",
+	QUEST_GRASHA_SETTLEMENT_OPTION_RETURN = "Riporta la Cronaca a Kargan",
+	QUEST_GRASHA_RUINS_NAME = "Antiche rovine",
+	QUEST_GRASHA_RUINS_DESC = "Muri spaccati e un magazzino sepolto a sud dell'insediamento orco, saccheggiati da tempo.",
+	QUEST_GRASHA_RUINS_OPTION_SEARCH = "Cerca nelle rovine",
+	MATERIALTHOTH_CHRONICLE = "Cronaca di Thoth",
+	MATERIALTHOTH_CHRONICLEDESCRIPT = "Un libro di cuoio soffocato dalla polvere, stampato con un logoro simbolo di Thoth. Kargan lo sta aspettando.",
 	MAE_EXTRA_GREET = "{color=yellow|— Salve, [name]. Hai qualche domanda per me?}",
 	AMELIA_BONUS_QUESTION = "{color=yellow|— [name], ho una domanda per te e ti prego di rispondere onestamente. Chi troveresti più attraente tra me e la principessa? Sembra solo leggermente più giovane di me e non posso negare la sua bellezza, che da sola deve renderla piuttosto attraente.}",
 	AMELIA_BONUS_QUESTION_OPTION1 = "Principessa.",
@@ -16075,7 +15950,7 @@ Savra ti passa una piccola pergamena con gli ingredienti.
 	SAVRA_TALK_7_1 = "{color=yellow|— No, come ti ho detto devo fare le veci del capotribù, visto che quello in carica è assente. Confido che te ne occuperai tu.}",
 	SAVRA_TALK_7_2 = "{color=yellow|— Trova Leon e portagli il totem. Il resto verrà da sé.}",
 	LEON_ENCOUNTER_START = "Dato che stavi cercando attivamente Leon, questa volta riesci a trovarlo prima che lui ti veda. Gli salti addosso, preparandoti a combattere.",
-	LEON_ENCOUNTER_1 = "Prima che Leon riesca a fuggire un'altra volta, estrai il totem, che ti brilla in mano. Un lampo accecante lo dissolve e Leon crolla a terra. Decidi di riportarlo alla tribù senza altri indugi.",
+	LEON_ENCOUNTER_1 = "Prima che Leon riesca a fuggire un'altra volta, estrai il totem, che ti brilla in mano. Un lampo accecante lo dissolve e Leon crolla a terra. Lo leghi mentre è ancora privo di sensi — Savra vorrà che venga consegnato alla tribù, e prima ti metti in viaggio, meglio è.",
 	LEON_ENCOUNTER_2 = """Passano alcune ore da quando hai consegnato Leon privo di sensi a Savra. Alla fine lui esce, in forze più di quanto ti aspetteresti.
 
 {color=yellow|— Vorrei poterti ringraziare come si deve per avermi salvato, [name], ma temo che proprio mentre parliamo il Cervo Bianco minacci la sopravvivenza stessa della tribù: non possiamo perdere tempo. Finché la faccenda non sarà risolta non posso darti una risposta definitiva su ciò per cui sei venuto.}""",
@@ -16156,7 +16031,7 @@ Prima ancora di renderti conto che Leon ti sta gridando di stare attento, vedi l
 Prima che tu sia in grado di rispondere, la figura della donna viene avvolta da una luce intensa, che ti acceca.""",
 	WHITE_STAG_ENCOUNTER_11 = "Mentre la nebbia si disperde, ti ritrovi di nuovo nei boschi familiari. Vedi il cervo bianco di nuovo nella sua forma animale mentre inizia la battaglia con la tribù.",
 	WHITE_STAG_ENCOUNTER_12 = "{color=yellow|— Ora, non lasciarlo scappare! Anche tu, [name], preparati per una feroce battaglia.}",
-	WHITE_STAG_ENCOUNTER_13 = "Con i tuoi sforzi combinati hai inflitto abbastanza danni al cervo bianco. Con un urlo assordante la sua forma svanisce lentamente nell'aria. Vedendo ciò, Leon e il suo gruppo ruggiscono in trionfo. Ancora una volta la tribù ha trionfato sulla minaccia...",
+	WHITE_STAG_ENCOUNTER_13 = "Con i tuoi sforzi combinati hai inflitto abbastanza danni al cervo bianco. Con un urlo assordante la sua forma svanisce lentamente nell'aria. Vedendo ciò, Leon e il suo gruppo ruggiscono in trionfo. Ancora una volta la tribù ha trionfato sulla minaccia... Leon ti dà una pacca sulla spalla e parte verso l'insediamento, dicendo che ti aspetterà là.",
 	WHITE_STAG_ENCOUNTER_14 = """Torni all'insediamento della tribù e dopo esserti riposato un po' incontri di nuovo Leon.
 
 {color=yellow|Leon: — Una lotta potente, [name]. Non possiamo elogiarti abbastanza per il tuo lavoro, ma c'è un motivo per cui sei arrivato al primo posto. Ecco la mia risposta agli elfi per la domanda che ti è stato richiesto di fare. A causa della loro magia non sarai in grado di leggerlo però.}
@@ -16970,11 +16845,11 @@ Si nota come Cali ora guardi Amelia con rispetto. Alla fine, incoraggiata dai ri
 {color=yellow|Amelia: — È una brava ragazza, è meglio che tu non tradisca la sua fiducia in te.}
 
 Senza aspettare la tua risposta, scompare dalla vista con la stessa nonchalance con cui era apparsa.""",
-	CALI_NEW_LOOK = """In the morning Cali finds you in the main hall, and it takes you a moment to see what's different. The loose vest she always wore has been swapped for a snug, cropped one, and her plain skirt for a shorter, flared one, cinched at the waist with a belt.
+	CALI_NEW_LOOK = """Al mattino Cali ti trova nel salone principale, e ti ci vuole un momento per capire cosa sia diverso. Il gilet largo che indossava sempre è stato sostituito da uno aderente e corto, e la semplice gonna da una più corta e svasata, stretta in vita da una cintura.
 
-{color=yellow|— Amelia said I don't need frilly dresses, just clothes that suit me. So I picked these out myself! Not bad, right, [Master]?}
+{color=yellow|— Amelia ha detto che non mi servono vestiti pomposi, solo abiti che mi stiano bene. Così me li sono scelti da sola! Non male, vero, [Master]?}
 
-She gives a quick twirl, her tail swishing behind her, and for once the move comes out more graceful than clumsy. Before you can answer, she flashes you a grin and hurries off to her chores.""", # MISSING TRANSLATION
+Fa una rapida giravolta, con la coda che oscilla dietro di lei, e per una volta il movimento le riesce più aggraziato che goffo. Prima che tu possa rispondere, ti rivolge un sorriso e corre via a sbrigare le sue faccende.""",
 	CALI_SEX_5 = """Verso mezzogiorno, sei assorto in una forma o nell'altra nella sala principale. Cali trotterella verso di te, l'energia del suo passo la identifica molto prima che lei entri in vista. Fermandosi a una distanza rispettosa da te, ti guardò intensamente aspettando che tu la riconoscessi. Dopo che l'hai guardata, finalmente sbotta in tono eccitato.
 
 {color=yellow|— [Master]! Ehi, [Master] quel carrello del cibo è tornato davanti alla villa. I loro gnocchi di carne hanno un profumo così buono! E-e mi chiedevo se potessi comprarci un po'...}
@@ -22150,20 +22025,20 @@ Mentre si allontana, un gruppo di truppe della coalizione giaceva nel nascondigl
 {color=yellow|Il Re: — Quella si è schierata con la coalizione alle mie spalle! Tirateli fuori e prendetela!}""",
 	DWARF_CEREMONY_CAUGHTUP_CULT = """
 
+Mentre Kuro si volta, il Re si fa avanti invece di mandare un'altra fila di guardie. Lo scontro nel palazzo ha lasciato fuliggine sulla sua armatura, ma la furia nei suoi occhi si è solo acuita.
 
+{color=yellow|Il Re: — Credi che lascerò che ladri, cultisti e spergiuri della coalizione facciano a pezzi il mio regno mentre guardo da dietro un muro di scudi?}
 
+Solleva l'arma, e i nani dietro di lui indietreggiano all'istante.
 
+{color=yellow|Il Re: — No. Porrò fine io stesso a questo affronto.}""",
+	DWARF_CEREMONY_BOLTHAR = """Gli assalitori si aprono, e un gnomo in una semplice veste esce dalle loro file con le mani aperte lungo i fianchi. Bolthar. Dietro di lui vengono quelli che tengono unita la sua coalizione: un coboldo carico di ninnoli recuperati, un uomo-ratto che resta ai margini della luce delle torce, un goblin con una bandoliera di rozze granate e un nano che appoggia sulla spalla un'ascia a doppio taglio.
 
+{color=yellow|Bolthar: — Una volta ti offrii un posto tra noi. Hai scelto la corona, e ora la corona ti ha portato qui, all'unico scontro che speravo di risparmiarti.}
 
+{color=aqua|Il Re: — Basta parlare. Abbatteteli!}
 
-Mentre si allontana, un gruppo di cultisti si unisce alla strada impedendoti di inseguirla.""",
-	DWARF_CEREMONY_BOLTHAR = """The ambushers part, and a gnome in a plain robe steps out of their ranks with his hands open at his sides. Bolthar. Behind him come the ones who hold his coalition together: a kobold weighed down with scavenged trinkets, a ratkin who keeps to the edge of the torchlight, a goblin with a bandolier of crude grenades, and a dwarf resting a double-bitted axe on his shoulder.
-
-{color=yellow|Bolthar: — I offered you a place among us once. You chose the crown instead, and now the crown has brought you here, to the one fight I hoped to spare you.}
-
-{color=aqua|The King: — Enough talk. Cut them down!}
-
-{color=yellow|Bolthar: — Stand together, friends. Whatever they take from us, they take from all of us at once.}""", # MISSING TRANSLATION
+{color=yellow|Bolthar: — Restate uniti, amici. Qualunque cosa ci tolgano, la tolgono a tutti noi insieme.}""",
 	KURO_RESOLUTION_INTRO = """Ti dirigi verso le grotte vicine inseguendo Kuro che trasporta l'artefatto. Percorrendo sentieri non convenzionali si arriva presto in una zona desolata.
 
 A quanto pare tutto è stato preparato in anticipo quando si vede Kuro in piedi nel mezzo del cerchio rituale che apre il portale. Su un perimetro molto più ampio l'area è bloccata da una barriera semitrasparente non dissimile da quella che hai incontrato a Millford, tuttavia questa è molto più scura.""",
@@ -23079,8 +22954,8 @@ Le stringi i seni mentre senti il resto del suo corpo, pulsando di sperma nel su
 	SWORD_ARTIFACT_QUEST_STAGE_10 = "Parla con Savra per spezzare la follia di Leon",
 	SWORD_ARTIFACT_QUEST_STAGE_11 = "Consegna 50 Legno Magico, 25 Legno-Ferro e 15 Pelle Mitica a Savra",
 	SWORD_ARTIFACT_QUEST_STAGE_12 = "Trova un aiutante per il lavoro di Savra",
-	SWORD_ARTIFACT_QUEST_STAGE_13 = "Torna da Leon ancora una volta",
-	SWORD_ARTIFACT_QUEST_STAGE_14 = "Rintraccia il cervo bianco",
+	SWORD_ARTIFACT_QUEST_STAGE_13 = "Torna da Leon ancora una volta, e riportalo all'insediamento della tribù",
+	SWORD_ARTIFACT_QUEST_STAGE_14 = "Rintraccia il cervo bianco, poi riferisci all'insediamento della tribù",
 	SWORD_ARTIFACT_QUEST_STAGE_15 = "Parlate con Erlen nella Capitale degli Elfi",
 	TEMPLE_QUEST_NAME = "Antico Tempio Elfico",
 	TEMPLE_QUEST_SUMMARY = "La Gran Sacerdotessa di Freya, Heleviel, ti ha chiesto di portare qui dell'acqua sacra necessaria per il rituale.",
@@ -23103,9 +22978,9 @@ Le stringi i seni mentre senti il resto del suo corpo, pulsando di sperma nel su
 	CALI_SERVANTS_QUEST_STAGE_1 = "Visita la Gilda dei Servitori per conto di Cali",
 	CALI_HEIRLOOM_QUEST_SUMMARY = "Il passato di Cali l'ha finalmente raggiunta. Dovrai aiutarla a risolvere la questione se vuoi tenerla al tuo fianco...",
 	CALI_HEIRLOOM_QUEST_NAME = "Cali: Paria",
-	CALI_HEIRLOOM_QUEST_STAGE_1 = "Visita il Villaggio ",
-	CALI_HEIRLOOM_QUEST_STAGE_2 = "Porta 200 legna grezza al contadino",
-	CALI_HEIRLOOM_QUEST_STAGE_2_1 = "Porta 100 legna grezza al contadino",
+	CALI_HEIRLOOM_QUEST_STAGE_1 = "Visita Stonevale. Cali deve essere lì con te.",
+	CALI_HEIRLOOM_QUEST_STAGE_2 = "Porta 200 legna grezza al Contadino di Stonevale. Cali deve essere lì con te.",
+	CALI_HEIRLOOM_QUEST_STAGE_2_1 = "Porta 100 legna grezza al Contadino di Stonevale. Cali deve essere lì con te.",
 	CALI_HEIRLOOM_QUEST_STAGE_3 = "Alla ricerca di banditi",
 	CALI_HEIRLOOM_QUEST_STAGE_4 = "Chiedi del collezionista per le strade di Aliron",
 	CALI_HEIRLOOM_QUEST_STAGE_5 = "Sembra che non sarai ancora in grado di incontrare William... Forse per ora dovrai fare qualcos'altro.",
@@ -23148,7 +23023,7 @@ Le stringi i seni mentre senti il resto del suo corpo, pulsando di sperma nel su
 	CALI_TAMING_QUEST_STAGE_17 = "Parla con Cali",
 	ZEPHYRA_BATH_QUEST_NAME = "Zephyra: suora a tempo parziale",
 	ZEPHYRA_BATH_QUEST_SUMMARY = "Sembra che Zephyra stia tramando qualcosa...",
-	ZEPHYRA_BATH_QUEST_STAGE_1 = "Aggiorna la tua villa per ospitare un bagno.",
+	ZEPHYRA_BATH_QUEST_STAGE_1 = "Potenzia la tua camera da letto per ospitare un bagno.",
 	ZEPHYRA_BATH_QUEST_STAGE_2 = "Aspetta che succeda qualcosa.",
 	GOBLIN_QUEST_NAME = "Verdi nel bosco",
 	GOBLIN_QUEST_SUMMARY = "Hai ricevuto una richiesta insolita da uno spirito della foresta con cui hai già combattuto, per capire chi sta disturbando il bosco.",
@@ -23575,25 +23450,25 @@ Zephyra si blocca quando vede il tuo gesto. Il suo volto segna il tuo destino. I
 	COMBAT_WIN_LINE23 = "Perché abbiamo dovuto combattere?",
 	COMBAT_WIN_LINE24 = "Non potevamo parlarne...?",
 	COMBAT_WIN_LINE25 = "Speriamo di non dover combattere di nuovo...",
-	COMBAT_AVOID_LINE1 = """Phew... we got past them, [Master]...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE2 = """They got off easy this time.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE3 = """I'm glad we didn't have to fight...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE4 = """No one got hurt. That's how it should be.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE5 = """See? We didn't need to fight at all.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE6 = """Thank goodness... everyone's safe.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE7 = """If only it could always go like this...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE8 = """I-is it over? We don't have to fight?..""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE9 = """M-my hands are still shaking...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE10 = """I really didn't want to fight them...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE11 = """L-let's get away from here, quickly...""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE12 = """That's it? I didn't even get a swing in!""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE13 = """Tch. Where's the fun in that?""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE14 = """Hey! I was itching for a fight!""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE15 = """Next time, let me knock them down, [Master].""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE16 = """An enemy left standing is an enemy we'll face later.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE17 = """Avoiding battle won't make us any stronger.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE18 = """Hmph. I'd rather have settled it properly.""", # MISSING TRANSLATION
-	COMBAT_AVOID_LINE19 = """Let's move on. They won't stay idle for long.""", # MISSING TRANSLATION
+	COMBAT_AVOID_LINE1 = "Uff... li abbiamo superati, [Master]...",
+	COMBAT_AVOID_LINE2 = "Questa volta se la sono cavata a buon mercato.",
+	COMBAT_AVOID_LINE3 = "Sono contenta che non abbiamo dovuto combattere...",
+	COMBAT_AVOID_LINE4 = "Nessuno si è fatto male. Così dovrebbe andare.",
+	COMBAT_AVOID_LINE5 = "Visto? Non c'era bisogno di combattere.",
+	COMBAT_AVOID_LINE6 = "Per fortuna... sono tutti al sicuro.",
+	COMBAT_AVOID_LINE7 = "Se solo andasse sempre così...",
+	COMBAT_AVOID_LINE8 = "È-è finita? Non dobbiamo combattere?..",
+	COMBAT_AVOID_LINE9 = "L-le mie mani tremano ancora...",
+	COMBAT_AVOID_LINE10 = "Non volevo proprio combattere contro di loro...",
+	COMBAT_AVOID_LINE11 = "A-andiamo via di qui, in fretta...",
+	COMBAT_AVOID_LINE12 = "Tutto qui? Non ho nemmeno sferrato un colpo!",
+	COMBAT_AVOID_LINE13 = "Tsk. Che gusto c'è così?",
+	COMBAT_AVOID_LINE14 = "Ehi! Non vedevo l'ora di combattere!",
+	COMBAT_AVOID_LINE15 = "La prossima volta lascia che li abbatta io, [Master].",
+	COMBAT_AVOID_LINE16 = "Un nemico lasciato in piedi è un nemico che affronteremo più tardi.",
+	COMBAT_AVOID_LINE17 = "Evitare la battaglia non ci renderà più forti.",
+	COMBAT_AVOID_LINE18 = "Hmph. Avrei preferito risolverla come si deve.",
+	COMBAT_AVOID_LINE19 = "Andiamo avanti. Non resteranno inattivi a lungo.",
 	SEX_START_LINE1 = "Uhm... Vuoi davvero che lo faccia? Non sono sicuro di essere pronto...",
 	SEX_START_LINE2 = "Mi vuoi per cose oscene, [Master]...",
 	SEX_START_LINE3 = "Non sono troppo ansioso di questo, ma se insisti.",
@@ -24036,14 +23911,14 @@ Zephyra si blocca quando vede il tuo gesto. Il suo volto segna il tuo destino. I
 	DATE_SCOLD3 = "Mi dispiace, per favore non arrabbiarti.",
 	DATE_SCOLD4 = "Fermati, non me lo meritavo!",
 	DATE_SCOLD5 = "Mi dispiace che tu la pensi così.",
-	DATE_PRESUMPTUOUS1 = """So... [Master] likes it like this? Hehe.""", # MISSING TRANSLATION
-	DATE_PRESUMPTUOUS2 = """[Master], you really spoiling me like that...""", # MISSING TRANSLATION
-	DATE_PRESUMPTUOUS3 = """You are quite a softy, [Master]""", # MISSING TRANSLATION
-	DATE_PRESUMPTUOUS4 = """Haah, I wonder how much I will be able to get away with now.""", # MISSING TRANSLATION
-	DATE_PUT_IN_PLACE1 = """...Forgive me, [Master]. I forgot myself.""", # MISSING TRANSLATION
-	DATE_PUT_IN_PLACE2 = """I'm sorry. It won't happen again.""", # MISSING TRANSLATION
-	DATE_PUT_IN_PLACE3 = """Of course, [Master], I know my place.""", # MISSING TRANSLATION
-	DATE_PUT_IN_PLACE4 = """As you say, [Master].""", # MISSING TRANSLATION
+	DATE_PRESUMPTUOUS1 = "Quindi... a [Master] piace così? Hehe.",
+	DATE_PRESUMPTUOUS2 = "[Master], mi stai davvero viziando così...",
+	DATE_PRESUMPTUOUS3 = "Sei proprio un tenerone, [Master]",
+	DATE_PRESUMPTUOUS4 = "Haah, chissà quanto riuscirò a farla franca ora.",
+	DATE_PUT_IN_PLACE1 = "...Perdonami, [Master]. Mi sono dimenticata di me.",
+	DATE_PUT_IN_PLACE2 = "Mi dispiace. Non succederà più.",
+	DATE_PUT_IN_PLACE3 = "Certo, [Master], conosco il mio posto.",
+	DATE_PUT_IN_PLACE4 = "Come dici tu, [Master].",
 	MIMIC_EAT1 = "Oh no! È vivo!",
 	MIMIC_EAT2 = "No! Mi ha preso! Aiuto!",
 	MIMIC_EAT3 = "Uffa, non riesco a uscire!",
@@ -24144,9 +24019,9 @@ Zephyra si blocca quando vede il tuo gesto. Il suo volto segna il tuo destino. I
 	CAPITALEMPIRE = "Capitale dell'Impero", 
 	CAPITALBEASTKIN = "Tribù dei Beastkin", 
 	WORKERSDISASSEMBLE = "Smantella", 
-	DISASSEMBLE_CONFIRM = """Disassemble %s?
-You'll get between %s and %s of %s.""", # MISSING TRANSLATION
-	DISASSEMBLE_RESULT = """You've got %s of %s after disassemble.""", # MISSING TRANSLATION
+	DISASSEMBLE_CONFIRM = """Smontare %s?
+Otterrai tra %s e %s di %s.""",
+	DISASSEMBLE_RESULT = "Dopo lo smontaggio hai ottenuto %s di %s.",
 	AREACAPITALS = "Capitali",
 	AREASETTLEMENTS = "Villaggi",
 	AREAQUESTS = "Missioni",
@@ -24169,7 +24044,7 @@ You'll get between %s and %s of %s.""", # MISSING TRANSLATION
 	SLAVERACES_NAME = "Rarità mercenario",
 	SLAVERACES_DISC = "Aumenta la rarità razziale dei personaggi disponibili per il noleggio. Le razze più rare potrebbero avere attributi ed effetti passivi migliori.",
 	WORKERS_DISASSAMBY_UPGRADE_NAME = "Scomporre",
-	WORKERS_DISASSAMBY_UPGRADE_DISC = "Insegna ai tuoi fabbri a smontare l'equipaggiamento per recuperarne i materiali. Il banco viene costruito nella tua fucina; i livelli superiori aumentano la quantità base recuperata.",
+	WORKERS_DISASSAMBY_UPGRADE_DISC = "Insegna ai tuoi fabbri a smontare l'equipaggiamento per recuperarne i materiali. Si acquista una sola volta. Il banco viene costruito e potenziato nella tua fucina, e quanto di un pezzo sopravvive allo smontaggio dipende dalla qualità di quel banco.",
 	FIGHTERS = "Combattenti",
 	MAGES = "Maghi",
 	WORKERS = "Lavoratori",
@@ -24295,11 +24170,11 @@ You'll get between %s and %s of %s.""", # MISSING TRANSLATION
 	BANDIT_FORT_ADJS3 = "Brigante",
 	BANDIT_FORT_ADJS4 = "Rapinatore",
 	BANDIT_FORT_ADJS5 = "Spietato",
-	REBEL_REDOUBT_ADJS1 = """Rebel""", # MISSING TRANSLATION
-	REBEL_REDOUBT_ADJS2 = """Insurgent""", # MISSING TRANSLATION
-	REBEL_REDOUBT_ADJS3 = """Renegade""", # MISSING TRANSLATION
-	REBEL_REDOUBT_ADJS4 = """Defiant""", # MISSING TRANSLATION
-	REBEL_REDOUBT_ADJS5 = """Partisan""", # MISSING TRANSLATION
+	REBEL_REDOUBT_ADJS1 = "Ribelle",
+	REBEL_REDOUBT_ADJS2 = "Insorto",
+	REBEL_REDOUBT_ADJS3 = "Rinnegato",
+	REBEL_REDOUBT_ADJS4 = "Sfidante",
+	REBEL_REDOUBT_ADJS5 = "Partigiano",
 	GOBLIN_CAVE_NOUNS1 = "Grotta",
 	GOBLIN_CAVE_NOUNS2 = "Tunnel", #
 	GOBLIN_CAVE_NOUNS3 = "Tana",
@@ -24739,72 +24614,64 @@ L'offerta giace sull'altare senza alcuna reazione apparente. Sembra che la tua o
 	ALTAR_CHAR_BAD = """
 
 Dopo pochi minuti non è successo più nulla e [name] decide di andare avanti.""",
-	STRANGE_SPOT = """Off the main passage you come across a strange spot: a ring of smooth, pale stone set into the floor, untouched by the dust around it. The air above it feels thick, as if the place were holding its breath and waiting for someone to step in.""", # MISSING TRANSLATION
-	STRANGE_SPOT_STEP = """Have someone step into the ring""", # MISSING TRANSLATION
-	MEDITATION_SPOT_PERSON = """[name] steps into the ring, and the noise of this place falls away. The air is clear here and the silence almost tangible — a good spot to rest, or to listen to something beyond oneself.""", # MISSING TRANSLATION
-	POWER_PLACE_REVEAL = """As you draw near, the pale stone flares with light before anyone can set foot in the ring. Power surges up from it, raw and roaring, far too loud for a place like this. From somewhere deeper in the dungeon something answers: heavy steps are already coming your way.""", # MISSING TRANSLATION
-	POWER_PLACE_OFFER = """Within the glare the power has already taken a shape. Whoever claims it once the fight is won will carry it from then on:""", # MISSING TRANSLATION
-	POWER_PLACE_OFFER_EXP = """The power stays wild and shapeless — it would settle into none of you. Whoever claims it once the fight is won will only learn from it.""", # MISSING TRANSLATION
-	POWER_PLACE = """The moment [name] steps into the ring, the pale stone flares with light. Power surges up through [him], raw and roaring, far too loud for a place like this. From somewhere deeper in the dungeon something answers: heavy steps are already coming your way.""", # MISSING TRANSLATION
-	POWER_PLACE_FIGHT = """Stand your ground""", # MISSING TRANSLATION
-	POWER_PLACE_FLEE = """Run before they arrive""", # MISSING TRANSLATION
-	POWER_PLACE_RAN = """The group hurries back the way it came. Behind you the light dies down, and by the time the footsteps fade there is nothing left of the ring to return to.""", # MISSING TRANSLATION
-	POWER_PLACE_CLAIM = """The last of them falls, and the ring goes quiet. The power that called them has not faded: it hums above the pale stone, waiting for someone to step in and take it.""", # MISSING TRANSLATION
-	POWER_PLACE_CLAIM_EXP = """It has no shape to settle into anyone, but whoever takes it will learn from it all the same.""", # MISSING TRANSLATION
-	POWER_PLACE_CLAIM_OPTION = """Choose who steps into the ring""", # MISSING TRANSLATION
-	POWER_PLACE_CLAIM_PROMPT = """Who will take {trait}?""", # MISSING TRANSLATION
-	POWER_PLACE_CLAIM_PROMPT_EXP = """Who will take the power?""", # MISSING TRANSLATION
-	POWER_PLACE_PURGE_CHOOSE_OPTION = """Let it burn away a flaw instead""", # MISSING TRANSLATION
-	POWER_PLACE_PURGE_PROMPT = """Whose flaw will the power burn away?""", # MISSING TRANSLATION
-	POWER_PLACE_PURGE_PICK = """[name] steps into the ring, and the power closes around [him], hot enough to burn. It could take away something [he] would be better off without.""", # MISSING TRANSLATION
-	POWER_PLACE_FLED = """You pull [name] out of the ring and the group hurries back the way it came. Behind you the light dies down, and by the time the footsteps fade there is nothing left of the ring to return to.""", # MISSING TRANSLATION
-	POWER_PLACE_WON = """The last of them falls, and the ring goes quiet. The power that called them has not faded: it has settled into [name], and [he] will carry it from now on.""", # MISSING TRANSLATION
-	POWER_PLACE_WON_EXP = """The last of them falls, and the ring goes quiet. The power that called them washes through [name] and fades, but the fight itself has taught [him] plenty.""", # MISSING TRANSLATION
-	POWER_PLACE_WON_CHOICE = """The last of them falls, and the ring goes quiet. The power that called them has not faded: it still hums around [name], waiting to take a shape. It could settle into [him] as something new — or burn away something [he] would be better off without.""", # MISSING TRANSLATION
-	POWER_PLACE_GIFT_OPTION = """Let the power settle in""", # MISSING TRANSLATION
-	POWER_PLACE_EXP_OPTION = """Let it wash through""", # MISSING TRANSLATION
-	POWER_PLACE_PURGE_OPTION = """Burn away {trait}""", # MISSING TRANSLATION
-	POWER_PLACE_GIFT = """The power sinks into [name] and settles there. [He] will carry it from now on.""", # MISSING TRANSLATION
-	POWER_PLACE_EXP_TAKEN = """The power washes through [name] and fades, but the fight itself has taught [him] plenty.""", # MISSING TRANSLATION
-	POWER_PLACE_PURGED = """[name] lets the power burn through [him]. For a moment [he] can barely stand, but when the light fades, something that always held [him] back is gone.""", # MISSING TRANSLATION
-	MEDITATION_REST_OPTION = """Rest""", # MISSING TRANSLATION
-	MEDITATION_FAITH_OPTION = """Let [name] meditate""", # MISSING TRANSLATION
-	MEDITATION_CONVERT_OPTION = """Have a companion guide [name] in faith""", # MISSING TRANSLATION
-	MEDITATION_REST = """The group sits in the quiet for a while, and their strength flows back. Everyone recovers half of their mana.""", # MISSING TRANSLATION
-	MEDITATION_DEEPEN = """[name] sinks deep into prayer. When [he] finally opens [his] eyes, [his] faith burns brighter than before.""", # MISSING TRANSLATION
-	MEDITATION_PEAK = """[name]'s faith already runs as deep as it can. The silence has nothing more to teach [him].""", # MISSING TRANSLATION
-	MEDITATION_DEEPEN_PICK = """[name] carries two faiths, and the silence can only deepen one of them today. Which one?""", # MISSING TRANSLATION
-	MEDITATION_NOTHING = """[name] sits in silence for a long while. It is calming, but nothing answers.""", # MISSING TRANSLATION
-	MEDITATION_CALL_ALIOS = """A cool wind circles [name], though the air here never stirs. It carries a voice that speaks of open skies and of chains falling away.""", # MISSING TRANSLATION
-	MEDITATION_CALL_NIXX = """The shadows around [name] deepen and begin to whisper. Something in the dark has noticed [him] — and it is patient.""", # MISSING TRANSLATION
-	MEDITATION_CALL_EREBUS = """The stone beneath [name] hums with a slow, heavy pulse, steady as a heartbeat. The earth itself seems to hold [him] up.""", # MISSING TRANSLATION
-	MEDITATION_CALL_SPIRITS = """[name] hears the spirits of beasts and trees stirring around [him]. They call [him] by a name [he] did not know [he] had.""", # MISSING TRANSLATION
-	MEDITATION_CALL_QUESTION = """
-
-Should [name] follow this calling?""", # MISSING TRANSLATION
-	MEDITATION_ACCEPT_OPTION = """Follow the calling""", # MISSING TRANSLATION
-	MEDITATION_DECLINE_OPTION = """Turn away""", # MISSING TRANSLATION
-	MEDITATION_ACCEPTED = """[name] opens [his] heart to the calling and finds a faith.""", # MISSING TRANSLATION
-	MEDITATION_DECLINED = """[name] shakes off the feeling, and the moment passes.""", # MISSING TRANSLATION
-	MEDITATION_CONVERT_PICK = """Who will guide [name]?""", # MISSING TRANSLATION
-	MEDITATION_CONVERT_BY = """{guide}, {faith}""", # MISSING TRANSLATION
-	MEDITATION_CONVERT_NOBODY = """No one here has a faith to share with [name].""", # MISSING TRANSLATION
-	MEDITATION_CONVERTED = """The two of them talk long into the quiet. By the end of it, [name] has come to share [his] companion's faith.""", # MISSING TRANSLATION
+	STRANGE_SPOT = "Fuori dal passaggio principale ti imbatti in un punto strano: un anello di pietra liscia e pallida incastonato nel pavimento, intatto dalla polvere che lo circonda. L'aria sopra di esso sembra densa, come se il luogo trattenesse il respiro in attesa che qualcuno vi entri.",
+	STRANGE_SPOT_STEP = "Fai entrare qualcuno nell'anello",
+	MEDITATION_SPOT_PERSON = "[name] entra nell'anello, e il rumore di questo posto svanisce. L'aria qui è limpida e il silenzio quasi tangibile: un buon posto dove riposare, o per ascoltare qualcosa oltre se stessi.",
+	POWER_PLACE_REVEAL = "Mentre ti avvicini, la pietra pallida divampa di luce prima che qualcuno metta piede nell'anello. Un potere crudo e ruggente ne erompe, troppo fragoroso per un luogo come questo. Da qualche parte nelle profondità del dungeon qualcosa risponde: passi pesanti stanno già venendo verso di voi.",
+	POWER_PLACE_OFFER = "Nel bagliore il potere ha già assunto una forma. Chi lo reclamerà a battaglia vinta lo porterà con sé d'ora in poi:",
+	POWER_PLACE_OFFER_EXP = "Il potere resta selvaggio e informe: non si stabilirebbe in nessuno di voi. Chi lo reclamerà a battaglia vinta ne trarrà solo insegnamento.",
+	POWER_PLACE_FIGHT = "Tieni la posizione",
+	POWER_PLACE_FLEE = "Fuggi prima che arrivino",
+	POWER_PLACE_RAN = "Il gruppo torna in fretta sui suoi passi. Dietro di voi la luce si spegne, e quando i passi si dileguano non resta più nulla dell'anello a cui tornare.",
+	POWER_PLACE_CLAIM = "L'ultimo di loro cade, e l'anello torna silenzioso. Il potere che li ha chiamati non è svanito: freme sopra la pietra pallida, in attesa che qualcuno vi entri e lo prenda.",
+	POWER_PLACE_CLAIM_EXP = "Non ha forma in cui stabilirsi in qualcuno, ma chiunque lo prenda ne trarrà comunque insegnamento.",
+	POWER_PLACE_CLAIM_OPTION = "Scegli chi entra nell'anello",
+	POWER_PLACE_CLAIM_PROMPT = "Chi prenderà {trait}?",
+	POWER_PLACE_CLAIM_PROMPT_EXP = "Chi prenderà il potere?",
+	POWER_PLACE_PURGE_CHOOSE_OPTION = "Lascia che bruci via un difetto",
+	POWER_PLACE_DECLINED = "[name] esce dal cerchio senza prendere il potere. Se nessuno lo reclama, il ronzio sopra la pietra pallida si affievolisce fino a non lasciare più nulla.",
+	POWER_PLACE_PURGE_PROMPT = "Il potere brucerà il difetto di chi?",
+	POWER_PLACE_PURGE_PICK = "[name] entra nell'anello, e il potere si chiude attorno a [him], abbastanza caldo da bruciare. Potrebbe portare via qualcosa di cui [he] starebbe meglio senza.",
+	POWER_PLACE_PURGE_OPTION = "Brucia {trait}",
+	POWER_PLACE_GIFT = "Il potere affonda in [name] e vi si stabilisce. [He] lo porterà con sé d'ora in poi.",
+	POWER_PLACE_EXP_TAKEN = "Il potere attraversa [name] e svanisce, ma lo scontro stesso ha insegnato molto a [him].",
+	POWER_PLACE_PURGED = "[name] lascia che il potere bruci attraverso [him]. Per un momento [he] riesce a malapena a reggersi in piedi, ma quando la luce svanisce, qualcosa che l'ha sempre frenato è sparito.",
+	MEDITATION_REST_OPTION = "Riposa",
+	MEDITATION_FAITH_OPTION = "Fai meditare [name]",
+	MEDITATION_CONVERT_OPTION = "Fai guidare [name] nella fede da un compagno",
+	MEDITATION_REST = "Il gruppo siede per un po' nella quiete, e le forze tornano a fluire. Tutti recuperano metà del loro mana.",
+	MEDITATION_DEEPEN = "[name] sprofonda nella preghiera. Quando finalmente apre gli occhi, la sua fede arde più luminosa di prima.",
+	MEDITATION_PEAK = "La fede di [name] è già profonda quanto può essere. Il silenzio non ha più nulla da insegnare a [him].",
+	MEDITATION_DEEPEN_PICK = "[name] porta due fedi, e oggi il silenzio può approfondirne solo una. Quale?",
+	MEDITATION_NOTHING = "[name] siede a lungo in silenzio. È rilassante, ma nulla risponde.",
+	MEDITATION_CALL_ALIOS = "Un vento fresco circonda [name], benché l'aria qui non si muova mai. Porta una voce che parla di cieli aperti e di catene che cadono.",
+	MEDITATION_CALL_NIXX = "Le ombre attorno a [name] si infittiscono e cominciano a sussurrare. Qualcosa nel buio ha notato [him] — ed è paziente.",
+	MEDITATION_CALL_EREBUS = "La pietra sotto [name] vibra con un impulso lento e pesante, costante come un battito. La terra stessa sembra sostenere [him].",
+	MEDITATION_CALL_SPIRITS = "[name] sente gli spiriti di bestie e alberi agitarsi attorno a [him]. Lo chiamano con un nome che [he] non sapeva di avere.",
+	MEDITATION_CALL_QUESTION = "\n\n[name] dovrebbe seguire questa chiamata?",
+	MEDITATION_ACCEPT_OPTION = "Segui la chiamata",
+	MEDITATION_DECLINE_OPTION = "Volta le spalle",
+	MEDITATION_ACCEPTED = "[name] apre il cuore alla chiamata e trova una fede.",
+	MEDITATION_DECLINED = "[name] scrolla di dosso la sensazione, e il momento passa.",
+	MEDITATION_CONVERT_PICK = "Chi guiderà [name]?",
+	MEDITATION_CONVERT_BY = "{guide}, {faith}",
+	MEDITATION_CONVERT_NOBODY = "Nessuno qui ha una fede da condividere con [name].",
+	MEDITATION_CONVERTED = "I due parlano a lungo nella quiete. Alla fine, [name] ha finito per condividere la fede del suo compagno.",
 	ALTAR_FAITH_JOIN = """
 
-[name] stays at the altar longer than [he] needs to. Something here has taken root in [him]: [he] has found a faith.""", # MISSING TRANSLATION
+[name] si trattiene all'altare più a lungo del necessario. Qualcosa ha messo radici in [him]: [he] ha trovato una fede.""",
 	ALTAR_FAITH_DEEPEN = """
 
-[name] no longer prays like a stranger here. [His] faith runs deeper now.""", # MISSING TRANSLATION
+[name] non prega più qui come una straniera. La sua fede è ora più profonda.""",
 	ALTAR_FAITH_OTHER = """
 
-[name] hesitates. [His] heart belongs to another god, and this altar asks [him] to choose.""", # MISSING TRANSLATION
+[name] esita. Il suo cuore appartiene a un altro dio, e questo altare le chiede di scegliere.""",
 	ALTAR_FAITH_PRIDE = """
 
-[name] hesitates. [He] has never needed a god, and this altar asks [him] to choose.""", # MISSING TRANSLATION
+[name] esita. [He] non ha mai avuto bisogno di un dio, e questo altare le chiede di scegliere.""",
 	ALTAR_GROW_TROLL_BLOOD_1 = """
 
-Before the conqueror's altar [name]'s blood runs hot. Something old and hungry in it stirs awake, and [his] scars close faster now.""", # MISSING TRANSLATION
+Davanti all'altare del conquistatore il sangue di [name] ribolle. Qualcosa di antico e affamato si risveglia in esso, e le sue cicatrici ora si chiudono più in fretta.""",
 	HYBRIS_ALTAR_CHAR = """
 
 {color=green|Una piccola luce viola emana dall'altare e avvolge [name]. I suoi movimenti rallentano improvvisamente e i suoi occhi perdono la messa a fuoco. Sembra che tu possa influenzare [him] in qualche modo...}
@@ -24815,7 +24682,7 @@ Before the conqueror's altar [name]'s blood runs hot. Something old and hungry i
 {color=red|Un piccolo bagliore viola viene emesso dall'altare e avvolge [name], tuttavia non sembra essere abbastanza forte da influenzare [him]...}""",
 	HYBRIS_ALTAR_WILL = """
 
-{color=red|A small purple glow emits from the altar and coils around [name], then breaks apart. [His] will is too strong for the altar to bend.}""", # MISSING TRANSLATION
+{color=red|Un piccolo bagliore viola si leva dall'altare e si avvolge attorno a [name], poi si dissolve. La sua volontà è troppo forte perché l'altare possa piegarla.}""",
 	HYBRIS_ALTAR_CHAR_OPTION1 = "Convertire in schiavitù",
 	HYBRIS_ALTAR_CHAR_OPTION2 = "Indurre la fedeltà",
 	HYBRIS_ALTAR_CHAR_RESULT1 = "Convinci [name] che la sua vita è sempre stata di tua proprietà. A causa dell'influenza dei poteri oscuri dell'altare, [he] sembra averla accettata a cuore.",
@@ -24881,8 +24748,8 @@ Dopo pochi minuti non è successo più nulla e [name] decide di andare avanti.""
 I Debuff di gravidanza sono più deboli
 I figli erediteranno solo le statistiche di questo genitore.""",
 	BODYUPGRADENAME_UPGRADE_METABOLISM = "Metabolismo Estremo",
-	BODYUPGRADEDESCRIPT_UPGRADE_METABOLISM = """+10 Consumo di Cibo
-In combattimento recupera una quantità di salute pari alla tua rigenerazione di salute all'inizio di ogni round.""", 
+	BODYUPGRADEDESCRIPT_UPGRADE_METABOLISM = """Mangia 3 porzioni di cibo per pasto invece di 1.
+In combattimento recupera una quantità di salute pari alla tua rigenerazione di salute all'inizio di ogni round.""",
 	QUALITYPOOR = "Povero",
 	QUALITYAVERAGE = "Nella media",
 	QUALITYGOOD = "Buono",
@@ -24944,10 +24811,10 @@ In combattimento recupera una quantità di salute pari alla tua rigenerazione di
 	CURSEDECLINE_MINORDESCRIPT = "Exp ottenuta -25%",
 	CURSEDECLINE_MAJOR = "Maledizione del Declino (maggiore)",
 	CURSEDECLINE_MAJORDESCRIPT = "Exp ottenuta -50%",
-	CURSEHIDEOUS_MAJOR = "La maledizione dell'orribile (minore)",
-	CURSEHIDEOUS_MAJORDESCRIPT = "Fascino -30",
-	CURSEHIDEOUS_MINOR = "La maledizione dell'orribile (maggiore)",
-	CURSEHIDEOUS_MINORDESCRIPT = "Fascino -60",
+	CURSEHIDEOUS_MAJOR = "La maledizione dell'orribile (maggiore)",
+	CURSEHIDEOUS_MAJORDESCRIPT = "Fascino -60",
+	CURSEHIDEOUS_MINOR = "La maledizione dell'orribile (minore)",
+	CURSEHIDEOUS_MINORDESCRIPT = "Fascino -30",
 	ANASTASIA_EXECUTION1_SS = "Non riesci a reclutare Anastasia alla fine dell'Arco 1.",
 	LICH_AIRE_TALK4_SS = "Si sblocca durante la missione Rito di Passaggio",
 	XARI_ENCOUNTER8_SS = "Convinci con successo Xari durante il tuo primo incontro",
@@ -25063,11 +24930,11 @@ Il carro è sbilenco dietro di [him], una ruota incrostata di fango. [name] si d
 	CHARRND_LOST_OPT_PUNISH = "Punisci",
 	CHARRND_LOST_OPT_PARDON = "Perdona",
 	CHARRND_LOST_OPT_SEARCH = "Fallo cercare",
-	CHARRND_LOST_OPT_NOSE = """Track It by Scent""", # MISSING TRANSLATION
+	CHARRND_LOST_OPT_NOSE = "Seguine l'Odore",
 	CHARRND_LOST_REPLY_PUNISH = "Sbotti contro [name], con voce fredda, e le ordini di rinunciare a un giorno di paga per le erbe perdute. [He] sussulta, la bocca si stringe, ma annuisce in silenzio. I passi si fanno pesanti mentre se ne va, il risentimento che fermenta sotto la superficie.",
 	CHARRND_LOST_REPLY_PARDON = "Agiti una mano e dici a [name] che gli errori capitano. Gli occhi si spalancano, la tensione le scivola via dal corpo. [He] borbotta un grazie, sollevata, e promette di stare più attenta. Il legame tra voi regge, forse cresce persino un po', nonostante la cassa perduta.",
 	CHARRND_LOST_REPLY_SEARCH = "Indichi la strada alle sue spalle e dici a [name] di ritrovare le erbe perdute. [He] esita, poi si incammina, brontolando sottovoce. Ore dopo rientra, infangata e a mani vuote, ma con una migliore conoscenza del percorso. Il suo rispetto per te si acuisce, temperato dalla stanchezza.",
-	CHARRND_LOST_REPLY_NOSE = """You remind [name] that few noses are as sharp as [his]. [He] blinks, then lifts [his] face into the wind and catches the bitter trace of the herbs. [He] follows it back down the muddy road at a near run and returns before dusk with the crate on [his] shoulder, dented but whole. Nothing is lost, and [he] carries [himself] a little taller for it.""", # MISSING TRANSLATION
+	CHARRND_LOST_REPLY_NOSE = "Fai notare a [name] che pochi nasi sono acuti quanto il suo. [He] sbatte le palpebre, poi solleva il viso al vento e coglie la traccia amara delle erbe. La segue lungo la strada fangosa quasi di corsa e torna prima del tramonto con la cassa in spalla, ammaccata ma intera. Nulla è andato perduto, e [he] porta [himself] un po' più a testa alta.",
 	CHARRND_UNWELL = """Trovi [name] appoggiata a un muro nella cucina della villa, il viso pallido e la fronte umida di sudore. [He] si preme una mano sullo stomaco, ammettendo di non sentirsi bene, forse per del cibo andato a male o per un malanno in arrivo. La voce è debole e [he] ondeggia leggermente, cercando in te una guida. Il fuoco scoppietta lì vicino, ma fa ben poco per scaldare il suo corpo tremante.
 
 La stanza è soffocante e gli occhi di [name] sono pesanti, imploranti senza parole. [He] tossisce una volta, poi si ricompone, in attesa della tua decisione. La scelta è davanti a te: concederle una pausa, alleggerire il suo fardello o mandarla avanti lo stesso.""",
@@ -25077,9 +24944,7 @@ La stanza è soffocante e gli occhi di [name] sono pesanti, imploranti senza par
 	CHARRND_UNWELL_REPLY_REST = "Annuisci e dici a [name] di prendersi il giorno libero. [He] tira un sospiro, la gratitudine ammorbidisce i lineamenti tesi, e si trascina verso il suo alloggio. Il riposo la rimette in sesto, e quando torna, la sua fiducia in te brilla più luminosa.",
 	CHARRND_UNWELL_REPLY_COMFORT = "Ti avvicini, appoggi una mano sulla spalla di [name] e parli a bassa voce. [He] si abbandona al gesto inaspettato, il colore le torna sulle guance mentre trova un po' di sollievo. Il morale si risolleva e resta vicina, legata più strettamente a te dal piccolo calore che le offri.",
 	CHARRND_UNWELL_REPLY_FORCE = "Ti raddrizzi e rimandi [name] ai suoi compiti, con voce ferma. [He] fa una smorfia, ma si tira in piedi, barcollando per obbedire. La giornata la consuma e la tosse peggiora, il risentimento che tremola nel suo sguardo stanco. Ce la fa, ma il prezzo si fa sentire.",
-	CHARRND_UNWELL_REPLY_SICKLY = """
-
-Even after the fever breaks, the cough stays. [name] tires faster than before and catches every chill that drifts through the mansion: the illness has settled into [him] for good.""", # MISSING TRANSLATION
+	CHARRND_UNWELL_REPLY_SICKLY = "\n\nAnche dopo che la febbre è passata, la tosse resta. [name] si stanca più in fretta di prima e prende ogni brivido di freddo che attraversa la villa: la malattia si è stabilita in [him] per sempre.",
 	CHARRND_ATTENTION = """Noti [name] vicino al cortile della villa, che si muove a disagio mentre uno sconosciuto si avvicina. La voce del nuovo arrivato è forte, le parole sono intrise di adulazione o di intenti velati, e [he] cerca di spazzarla via con un sorriso stretto. I suoi occhi catturano i tuoi, un misto di disagio e silenzioso appello, mentre lo sconosciuto incalza, ignaro o indifferente. Il sole picchia, rendendo l'aria densa e tesa.
 
 La mano dello sconosciuto aleggia vicino a [name], saggiando i limiti. [He] fa un passo indietro, ma l'assedio non si arresta. Sei ai margini della scena, e il momento ti chiama: lasciar fare o metterti in mezzo.""",
@@ -25107,25 +24972,25 @@ Il letto scricchiola mentre [name] si agita, ancora scossa, il sudore che le imp
 	CHARRND_HATED_FOOD = """Entri nella sala da pranzo della villa e trovi [name1] e [name2] impegnate in un acceso battibecco vicino al tavolo. [name1] gesticola bruscamente, insistendo che i suoi gusti in fatto di cibo sono migliori, mentre [name2] incrocia le braccia, ribattendo che la propria preferenza è l'unica sensata. Le voci si alzano, attirando gli sguardi curiosi dei servitori, e l'aria vibra del loro scontro ostinato.
 
 La discussione gira in tondo, ognuna si impunta di più, i volti arrossati dalla frustrazione. [name1] punta un dito contro [name2], che sbuffa e volta la testa dall'altra parte. Sei lì vicino, e il baccano ti tira dentro: calmarle, soffiare sul fuoco o lasciar perdere.""",
-	CHARRND_HATED_FOOD_MEAT1 = """You walk into the mansion's dining hall and find [name1] and [name2] glaring at each other over a platter of roast meat. [name1] has sworn off meat in Freya's name and wants the platter gone from [his1] end of the table, while [name2] calls the vow foolishness and refuses to live on bread and greens for somebody else's goddess. Their voices rise, drawing curious glances from the servants.
+	CHARRND_HATED_FOOD_MEAT1 = """Entri nella sala da pranzo della villa e trovi [name1] e [name2] che si fulminano con lo sguardo sopra un vassoio di carne arrosto. [name1] ha giurato di rinunciare alla carne nel nome di Freya e vuole il vassoio lontano dal suo lato della tavola, mentre [name2] chiama il voto una sciocchezza e rifiuta di vivere di pane e verdure per la dea di qualcun altro. Le loro voci si alzano, attirando le occhiate curiose dei servitori.
 
-[name1] grips the edge of the table, pale with anger, as [name2] carves a slice and eats it pointedly in front of [him1]. You stand nearby, the noise pulling you in: respect the vow, make [name1] eat like everyone else, stir the pot, or let it play out.""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_MEAT2 = """You walk into the mansion's dining hall and find [name2] and [name1] glaring at each other over a platter of roast meat. [name2] has sworn off meat in Freya's name and wants the platter gone from [his2] end of the table, while [name1] calls the vow foolishness and refuses to live on bread and greens for somebody else's goddess. Their voices rise, drawing curious glances from the servants.
+[name1] stringe il bordo del tavolo, con il volto bianco di rabbia, mentre [name2] taglia una fetta e la mangia in modo plateale davanti a [him1]. Tu sei lì vicino, trascinato dal frastuono: rispettare il voto, costringere [name1] a mangiare come tutti gli altri, soffiare sul fuoco, oppure lasciare che la cosa si risolva da sé.""",
+	CHARRND_HATED_FOOD_MEAT2 = """Entri nella sala da pranzo della villa e trovi [name2] e [name1] che si fulminano con lo sguardo sopra un vassoio di carne arrosto. [name2] ha giurato di rinunciare alla carne nel nome di Freya e vuole il vassoio lontano dal suo lato della tavola, mentre [name1] chiama il voto una sciocchezza e rifiuta di vivere di pane e verdure per la dea di qualcun altro. Le loro voci si alzano, attirando le occhiate curiose dei servitori.
 
-[name2] grips the edge of the table, pale with anger, as [name1] carves a slice and eats it pointedly in front of [him2]. You stand nearby, the noise pulling you in: respect the vow, make [name2] eat like everyone else, stir the pot, or let it play out.""", # MISSING TRANSLATION
+[name2] stringe il bordo del tavolo, con il volto bianco di rabbia, mentre [name1] taglia una fetta e la mangia in modo plateale davanti a [him2]. Tu sei lì vicino, trascinato dal frastuono: rispettare il voto, costringere [name2] a mangiare come tutti gli altri, soffiare sul fuoco, oppure lasciare che la cosa si risolva da sé.""",
 	CHARRND_HATED_FOOD_OPT_RECON = "Riconciliale",
 	CHARRND_HATED_FOOD_OPT_AGITATE = "Aizzale",
 	CHARRND_HATED_FOOD_OPT_IGNORE = "Ignoralo",
-	CHARRND_HATED_FOOD_OPT_VOW = """Respect the Vow""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_OPT_FORCE1 = """Make [name1] Eat It""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_OPT_FORCE2 = """Make [name2] Eat It""", # MISSING TRANSLATION
+	CHARRND_HATED_FOOD_OPT_VOW = "Rispetta il Voto",
+	CHARRND_HATED_FOOD_OPT_FORCE1 = "Costringi [name1] a Mangiarla",
+	CHARRND_HATED_FOOD_OPT_FORCE2 = "Costringi [name2] a Mangiarla",
 	CHARRND_HATED_FOOD_REPLY_RECON = "Ti metti in mezzo tra [name1] e [name2], esortandole a lasciar perdere e condividere comunque il pasto. Brontolano, ma le tue parole smussano gli spigoli, e si siedono insieme. [name1] offre un boccone a [name2], che accetta con un cenno riluttante. La tensione si affievolisce e si avvicinano, di nuovo uniti.",
 	CHARRND_HATED_FOOD_REPLY_AGITATE = "Ti butti nella mischia con un commento furbo, schierandoti con uno quel tanto che basta per irritare l'altro. La voce di [name1] si fa alta e [name2] sbatte una mano sul tavolo, la loro discussione si fa più accesa. Si precipitano in direzioni opposte, furiosi.",
 	CHARRND_HATED_FOOD_REPLY_IGNORE = "Ti allontani, lasciando [name1] e [name2] al loro battibecco. Le loro voci riecheggiano dietro di te, taglienti e meschine, finché non si stancano da sole. Si siedono lontane, mangiando in silenzio, senza che nessuna ceda. Ti senti in pace con te stesso ignorando questo piccolo fastidio.",
-	CHARRND_HATED_FOOD_REPLY_VOW1 = """You tell [name2] that a vow made to Freya is not a matter of taste, and that [he2] can enjoy [his2] roast without mocking anyone over it. [name2] grumbles, but slides the platter to [his2] own end of the table, and [name1] lets out a long breath. By the end of the meal they are talking again, [name2] passing the greens along without being asked.""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_REPLY_VOW2 = """You tell [name1] that a vow made to Freya is not a matter of taste, and that [he1] can enjoy [his1] roast without mocking anyone over it. [name1] grumbles, but slides the platter to [his1] own end of the table, and [name2] lets out a long breath. By the end of the meal they are talking again, [name1] passing the greens along without being asked.""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_REPLY_FORCE1 = """You push the platter toward [name1] and tell [him1] that in your house, [he1] eats what is served. [He1] stares at you, then at the meat, and finally takes a bite, chewing slowly with [his1] eyes on the table. [name2] smirks, and [name1] does not look at either of you for the rest of the meal. Something in [his1] devotion has broken along with the vow.""", # MISSING TRANSLATION
-	CHARRND_HATED_FOOD_REPLY_FORCE2 = """You push the platter toward [name2] and tell [him2] that in your house, [he2] eats what is served. [He2] stares at you, then at the meat, and finally takes a bite, chewing slowly with [his2] eyes on the table. [name1] smirks, and [name2] does not look at either of you for the rest of the meal. Something in [his2] devotion has broken along with the vow.""", # MISSING TRANSLATION
+	CHARRND_HATED_FOOD_REPLY_VOW1 = "Dici a [name2] che un voto fatto a Freya non è questione di gusti, e che [he2] può gustarsi il suo arrosto senza deridere nessuno. [name2] borbotta, ma sposta il vassoio sul proprio lato della tavola, e [name1] emette un lungo respiro. A fine pasto parlano di nuovo, con [name2] che passa le verdure senza che nessuno gliele chieda.",
+	CHARRND_HATED_FOOD_REPLY_VOW2 = "Dici a [name1] che un voto fatto a Freya non è questione di gusti, e che [he1] può gustarsi il suo arrosto senza deridere nessuno. [name1] borbotta, ma sposta il vassoio sul proprio lato della tavola, e [name2] emette un lungo respiro. A fine pasto parlano di nuovo, con [name1] che passa le verdure senza che nessuno gliele chieda.",
+	CHARRND_HATED_FOOD_REPLY_FORCE1 = "Spingi il vassoio verso [name1] e le dici che in casa tua [he1] mangia ciò che viene servito. [He1] ti fissa, poi guarda la carne, e infine dà un morso, masticando lentamente con gli occhi sul tavolo. [name2] ghigna, e [name1] non guarda nessuno dei due per il resto del pasto. Qualcosa nella sua devozione si è spezzato insieme al voto.",
+	CHARRND_HATED_FOOD_REPLY_FORCE2 = "Spingi il vassoio verso [name2] e le dici che in casa tua [he2] mangia ciò che viene servito. [He2] ti fissa, poi guarda la carne, e infine dà un morso, masticando lentamente con gli occhi sul tavolo. [name1] ghigna, e [name2] non guarda nessuno dei due per il resto del pasto. Qualcosa nella sua devozione si è spezzato insieme al voto.",
 	CHARRND_QUARREL = """Entri nel cortile della villa e trovi [name1] e [name2] una di fronte all'altra, le voci alzate e i pugni chiusi. [name1] accusa [name2] di battere la fiacca, mentre [name2] ribatte che [name1] si prende tutto il merito. Le loro parole tagliano, e una piccola folla di servitori si attarda lì vicino, sussurrando. Il sole picchia, proiettando ombre dure mentre il litigio si fa più acceso.
 
 La tensione crepita tra loro: [name1] cammina avanti e indietro mentre [name2] resta immobile, con lo sguardo di fuoco. All'inizio si accorgono a malapena di te, troppo prese dalla loro furia.""",
@@ -25186,9 +25051,7 @@ L'aria è pesante, l'amuleto luccica debolmente nella sua mano. [name] ti guarda
 	CHARRND_PRAY_OPT_ALLOW = "Consenti rituale",
 	CHARRND_PRAY_OPT_FORBID = "Proibisci rituale",
 	CHARRND_PRAY_REPLY_ALLOW = "Dai un'occhiata all'amuleto ma prosegui senza dire una parola. [name] lascia andare un respiro tremulo, le dita strette attorno all'amuleto. Il giorno dopo, trovi una fascia intrecciata, un segno di fortuna locale, lasciata alla tua porta. I suoi occhi cercano i tuoi più spesso, riscaldati dalla tua silenziosa accettazione.",
-	CHARRND_PRAY_REPLY_BLESSED = """
-
-In the days that follow, [name] keeps up the ritual and no longer hides it. [His] whispered prayers grow steady and sure, and whatever [he] asks of [his] god, [he] seems certain an answer came. [His] faith runs deeper than before.""", # MISSING TRANSLATION
+	CHARRND_PRAY_REPLY_BLESSED = "\n\nNei giorni seguenti, [name] continua il rituale e non lo nasconde più. Le sue preghiere sussurrate si fanno ferme e sicure, e qualunque cosa [he] chieda al suo dio, [he] sembra certa che sia giunta una risposta. La sua fede è più profonda di prima.",
 	CHARRND_PRAY_REPLY_FORBID = "Alzi la voce e ordini a [name] di gettare l'amuleto. [He] sussulta, lasciandolo cadere, e tu lo schiacci sotto lo stivale. Il viso le impallidisce, ma rimane in silenzio. Dopodiché, [he] evita il tuo sguardo, e a tarda notte, senti sussurri dalla caserma, parole taglienti, non di pace, ma di risentimento.",
 	CHARRND_LETTER = """Sorprendi [name] curva in un angolo buio della villa, a leggere un foglio di carta sgualcito. Quando ti nota, [he] armeggia goffamente e lo lascia cadere. Le parole scarabocchiate rivelano la disperata richiesta di aiuto della sua famiglia. [He] ti fissa, preparandosi alla punizione, con gli occhi spalancati dal terrore.
 
@@ -25206,8 +25069,8 @@ L'aria odora appena di polvere e cera, il vaso rotto luccica sotto la luce del l
 	CHARRND_BROKENVASE_REPLY_REPAIR = "Annuisci e dici a [name] di procedere con la riparazione. [He] tira un sospiro e si mette al lavoro con attrezzi maldestri e colla appiccicosa, impiegandoci un'intera giornata. Il vaso torna al suo posto, bitorzoluto e storto, ma lei è raggiante di sollievo. La sua gratitudine cresce, e da allora è più premurosa quando ti è intorno.",
 	CHARRND_BROKENVASE_REPLY_REPLACE = "Scuoti la testa e ordini a [name] di sostituire il vaso, senza scuse. Impallidisce, sapendo che il costo supera di gran lunga le sue possibilità, e promette di risparmiare per riuscirci. I passi si fanno pesanti, le spalle si abbassano e un risentimento silenzioso le ribolle nello sguardo.",
 	CHARRND_BROKENVASE_REPLY_PUNISH = "Afferri [name] per un braccio e la rimproveri per la sua negligenza, decurtandole la paga per coprire la perdita. [He] sussulta, lasciando cadere i frammenti, e annuisce in silenzio. Il lavoro continua, ma ti evita, gli occhi bassi, con la puntura delle tue parole che non passa.",
-	CHARRND_BROKENVASE_REPLY_HANDY = """You nod and tell [name] to go ahead with [his] repair. [He] lays every shard out on a cloth and sets to work with quick, sure fingers. By the time [his] chores are due, the vase stands on its pedestal again, the seams so fine you have to hunt for them. [He] lingers near you afterwards, plainly pleased with [himself].""", # MISSING TRANSLATION
-	CHARRND_BROKENVASE_REPLY_INEPT = """You nod and tell [name] to go ahead with [his] repair. [He] spends the whole day on it with glue, twine and growing desperation, and by nightfall the vase is a lopsided heap that cracks anew at every touch. Nothing can be saved, and you have to send to town for a new one at your own expense. [name] apologizes again and again, grateful at least that you let [him] try.""", # MISSING TRANSLATION
+	CHARRND_BROKENVASE_REPLY_HANDY = "Annuisci e dici a [name] di procedere con la riparazione. [He] dispone ogni frammento su un panno e si mette al lavoro con dita rapide e sicure. Quando arriva l'ora delle sue faccende, il vaso è di nuovo sul suo piedistallo, con giunture così sottili che devi cercarle. Dopo [he] si trattiene vicino a te, chiaramente soddisfatta di [himself].",
+	CHARRND_BROKENVASE_REPLY_INEPT = "Annuisci e dici a [name] di procedere con la riparazione. [He] vi dedica l'intera giornata tra colla, spago e crescente disperazione, e a notte il vaso è un mucchio sbilenco che si crepa di nuovo a ogni tocco. Nulla si può salvare, e devi mandare in città a comprarne uno nuovo a tue spese. [name] si scusa ancora e ancora, grata almeno che tu le abbia lasciato provare.",
 	CHARRND_HUNT_OFFERING = "Stai quasi per calpestarlo. Un coniglio, morto e sistemato con cura sulla pietra appena fuori dalla tua porta, ucciso con un morso netto al collo. [name] è accovacciata a pochi passi di distanza, ti osserva con occhi vivaci e pazienti e una coda che si muove lenta e in attesa. [He] l'ha catturato prima dell'alba. [He] aspetta qui da allora. Nella sua mente, questo è un gesto significativo, una prova di valore, un tributo a qualcuno importante. [He] aspetta di scoprire se hai capito.", 
 	CHARRND_HUNT_OFFERING_OPT_ACCEPT = "Raccoglilo e dì a [him] che è una buona preda", 
 	CHARRND_HUNT_OFFERING_OPT_EXPLAIN = "Accettalo, ma spiega che qui le cose non funzionano così", 
@@ -27190,11 +27053,11 @@ Mentre uscite dalla capanna, Mae si volta verso di te.
 	MAE_NORTHERN_DECLINE_FESTIVAL = "Dopo i preparativi per il festival, procede senza intoppi. Mae si mantiene ferma e dignitosa, quasi senza balbettii, come il suo status richiede.",
 	MAE_NORTHERN_DECLINE_GIFT = """Il giorno dopo, tu e Mae fate visita a Rakar un'ultima volta prima di partire.
 
+{color=aqua|Rakar: — Hai fatto un buon lavoro. Non proprio quello che speravo di vedere, ma ha assolto il suo scopo.}
 
+{color=yellow|Mae: — Grazie. Sei sicuro che ti riprenderai col tempo?}
 
-
-
-{color=aqua|Rakar: — Hai fatto un buon lavoro. Non proprio quello che speravo di vedere, ma ha servito al suo scopo.}""",
+{color=aqua|Rakar: — Certo. Ho ancora anni davanti a me. A proposito, ho un piccolo regalo d'addio per te.}""",
 	MAE_NORTHERN_MISSED = """{color=yellow|Mae: — Hmm. Puoi parlarmi meglio della tua malattia?}
 
 Mae ascolta mentre Rakar descrive i suoi sintomi, e man mano che continua, il suo viso si illumina.
@@ -28851,7 +28714,7 @@ Al tuo arrivo, si volta verso di te. I suoi occhi brillano ancora di quel violet
 	JEAN_SYLAS_SEARCH_JEAN_OPTION_RECORDS = "Ho letto i documenti, certo. Sei stato sigillato cinquecento anni fa. Non sembra nemmeno così tanto per una creatura come te.",
 	JEAN_SYLAS_DEMON_TIME_LONG = "{color=aqua|Jean: — Cinquecento anni, dannazione! Cinquecento anni sigillato in un pezzo di vetro! Tutto perché uno di quei fottuti zeloti si è rivelato così tanto santo da dare l'allarme dopo aver percepito la mia presenza!}",
 	JEAN_SYLAS_DEMON_TIME_RECORDS = "{color=aqua|Jean: — Vaffanculo! Cinquecento anni non sono tanti quando ti diverti, non quando sei bloccato in un posto! E tutto perché uno di quei fottuti zeloti si è rivelato così tanto santo da dare l'allarme dopo aver percepito la mia presenza!}",
-	JEAN_SYLAS_DEMON_MONOLOGUE_1 = """{color=aqua|Jean: — Ero così annoiato e non potevo farci niente! Beh... quasi niente. Naturalmente ho lavorato instancabilmente al mio piano di fuga, ma questo è ovvio.}
+	JEAN_SYLAS_DEMON_MONOLOGUE_1 = """{color=reed|Jean: — Ero così annoiato e non potevo farci niente! Beh... quasi niente. Naturalmente ho lavorato instancabilmente al mio piano di fuga, ma questo è ovvio.}
 
 La creatura continua a parlare, visibilmente deliziata dalla propria astuzia, assaporando ogni parola come una vittoria guadagnata a caro prezzo.""",
 	JEAN_SYLAS_DEMON_MONOLOGUE_2 = """{color=aqua|Jean: — Anche intrappolato in quel vetro, ho plasmato leggende. Ho guidato scoperte. Ho spinto i curiosi esattamente dove mi servivano. Ho cambiato decine di ospiti solo per strappare ogni volta un po' più di potere per me...}
@@ -29796,7 +29659,7 @@ Vedendo che aspetti in silenzio, continua esitante.
 """,
 	LIRA_QUEST_1_WATCH_REASON_FOLLOWUP_3 = """{color=yellow|Lira: — Puoi dirmi cosa ti aspetti da me? Chi dovrei essere?}
 
-Considerando che è qui tutta sola e tu sei l'unica persona che conosce davvero al di fuori del regno degli elfi, la tua risposta avrà chiaramente un peso significativo su come inizierà a vedere il proprio futuro.""",
+{color=red|Considerando che è qui tutta sola e tu sei l'unica persona che conosce davvero al di fuori del regno degli elfi, la tua risposta avrà chiaramente un peso significativo su come inizierà a vedere il proprio futuro.}""",
 	LIRA_QUEST_1_OPTION_SERVE_AS_YOU_SERVED_FREYA = "Dovresti servirmi con la stessa devozione con cui servivi Freya. È il senso dell'essere una schiava, no?",
 	LIRA_QUEST_1_OPTION_WHAT_WOULD_YOU_WANT = "Formalmente sei la mia schiava, ma non impongo restrizioni rigide. Quindi ti chiedo, cosa vorresti?",
 	LIRA_QUEST_1_EXPECTATIONS_ANSWER_1 = """Lira si prende un paio di momenti per riflettere in silenzio, poi annuisce.
@@ -30357,8 +30220,8 @@ Alza lo sguardo verso di te, e nei suoi occhi c'è un fuoco che prima non c'era.
 Pochi minuti dopo, esce.
 
 Il costume le calza come se fosse stato fatto apposta per lei. Il cuoio e le piume incorniciano il suo corpo in un modo che è al contempo selvaggio ed elegante, il copricapo le dona una grazia strana e feroce che non ha mai mostrato prima.""",
-	LIRA_TRIBAL_OUTFIT_NAME = """Tribal""", # MISSING TRANSLATION
-	JEAN_ACADEMY_OUTFIT_NAME = """Academy Uniform""", # MISSING TRANSLATION
+	LIRA_TRIBAL_OUTFIT_NAME = "Tribale",
+	JEAN_ACADEMY_OUTFIT_NAME = "Uniforme dell'Accademia",
 	LIRA_QUEST2_CATCHES_REFLECTION_NEARBY_LANTERN_PAUSES = """Coglie il proprio riflesso in una lanterna vicina e si ferma, la mano che si solleva per toccare le piume sulla spalla. Le sue guance sono ancora leggermente arrossate, ma un lento sorriso si allarga sul suo viso. Si volta verso di te, le orecchie che fremono leggermente.
 
 {color=yellow|Lira: — Allora... ti piace come sto, [master]?}""",
@@ -32978,7 +32841,7 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONROOM_EMPTY = "Stanza vuota",
 	MANSIONROOM_EMPTYDESCRIPT = "Questa stanza è vuota e può essere arredata.",
 	MANSIONROOM_MASTER_BEDROOM = "Camera del Master",
-	MANSIONROOM_MASTER_BEDROOMDESCRIPT = "La tua camera da letto personale. Il potenziamento permette di assegnare altri residenti come tue Compagne di letto. Ogni altro personaggio nel tuo letto migliorerà il recupero di Salute e Mana, mentre riceverà Affetto e soddisferà meglio la richiesta della camera da letto.",
+	MANSIONROOM_MASTER_BEDROOMDESCRIPT = "La tua camera da letto personale. Il potenziamento permette di assegnare altri residenti come tue {color=yellow|Compagne di letto}. Ogni altro personaggio nel tuo letto migliorerà il recupero di Salute e Mana, mentre riceverà Affetto e soddisferà meglio la richiesta della camera da letto. \n\n{color=yellow|Compagne di letto} avranno attività sessuali con te ogni notte, aumentando passivamente le loro abilità sessuali in base al loro livello di Consenso.",
 	MANSIONROOM_BEDROOMS = "Camere da letto",
 	MANSIONROOM_BEDROOMSDESCRIPT = "Camera da letto comune di base per il tuo organico. ",
 	MANSIONROOM_LUXURY_BEDROOMS = "Camere di lusso",
@@ -32986,19 +32849,17 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONROOM_FORGE = "Fucina",
 	MANSIONROOM_FORGEDESCRIPT = "Qui si possono lavorare i metalli. Permette di fabbricare armi e armature",
 	MANSIONROOM_ALCHEMY_ROOM = "Laboratorio alchemico",
-	MANSIONROOM_ALCHEMY_ROOMDESCRIPT = "Permette di fabbricare pozioni e composti alchemici.",
+	MANSIONROOM_ALCHEMY_ROOMDESCRIPT = "Permette di fabbricare pozioni, composti alchemici e bastoni.",
 	MANSIONROOM_TAILOR_WORKSHOP = "Sartoria",
-	MANSIONROOM_TAILOR_WORKSHOPDESCRIPT = "Permette di fabbricare oggetti ed equipaggiamento in stoffa e pelle.",
+	MANSIONROOM_TAILOR_WORKSHOPDESCRIPT = "Permette di fabbricare oggetti ed equipaggiamento in stoffa e pelle, oltre ad archi e balestre.",
 	MANSIONROOM_KITCHEN = "Cucina",
 	MANSIONROOM_KITCHENDESCRIPT = "Permette di fabbricare alimenti.",
-	MANSIONROOM_BATHHOUSE = "Bagni",
-	MANSIONROOM_BATHHOUSEDESCRIPT = "Dà a ogni schiava +1 punto addestramento per addestramento e +20% recupero mana.",
 	MANSIONROOM_DINING_ROOM = "Sala da pranzo",
 	MANSIONROOM_DINING_ROOMDESCRIPT = "+10% produttività per tutti nella tenuta. Inoltre, ogni pasto dura un turno in più.",
 	MANSIONROOM_PRACTICE_ROOM = "Sala di allenamento",
-	MANSIONROOM_PRACTICE_ROOMDESCRIPT = "Chiunque venga assegnato qui guadagna 3-5 punti nella statistica scelta per turno. L'Area Istruzione aggiunge uno slot per istruttore: +50% a quel guadagno, ed è necessario un istruttore per rimuovere un tratto negativo.",
+	MANSIONROOM_PRACTICE_ROOMDESCRIPT = "Chiunque venga assegnato qui guadagna 3-5 punti nella statistica scelta per turno. L'Area Istruzione aggiunge uno slot per istruttore: +50% a quel guadagno, ed è necessario un istruttore per rimuovere un tratto mentale negativo.",
 	MANSIONROOM_MASTERS_OFFICE = "Ufficio del Master",
-	MANSIONROOM_MASTERS_OFFICEDESCRIPT = "Nessun posto di lavoro. Dà a tutti nella tenuta +5% esperienza.",
+	MANSIONROOM_MASTERS_OFFICEDESCRIPT = "Dà a tutti nella tenuta +5% esperienza. I suoi potenziamenti sbloccano l'istruzione per i figli nati nella tenuta: Addestramento degli Schiavi, Accademia e Istruzione Erede.",
 	MANSIONROOM_FARM = "Fattoria",
 	MANSIONROOM_FARMDESCRIPT = "Chiunque venga assegnato qui produce ciò che il proprio corpo consente - latte, uova e simili - scelto per ogni persona.",
 	MANSIONROOM_FISHING_HUT = "Capanna da pesca",
@@ -33013,8 +32874,11 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONROOM_FORESTRYDESCRIPT = "Chiunque venga assegnato qui produce Legno Grezzo. I potenziamenti aggiungono Legno di Ferro, poi Legno Magico.",
 	MANSIONROOM_HUNTING_CABIN = "Capanna da caccia",
 	MANSIONROOM_HUNTING_CABINDESCRIPT = "Chiunque venga assegnato qui produce carne come fonte di cibo. I potenziamenti aggiungono Pelle, poi Ossa.",
-	MANSIONROOM_BEAUTY_PARLOR = """Beauty Parlor""", # MISSING TRANSLATION
-	MANSIONROOM_BEAUTY_PARLORDESCRIPT = """Inks, needles and mirrors. Tattoos are applied here with inks brewed in the alchemy room; with Body modifications a body can be reshaped as well.""", # MISSING TRANSLATION
+	MANSIONROOM_BEAUTY_PARLOR = "Salone di Bellezza",
+	MANSIONROOM_BEAUTY_PARLORDESCRIPT = "Inchiostri, aghi e specchi. Qui si applicano i tatuaggi con gli inchiostri prodotti nella stanza di alchimia; con le Modifiche corporee si può rimodellare anche un intero corpo.",
+	MANSIONROOM_PRISON_CELLS = "Celle di Prigionia",
+	MANSIONROOM_PRISON_CELLSDESCRIPT = "Pietra nuda, paglia e sbarre di ferro. 2 posti, fino a 4 con l'Ampliamento. Si costruiscono solo nelle segrete.",
+	MANSIONROOM_PRISON_CELLSHELP = "Una cella conta come un posto dove dormire, ma nessuno vi viene messo a meno che non sia tu a farlo.\nMentre è in una cella, un personaggio:\n- non scappa mai;\n- mangia il cibo più economico e non si lamenta mai di vitto o alloggio;\n- non lavora, non viaggia, non va in spedizione né accetta missioni, e viene tolto da qualsiasi lavoro quando viene rinchiuso.\nPuò essere rinchiuso solo chi si trova nella villa e non ha altri impegni. Spostalo in un letto per liberarlo.",
 	MANSIONUPG_FARM_HANDS = "Braccianti",
 	MANSIONUPG_FARM_HANDSDESCRIPT = "Più posti di lavoro in questa fattoria.",
 	MANSIONUPG_FARM_HANDSBONUS1 = "+1 posto di lavoro",
@@ -33022,6 +32886,12 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONUPG_STAIRS_REPAIR = "Ripara la scala",
 	MANSIONUPG_STAIRS_REPAIRDESCRIPT = "La scala è marcia. Finché non viene riparata, il piano superiore non può essere raggiunto.",
 	MANSIONUPG_STAIRS_REPAIRBONUS1 = "Apre il piano superiore",
+	MANSIONUPG_DUNGEON_ACCESS = "Discesa alle Segrete",
+	MANSIONUPG_DUNGEON_ACCESSDESCRIPT = "Scava una rampa di scale dal pianterreno fino alle vecchie cantine sotto la casa, dove si possono costruire delle celle.",
+	MANSIONUPG_DUNGEON_ACCESSBONUS1 = "Apre le segrete",
+	MANSIONUPG_PRISON_CELLS_EXPANSION = "Ampliamento",
+	MANSIONUPG_PRISON_CELLS_EXPANSIONDESCRIPT = "Più posti in questo blocco di celle.",
+	MANSIONUPG_PRISON_CELLS_EXPANSIONBONUS1 = "+2 posti",
 	MANSIONUPG_GATHER_HANDS = "Più Braccia",
 	MANSIONUPG_GATHER_HANDSDESCRIPT = "Più posti di lavoro in questo edificio.",
 	MANSIONUPG_GATHER_HANDSBONUS1 = "+1 posto di lavoro",
@@ -33066,9 +32936,9 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONUPG_BED_SIZEBONUS1 = "+1 posto per Compagna di letto",
 	MANSIONUPG_BED_SIZEBONUS2 = "+2 posti per Compagna di letto",
 	MANSIONUPG_BED_SIZEBONUS3 = "+3 posti per Compagna di letto",
-	MANSIONUPG_PRIVATE_BATH = """Bath""", # MISSING TRANSLATION
-	MANSIONUPG_PRIVATE_BATHDESCRIPT = """Mansion's bath. Gives every slave +1 training point per training and +20% mana recovery to everyone.""", # MISSING TRANSLATION
-	MANSIONUPG_PRIVATE_BATHBONUS1 = """+1 training point per training, +20% mana recovery""", # MISSING TRANSLATION
+	MANSIONUPG_PRIVATE_BATH = "Bagno",
+	MANSIONUPG_PRIVATE_BATHDESCRIPT = "Il bagno della villa. Dà a ogni schiavo +1 punto addestramento per addestramento e +20% di recupero del mana a tutti.",
+	MANSIONUPG_PRIVATE_BATHBONUS1 = "+1 punto addestramento per addestramento, +20% di recupero del mana",
 	MANSIONUPG_BEDROOMS_EXPANSION = "Espansione",
 	MANSIONUPG_BEDROOMS_EXPANSIONDESCRIPT = "Più letti in questa stanza.",
 	MANSIONUPG_BEDROOMS_EXPANSIONBONUS1 = "+4 letti",
@@ -33088,251 +32958,306 @@ La lasci all'ombra e torni dagli altri, portando con te la strana certezza che K
 	MANSIONUPG_TUTORING_AREA = "Area di Istruzione",
 	MANSIONUPG_TUTORING_AREADESCRIPT = "Aggiunge uno slot per un istruttore. Un istruttore aumenta il guadagno di statistiche ed è necessario per rimuovere un tratto negativo.",
 	MANSIONUPG_TUTORING_AREABONUS1 = "+1 posto per istruttore, e i tratti negativi possono essere rimossi",
-	MANSIONUPG_SLAVE_CURRICULUM = """Training Manuals""", # MISSING TRANSLATION
-	MANSIONUPG_SLAVE_CURRICULUMDESCRIPT = """Manuals on raising obedient servants. Slave children born on the estate can be sent to Slave Training: Workforce, Warrior or Service.""", # MISSING TRANSLATION
-	MANSIONUPG_SLAVE_CURRICULUMBONUS1 = """Unlocks Slave Training for newborns""", # MISSING TRANSLATION
-	MANSIONUPG_ACADEMY_PATRONAGE = """Academy Patronage""", # MISSING TRANSLATION
-	MANSIONUPG_ACADEMY_PATRONAGEDESCRIPT = """An arrangement with an academy, where children born on the estate can study.""", # MISSING TRANSLATION
-	MANSIONUPG_ACADEMY_PATRONAGEBONUS1 = """Unlocks Academy for newborns""", # MISSING TRANSLATION
-	MANSIONUPG_HEIR_TUTORS = """Heir's Tutors""", # MISSING TRANSLATION
-	MANSIONUPG_HEIR_TUTORSDESCRIPT = """Private tutors fit to raise a successor. Heirs born on the estate can receive Heir Education.""", # MISSING TRANSLATION
-	MANSIONUPG_HEIR_TUTORSBONUS1 = """Unlocks Heir Education for newborns""", # MISSING TRANSLATION
-	MANSIONUPG_LEDGERS = "Registri",
-	MANSIONUPG_LEDGERSDESCRIPT = "Gli artigiani di questa stanza seguono un proprio ordine di lavoro invece della coda della tenuta.",
-	MANSIONUPG_LEDGERSBONUS1 = "Questa stanza mantiene un proprio ordine di lavoro",
+	MANSIONUPG_SLAVE_CURRICULUM = "Manuali di Addestramento",
+	MANSIONUPG_SLAVE_CURRICULUMDESCRIPT = "Manuali su come crescere servitori obbedienti. I figli di schiavi nati nella tenuta possono essere avviati all'Addestramento Schiavi: Manodopera, Guerriero o Servizio.",
+	MANSIONUPG_SLAVE_CURRICULUMBONUS1 = "Sblocca l'Addestramento Schiavi per i neonati",
+	MANSIONUPG_ACADEMY_PATRONAGE = "Patrocinio dell'Accademia",
+	MANSIONUPG_ACADEMY_PATRONAGEDESCRIPT = "Un accordo con un'accademia, dove i figli nati nella tenuta possono studiare.",
+	MANSIONUPG_ACADEMY_PATRONAGEBONUS1 = "Sblocca l'Accademia per i neonati",
+	MANSIONUPG_HEIR_TUTORS = "Precettori dell'Erede",
+	MANSIONUPG_HEIR_TUTORSDESCRIPT = "Precettori privati adatti a formare un successore. Gli eredi nati nella tenuta possono ricevere l'Educazione dell'Erede.",
+	MANSIONUPG_HEIR_TUTORSBONUS1 = "Sblocca l'Educazione dell'Erede per i neonati",
+	MANSIONUPG_MAP_TABLE = "Tavolo delle Mappe",
+	MANSIONUPG_MAP_TABLEDESCRIPT = "Un ampio tavolo per carte e piani di campagna. Da qui le mappe del tesoro vengono affidate a gruppi di combattenti e raccoglitori, che ripuliscono il luogo da soli e riportano ciò che trovano.",
+	MANSIONUPG_MAP_TABLEBONUS1 = "Sblocca le spedizioni: 1 gruppo fuori alla volta",
+	MANSIONUPG_MAP_TABLEBONUS2 = "2 gruppi fuori alla volta",
+	MANSIONUPG_MAP_TABLEBONUS3 = "3 gruppi fuori alla volta",
+	MANSIONVIEW_EXPEDITIONS = "Spedizioni",
+	EXPEDITION_TITLE = "Spedizioni",
+	EXPEDITION_MAPS = "Mappe del Tesoro",
+	EXPEDITION_NO_MAPS = "Non hai mappe del tesoro. Si trovano nei forzieri e come ricompense.",
+	EXPEDITION_TIER_EASY = "Facile",
+	EXPEDITION_TIER_MEDIUM = "Media",
+	EXPEDITION_TIER_HARD = "Difficile",
+	EXPEDITION_FIGHTERS = "Combattenti",
+	EXPEDITION_GATHERERS = "Raccoglitori",
+	EXPEDITION_EMPTY_SLOT = "vuoto",
+	EXPEDITION_PICK_LEADER = "scegli un capo",
+	EXPEDITION_HOUSEHOLD = "Servitù",
+	EXPEDITION_SORT_STRENGTH = "Forza",
+	EXPEDITION_SORT_GATHERING = "Raccolta",
+	EXPEDITION_SORT_NAME = "Nome",
+	EXPEDITION_STRENGTH = "Forza del gruppo",
+	EXPEDITION_GATHERING = "Raccolta",
+	EXPEDITION_TOO_WEAK = "Gruppo troppo debole",
+	EXPEDITION_TOO_WEAK_HINT = "Aggiungi combattenti o equipaggiali meglio.",
+	EXPEDITION_AUTHORITY = "Autorità del Capo",
+	EXPEDITION_AUTHORITY_TIP = "Il Fattore Autorità del capo moltiplica la forza e la raccolta dell'intero gruppo: ×0,7 con Pessimo, ×1,0 con Buono, ×1,2 con Eccelso.",
+	EXPEDITION_DURATION = "Durata della Spedizione",
+	EXPEDITION_MIN = "min",
+	EXPEDITION_DURATION_HINT = "Un gruppo più forte torna prima.",
+	EXPEDITION_HELP = """[center]{color=yellow|Spedizioni}[/center]
+Una mappa del tesoro può essere ripulita da un gruppo mandato per conto proprio, invece di essere segnata sulla mappa del mondo. La mappa viene consumata alla partenza del gruppo.
+{color=yellow|Combattenti} - fino a sei. La loro forza determina quanto il gruppo resta via; il primo è il capo, e l'Autorità del capo moltiplica la forza e la raccolta di tutti i partecipanti.
+{color=yellow|Raccoglitori} - fino a tre. Riportano i materiali del luogo, fino al doppio delle sue scorte.
+Il gruppo torna con circa quattro quinti del bottino che darebbe una pulizia fatta a mano. Tutti guadagnano esperienza, il capo può guadagnare fama, e il gruppo riposa un giorno prima di poter lavorare di nuovo.""",
+	EXPEDITION_MONSTER_LOOT = "Bottino dei Mostri",
+	EXPEDITION_GATHERED = "Materiali Raccolti",
+	EXPEDITION_UNKNOWN_FINDS = "Pozioni, equipaggiamento e altri ritrovamenti",
+	EXPEDITION_SEND = "Invia Spedizione",
+	EXPEDITION_NEED_MAP = "Scegli una mappa",
+	EXPEDITION_NEED_LEADER = "Scegli un capo",
+	EXPEDITION_WEAK = "Il gruppo è troppo debole per questa mappa",
+	EXPEDITION_LIMIT = "Tutti i gruppi che il Tavolo delle Mappe può inviare sono fuori",
+	EXPEDITION_BUSY = "Qualcuno del gruppo non è libero",
+	EXPEDITION_UNDERWAY = "In corso",
+	EXPEDITION_LEFT = "rimasti",
+	EXPEDITION_DAY_SHORT = "g",
+	EXPEDITION_HOUR_SHORT = "h",
+	EXPEDITION_RETURNED = "Spedizione Tornata",
+	EXPEDITION_AWAY = "Via",
+	EXPEDITION_LOOT = "Bottino",
+	EXPEDITION_COLLECT = "Ritira",
+	EXPEDITION_XP = "XP",
+	EXPEDITION_FAME_UP = "Fama in aumento",
+	EXPEDITION_NOTHING_GATHERED = "Non sono partiti raccoglitori, quindi non è stato raccolto nulla.",
+	EXPEDITION_ON_EXPEDITION = "In spedizione",
+	EXPEDITION_RESTING = "A riposo dopo una spedizione",
+	EXPEDITION_LOG_SENT = "Una spedizione è partita",
+	EXPEDITION_LOG_RETURNED = "Una spedizione è tornata",
 	MANSIONUPG_BUILDERS = "Seconda Impalcatura",
 	MANSIONUPG_BUILDERSDESCRIPT = "Aggiunge uno slot da costruttore alle costruzioni e ai potenziamenti di questa stanza.",
 	MANSIONUPG_BUILDERSBONUS1 = "+1 costruttore",
-	MANSIONUPG_BODY_MODIFICATIONS = """Body modifications""", # MISSING TRANSLATION
-	MANSIONUPG_BODY_MODIFICATIONSDESCRIPT = """Tools and tonics for reshaping anyone in the household: any feature, any colour, fur on or off. Changes are free and take effect at once.""", # MISSING TRANSLATION
-	MANSIONUPG_BODY_MODIFICATIONSBONUS1 = """Appearance can be changed freely here""", # MISSING TRANSLATION
-	MANSIONUPG_FLESH_RITES = """Flesh Rites""", # MISSING TRANSLATION
-	MANSIONUPG_FLESH_RITESDESCRIPT = """A circle cut into the floor for reshaping flesh. Its rites change a body's appearance, sex, form or virginity; second level will unlock stronger options. Room must be prepared by apt individuals before a rite can be held.""", # MISSING TRANSLATION
-	MANSIONUPG_FLESH_RITESBONUS1 = """Unlocks the appearance, sex, form and virginity rites and 2 work slots for preparing the circle""", # MISSING TRANSLATION
-	MANSIONUPG_FLESH_RITESBONUS2 = """Unlocks body upgrades""", # MISSING TRANSLATION
-	MANSIONVIEW_BODY_RITES = """Body upgrades""", # MISSING TRANSLATION
-	MANSIONVIEW_PREPARATION = """Preparation""", # MISSING TRANSLATION
-	MANSIONVIEW_RITES_UNPREPARED = """The circle is not prepared yet. Put residents to work in the ritual room until its preparation reaches 100.""", # MISSING TRANSLATION
-	BODYRITE_TITLE = """Body Upgrades""", # MISSING TRANSLATION
-	BODYRITE_SUBJECTS = """Subject""", # MISSING TRANSLATION
-	BODYRITE_UPGRADES = """Upgrades""", # MISSING TRANSLATION
-	BODYRITE_NO_SUBJECTS = """Nobody is at the mansion.""", # MISSING TRANSLATION
-	BODYRITE_PICK_SUBJECT = """Choose whose body to change.""", # MISSING TRANSLATION
-	BODYRITE_PICK_UPGRADE = """Choose an upgrade.""", # MISSING TRANSLATION
-	BODYRITE_STATE_OWNED = """Received""", # MISSING TRANSLATION
-	BODYRITE_STATE_LOCKED = """Requirements not met""", # MISSING TRANSLATION
-	BODYRITE_STATE_NO_POINTS = """Not enough upgrade points""", # MISSING TRANSLATION
-	BODYRITE_STATE_SEALED = """Needs Flesh Rites level 2""", # MISSING TRANSLATION
-	BODYRITE_PRICE = """Price""", # MISSING TRANSLATION
-	BODYRITE_GOLD = """Gold""", # MISSING TRANSLATION
-	BODYRITE_POINTS = """Upgrade points""", # MISSING TRANSLATION
-	BODYRITE_MANA = """Mana""", # MISSING TRANSLATION
-	BODYRITE_POINTS_LEFT = """Left after the rite""", # MISSING TRANSLATION
-	BODYRITE_REQUIREMENTS = """Requirements""", # MISSING TRANSLATION
-	BODYRITE_CHECK_BODY = """The body meets the requirements""", # MISSING TRANSLATION
-	BODYRITE_CHECK_POINTS = """Enough upgrade points""", # MISSING TRANSLATION
-	BODYRITE_CHECK_GOLD = """Enough gold""", # MISSING TRANSLATION
-	BODYRITE_CHECK_MANA = """Enough mana from donors""", # MISSING TRANSLATION
-	BODYRITE_DONORS = """Mana Donors""", # MISSING TRANSLATION
-	BODYRITE_NO_DONORS = """Nobody else at the mansion can give mana.""", # MISSING TRANSLATION
-	BODYRITE_DONOR_GIVES = """Gives""", # MISSING TRANSLATION
-	BODYRITE_PERFORM = """Perform the Rite""", # MISSING TRANSLATION
-	BODYRITE_REMOVE = """Unshape""", # MISSING TRANSLATION
-	BODYRITE_REMOVE_TOOLTIP = """Undoes this upgrade: the body returns to how it was and its upgrade points are freed.""", # MISSING TRANSLATION
-	BODYRITE_MANA_AVAILABLE = """Available""", # MISSING TRANSLATION
-	BODYRITE_POINTS_TOOLTIP = """Upgrade points are how much reshaping a body can take. Every point of {color=yellow|Growth Factor} gives %d. Each upgrade the body carries uses its cost in points; removing an upgrade returns them.""", # MISSING TRANSLATION
-	BODYRITE_ANIM_TITLE = """Body Upgrade""", # MISSING TRANSLATION
-	BODYRITE_APPEARANCE = """Appearance Change""", # MISSING TRANSLATION
-	BODYRITE_APPEARANCE_DESCRIPT = """Once the rite is done, [name]'s appearance can be adjusted at will.""", # MISSING TRANSLATION
-	BODYRITE_APPEARANCE_DONE = """[name] has taken on a new look.""", # MISSING TRANSLATION
-	BODYRITE_SEX_CHANGE = """Sex Change""", # MISSING TRANSLATION
-	BODYRITE_SEX_CHANGE_DESCRIPT = """[name]'s body will be reshaped into the opposite sex.""", # MISSING TRANSLATION
-	BODYRITE_REQ_NOT_UNIQUE = """Not a unique character""", # MISSING TRANSLATION
-	BODYRITE_REQ_MALE_OR_FEMALE = """Male or female""", # MISSING TRANSLATION
-	BODYRITE_BEFORE = """Before""", # MISSING TRANSLATION
-	BODYRITE_AFTER = """After""", # MISSING TRANSLATION
-	BODYRITE_NEW_NAME = """A New Name""", # MISSING TRANSLATION
-	BODYRITE_NEW_NAME_HINT = """After changing [name]'s sex you can assign a new name to [him].""", # MISSING TRANSLATION
-	BODYRITE_RENAME = """Rename""", # MISSING TRANSLATION
-	BODYRITE_KEEP_NAME = """Keep the Name""", # MISSING TRANSLATION
-	BODYRITE_BEASTKIN_FORM = """Beastkin Form""", # MISSING TRANSLATION
-	BODYRITE_BEASTKIN_FORM_DESCRIPT = """[name]'s body will take the full beast form of its kind, with fur and muzzle.""", # MISSING TRANSLATION
-	BODYRITE_BEASTKIN_FORM_DONE = """[name] has taken beastkin form""", # MISSING TRANSLATION
-	BODYRITE_HALFKIN_FORM = """Halfkin Form""", # MISSING TRANSLATION
-	BODYRITE_HALFKIN_FORM_DESCRIPT = """[name]'s body will take the halfkin form of its kind: a human body that keeps the ears and the tail.""", # MISSING TRANSLATION
-	BODYRITE_HALFKIN_FORM_DONE = """[name] has taken halfkin form""", # MISSING TRANSLATION
-	BODYRITE_VIRGINITY = """Virginity Restoration""", # MISSING TRANSLATION
-	BODYRITE_VIRGINITY_DESCRIPT = """[name]'s hymen will grow back, as if it had never been touched.""", # MISSING TRANSLATION
-	BODYRITE_PERSONALITY = """Personality Change""", # MISSING TRANSLATION
-	BODYRITE_PERSONALITY_DESCRIPT = """[name]'s personality will be reshaped into the one you choose during the rite.""", # MISSING TRANSLATION
-	BODYRITE_REQ_VIRGINITY_LOST = """Virginity already lost""", # MISSING TRANSLATION
-	BODYRITE_ANIM_RITE_TITLE = """Flesh Rite""", # MISSING TRANSLATION
-	BODYRITE_ANIM_UNSHAPED_TITLE = """Unshaped""", # MISSING TRANSLATION
-	BODYRITE_SCENE_UPGRADE = """The ritual circle flares as the gathered mana pours into [name]. As [he] loses consciousness, [his] body slowly begin to change...""", # MISSING TRANSLATION
-	BODYRITE_SCENE_FORM_CHANGE = """The ritual circle flares as the gathered mana pours into [name]. As [he] loses consciousness, [his] body is being transformed by your whim.""", # MISSING TRANSLATION
-	BODYRITE_SCENE_SEX_CHANGE = """The ritual circle flares as the gathered mana pours into [name]. . Vile magic changes [his] form into that of opposite sex...""", # MISSING TRANSLATION
-	BODYRITE_SCENE_VIRGINITY = """The ritual circle flares as the gathered mana pours into [name]. [His] hymen grows back with an utmost care, restoring [his] body to a fresher state.""", # MISSING TRANSLATION
-	BODYRITE_SCENE_PERSONALITY = """The ritual circle flares as the gathered mana pours into [name]. As [he] loses consciousness, [his] mind lies open before you, waiting to be given a new shape...""", # MISSING TRANSLATION
-	BODYRITE_REQ_OR = """ or """, # MISSING TRANSLATION
-	BODYRITE_REQ_FUR = """Fur""", # MISSING TRANSLATION
-	BODYRITE_REQ_SCALES = """Scales""", # MISSING TRANSLATION
-	BODYRITE_REQ_NO_FUR = """No fur""", # MISSING TRANSLATION
-	BODYRITE_REQ_NO_SCALES = """No scales""", # MISSING TRANSLATION
-	BODYRITE_REQ_TITS_SIZE = """Breasts of average size or bigger""", # MISSING TRANSLATION
-	BODYRITE_REQ_HAS_WOMB = """Has a womb""", # MISSING TRANSLATION
-	ENCHANTING_TITLE = """Enchanting""", # MISSING TRANSLATION
-	ENCHANTING_ITEMS = """Item""", # MISSING TRANSLATION
-	ENCHANTING_FILTER_ALL = """All""", # MISSING TRANSLATION
-	ENCHANTING_FILTER_WEAPONS = """Weapons""", # MISSING TRANSLATION
-	ENCHANTING_FILTER_ARMOR = """Armor""", # MISSING TRANSLATION
-	ENCHANTING_NO_ITEMS = """No gear to show.""", # MISSING TRANSLATION
-	ENCHANTING_CAPACITY = """Capacity""", # MISSING TRANSLATION
-	ENCHANTING_WORN_BY = """Worn by %s""", # MISSING TRANSLATION
-	ENCHANTING_AWAY = """Worn by %s, away""", # MISSING TRANSLATION
-	ENCHANTING_IN_STORE = """%d in store""", # MISSING TRANSLATION
-	ENCHANTING_ENCHANTMENTS = """Enchantments""", # MISSING TRANSLATION
-	ENCHANTING_PICK_ITEM = """Choose an item to enchant.""", # MISSING TRANSLATION
-	ENCHANTING_HELP = """Each level of an enchantment takes some of the item's Enchant Capacity, costs gold and needs mana. The mana is given by the residents you choose as donors, split evenly between them.
-Levels can be added to gear that is already enchanted. Worn gear is taken off for the rite and put back on after, unless it is cursed.""", # MISSING TRANSLATION
-	ENCHANTING_CAPACITY_LEFT = """Capacity left""", # MISSING TRANSLATION
-	ENCHANTING_TOP_LEVEL = """Highest level""", # MISSING TRANSLATION
-	ENCHANTING_NEEDS_CAPACITY = """Needs %d capacity""", # MISSING TRANSLATION
-	ENCHANTING_RAISE = """Raise to level %s""", # MISSING TRANSLATION
-	ENCHANTING_NO_ROOM = """Not enough capacity: the next level takes %d, %d left""", # MISSING TRANSLATION
-	ENCHANTING_LEVEL_LINE = """%s: capacity %d, %d gold, %d mana""", # MISSING TRANSLATION
-	ENCHANTING_CURSE = """Curse""", # MISSING TRANSLATION
-	ENCHANTING_CURSE_NONE = """No curse""", # MISSING TRANSLATION
-	ENCHANTING_CURSE_MINOR = """Minor +25%""", # MISSING TRANSLATION
-	ENCHANTING_CURSE_MAJOR = """Major +50%""", # MISSING TRANSLATION
-	ENCHANTING_CURSE_TAKEN = """This item already carries a curse.""", # MISSING TRANSLATION
-	ENCHANTING_CURSE_HELP = """A curse raises the item's Enchant Capacity: by 25% for a minor one, by 50% for a major one. It is picked at random and stays hidden until the item is worn. {color=red|Cursed gear is destroyed when it is taken off.}""", # MISSING TRANSLATION
-	ENCHANTING_STATS = """Stats""", # MISSING TRANSLATION
-	ENCHANTING_NONE = """None yet""", # MISSING TRANSLATION
-	ENCHANTING_CAPACITY_TITLE = """Enchant Capacity""", # MISSING TRANSLATION
-	ENCHANTING_CAPACITY_TOOLTIP = """The first part of the bar is what the item's enchantments already take, the second what this rite adds. A curse raises the capacity; the part it adds is shaded purple.""", # MISSING TRANSLATION
-	ENCHANTING_CHECK_WEARER = """%s is at the mansion""", # MISSING TRANSLATION
-	ENCHANTING_CHECK_CHOSEN = """A level to add is chosen""", # MISSING TRANSLATION
-	ENCHANTING_CHECK_CAPACITY = """Fits the enchant capacity""", # MISSING TRANSLATION
-	ENCHANTING_NOTE_PUT_BACK = """%s takes it off for the rite and puts it back on after.""", # MISSING TRANSLATION
-	ENCHANTING_NOTE_KEPT_OFF = """%s takes it off for the rite. Cursed gear is not put back on.""", # MISSING TRANSLATION
-	ENCHANTING_NOTE_STACK = """One of the %d is enchanted.""", # MISSING TRANSLATION
-	ENCHANTING_NOTE_CURSE = """The curse is random and hidden until the item is worn. Cursed gear is destroyed when taken off.""", # MISSING TRANSLATION
-	ENCHANTING_NO_DONORS = """Nobody at the mansion can give mana.""", # MISSING TRANSLATION
-	ENCHANTING_PERFORM = """Enchant""", # MISSING TRANSLATION
-	ENCHANTING_ANIM_TITLE = """Enchanted""", # MISSING TRANSLATION
+	MANSIONUPG_BODY_MODIFICATIONS = "Modifiche corporee",
+	MANSIONUPG_BODY_MODIFICATIONSDESCRIPT = "Strumenti e tonici per rimodellare chiunque in casa: qualsiasi caratteristica, qualsiasi colore, con o senza pelliccia. Le modifiche sono gratuite e hanno effetto immediato.",
+	MANSIONUPG_BODY_MODIFICATIONSBONUS1 = "L'aspetto può essere cambiato liberamente qui",
+	MANSIONUPG_FLESH_RITES = "Riti della Carne",
+	MANSIONUPG_FLESH_RITESDESCRIPT = "Un cerchio inciso nel pavimento per rimodellare la carne. I suoi riti cambiano l'aspetto, il sesso, la forma o la verginità di un corpo; il secondo livello sbloccherà opzioni più potenti. La stanza deve essere preparata da individui adatti prima che si possa celebrare un rito.",
+	MANSIONUPG_FLESH_RITESBONUS1 = "Sblocca i riti di aspetto, sesso, forma e verginità e 2 slot di lavoro per preparare il cerchio",
+	MANSIONUPG_FLESH_RITESBONUS2 = "Sblocca i potenziamenti del corpo",
+	MANSIONVIEW_BODY_RITES = "Potenziamenti del corpo",
+	MANSIONVIEW_PREPARATION = "Preparazione",
+	MANSIONVIEW_RITES_UNPREPARED = "Il cerchio non è ancora preparato. Metti i residenti al lavoro nella stanza dei rituali finché la preparazione non raggiunge 100.",
+	BODYRITE_TITLE = "Potenziamenti del Corpo",
+	BODYRITE_SUBJECTS = "Soggetto",
+	BODYRITE_UPGRADES = "Potenziamenti",
+	BODYRITE_NO_SUBJECTS = "Non c'è nessuno nella villa.",
+	BODYRITE_PICK_SUBJECT = "Scegli di chi cambiare il corpo.",
+	BODYRITE_PICK_UPGRADE = "Scegli un potenziamento.",
+	BODYRITE_STATE_OWNED = "Ricevuto",
+	BODYRITE_STATE_LOCKED = "Requisiti non soddisfatti",
+	BODYRITE_STATE_NO_POINTS = "Punti potenziamento insufficienti",
+	BODYRITE_STATE_SEALED = "Richiede Riti della Carne livello 2",
+	BODYRITE_PRICE = "Prezzo",
+	BODYRITE_GOLD = "Oro",
+	BODYRITE_POINTS = "Punti potenziamento",
+	BODYRITE_MANA = "Mana",
+	BODYRITE_POINTS_LEFT = "Rimasti dopo il rito",
+	BODYRITE_REQUIREMENTS = "Requisiti",
+	BODYRITE_CHECK_BODY = "Il corpo soddisfa i requisiti",
+	BODYRITE_CHECK_POINTS = "Punti potenziamento sufficienti",
+	BODYRITE_CHECK_GOLD = "Oro sufficiente",
+	BODYRITE_CHECK_MANA = "Mana sufficiente dai donatori",
+	BODYRITE_DONORS = "Donatori di Mana",
+	BODYRITE_NO_DONORS = "Nessun altro nella villa può donare mana.",
+	BODYRITE_DONOR_GIVES = "Dona",
+	BODYRITE_PERFORM = "Celebra il Rito",
+	BODYRITE_REMOVE = "Annulla la Forma",
+	BODYRITE_REMOVE_TOOLTIP = "Annulla questo potenziamento: il corpo torna com'era e i suoi punti potenziamento vengono liberati.",
+	BODYRITE_MANA_AVAILABLE = "Disponibile",
+	BODYRITE_POINTS_TOOLTIP = "I punti potenziamento indicano quanto rimodellamento un corpo può sopportare. Ogni punto di {color=yellow|Fattore di Crescita} ne dà %d. Ogni potenziamento che il corpo porta consuma il proprio costo in punti; rimuovere un potenziamento li restituisce.",
+	BODYRITE_ANIM_TITLE = "Potenziamento del Corpo",
+	BODYRITE_APPEARANCE = "Cambio di Aspetto",
+	BODYRITE_APPEARANCE_DESCRIPT = "Dopo il rito, l'aspetto di [name] potrà essere modificato a piacere.",
+	BODYRITE_APPEARANCE_DONE = "[name] ha assunto un nuovo aspetto.",
+	BODYRITE_SEX_CHANGE = "Cambio di Sesso",
+	BODYRITE_SEX_CHANGE_DESCRIPT = "Il corpo di [name] verrà rimodellato nel sesso opposto.",
+	BODYRITE_REQ_NOT_UNIQUE = "Non è un personaggio unico",
+	BODYRITE_REQ_MALE_OR_FEMALE = "Maschio o femmina",
+	BODYRITE_BEFORE = "Prima",
+	BODYRITE_AFTER = "Dopo",
+	BODYRITE_NEW_NAME = "Un Nuovo Nome",
+	BODYRITE_NEW_NAME_HINT = "Dopo aver cambiato il sesso di [name] puoi assegnare un nuovo nome a [him].",
+	BODYRITE_RENAME = "Rinomina",
+	BODYRITE_KEEP_NAME = "Mantieni il Nome",
+	BODYRITE_BEASTKIN_FORM = "Forma Bestiale",
+	BODYRITE_BEASTKIN_FORM_DESCRIPT = "Il corpo di [name] assumerà la piena forma bestiale della sua stirpe, con pelliccia e muso.",
+	BODYRITE_BEASTKIN_FORM_DONE = "[name] ha assunto la forma bestiale",
+	BODYRITE_HALFKIN_FORM = "Forma Semi-Bestiale",
+	BODYRITE_HALFKIN_FORM_DESCRIPT = "Il corpo di [name] assumerà la forma semi-bestiale della sua stirpe: un corpo umano che conserva le orecchie e la coda.",
+	BODYRITE_HALFKIN_FORM_DONE = "[name] ha assunto la forma semi-bestiale",
+	BODYRITE_VIRGINITY = "Ripristino della Verginità",
+	BODYRITE_VIRGINITY_DESCRIPT = "L'imene di [name] ricrescerà, come se non fosse mai stato toccato.",
+	BODYRITE_PERSONALITY = "Cambio di Personalità",
+	BODYRITE_PERSONALITY_DESCRIPT = "La personalità di [name] verrà rimodellata in quella che sceglierai durante il rito.",
+	BODYRITE_REQ_VIRGINITY_LOST = "Verginità già perduta",
+	BODYRITE_ANIM_RITE_TITLE = "Rito della Carne",
+	BODYRITE_ANIM_UNSHAPED_TITLE = "Forma Annullata",
+	BODYRITE_SCENE_UPGRADE = "Il cerchio rituale divampa mentre il mana raccolto si riversa in [name]. Mentre [he] perde i sensi, il suo corpo comincia lentamente a cambiare...",
+	BODYRITE_SCENE_FORM_CHANGE = "Il cerchio rituale divampa mentre il mana raccolto si riversa in [name]. Mentre [he] perde i sensi, il suo corpo viene trasformato secondo il tuo capriccio.",
+	BODYRITE_SCENE_SEX_CHANGE = "Il cerchio rituale divampa mentre il mana raccolto si riversa in [name]. . Una magia empia muta la sua forma in quella del sesso opposto...",
+	BODYRITE_SCENE_VIRGINITY = "Il cerchio rituale divampa mentre il mana raccolto si riversa in [name]. Il suo imene ricresce con estrema cura, riportando il suo corpo a uno stato più fresco.",
+	BODYRITE_SCENE_PERSONALITY = "Il cerchio rituale divampa mentre il mana raccolto si riversa in [name]. Mentre [he] perde i sensi, la sua mente giace aperta davanti a te, in attesa di ricevere una nuova forma...",
+	BODYRITE_REQ_OR = " o ",
+	BODYRITE_REQ_FUR = "Pelliccia",
+	BODYRITE_REQ_SCALES = "Squame",
+	BODYRITE_REQ_NO_FUR = "Senza pelliccia",
+	BODYRITE_REQ_NO_SCALES = "Senza squame",
+	BODYRITE_REQ_TITS_SIZE = "Seno di dimensioni medie o maggiori",
+	BODYRITE_REQ_HAS_WOMB = "Ha un utero",
 
-	CRAFTPANEL_TITLE = "Laboratorio",
-	CRAFTPANEL_JOB_SMITH = "Forgia",
+	ENCHANTING_TITLE = "Incantamento",
+	ENCHANTING_ITEMS = "Oggetto",
+	ENCHANTING_FILTER_ALL = "Tutti",
+	ENCHANTING_FILTER_WEAPONS = "Armi",
+	ENCHANTING_FILTER_ARMOR = "Armature",
+	ENCHANTING_NO_ITEMS = "Nessun equipaggiamento da mostrare.",
+	ENCHANTING_CAPACITY = "Capacità",
+	ENCHANTING_WORN_BY = "Indossato da %s",
+	ENCHANTING_AWAY = "Indossato da %s, assente",
+	ENCHANTING_IN_STORE = "%d in magazzino",
+	ENCHANTING_ENCHANTMENTS = "Incantamenti",
+	ENCHANTING_PICK_ITEM = "Scegli un oggetto da incantare.",
+	ENCHANTING_HELP = "Ogni livello di un incantamento occupa parte della Capacità di Incantamento dell'oggetto, costa oro e richiede mana. Il mana è fornito dai residenti scelti come donatori, ripartito equamente fra loro.\nSi possono aggiungere livelli a un equipaggiamento già incantato. L'equipaggiamento indossato viene tolto per il rito e rimesso dopo, a meno che non sia maledetto.",
+	ENCHANTING_CAPACITY_LEFT = "Capacità rimasta",
+	ENCHANTING_TOP_LEVEL = "Livello massimo",
+	ENCHANTING_NEEDS_CAPACITY = "Richiede %d di capacità",
+	ENCHANTING_RAISE = "Porta al livello %s",
+	ENCHANTING_NO_ROOM = "Capacità insufficiente: il livello successivo richiede %d, ne restano %d",
+	ENCHANTING_LEVEL_LINE = "%s: capacità %d, %d oro, %d mana",
+	ENCHANTING_CURSE = "Maledizione",
+	ENCHANTING_CURSE_NONE = "Nessuna maledizione",
+	ENCHANTING_CURSE_MINOR = "Minore +25%",
+	ENCHANTING_CURSE_MAJOR = "Maggiore +50%",
+	ENCHANTING_CURSE_TAKEN = "Questo oggetto porta già una maledizione.",
+	ENCHANTING_CURSE_HELP = "Una maledizione aumenta la Capacità di Incantamento dell'oggetto: del 25% se minore, del 50% se maggiore. Viene scelta a caso e resta nascosta finché l'oggetto non viene indossato. {color=red|L'equipaggiamento maledetto viene distrutto quando viene tolto.}",
+	ENCHANTING_STATS = "Statistiche",
+	ENCHANTING_NONE = "Ancora nessuno",
+	ENCHANTING_CAPACITY_TITLE = "Capacità di Incantamento",
+	ENCHANTING_CAPACITY_TOOLTIP = "La prima parte della barra è ciò che gli incantamenti dell'oggetto occupano già, la seconda ciò che aggiunge questo rito. Una maledizione aumenta la capacità; la parte che aggiunge è ombreggiata di viola.",
+	ENCHANTING_CHECK_WEARER = "%s è nella villa",
+	ENCHANTING_CHECK_CHOSEN = "È stato scelto un livello da aggiungere",
+	ENCHANTING_CHECK_CAPACITY = "Rientra nella capacità di incantamento",
+	ENCHANTING_NOTE_PUT_BACK = "%s lo toglie per il rito e lo rimette dopo.",
+	ENCHANTING_NOTE_KEPT_OFF = "%s lo toglie per il rito. L'equipaggiamento maledetto non viene rimesso.",
+	ENCHANTING_NOTE_STACK = "Uno dei %d è incantato.",
+	ENCHANTING_NOTE_CURSE = "La maledizione è casuale e nascosta finché l'oggetto non viene indossato. L'equipaggiamento maledetto viene distrutto quando viene tolto.",
+	ENCHANTING_NO_DONORS = "Nessuno nella villa può donare mana.",
+	ENCHANTING_PERFORM = "Incanta",
+	ENCHANTING_ANIM_TITLE = "Incantato",
+
+	CRAFTPANEL_TITLE = "Artigianato",
+	CRAFTPANEL_JOB_SMITH = "Fabbro",
 	CRAFTPANEL_JOB_TAILOR = "Sartoria",
 	CRAFTPANEL_JOB_ALCHEMY = "Alchimia",
 	CRAFTPANEL_JOB_COOKING = "Cucina",
 	CRAFTPANEL_TAB_HINT = "%s di lavoro a turno · %d in coda",
 	CRAFTPANEL_CRAFTERS = "Artigiani",
-	CRAFTPANEL_CRAFTERS_HELP = "Tutti quelli che lavorano nelle stanze di questo mestiere e quanto lavoro ciascuno mette in coda a ogni turno. Gli attrezzi di una stanza moltiplicano ciò che fanno i suoi artigiani.\nClicca su un posto libero per metterci qualcuno, o su un artigiano per toglierlo.",
+	CRAFTPANEL_CRAFTERS_HELP = "Tutti coloro che lavorano nelle stanze di questo mestiere, e quanto lavoro ciascuno aggiunge alla coda in un turno. Gli strumenti di una stanza moltiplicano ciò che fanno i suoi artigiani.\nClicca su un posto libero per assegnarvi qualcuno, o su un artigiano per rimuoverlo.",
 	CRAFTPANEL_PER_TURN = "%s a turno",
 	CRAFTPANEL_NO_ROOM = "Ancora nessuna stanza per questo mestiere",
-	CRAFTPANEL_TOOLS_HINT = "Attrezzi di questa stanza: lavoro ×%s",
+	CRAFTPANEL_TOOLS_HINT = "Strumenti in questa stanza: lavoro ×%s",
 	CRAFTPANEL_SKILL = "%s %s",
 	CRAFTPANEL_TAKE_OFF = "Clicca per togliere %s da questo lavoro",
-	CRAFTPANEL_ADD_CRAFTER = "+ Aggiungi artigiano",
-	CRAFTPANEL_PICK_FOR = "%s: chi ci lavora?",
+	CRAFTPANEL_ADD_CRAFTER = "+ Aggiungi un artigiano",
+	CRAFTPANEL_PICK_FOR = "Chi lavora in %s?",
 	CRAFTPANEL_BACK = "Indietro",
-	CRAFTPANEL_NOBODY_FREE = "Nessuno nella villa può prendere questo posto.",
-	CRAFTPANEL_IDLE = "Libero",
+	CRAFTPANEL_NOBODY_FREE = "Nessuno nella villa può occupare questo posto.",
+	CRAFTPANEL_IDLE = "Inattivo",
 	CRAFTPANEL_NOW = "Ora: %s",
 	CRAFTPANEL_MODE_RECIPES = "Ricette",
-	CRAFTPANEL_MODE_IMPROVE = "Migliorie",
+	CRAFTPANEL_MODE_IMPROVE = "Migliora equipaggiamento",
 	CRAFTPANEL_FILTER_ALL = "Tutto",
 	CRAFTPANEL_FILTER_MATERIALS = "Materiali",
 	CRAFTPANEL_FILTER_GEAR = "Equipaggiamento",
 	CRAFTPANEL_FILTER_COSTUME = "Costumi",
-	CRAFTPANEL_FILTER_USABLES = "Consumabili",
+	CRAFTPANEL_FILTER_USABLES = "Utilizzabili",
 	CRAFTPANEL_ITEMS_ALL = "Tutto",
 	CRAFTPANEL_ITEMS_WEAPONS = "Armi",
 	CRAFTPANEL_ITEMS_ARMOR = "Armature",
 	CRAFTPANEL_NO_RECIPES = "Nessuna ricetta corrisponde.",
 	CRAFTPANEL_IN_QUEUE = "Già in coda",
-	CRAFTPANEL_NEEDS_EXPANSION = "Richiede Espansione %s",
-	CRAFTPANEL_ANY_MATERIAL = "%s: qualsiasi materiale adatto, scelto sul banco",
-	CRAFTPANEL_EDITING = "Modifica di un ordine. Materiali già fissati.",
+	CRAFTPANEL_NEEDS_EXPANSION = "Richiede l'Espansione %s",
+	CRAFTPANEL_ANY_MATERIAL = "%s: qualsiasi materiale adatto, scelto al banco",
+	CRAFTPANEL_EDITING = "Modifica di un ordine in coda. I suoi materiali sono fissi.",
 	CRAFTPANEL_NEW_ORDER = "Nuovo ordine",
 	CRAFTPANEL_CARD_META = "in magazzino %d",
 	CRAFTPANEL_STATS = "Statistiche",
-	CRAFTPANEL_STATS_POOR = "Con qualità Povero",
+	CRAFTPANEL_STATS_POOR = "A qualità Scadente",
 	CRAFTPANEL_CHOOSE = "Scegli",
 	CRAFTPANEL_PICK_BELOW = "scegli sotto",
 	CRAFTPANEL_CHOOSE_MATERIAL = "· scegli un materiale",
 	CRAFTPANEL_CAPACITY_BONUS = "Capacità di Incantamento: %s",
 	CRAFTPANEL_NO_BONUS = "nessun bonus",
 	CRAFTPANEL_AMOUNT_BATCH = "Lotto",
-	CRAFTPANEL_AMOUNT_KEEP = "Mantieni scorta",
-	CRAFTPANEL_AMOUNT_ENDLESS = "Senza fine",
-	CRAFTPANEL_ORDER_HELP = "Lotto esegue un numero fisso di cicli. Mantieni scorta riparte ogni volta che il magazzino scende sotto il numero minimo e si ferma al massimo. Senza fine continua finché non lo rimuovi.\nI materiali vengono presi all'inizio di ogni ciclo; un ordine a cui mancano attende e si lavora il successivo.",
+	CRAFTPANEL_AMOUNT_KEEP = "Mantieni in scorta",
+	CRAFTPANEL_AMOUNT_ENDLESS = "Infinito",
+	CRAFTPANEL_ORDER_HELP = "Lotto esegue un numero fisso di cicli. Mantieni in scorta riparte ogni volta che il magazzino scende al numero inferiore e si ferma a quello superiore. Infinito prosegue finché non lo rimuovi.\nI materiali vengono prelevati all'inizio di ogni ciclo; un ordine che ne è privo attende e si passa al successivo.",
 	CRAFTPANEL_RUNS = "Cicli",
 	CRAFTPANEL_FROM = "da",
 	CRAFTPANEL_TO = "a",
 	CRAFTPANEL_UNTIL_REMOVED = "finché non lo rimuovi",
 	CRAFTPANEL_TURN = "%d turno",
 	CRAFTPANEL_TURNS = "%d turni",
-	CRAFTPANEL_CHOOSE_FOR = "Scegli un materiale per: %s",
+	CRAFTPANEL_CHOOSE_FOR = "Scegli un materiale per %s",
 	CRAFTPANEL_SHORT_OF = "Manca %s. L'ordine attende",
-	CRAFTPANEL_SHORT_FIRST_STEP = "Manca %s per il primo passo. L'ordine attende",
+	CRAFTPANEL_SHORT_FIRST_STEP = "Manca %s per il primo passaggio. L'ordine attende",
 	CRAFTPANEL_ADD = "Aggiungi alla coda",
 	CRAFTPANEL_SAVE = "Salva modifiche",
-	CRAFTPANEL_NO_ITEMS = "Nessun equipaggiamento che questo laboratorio possa migliorare.",
+	CRAFTPANEL_NO_ITEMS = "Nessun equipaggiamento che questa officina possa migliorare.",
 	CRAFTPANEL_HIGHEST = "qualità massima",
-	CRAFTPANEL_STEP_WORK = "Lavoro per il passo successivo",
-	CRAFTPANEL_STEP_GOLD = "Oro per il passo successivo, pagato all'inizio del suo lavoro",
-	CRAFTPANEL_GOLD_BY_STEP = "Oro per ogni passo, pagato all'inizio del suo lavoro:",
-	CRAFTPANEL_MATERIAL_BY_STEP = "Per ogni passo, preso all'inizio del suo lavoro:",
+	CRAFTPANEL_STEP_WORK = "Lavoro per il passaggio successivo",
+	CRAFTPANEL_STEP_GOLD = "Oro per il passaggio successivo, pagato all'inizio del lavoro",
+	CRAFTPANEL_GOLD_BY_STEP = "Oro per ogni passaggio, pagato all'inizio del lavoro:",
+	CRAFTPANEL_MATERIAL_BY_STEP = "Per ogni passaggio, prelevato all'inizio del lavoro:",
 	CRAFTPANEL_WORN_BY = "Indossato da %s",
-	CRAFTPANEL_ON_BENCH = "Nel laboratorio",
+	CRAFTPANEL_ON_BENCH = "Nell'officina",
 	CRAFTPANEL_ON_BENCH_NOW = "Ora sul banco",
-	CRAFTPANEL_STEP_OF = "Passo %d di %d",
+	CRAFTPANEL_STEP_OF = "Passaggio %d di %d",
 	CRAFTPANEL_NOW_QUALITY = "ora",
-	CRAFTPANEL_TO_CRAFT = "%s per fabbricare",
-	CRAFTPANEL_AT_BEST = "Questo pezzo è già al suo meglio.",
+	CRAFTPANEL_TO_CRAFT = "%s da creare",
+	CRAFTPANEL_AT_BEST = "Questo pezzo è già al massimo.",
 	CRAFTPANEL_SEND = "Invia a: %s",
 	CRAFTPANEL_QUEUE = "Coda",
-	CRAFTPANEL_QUEUE_HELP = "Ogni stanza di questo mestiere lavora questa stessa coda dall'alto. Clicca su un ordine per cambiarlo, trascinalo o usa le frecce per spostarlo.\nMigliorare un equipaggiamento lo toglie a chi lo indossa e dal magazzino finché il lavoro non è finito; poi gli torna.",
-	CRAFTPANEL_QUEUE_EMPTY = "Niente in coda. Chi lavora qui riposa.",
-	CRAFTPANEL_ORDER_LEFT = "ne mancano %d",
-	CRAFTPANEL_ORDER_ENDLESS = "Senza fine",
-	CRAFTPANEL_ORDER_KEEP = "Scorta %d–%d · ci sono %d",
-	CRAFTPANEL_STATUS_WORKING = "In corso",
+	CRAFTPANEL_QUEUE_HELP = "Ogni stanza di questo mestiere lavora questa coda dall'alto. Clicca su un ordine per modificarlo, trascinalo o usa le frecce per spostarlo.\nMigliorare l'equipaggiamento toglie il pezzo a chi lo indossa e dal magazzino finché il lavoro non è finito; poi torna a loro.",
+	CRAFTPANEL_QUEUE_EMPTY = "Nulla in coda. Chi lavora qui riposa.",
+	CRAFTPANEL_ORDER_LEFT = "%d ancora da creare",
+	CRAFTPANEL_ORDER_ENDLESS = "Infinito",
+	CRAFTPANEL_ORDER_KEEP = "Mantieni %d–%d · ne hai %d",
+	CRAFTPANEL_STATUS_WORKING = "In lavorazione",
 	CRAFTPANEL_STATUS_WAITING = "Prossimo",
-	CRAFTPANEL_STATUS_NOMAT = "No materiali",
-	CRAFTPANEL_STATUS_NOGOLD = "Senza oro",
-	CRAFTPANEL_STATUS_NOWORKERS = "Nessuno",
-	CRAFTPANEL_STATUS_HELD = "Bloccato",
-	CRAFTPANEL_STATUS_STOCKED = "Scorta piena",
-	CRAFTPANEL_ONGOING = "Continuo",
+	CRAFTPANEL_STATUS_NOMAT = "Mancano materiali",
+	CRAFTPANEL_STATUS_NOGOLD = "Manca l'oro",
+	CRAFTPANEL_STATUS_NOWORKERS = "Nessun lavoratore",
+	CRAFTPANEL_STATUS_HELD = "Sospeso",
+	CRAFTPANEL_STATUS_STOCKED = "In scorta",
+	CRAFTPANEL_ONGOING = "In corso",
 	CRAFTPANEL_REMOVE_ORDER = "Rimuovere questo ordine?",
-	CRAFTPANEL_STOP_IMPROVE = "Fermare e riprendere il pezzo?",
+	CRAFTPANEL_STOP_IMPROVE = "Interrompere e riprendere il pezzo?",
 	CRAFTPANEL_REMOVE = "Rimuovi",
-	CRAFTPANEL_KEEP = "Tieni",
+	CRAFTPANEL_KEEP = "Mantieni",
 	CRAFTPANEL_LOG_IMPROVED = "%s ora è %s.",
-	CRAFTPANEL_LOG_BACK_WITH = "%s l'ha di nuovo.",
+	CRAFTPANEL_LOG_BACK_WITH = "%s lo ha riavuto.",
 
 	MANSIONVIEW_REST = "A riposo",
 	MANSIONVIEW_ATWORK = "Al lavoro",
-	MANSIONVIEW_HOUSEALL = "Assegna un letto a tutti",
+	MANSIONVIEW_HOUSEALL = "Assegnazione automatica",
 	MANSIONVIEW_HOUSEALLDONE = "%d hanno trovato un letto.",
 	MANSIONVIEW_HOUSEALLNONE = "Non c'è più posto per loro.",
 	MANSIONVIEW_UNHOUSED = "Senza un letto",
 	MANSIONVIEW_ROOMSBUILT = "Stanze",
 	MANSIONVIEW_BEDS = "Letti",
 	MANSIONVIEW_WORKPLACES = "Posti di lavoro",
-	MANSIONVIEW_WORKSTAT = """Stat: %s""", # MISSING TRANSLATION
-	MANSIONVIEW_WORKTOOL = """Tool: %s""", # MISSING TRANSLATION
+	MANSIONVIEW_WORKSTAT = "Statistica: %s",
+	MANSIONVIEW_WORKTOOL = "Strumento: %s",
 	MANSIONVIEW_POPULATION = "Persone",
 	MANSIONVIEW_STORAGELIMIT = "Contiene %d di ogni materiale.",
 	MANSIONVIEW_UPKEEP = "Mantenimento",
 	MANSIONVIEW_STAIRSBROKEN = "La scala è marcita. Va riparata prima che chiunque possa salire.",
 	MANSIONFIND_GOLD = "L'ultimo dei detriti si stacca dal muro, e qualcosa cade insieme a esso - una borsa, irrigidita dal tempo, incastrata dietro un'asse allentata. Chiunque l'avesse messa lì non è mai tornato a riprenderla.",
 	MANSIONFIND_MATERIALS = "Metà di ciò che riempiva la stanza si rivela degna di essere conservata. Le travi sono solide sotto la polvere, e la muratura caduta è buona pietra squadrata. Viene portata nei depositi invece che nel cortile.",
-	MANSIONFIND_SWORD = "Appoggiata nell'angolo, sotto tutto ciò che le è caduto sopra, una spada. La pelle dell'impugnatura si è consumata, ma l'acciaio non ne ha risentito - emerge pulito.",
-	MANSIONFIND_GOGGLES = "Un banco da lavoro esce a pezzi dall'angolo, e ciò che vi stava sopra cade insieme al resto - lime, una lente incrinata, e un paio di occhialoni finiti sotto tutto senza subire alcun danno. Ottone, fattura gnomica, e di misura per un viso più stretto del tuo. Qualcuno, quassù, era abituato a costruire cose.",
+	MANSIONFIND_SWORD = "Appoggiata nell'angolo, sotto tutto ciò che le è caduto sopra, una spada. La pelle dell'impugnatura si è consumata, ma l'acciaio emerge pulito.",
+	MANSIONFIND_GOGGLES = "Un banco da lavoro esce a pezzi dall'angolo insieme a un paio di occhialoni finiti sotto tutto senza subire alcun danno. Ottone, fattura gnomica, e di misura per un viso più stretto del tuo.",
 	MANSIONVIEW_FIND_GOLD = "Sotto le macerie, una borsa che nessuno è mai tornato a reclamare: 50 monete d'oro.",
 	MANSIONVIEW_FIND_MATERIALS = "Le macerie valgono la pena: 20 legno e 10 pietra recuperati.",
 	MANSIONVIEW_FIND_SWORD = "Una spada d'acciaio era appoggiata alla parete di fondo, ancora integra.",
@@ -33378,8 +33303,7 @@ Levels can be added to gear that is already enchanted. Worn gear is taken off fo
 	MANSIONVIEW_AUTOBUY_BUTTON = "Rifornimento mercato",
 	MANSIONVIEW_AUTOBUY_TITLE = "Rifornimento mercato",
 	MANSIONVIEW_AUTOBUY_EXPLAIN = "Ogni mattina, l'impiegato compra abbastanza da riportare ogni scorta al livello impostato.",
-	MANSIONVIEW_AUTOBUY_HELP = """[center]{color=yellow|Market Restock}[/center]
-The assigned character will try to purchase set items from the local market. Only items actually existing there can be purchased.""", # MISSING TRANSLATION
+	MANSIONVIEW_AUTOBUY_HELP = "[center]{color=yellow|Rifornimento dal mercato}[/center]\nIl personaggio assegnato cercherà di acquistare gli oggetti impostati dal mercato locale. Si possono acquistare solo gli oggetti che vi esistono davvero.",
 	MANSIONVIEW_AUTOBUY_CLERK = "%s paga il %d%% del prezzo richiesto dal mercato.",
 	MANSIONVIEW_AUTOBUY_NOCLERK = "Non c'è nessuno al banco. Gli ordini restano validi, ma non verrà comprato nulla.",
 	MANSIONVIEW_AUTOBUY_ITEM = "Scorta",
@@ -33432,14 +33356,14 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONVIEW_BUILDINGHINT = "Metti qualcuno nello slot costruttore per iniziare a lavorare su questa stanza.",
 	MANSIONVIEW_PROGRESS = "Progresso",
 	MANSIONVIEW_SALVAGE = "Recupera equipaggiamento",
-	MANSIONVIEW_TATTOO = """Tattoo application""", # MISSING TRANSLATION
-	MANSIONVIEW_BODYMOD = """Body modifications""", # MISSING TRANSLATION
+	MANSIONVIEW_TATTOO = "Applicazione di tatuaggi",
+	MANSIONVIEW_BODYMOD = "Modifiche corporee",
 	MANSIONVIEW_UPGRADELOCKED = "Questo lo insegna la gilda degli artigiani. Acquistalo prima lì.",
 	MANSIONUPG_SALVAGE_BENCH = "Banco di Recupero",
-	MANSIONUPG_SALVAGE_BENCHDESCRIPT = "Permette di recuperare i materiali di base dall'equipaggiamento. Richiede il potenziamento Gilda dei Lavoratori.",
-	MANSIONUPG_SALVAGE_BENCHBONUS1 = "L'equipaggiamento può essere smontato qui",
-	MANSIONUPG_SALVAGE_BENCHBONUS2 = """65-90% of the materials recovered""", # MISSING TRANSLATION
-	MANSIONUPG_SALVAGE_BENCHBONUS3 = """75-100% of the materials recovered""", # MISSING TRANSLATION
+	MANSIONUPG_SALVAGE_BENCHDESCRIPT = "Permette di recuperare i materiali di base dall'equipaggiamento. Attrezzi migliori rovinano meno il pezzo. Richiede il potenziamento Gilda dei Lavoratori.",
+	MANSIONUPG_SALVAGE_BENCHBONUS1 = "L'equipaggiamento può essere smontato qui, recuperando il 50-75% dei materiali",
+	MANSIONUPG_SALVAGE_BENCHBONUS2 = "65-90% dei materiali recuperati",
+	MANSIONUPG_SALVAGE_BENCHBONUS3 = "75-100% dei materiali recuperati",
 	MANSIONVIEW_WORKCOST = "Unità di lavoro",
 	MANSIONVIEW_BUILDERS = "Costruttori",
 	MANSIONVIEW_DAYSLEFT = "Circa %d giorni rimanenti",
@@ -33471,8 +33395,11 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONVIEW_ERR_NOTWORKER = "[name] non lavorerà ancora per te.",
 	MANSIONVIEW_ERR_NOTRAINER = "Le schiave lavorano solo se un istruttore le sta sorvegliando. Assegna un istruttore nella scheda personaggio di [name].",
 	MANSIONVIEW_ERR_FIXEDROOM = "La scala non può essere spostata.",
-	MANSIONVIEW_ERR_NOTUTOR = """[name] is no trainer, and that place asks for one.""", # MISSING TRANSLATION
-	MANSIONVIEW_ERR_TUTORTAKEN = """Somebody is already teaching here.""", # MISSING TRANSLATION
+	MANSIONVIEW_ERR_NOTUTOR = "[name] non è un istruttore, e questo posto ne richiede uno.",
+	MANSIONVIEW_ERR_TUTORTAKEN = "Qualcuno sta già insegnando qui.",
+	MANSIONVIEW_ERR_IMPRISONED = "[name] è rinchiusa in una cella.",
+	MANSIONVIEW_ERR_DUNGEONFLOOR = "Nelle segrete vanno solo le celle di prigionia, e non vanno da nessun'altra parte.",
+	MANSIONVIEW_ERR_NEEDSUPGRADE = "Prima va completato:",
 	MANSIONVIEW_SWAPHINT = "Scambia posto con questo.",
 	MANSIONVIEW_TESTQUESTAWAY = "Voci Dalla Strada",
 	MANSIONVIEW_TESTQUESTAWAYDESCRIPT = "Qualcuno fuori città sta chiedendo notizie della tenuta.",
@@ -33493,20 +33420,20 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONVIEW_TASKADDHINT = "Clicca per assegnarli a questo lavoro.",
 	MANSIONVIEW_TASKREMOVEHINT = "Clicca per toglierli da questo lavoro.",
 	MANSIONVIEW_SERVICEEARNS = "%s oro/turno",
-	MANSIONVIEW_SERVICEEARNS_LIMITED = """up to %s gold/turn""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEEARNS_EXHAUSTED = """%s gold/turn (%d%% rate)""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEPOOL_BAR = """Saturation""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEPOOL_HINT = """Saturation presents the gold you can earn until next week. Once it's depleted, service income from this location will greatly drop.""", # MISSING TRANSLATION
+	MANSIONVIEW_SERVICEEARNS_LIMITED = "fino a %s oro/turno",
+	MANSIONVIEW_SERVICEEARNS_EXHAUSTED = "%s oro/turno (tasso %d%%)",
+	MANSIONVIEW_SERVICEPOOL_BAR = "Saturazione",
+	MANSIONVIEW_SERVICEPOOL_HINT = "La saturazione indica l'oro che puoi guadagnare fino alla prossima settimana. Una volta esaurita, il reddito da servizio di questo luogo calerà drasticamente.",
 	MANSIONVIEW_SERVICENORULES = "Non è ancora permesso nulla.",
 	MANSIONVIEW_SERVICERULESHINT = "Clicca per impostare cosa può fare.",
-	MANSIONVIEW_ERR_SERVICERACE = """The clients here will not buy service from [race].""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICELIMIT_RULES = """Not allowed: {color=red|%s}""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICELIMIT_RACES = """Allowed races: {color=yellow|%s}""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEBONUS_DEMAND = """In demand: {color=aqua|%s}""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEBONUS_FACTOR = """%s %d+""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEBONUS_MONSTERS = """Monstrous races""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEBONUS_REWARD = """+%d%% gold, +%d%% if both match""", # MISSING TRANSLATION
-	MANSIONVIEW_SERVICEBONUS_REWARD_ONE = """+%d%% gold""", # MISSING TRANSLATION
+	MANSIONVIEW_ERR_SERVICERACE = "I clienti di qui non acquistano servizio da [race].",
+	MANSIONVIEW_SERVICELIMIT_RULES = "Non consentito: {color=red|%s}",
+	MANSIONVIEW_SERVICELIMIT_RACES = "Razze ammesse: {color=yellow|%s}",
+	MANSIONVIEW_SERVICEBONUS_DEMAND = "Richiesto: {color=aqua|%s}",
+	MANSIONVIEW_SERVICEBONUS_FACTOR = "%s %d+",
+	MANSIONVIEW_SERVICEBONUS_MONSTERS = "Razze mostruose",
+	MANSIONVIEW_SERVICEBONUS_REWARD = "+%d%% oro, +%d%% se entrambi corrispondono",
+	MANSIONVIEW_SERVICEBONUS_REWARD_ONE = "+%d%% oro",
 	MANSIONROOM_STAIRS = "Scala",
 	MANSIONROOM_STAIRSDESCRIPT = "Parte della casa. Una volta riparata, i pulsanti su di essa cambiano piano.",
 	MANSIONVIEW_GOUP = "Sali",
@@ -33518,8 +33445,8 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONVIEW_NOBEDWARNING = "Alcuni di loro non hanno un letto. Dormiranno per terra e ne soffriranno.",
 	MANSIONVIEW_TRAITREMOVED = "%s si è liberata di %s.",
 	MANSIONROOM_RITUAL_ROOM = "Sala Rituale",
-	MANSIONROOM_RITUAL_ROOMDESCRIPT = "Permette alla tenuta di incantare l'equipaggiamento.",
-	MANSIONROOM_RITUAL_ROOMHELP = """Flesh Rites require preparation of the room before they can be performed. Characters with higher {color=yellow|Wits} will perform those faster. Performing any upgrade or rite, or unshaping an upgrade, spends all of it and needs a new preparation.""", # MISSING TRANSLATION
+	MANSIONROOM_RITUAL_ROOMDESCRIPT = "Permette alla tenuta di incantare l'equipaggiamento e di eseguire magie di trasformazione del corpo.",
+	MANSIONROOM_RITUAL_ROOMHELP = "I Riti della Carne richiedono la preparazione della stanza prima di poter essere eseguiti. I personaggi con {color=yellow|Ingegno} più alto li eseguiranno più velocemente. Eseguire qualsiasi potenziamento o rito, o disfare un potenziamento, la consuma interamente e richiede una nuova preparazione.",
 	MANSIONROOM_STORE_ROOM = "Deposito",
 	MANSIONROOM_STORE_ROOMDESCRIPT = "Fornisce spazio di deposito per i materiali.",
 	MANSIONUPG_SHELVES = "Scaffali",
@@ -33534,30 +33461,26 @@ The assigned character will try to purchase set items from the local market. Onl
 	MANSIONUPG_ACCOUNTANT = "Contabile",
 	MANSIONUPG_ACCOUNTANTDESCRIPT = "Aggiunge un posto di lavoro. Se occupato, le consegne oltre il limite vengono vendute al prezzo di mercato invece di andare perse.",
 	MANSIONUPG_ACCOUNTANTBONUS1 = "+1 posto di lavoro a cui assegnare un impiegato, che vende le risorse in eccesso",
-	BEAUTYPARLOR_TITLE = """Beauty Parlor""", # MISSING TRANSLATION
-	BEAUTYPARLOR_INKS = """Inks""", # MISSING TRANSLATION
-	BEAUTYPARLOR_CHARACTERS = """Characters""", # MISSING TRANSLATION
-	BEAUTYPARLOR_HINT = """Pick a character, then an ink and a lit body part. Press a filled part with no ink picked to remove its tattoo. Ink is not refunded.""", # MISSING TRANSLATION
-	BODYMOD_TITLE = """Body modifications""", # MISSING TRANSLATION
-	BODYMOD_COLOUR_AUTO = """Auto""", # MISSING TRANSLATION
-	BODYMOD_COAT_COLOUR = """Coat colour""", # MISSING TRANSLATION
-	BODYMOD_DONE = """Done""", # MISSING TRANSLATION
-	BEAUTYPARLOR_PICKCHAR = """Pick a character first.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_AWAY = """Away on a quest.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_NOTHERE = """Not at the estate.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_UNIQUE = """This character's drawn body cannot be reshaped. Switch them to the paperdoll first.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_NODOLLS = """Paperdolls are disabled in the options, so there is nothing to reshape.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_NOINK = """None in stock. Inks are brewed in the alchemy room.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_ASK_ADD = """Apply %s on the %s of %s?""", # MISSING TRANSLATION
-	BEAUTYPARLOR_ASK_REPLACE = """Replace %s on the %s of %s with %s? The old ink is not returned.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_ASK_REMOVE = """Remove %s from the %s of %s? The ink is not returned.""", # MISSING TRANSLATION
-	BEAUTYPARLOR_FURRY = """Furry look""", # MISSING TRANSLATION
-	BEAUTYPARLOR_FURRY_TOOLTIP = """Switch between the beastkin and the halfkin look. Coat, muzzle and animal features come and go together; the race's talents do not change.""", # MISSING TRANSLATION
-	CHARCREATE_APPLY_CHANGES_QUESTION = """Apply the changes?""", # MISSING TRANSLATION
+	#beauty parlor window (gui_modules/Mansion/Modules/BeautyParlorModule)
+	BEAUTYPARLOR_TITLE = "Salone di Bellezza",
+	BEAUTYPARLOR_INKS = "Inchiostri",
+	BEAUTYPARLOR_CHARACTERS = "Personaggi",
+	BEAUTYPARLOR_HINT = "Scegli un personaggio, poi un inchiostro e una parte del corpo illuminata. Premi una parte piena senza aver scelto un inchiostro per rimuoverne il tatuaggio. L'inchiostro non viene rimborsato.",
+	BODYMOD_TITLE = "Modifiche corporee",
+	BODYMOD_COLOUR_AUTO = "Auto",
+	BODYMOD_COAT_COLOUR = "Colore del manto",
+	BODYMOD_DONE = "Fatto",
+	BEAUTYPARLOR_PICKCHAR = "Scegli prima un personaggio.",
+	BEAUTYPARLOR_AWAY = "In missione.",
+	BEAUTYPARLOR_NOTHERE = "Non è nella tenuta.",
+	BEAUTYPARLOR_UNIQUE = "Il corpo disegnato di questo personaggio non può essere rimodellato. Passalo prima al paperdoll.",
+	BEAUTYPARLOR_NOINK = "Nessuno in magazzino. Gli inchiostri si preparano nella stanza di alchimia.",
+	BEAUTYPARLOR_ASK_ADD = "Applicare %s su %s di %s?",
+	BEAUTYPARLOR_ASK_REPLACE = "Sostituire %s su %s di %s con %s? Il vecchio inchiostro non viene restituito.",
+	BEAUTYPARLOR_ASK_REMOVE = "Rimuovere %s da %s di %s? L'inchiostro non viene restituito.",
+	CHARCREATE_APPLY_CHANGES_QUESTION = "Applicare le modifiche?",
 	MANSIONVIEW_ERR_ENOUGH = "Ne hai già quanti ne servono alla tenuta.",
 	MANSIONVIEW_EMPTYPLOT = "Lotto vuoto",
-	MANSIONVIEW_ORDERHEADER = "Ordine di lavoro",
-	MANSIONVIEW_NOORDERS = "La tenuta non ha nulla in coda per questo commercio",
 	MANSIONVIEW_FARMHEADER = "%s produce (%d/%d)",
 	MANSIONVIEW_FARMHEADEREMPTY = "Nessuno lavora nei campi",
 	MANSIONVIEW_FARMPICKHINT = "Clicca per impostare cosa produce.",
@@ -33619,8 +33542,8 @@ The assigned character will try to purchase set items from the local market. Onl
 	DOLL2_PREVIEW_DOLL = "Bambola",
 	DOLL2_PREVIEW_DOLL_FEMALE = "Femmina",
 	DOLL2_PREVIEW_DOLL_MALE = "Maschio",
-	DOLL2_PREVIEW_MANY_TITS = "Capezzoli extra",
-	DOLL2_PREVIEW_MANY_TITS_DEVELOPED = """Developed breasts""", # MISSING TRANSLATION
+	DOLL2_PREVIEW_MANY_TITS = "Paia di seni aggiuntive",
+	DOLL2_PREVIEW_MANY_TITS_DEVELOPED = "Seno sviluppato",
 	DOLL2_PREVIEW_POSE_DEFAULT = "Posa di base",
 	#The names the customize menu reads. The key is the part's own id from the
 	#export, verbatim and in capitals - see _option_label() in doll2_view.gd.
@@ -33628,33 +33551,31 @@ The assigned character will try to purchase set items from the local market. Onl
 	DOLL2_STYLE_HAIR_BASE_BACK = "Pettinati indietro",
 	DOLL2_STYLE_HAIR_BASE_BRAIDS = "Treccine aderenti",
 	DOLL2_STYLE_HAIR_BASE_DEFAULT = "Riga centrale",
-	DOLL2_STYLE_HAIR_BASE_DISHEVELED = """Disheveled""", # MISSING TRANSLATION
-	DOLL2_STYLE_HAIR_BASE_DISHEVELED_EYEHIDE = """Disheveled, eye hidden""", # MISSING TRANSLATION
+	DOLL2_STYLE_HAIR_BASE_DISHEVELED = "Spettinati",
+	DOLL2_STYLE_HAIR_BASE_DISHEVELED_EYEHIDE = "Spettinati, occhio coperto",
 	DOLL2_STYLE_HAIR_BASE_FRINGE = "Frangia laterale",
 	DOLL2_STYLE_HAIR_BASE_FRINGE_2 = "Treccia a corona",
-	DOLL2_STYLE_HAIR_BASE_BOBCUT = """Bob cut""", # MISSING TRANSLATION
-	DOLL2_STYLE_HAIR_BASE_HIME = """Hime cut""", # MISSING TRANSLATION
-	DOLL2_STYLE_HAIR_BASE_KARE = "Caschetto",
+	DOLL2_STYLE_HAIR_BASE_BOBCUT = "Caschetto",
+	DOLL2_STYLE_HAIR_BASE_HIME = "Taglio hime",
 	DOLL2_STYLE_HAIR_BASE_PARTING = "Scalati",
 	DOLL2_STYLE_HAIR_BASE_SLAVE = "Tirati indietro",
 	DOLL2_STYLE_HAIR_BASE_STRAIGHT = "Lunghi lisci",
 	DOLL2_STYLE_HAIR_BASE_UNDERCUT = "Undercut",
-	DOLL2_STYLE_HAIR_BASE_DEFAULT_MONOFRINGE = """Fringe""", # MISSING TRANSLATION
-	DOLL2_STYLE_HAIR_BASE_FRINGE_2_MONOFRINGE = """Fringe v2""", # MISSING TRANSLATION
+	DOLL2_STYLE_HAIR_BASE_DEFAULT_MONOFRINGE = "Frangia",
+	DOLL2_STYLE_HAIR_BASE_FRINGE_2_MONOFRINGE = "Frangia v2",
 	DOLL2_STYLE_HAIRS_BASE_DOPPLE = "Frangia a tendina",
-	DOLL2_STYLE_TATOO_WOMB1 = """Horned heart""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB2 = """Crest""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB3 = """Tribal""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB4 = """Tribal mask""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB5 = """Bat""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB6 = """Ringed heart""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB7 = """Infinity heart""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB8 = """Rose""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB9 = """Owl""", # MISSING TRANSLATION
-	DOLL2_STYLE_TATOO_WOMB10 = """Butterfly""", # MISSING TRANSLATION
-	DOLL2_STYLE_HAIR_BACK_BOBCUT = """Chin length""", # MISSING TRANSLATION
+	DOLL2_STYLE_TATOO_WOMB1 = "Cuore con corna",
+	DOLL2_STYLE_TATOO_WOMB2 = "Stemma",
+	DOLL2_STYLE_TATOO_WOMB3 = "Tribale",
+	DOLL2_STYLE_TATOO_WOMB4 = "Maschera tribale",
+	DOLL2_STYLE_TATOO_WOMB5 = "Pipistrello",
+	DOLL2_STYLE_TATOO_WOMB6 = "Cuore cerchiato",
+	DOLL2_STYLE_TATOO_WOMB7 = "Cuore infinito",
+	DOLL2_STYLE_TATOO_WOMB8 = "Rosa",
+	DOLL2_STYLE_TATOO_WOMB9 = "Gufo",
+	DOLL2_STYLE_TATOO_WOMB10 = "Farfalla",
 	#what hangs behind it
-	DOLL2_STYLE_HAIR_BACK_CARE = "Lunghezza mento",
+	DOLL2_STYLE_HAIR_BACK_BOBCUT = "Al mento",
 	DOLL2_STYLE_HAIR_BACK_DOUBLE_TAIL_LONG = "Doppia coda lunga",
 	DOLL2_STYLE_HAIR_BACK_PONYTAIL_LONG = "Coda di cavallo lunga",
 	DOLL2_STYLE_HAIR_BACK_STRAIGHT = "Lisci",
@@ -33727,18 +33648,18 @@ The assigned character will try to purchase set items from the local market. Onl
 	DOLL2_HAIR_NONE = "nessuno",
 	DOLL2_HAIR_COLOUR = "Colore capelli",
 	DOLL2_BEARD_STYLE = "Barba",
-	DOLL2_PIERCING_NIPPLES = """Nipple piercing""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NIPPLES_RING = """Rings""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NIPPLES_STUD = """Barbells""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NIPPLES_CHAIN = """Chained rings""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NIPPLES_COLOUR = """Nipples - colour""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NAVEL = """Navel piercing""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NAVEL_STUD = """Gem""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NAVEL_RING = """Ring""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NAVEL_CHARM = """Charm""", # MISSING TRANSLATION
-	DOLL2_PIERCING_NAVEL_COLOUR = """Navel - colour""", # MISSING TRANSLATION
-	DOLL2_TATTOO_CROTCH_STYLE = """Tattoo""", # MISSING TRANSLATION
-	DOLL2_TATTOO_CROTCH_COLOUR = """Tattoo - colour""", # MISSING TRANSLATION
+	DOLL2_PIERCING_NIPPLES = "Piercing ai capezzoli",
+	DOLL2_PIERCING_NIPPLES_RING = "Anelli",
+	DOLL2_PIERCING_NIPPLES_STUD = "Barbell",
+	DOLL2_PIERCING_NIPPLES_CHAIN = "Anelli con catenella",
+	DOLL2_PIERCING_NIPPLES_COLOUR = "Capezzoli - colore",
+	DOLL2_PIERCING_NAVEL = "Piercing all'ombelico",
+	DOLL2_PIERCING_NAVEL_STUD = "Gemma",
+	DOLL2_PIERCING_NAVEL_RING = "Anello",
+	DOLL2_PIERCING_NAVEL_CHARM = "Ciondolo",
+	DOLL2_PIERCING_NAVEL_COLOUR = "Ombelico - colore",
+	DOLL2_TATTOO_CROTCH_STYLE = "Tatuaggio",
+	DOLL2_TATTOO_CROTCH_COLOUR = "Tatuaggio - colore",
 	DOLL2_BEARD_COLOUR = "Colore barba",
 	DOLL2_EYEBROWS_COLOUR = "Sopracciglia",
 	DOLL2_LIPS_COLOUR = "Labbra",
@@ -33765,7 +33686,7 @@ The assigned character will try to purchase set items from the local market. Onl
 	CHARCREATE_MENU_EYES = "Occhi",
 	CHARCREATE_MENU_CHIN = "Mento",
 	CHARCREATE_MENU_HORNS = "Corna",
-	CHARCREATE_MENU_WINGS = """Wings""", # MISSING TRANSLATION
+	CHARCREATE_MENU_WINGS = "Ali",
 	CHARCREATE_MENU_COVERAGE = "Pelliccia e scaglie",
 	COVERAGE_FUR_ORANGE = "Pelliccia arancione",
 	COVERAGE_FUR_ORANGE_WHITE = "Pelliccia arancione e bianca",
@@ -33794,175 +33715,1576 @@ The assigned character will try to purchase set items from the local market. Onl
 	DOLL2_PREVIEW_ZONE_HINT = "Colore del materiale. La grafica dell'equipaggiamento è codificata per tonalità: i tre selettori sono il materiale principale, secondario e la rifinitura.",
 	DOLL2_PREVIEW_NONE = "— nessuno —",
 	DOLL2_PREVIEW_NOTE = "La rotella dello zoom segue il cursore, tieni premuto il tasto sinistro per trascinare la bambola, il tasto destro ripristina la visuale.\n\nScena di test autonoma. Parti, gruppi e valori degli assi provengono da doll2_catalogue_gen.gd, ricostruito dall'esportazione Spine da doll2_catalogue_build.gd.",
-	SQ_MODE_QUESTS = """Quests""", # MISSING TRANSLATION
-	SQ_RANK_LABEL = """Slaver Rank: %s""", # MISSING TRANSLATION
-	SQ_RANK_XP_MAX = """Highest rank reached""", # MISSING TRANSLATION
-	SQ_RANK_SALES = """Slaves sold: %s/%s""", # MISSING TRANSLATION
-	SQ_RANK_HELP = """Every quest listed here is already yours: hand over a slave who meets it before its days run out. Completed and expired quests are replaced the next day, and a higher rank keeps more of them open and pays better.
-The icons in each row show what the quest wants of a slave; hover over one for the details. Some requirements are met as found, others (listed under "Needs work first") take training.
-To reach the next rank you need rank experience from completed quests and a number of slaves sold at the market or quick-sold from captives.
-Captives marked with a green star fit an open quest as they are; a yellow star means they fit it once they have been worked on.
-Completed quests, new ranks and each rank's slaves-sold target also earn Tokens of Recognition, spent on factor upgrades in the Upgrades tab.
-Guild orders pay gold and reputation with their guild instead of rank experience and tokens. A guild posts harder orders as your reputation with it grows.""", # MISSING TRANSLATION
-	SQ_RANK_HELP_ROW = """Rank %s to %s: %s experience and %s slaves sold.""", # MISSING TRANSLATION
-	SQ_RANK_UP_LOG = """The slave market now counts you a rank [color=#e0c060]%s[/color] slaver and offers you more work.""", # MISSING TRANSLATION
-	SQ_NEXT_RANK = """Next rank: %s""", # MISSING TRANSLATION
-	SQ_RANK_UNLOCKS_TITLE = """Factor Upgrades by Rank""", # MISSING TRANSLATION
-	SQ_RANK_UNLOCKS_ROW_LOCKED = """Rank %s.""", # MISSING TRANSLATION
-	SQ_RANK_UNLOCKS_ROW_FIRST = """Rank %s: factor upgrade unlocked, factors raised up to level %s""", # MISSING TRANSLATION
-	SQ_RANK_UNLOCKS_ROW = """Rank %s: factors raised up to level %s""", # MISSING TRANSLATION
-	SQ_GOLD_PER_SLAVE = """%s per slave""", # MISSING TRANSLATION
-	SQ_POPUP_SALE_TITLE = """Slave sold""", # MISSING TRANSLATION
-	SQ_POPUP_DELIVERY_TITLE = """Slave handed over""", # MISSING TRANSLATION
-	SQ_POPUP_RANK_CAPTION = """Slaver rank %s""", # MISSING TRANSLATION
-	SQ_POPUP_LABEL_XP = """Rank experience""", # MISSING TRANSLATION
-	SQ_POPUP_LABEL_DELIVERED = """Slaves delivered""", # MISSING TRANSLATION
-	SQ_POPUP_LABEL_SOLD = """Slaves sold""", # MISSING TRANSLATION
-	SQ_POPUP_NEED_SALES = """Sell %s more slaves to reach the next rank""", # MISSING TRANSLATION
-	SQ_POPUP_RANK_UP = """Slaver rank %s reached""", # MISSING TRANSLATION
-	SQ_POPUP_GOLD_LABEL = """Gold received""", # MISSING TRANSLATION
-	SQ_PANEL_TITLE = """Market Commissions""", # MISSING TRANSLATION
-	SQ_PANEL_SUBTITLE = """Open orders from the factions""", # MISSING TRANSLATION
-	SQ_COL_QUEST = """Quest""", # MISSING TRANSLATION
-	SQ_REROLL_QUESTS = """Reroll Quests""", # MISSING TRANSLATION
-	SQ_REROLL_TOOLTIP = """[center]{color=yellow|Reroll Quests}[/center]
-Replace all quests listed on the slave market for %s Token of Recognition. Available once per day. Partial deliveries on these quests are lost.""", # MISSING TRANSLATION
-	SQ_REROLL_USED = """Already used today. Come back tomorrow.""", # MISSING TRANSLATION
-	SQ_REROLL_SHORT_TOKENS = """You need a Token of Recognition.""", # MISSING TRANSLATION
-	SQ_REROLL_NO_QUESTS = """There are no open market quests to reroll.""", # MISSING TRANSLATION
-	SQ_COL_WANTS = """Wants""", # MISSING TRANSLATION
-	SQ_COL_REWARD = """Reward""", # MISSING TRANSLATION
-	SQ_COL_DAYS = """Days""", # MISSING TRANSLATION
-	SQ_COL_SLAVES = """Slaves""", # MISSING TRANSLATION
-	SQ_SALES_HEADING = """Slaves sold""", # MISSING TRANSLATION
-	SQ_XP_HEADING = """Rank experience""", # MISSING TRANSLATION
-	SQ_REWARD_HEADING = """Reward""", # MISSING TRANSLATION
-	SQ_DEADLINE_HEADING = """Deadline""", # MISSING TRANSLATION
-	SQ_DELIVERED_HEADING = """Delivered""", # MISSING TRANSLATION
-	MANSION_ACTIVITY_TYPE_SLAVER_RANK = """Slaver Rank""", # MISSING TRANSLATION
-	SQ_SALE_TARGET_MET = """Enough slaves sold: complete quests for the next rank""", # MISSING TRANSLATION
-	SQ_STATE_COMPLETE = """Completed""", # MISSING TRANSLATION
-	SQ_NO_QUESTS = """No quests right now. New ones arrive tomorrow.""", # MISSING TRANSLATION
-	SQ_REQS_ANY = """Any slave.""", # MISSING TRANSLATION
-	SQ_REQS_ADVANCED = """Needs work first""", # MISSING TRANSLATION
-	STATREQ_BASE_STAT = """%s: %s %s.""", # MISSING TRANSLATION
-	SQ_DELIVER = """Hand Over""", # MISSING TRANSLATION
-	SQ_DELIVER_CONFIRM = """Hand [name] over for %s gold?""", # MISSING TRANSLATION
-	STATREQ_IS_UNIQUE = """Must be a unique character""", # MISSING TRANSLATION
-	STATREQ_NOT_UNIQUE = """Must not be a unique character""", # MISSING TRANSLATION
-	SQ_STAR_GREEN = """Fits a slave market quest as they are:""", # MISSING TRANSLATION
-	SQ_STAR_YELLOW = """Fits a slave market quest after some work:""", # MISSING TRANSLATION
-	SQ_CANDIDATES = """Hand Over""", # MISSING TRANSLATION
-	SQ_NO_CANDIDATES = """Nobody in your household can be handed over for this quest.""", # MISSING TRANSLATION
-	SQ_HIDE_UNFIT = """Only those who fit""", # MISSING TRANSLATION
-	SQ_CAND_MET = """Meets it""", # MISSING TRANSLATION
-	SQ_CAND_TRAIN = """Can be trained up to it""", # MISSING TRANSLATION
-	SQ_CAND_NO = """Does not meet it""", # MISSING TRANSLATION
-	SQ_CAND_YELLOW = """Fits once worked on: train them up first.""", # MISSING TRANSLATION
-	SQ_CAND_RED = """Does not fit this quest.""", # MISSING TRANSLATION
-	SQ_RACE_KIN_PAIR = """Race: %s or %s.""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_1 = """Standing Order""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_2 = """Fresh Stock Wanted""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_3 = """A Discreet Purchase""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_4 = """Household Replacement""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_5 = """Private Commission""", # MISSING TRANSLATION
-	SQ_BASIC_NAME_6 = """Collector's Request""", # MISSING TRANSLATION
-	SQ_BASIC_DESC_1 = """[factionname] has placed a standing order with the market. Any slave who fits the description below will do, just as they are.""", # MISSING TRANSLATION
-	SQ_BASIC_DESC_2 = """An agent of [factionname] is buying through the market this week and will take a slave matching the requirements below without further training.""", # MISSING TRANSLATION
-	SQ_BASIC_DESC_3 = """[factionname] wants a new acquisition delivered quietly and quickly. Bring a slave who meets the requirements below.""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_1 = """Refined Tastes""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_2 = """Finished Goods""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_3 = """A Demanding Patron""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_4 = """Trained to Order""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_5 = """Special Commission""", # MISSING TRANSLATION
-	SQ_ADVANCED_NAME_6 = """Polished Acquisition""", # MISSING TRANSLATION
-	SQ_ADVANCED_DESC_1 = """[factionname] will pay well for a slave shaped to its tastes. Raw stock will not do: bring one who already meets every requirement below.""", # MISSING TRANSLATION
-	SQ_ADVANCED_DESC_2 = """A patron from [factionname] has particular demands. Work on a slave until they meet the requirements below, then hand them over.""", # MISSING TRANSLATION
-	SQ_ADVANCED_DESC_3 = """[factionname] is looking for finished goods, not fresh captives. Only a slave brought up to the requirements below will satisfy it.""", # MISSING TRANSLATION
-	SQ_TOKENS = """Tokens of Recognition""", # MISSING TRANSLATION
-	SQ_TOKENS_OWNED = """You have %s.""", # MISSING TRANSLATION
-	SQ_REWARD_ON_LAST = """Given when the last slave is handed over.""", # MISSING TRANSLATION
-	SQ_REWARD_ON_DELIVERY = """Given when the slave is handed over.""", # MISSING TRANSLATION
-	SQ_TOKENS_PER_SLAVE = """Also +%s for each slave handed over.""", # MISSING TRANSLATION
-	SQ_GUILD_ORDER_GUILD = """%s Guild""", # MISSING TRANSLATION
-	SQ_GUILD_REPUTATION = """%s reputation""", # MISSING TRANSLATION
-	SQ_GUILD_REPUTATION_NOW = """Your reputation with the %s: %s""", # MISSING TRANSLATION
-	SQ_TOKENS_TOOLTIP = """[center]{color=yellow|Tokens of Recognition}[/center]
-The slave market's own currency, spent on factor upgrades in the Upgrades tab.
+	#slave market quests
+	SQ_MODE_QUESTS = "Missioni",
+	SQ_RANK_LABEL = "Rango da Schiavista: %s",
+	SQ_RANK_XP_MAX = "Rango massimo raggiunto",
+	SQ_RANK_SALES = "Schiavi venduti: %s/%s",
+	SQ_RANK_HELP = "Ogni missione elencata qui è già tua: consegna uno schiavo che la soddisfi prima che scadano i giorni. Le missioni completate e quelle scadute vengono sostituite il giorno dopo, e un rango più alto ne tiene aperte di più e paga meglio.\nLe icone in ogni riga mostrano cosa la missione richiede a uno schiavo; passaci sopra il cursore per i dettagli. Alcuni requisiti sono soddisfatti così come sono, altri (elencati sotto \"Serve prima lavoro\") richiedono addestramento.\nPer raggiungere il rango successivo servono esperienza di rango dalle missioni completate e un certo numero di schiavi venduti al mercato o venduti subito dai prigionieri.\nI prigionieri che soddisfano una missione aperta così come sono ricevono una stella verde (una striscia Consegna nell'elenco dei prigionieri); una stella gialla significa che la soddisfano dopo essere stati lavorati.\nLe missioni completate, i nuovi ranghi e l'obiettivo di schiavi venduti di ogni rango fruttano anche Gettoni di Riconoscimento, da spendere in potenziamenti dei fattori nella scheda Potenziamenti.\nGli ordini delle gilde pagano oro e reputazione presso la gilda al posto di esperienza di rango e gettoni. Una gilda propone ordini più difficili man mano che cresce la tua reputazione presso di essa.",
+	SQ_RANK_HELP_ROW = "Rango %s a %s: %s esperienza e %s schiavi venduti.",
+	SQ_RANK_UP_LOG = "Il mercato degli schiavi ora ti considera uno schiavista di rango [color=#e0c060]%s[/color] e ti offre più lavoro.",
+	SQ_NEXT_RANK = "Rango successivo: %s",
+	SQ_RANK_UNLOCKS_TITLE = "Potenziamenti dei Fattori per Rango",
+	SQ_RANK_UNLOCKS_ROW_LOCKED = "Rango %s.",
+	SQ_RANK_UNLOCKS_ROW_FIRST = "Rango %s: potenziamento dei fattori sbloccato, fattori aumentabili fino al livello %s",
+	SQ_RANK_UNLOCKS_ROW = "Rango %s: fattori aumentabili fino al livello %s",
+	SQ_GOLD_PER_SLAVE = "%s per schiavo",
+	SQ_POPUP_SALE_TITLE = "Schiavo venduto",
+	SQ_POPUP_DELIVERY_TITLE = "Schiavo consegnato",
+	SQ_POPUP_RANK_CAPTION = "Rango da schiavista %s",
+	SQ_POPUP_LABEL_XP = "Esperienza di rango",
+	SQ_POPUP_LABEL_DELIVERED = "Schiavi consegnati",
+	SQ_POPUP_LABEL_SOLD = "Schiavi venduti",
+	SQ_POPUP_NEED_SALES = "Vendi altri %s schiavi per raggiungere il rango successivo",
+	SQ_POPUP_RANK_UP = "Rango da schiavista %s raggiunto",
+	SQ_POPUP_GOLD_LABEL = "Oro ricevuto",
+	SQ_PANEL_TITLE = "Commissioni del Mercato",
+	SQ_PANEL_SUBTITLE = "Ordini aperti delle fazioni",
+	SQ_COL_QUEST = "Missione",
+	SQ_REROLL_QUESTS = "Rinnova Missioni",
+	SQ_REROLL_TOOLTIP = "[center]{color=yellow|Rinnova Missioni}[/center]\nSostituisce tutte le missioni elencate al mercato schiavi per %s Gettone di Riconoscimento. Disponibile una volta al giorno. Le consegne parziali su queste missioni vanno perse.",
+	SQ_REROLL_USED = "Già usato oggi. Torna domani.",
+	SQ_REROLL_SHORT_TOKENS = "Ti serve un Gettone di Riconoscimento.",
+	SQ_REROLL_NO_QUESTS = "Non ci sono missioni di mercato aperte da rinnovare.",
+	SQ_COL_WANTS = "Richiede",
+	SQ_COL_REWARD = "Ricompensa",
+	SQ_COL_DAYS = "Giorni",
+	SQ_COL_SLAVES = "Schiavi",
+	SQ_SALES_HEADING = "Schiavi venduti",
+	SQ_XP_HEADING = "Esperienza di rango",
+	SQ_REWARD_HEADING = "Ricompensa",
+	SQ_DEADLINE_HEADING = "Scadenza",
+	SQ_DELIVERED_HEADING = "Consegnati",
+	MANSION_ACTIVITY_TYPE_SLAVER_RANK = "Rango da Schiavista",
+	SQ_SALE_TARGET_MET = "Schiavi venduti a sufficienza: completa missioni per il rango successivo",
+	SQ_STATE_COMPLETE = "Completata",
+	SQ_NO_QUESTS = "Nessuna missione al momento. Ne arriveranno di nuove domani.",
+	SQ_REQS_ANY = "Qualsiasi schiavo.",
+	SQ_REQS_ADVANCED = "Serve prima lavoro",
+	STATREQ_BASE_STAT = "%s: %s %s.",
+	SQ_DELIVER = "Consegna",
+	SQ_DELIVER_CONFIRM = "Consegnare [name] per %s oro?",
+	STATREQ_IS_UNIQUE = "Deve essere un personaggio unico",
+	STATREQ_NOT_UNIQUE = "Non deve essere un personaggio unico",
+	SQ_STAR_GREEN = "Soddisfa una missione del mercato degli schiavi così com'è:",
+	SQ_STAR_YELLOW = "Soddisfa una missione del mercato degli schiavi dopo un po' di lavoro:",
+	SQ_CANDIDATES = "Consegna",
+	SQ_NO_CANDIDATES = "Nessuno nella tua casa può essere consegnato per questa missione.",
+	SQ_HIDE_UNFIT = "Solo chi è idoneo",
+	SQ_CAND_MET = "La soddisfa",
+	SQ_CAND_TRAIN = "Può essere addestrato fino a soddisfarla",
+	SQ_CAND_NO = "Non la soddisfa",
+	SQ_CAND_YELLOW = "Idoneo dopo un po' di lavoro: addestralo prima.",
+	SQ_CAND_RED = "Non è idoneo a questa missione.",
+	SQ_RACE_KIN_PAIR = "Razza: %s o %s.",
+	SQ_BASIC_NAME_1 = "Ordine Permanente",
+	SQ_BASIC_NAME_2 = "Cercasi Merce Fresca",
+	SQ_BASIC_NAME_3 = "Un Acquisto Discreto",
+	SQ_BASIC_NAME_4 = "Sostituzione per la Casa",
+	SQ_BASIC_NAME_5 = "Commissione Privata",
+	SQ_BASIC_NAME_6 = "Richiesta di un Collezionista",
+	SQ_BASIC_DESC_1 = "[factionname] ha piazzato un ordine permanente presso il mercato. Va bene qualsiasi schiavo che corrisponda alla descrizione qui sotto, così com'è.",
+	SQ_BASIC_DESC_2 = "Un agente di [factionname] sta comprando tramite il mercato questa settimana e prenderà uno schiavo che corrisponda ai requisiti qui sotto senza ulteriore addestramento.",
+	SQ_BASIC_DESC_3 = "[factionname] vuole che una nuova acquisizione sia consegnata in silenzio e in fretta. Porta uno schiavo che soddisfi i requisiti qui sotto.",
+	SQ_ADVANCED_NAME_1 = "Gusti Raffinati",
+	SQ_ADVANCED_NAME_2 = "Prodotti Finiti",
+	SQ_ADVANCED_NAME_3 = "Un Patrono Esigente",
+	SQ_ADVANCED_NAME_4 = "Addestrato su Ordinazione",
+	SQ_ADVANCED_NAME_5 = "Commissione Speciale",
+	SQ_ADVANCED_NAME_6 = "Acquisizione Rifinita",
+	SQ_ADVANCED_DESC_1 = "[factionname] pagherà bene per uno schiavo plasmato secondo i suoi gusti. La merce grezza non basta: portane uno che soddisfi già ogni requisito qui sotto.",
+	SQ_ADVANCED_DESC_2 = "Un patrono di [factionname] ha richieste particolari. Lavora su uno schiavo finché non soddisfa i requisiti qui sotto, poi consegnalo.",
+	SQ_ADVANCED_DESC_3 = "[factionname] cerca prodotti finiti, non prigionieri freschi. Solo uno schiavo portato ai requisiti qui sotto la soddisferà.",
+	SQ_TOKENS = "Gettoni di Riconoscimento",
+	SQ_TOKENS_OWNED = "Ne possiedi %s.",
+	SQ_REWARD_ON_LAST = "Assegnata alla consegna dell'ultimo schiavo.",
+	SQ_REWARD_ON_DELIVERY = "Assegnata alla consegna dello schiavo.",
+	SQ_TOKENS_PER_SLAVE = "Inoltre +%s per ogni schiavo consegnato.",
+	SQ_GUILD_ORDER_GUILD = "Gilda %s",
+	SQ_GUILD_REPUTATION = "reputazione presso %s",
+	SQ_GUILD_REPUTATION_NOW = "La tua reputazione presso %s: %s",
+	SQ_TOKENS_TOOLTIP = "[center]{color=yellow|Gettoni di Riconoscimento}[/center]\nLa valuta propria del mercato degli schiavi, da spendere in potenziamenti dei fattori e nel rinnovo delle missioni del mercato.\n\nSi guadagnano per ogni missione completata, per ogni nuovo rango (5 al rango C e altri 5 per ogni rango successivo) e per aver raggiunto l'obiettivo di schiavi venduti di un rango (10). Al rango S ogni 10 schiavi venduti fruttano 10 gettoni; gli schiavi che hai comprato in un mercato non contano.",
+	SQ_SALES_HEADING_TOP = "Schiavi venduti: ogni %s fruttano %s gettoni",
+	SQ_TOP_SALES_MET = "Un altro giro di vendite riconosciuto",
+	SLAVE_MARKET_TAB_UPGRADES = "Potenziamenti",
+	SQ_UPGRADE_TITLE = "Potenziamenti dei Fattori",
+	SQ_UPGRADE_HELP = "[center]{color=yellow|Potenziamenti dei Fattori}[/center]\nAumenta i fattori di un personaggio con Gettoni di Riconoscimento e oro, un livello alla volta.\n\nOgni livello costa tanti gettoni quanto il livello che raggiunge (il 6° costa sempre 10), più oro: 500 per il livello 2, 750 per il 3, 1000 per il 4, 1500 per il 5 e 2500 per il 6. Il tuo rango da schiavista stabilisce il livello massimo in vendita: C fino a 3, B fino a 4, A fino a 5, S fino a 6.\n\nPianifica quanti livelli e fattori vuoi, poi conferma tutto insieme.",
+	SQ_UPGRADE_PICK = "Scegli un personaggio da potenziare.",
+	SQ_UPGRADE_BUY = "Potenzia",
+	SQ_UPGRADE_RESET = "Azzera",
+	SQ_UPGRADE_COL_FACTOR = "Fattore",
+	SQ_UPGRADE_COL_NOW = "Ora",
+	SQ_UPGRADE_COL_PLANNED = "Previsto",
+	SQ_UPGRADE_COL_COST = "Costo",
+	SQ_UPGRADE_LIMIT = "Il tuo rango consente fattori fino a %s.",
+	SQ_UPGRADE_LOCKED = "I potenziamenti dei fattori si aprono al rango da schiavista %s.",
+	SQ_UPGRADE_STEP = "Porta a %s: %s gettoni e %s oro.",
+	SQ_UPGRADE_AT_TOP = "Già al livello massimo.",
+	SQ_UPGRADE_AT_LIMIT = "Il tuo rango da schiavista non consente ancora un livello più alto.",
+	SQ_UPGRADE_NOTHING = "Pianifica prima almeno un livello.",
+	SQ_UPGRADE_NOT_HERE = "Questo personaggio non è a portata di mano.",
+	SQ_UPGRADE_PAST_LIMIT = "Il tuo rango da schiavista non consente quel livello.",
+	SQ_UPGRADE_SHORT_TOKENS = "Gettoni di Riconoscimento insufficienti.",
+	SQ_UPGRADE_SHORT_GOLD = "Oro insufficiente.",
+	SQ_UPGRADE_BUY_TOOLTIP = "Acquista subito tutti i livelli pianificati.",
+	SQ_UPGRADE_ASK = "Spendere %s Gettoni di Riconoscimento e %s oro per aumentare i fattori di [name]?",
+	STATREQ_TRAIT_OFFER = "Può ottenere il tratto: %s",
+	STATREQ_TRAIT_OFFER_NOT = "Non può ottenere il tratto: %s",
+	FAITH_CONVERSION_TITLE = "{name} può abbracciare una nuova fede",
+	FAITH_CONVERSION_KEEP = "Non ora",
+	FAITH_CONVERSION_CELENA_OPTION = "Accogli qualcuno nella fede di Celena (200 oro)",
+	FAITH_CONVERSION_CELENA_PROMPT = "Chi sarà accolto nella fede di Celena? La chiesa chiede una donazione di 200 oro.",
+	FAITH_CONVERSION_CELENA_LEAD = "La chiesa chiede una donazione di 200 oro per il rito. Scegli la credenza che la fede di Celena sostituirà, oppure lascia che [name] mantenga la sua.",
+	FAITH_CONVERSION_CELENA = """Ginny conduce [name] all'altare e accende una sola candela davanti all'immagine di Celena.
 
-Earned for every completed quest, for every new rank (5 at C and 5 more for each rank after it) and for meeting a rank's slaves-sold target (10). At rank S every 10 slaves sold earn 10 tokens; slaves you bought at a market do not count.""", # MISSING TRANSLATION
-	SQ_SALES_HEADING_TOP = """Slaves sold: every %s earn %s tokens""", # MISSING TRANSLATION
-	SQ_TOP_SALES_MET = """Another round of sales recognised""", # MISSING TRANSLATION
-	SLAVE_MARKET_TAB_UPGRADES = """Upgrades""", # MISSING TRANSLATION
-	SQ_UPGRADE_TITLE = """Factor Upgrades""", # MISSING TRANSLATION
-	SQ_UPGRADE_HELP = """[center]{color=yellow|Factor Upgrades}[/center]
-Raise a character's factors with Tokens of Recognition and gold, one level at a time.
+{color=yellow|Ginny: — Celena non chiede alcun giuramento fatto per paura. Solo che tu condivida ciò che hai e non respinga nessuno che venga a te in stato di bisogno. Lo porterai con te?}
 
-Each level costs as many tokens as the level it reaches (the 6th always costs 10), plus gold: 500 for level 2, 750 for 3, 1000 for 4, 1500 for 5 and 2500 for 6. Your slaver rank sets the highest level on sale: C up to 3, B up to 4, A up to 5, S up to 6.
+{color=aqua|[name]: — Lo farò.}
 
-Plan as many levels and factors as you like, then confirm them all at once.""", # MISSING TRANSLATION
-	SQ_UPGRADE_PICK = """Choose a character to upgrade.""", # MISSING TRANSLATION
-	SQ_UPGRADE_BUY = """Upgrade""", # MISSING TRANSLATION
-	SQ_UPGRADE_RESET = """Reset""", # MISSING TRANSLATION
-	SQ_UPGRADE_COL_FACTOR = """Factor""", # MISSING TRANSLATION
-	SQ_UPGRADE_COL_NOW = """Now""", # MISSING TRANSLATION
-	SQ_UPGRADE_COL_PLANNED = """Planned""", # MISSING TRANSLATION
-	SQ_UPGRADE_COL_COST = """Cost""", # MISSING TRANSLATION
-	SQ_UPGRADE_LIMIT = """Your rank allows factors up to %s.""", # MISSING TRANSLATION
-	SQ_UPGRADE_LOCKED = """Factor upgrades open at slaver rank %s.""", # MISSING TRANSLATION
-	SQ_UPGRADE_STEP = """Raise to %s: %s tokens and %s gold.""", # MISSING TRANSLATION
-	SQ_UPGRADE_AT_TOP = """Already at the highest level.""", # MISSING TRANSLATION
-	SQ_UPGRADE_AT_LIMIT = """Your slaver rank allows no higher level yet.""", # MISSING TRANSLATION
-	SQ_UPGRADE_NOTHING = """Plan at least one level first.""", # MISSING TRANSLATION
-	SQ_UPGRADE_NOT_HERE = """This character is not at hand.""", # MISSING TRANSLATION
-	SQ_UPGRADE_PAST_LIMIT = """Your slaver rank does not allow that level.""", # MISSING TRANSLATION
-	SQ_UPGRADE_SHORT_TOKENS = """Not enough Tokens of Recognition.""", # MISSING TRANSLATION
-	SQ_UPGRADE_SHORT_GOLD = """Not enough gold.""", # MISSING TRANSLATION
-	SQ_UPGRADE_BUY_TOOLTIP = """Buy every planned level at once.""", # MISSING TRANSLATION
-	SQ_UPGRADE_ASK = """Spend %s Tokens of Recognition and %s gold to raise [name]'s factors?""", # MISSING TRANSLATION
-	STATREQ_TRAIT_OFFER = """Can take the trait: %s""", # MISSING TRANSLATION
-	STATREQ_TRAIT_OFFER_NOT = """Can't take the trait: %s""", # MISSING TRANSLATION
-	FAITH_CONVERSION_TITLE = """{name} can embrace a new faith""", # MISSING TRANSLATION
-	FAITH_CONVERSION_KEEP = """Not now""", # MISSING TRANSLATION
-	FAITH_CONVERSION_CELENA_OPTION = """Bring someone into Celena's faith (200 gold)""", # MISSING TRANSLATION
-	FAITH_CONVERSION_CELENA_PROMPT = """Who will be welcomed into Celena's faith? The church asks a donation of 200 gold.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_CELENA_LEAD = """The church asks a donation of 200 gold for the rite. Choose the belief Celena's faith takes the place of, or let [name] keep [his] own.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_CELENA = """Ginny leads [name] to the altar and lights a single candle before Celena's image.
+Ginny tocca la sua fronte con acqua benedetta e sorride con calore.
 
-{color=yellow|Ginny: — Celena asks for no oath sworn in fear. Only that you share what you have and turn away no one who comes in need. Will you carry that with you?}
+{color=yellow|Ginny: — Allora sii il benvenuto tra i suoi fedeli. Possa la Dea mantenerti in buona salute e i tuoi raccolti abbondanti.}""",
+	FAITH_CONVERSION_FREYA_OPTION = "Segui Freya (5 Seta)",
+	FAITH_CONVERSION_FREYA_PROMPT = "Chi sarà consacrato a Freya? Il tempio chiede un'offerta di 5 Seta.",
+	FAITH_CONVERSION_FREYA_LEAD = "Il tempio chiede un'offerta di 5 Seta per il rito. Scegli la credenza che la fede di Freya sostituirà, oppure lascia che [name] mantenga la sua.",
+	FAITH_CONVERSION_FREYA_NO_COST = "Seta insufficiente: il tempio chiede un'offerta di 5.",
+	FAITH_CONVERSION_FREYA_LIRA = """Lira riceve la seta di persona e la depone alle radici del grande albero del tempio, poi fa cenno a [name] di avvicinarsi.
 
-{color=aqua|[name]: — I will.}
+{color=yellow|Lira: — Freya non chiede dove sei nato. Io ne sono la prova. Chiede solo che tu prenda dalla foresta non più di quanto ti serve, e restituisca ciò che puoi.}
 
-Ginny touches [his] forehead with blessed water and smiles warmly.
+Segna la fronte di [name] con una goccia di linfa e sussurra una breve preghiera nell'antica lingua elfica.
 
-{color=yellow|Ginny: — Then be welcome among her faithful. May the Goddess keep you in good health and your harvests plentiful.}""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_OPTION = """Follow Freya (5 Silk)""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_PROMPT = """Who will be consecrated to Freya? The temple asks an offering of 5 Silk.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_LEAD = """The temple asks an offering of 5 Silk for the rite. Choose the belief Freya's faith takes the place of, or let [name] keep [his] own.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_NO_COST = """Not enough Silk: the temple asks an offering of 5.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_LIRA = """Lira receives the silk herself and lays it at the roots of the temple's great tree, then beckons [name] closer.
+{color=yellow|Lira: — Ecco. Ora la foresta ti conosce. Cammina con delicatezza al suo interno.}""",
+	FAITH_CONVERSION_FREYA_HELEVIEL = """Heleviel esamina la seta con occhio critico prima di posarla sull'altare sotto il grande albero del tempio.
 
-{color=yellow|Lira: — Freya doesn't ask where you were born. I'm proof of that. She only asks that you take from the forest no more than you need, and give back what you can.}
+{color=yellow|Heleviel: — La grazia di Freya non si concede alla leggera, ma non viene neppure negata a chi giunge con cuore sincero. Inginocchiati.}
 
-She marks [name]'s brow with a drop of sap and whispers a short prayer in the old elven tongue.
+[name] si inginocchia, e l'Alta Sacerdotessa unge la sua fronte con olio profumato mentre intona un'antica preghiera elfica.
 
-{color=yellow|Lira: — There. The forest knows you now. Walk gently in it.}""", # MISSING TRANSLATION
-	FAITH_CONVERSION_FREYA_HELEVIEL = """Heleviel looks the silk over with a critical eye before setting it on the altar beneath the temple's great tree.
+{color=yellow|Heleviel: — Alzati. Prendi dalla foresta solo ciò che ti serve, e Freya non ti dimenticherà.}""",
+	FAITH_CONVERSION_SPIRITS_OPTION = "Segui la Via degli Spiriti (30 Carne)",
+	FAITH_CONVERSION_SPIRITS_PROMPT = "Chi percorrerà la Via degli Spiriti? La tribù chiede 30 Carne per il banchetto che suggella il rito.",
+	FAITH_CONVERSION_SPIRITS_LEAD = "La tribù chiede 30 Carne per il banchetto che suggella il rito. Scegli la credenza che la Via degli Spiriti sostituirà, oppure lascia che [name] mantenga la sua.",
+	FAITH_CONVERSION_SPIRITS_NO_COST = "Carne insufficiente: la tribù chiede 30 per il banchetto del rito.",
+	FAITH_CONVERSION_SPIRITS = """Savra fa portare la carne alla fossa del fuoco e fa sedere [name] di fronte a sé, al di là delle fiamme. Il fumo sa di erbe e di selvaggina arrosto.
 
-{color=yellow|Heleviel: — Freya's grace is not handed out lightly, but neither is it refused to those who come with an honest heart. Kneel.}
+{color=yellow|Savra: — Agli spiriti non importano i templi né le belle parole. Vivono nella caccia, nel vento e negli alberi antichi. Respira il fumo e ascolta.}
 
-[name] kneels, and the High Priestess anoints [his] brow with fragrant oil while intoning an old elven prayer.
+Per un lungo istante [name] fissa il fuoco. Qualcosa si agita ai margini dei suoi sensi — un fruscio, un ululato lontano, una presenza che svanisce non appena [he] si volta verso di essa.
 
-{color=yellow|Heleviel: — Rise. Take from the forest only what you need, and Freya will not forget you.}""", # MISSING TRANSLATION
-	FAITH_CONVERSION_SPIRITS_OPTION = """Walk the Way of the Spirits (30 Meat)""", # MISSING TRANSLATION
-	FAITH_CONVERSION_SPIRITS_PROMPT = """Who will walk the Way of the Spirits? The tribe asks 30 Meat for the feast that seals the rite.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_SPIRITS_LEAD = """The tribe asks 30 Meat for the feast that seals the rite. Choose the belief the Way of the Spirits takes the place of, or let [name] keep [his] own.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_SPIRITS_NO_COST = """Not enough Meat: the tribe asks 30 for the rite's feast.""", # MISSING TRANSLATION
-	FAITH_CONVERSION_SPIRITS = """Savra has the meat carried to the fire pit and sits [name] down across the flames from her. The smoke smells of herbs and roasting game.
+{color=yellow|Savra: — Ti hanno udito. D'ora in poi caccerai con loro, non solo per te stesso. Ora mangia: un rito non è compiuto finché non lo è il banchetto.}""",
+	#skill trees
+	SKILLTREE_SPENT = "Punti spesi: %d",
+	SKILLTREE_FREE_POINTS = "Punti da spendere: %d",
+	SKILLTREE_FREE_POINTS_TIP = "Punti di questo albero. Ogni rango di un nodo ne costa uno. Un punto maestria messo nella maestria con i pulsanti luminosi in basso ne dà 3.",
+	SKILLTREE_INVEST_HINT_COMBAT = "Clicca sulla scheda Maestrie: mettine uno nella maestria da combattimento a schermo per avere 3 punti da spendere nel suo albero.",
+	SKILLTREE_INVEST_HINT_MAGIC = "Clicca sulla scheda Maestrie: mettine uno nella maestria magica a schermo per avere 3 punti da spendere nel suo albero.",
+	SKILLTREE_INVEST_HINT_UNIVERSAL = "Clicca sulla scheda Maestrie: mettine uno nella maestria a schermo, da combattimento o magica, per avere 3 punti da spendere nel suo albero.",
+	SKILLTREE_TIER = "Il grado %s si apre con %d punti spesi in questo albero.",
+	SKILLTREE_RANK = "Rango %d/%d",
+	SKILLTREE_RANK_LINE = "%d: %s",
+	SKILLTREE_TODO = "Non ancora nel gioco: il rango può essere appreso ma per ora non fa nulla.",
+	SKILLTREE_CLICK = "Clicca per apprendere il rango successivo",
+	SKILLTREE_MAXED = "Appreso al massimo",
+	SKILLTREE_NEED_POINTS = "Servono %d punti spesi in questo albero.",
+	SKILLTREE_REQ = "Richiede %s rango %d.",
+	SKILLTREE_NO_POINTS = "Nessun punto da spendere in questo albero. Mettici un punto maestria con i pulsanti luminosi in basso.",
+	SKILLTREE_DISABLED = "Questa maestria è bloccata.",
+	SKILLTREE_RESET = "Azzera",
+	SKILLTREE_RESET_CONFIRM = "Azzerare ogni albero delle abilità? Ogni nodo viene disimparato e i punti maestria messi negli alberi ti tornano indietro. I livelli delle classi restano con i loro alberi, con i punti di nuovo da spendere.",
+	SKILLTREE_RESET_TIP = "Disimpara ogni albero delle abilità e recupera i punti maestria messi al loro interno.",
+	SKILLTREE_LOCKED = "Bloccato",
+	SKILLTREE_KIND_ACTIVE = "Attiva",
+	SKILLTREE_KIND_PASSIVE = "Passiva",
+	SKILLTREE_KIND_UTILITY = "Sblocco",
+	SKILLTREE_SCHOOL_WARFARE = "Danni in mischia: sanguinamento, rottura dell'armatura, colpi critici e colpi di grazia.",
+	SKILLTREE_SCHOOL_PROTECTION = "Il tank: robustezza, contrattacchi, liberarsi dalle penalità e indebolire i nemici.",
+	SKILLTREE_SCHOOL_STEALTH = "Nascondersi, veleni e trappole, evasione e attacchi dall'ombra.",
+	SKILLTREE_SCHOOL_MARKSMANSHIP = "Archi: colpi mirati, raffiche, frecce avvelenate o infuocate e la retroguardia.",
+	SKILLTREE_SCHOOL_LEADERSHIP = "Supporto: cura, ordini e Marchio del Leader, rimozione dei controlli, mana per il gruppo.",
+	SKILLTREE_SCHOOL_FIRE = "Danni da bruciatura e nemici tenuti in fiamme; Ebollizione del sangue e scudi di fuoco per gli alleati.",
+	SKILLTREE_SCHOOL_WATER = "Cura e gelo: scudi, nemici bagnati e congelati, incantesimi più economici.",
+	SKILLTREE_SCHOOL_EARTH = "Scudi e controllo, un mago in prima linea; raccolta e teletrasporto fuori dal combattimento.",
+	SKILLTREE_SCHOOL_AIR = "Fulmini, shock e velocità; schivare dopo ogni incantesimo ed esplorare i dungeon.",
+	SKILLTREE_SCHOOL_LIGHT = "Cura e luce: resurrezione, benedizioni, protezione elementale e danni a non morti e demoni.",
+	SKILLTREE_SCHOOL_DARK = "Maledizioni e controllo: cecità, reti, silenzio e paura; risucchio di vita e mana.",
+	SKILLTREE_SCHOOL_MIND = "La mente: sonno, confusione e stordimento, protezione dai controlli e azioni di addestramento.",
+	SKILLTREE_ADD_CONFIRM = "Spendere un punto maestria sul prossimo nodo suggerito di questo albero?",
+	SKILLTREE_ADD_CONFIRM_UNIVERSAL = "Spendere un punto universale sul prossimo nodo suggerito di questo albero?",
+	SKILLBLINDING_BLOW = "Colpo Accecante",
+	SKILLBLINDING_BLOWDESCRIPT = "Colpisci un nemico e lo Acceca: -50 % di Colpo, così i suoi attacchi fisici mancano più spesso.",
+	SKILLSHAKE_OFF = "Scrollati di Dosso",
+	SKILLSHAKE_OFFDESCRIPT = "Rimuovi Disarmo, Cecità, Intrappolamento, Lacerazione o Frantumazione da te stesso. Funziona anche da Disarmato e non consuma il turno.",
+	SKILLAIMED_SHOT = "Colpo Mirato",
+	SKILLAIMED_SHOTDESCRIPT = "Un tiro accurato contro un nemico in qualsiasi linea, con penetrazione dell'armatura extra. Richiede un arco.",
+	SKILLDIRECT_ORDER = "Ordine Diretto",
+	SKILLDIRECT_ORDERDESCRIPT = "Impartisci un ordine a un alleato (non a te): più Velocità e danni per 2 turni. Non consuma il turno.",
+	SKILLSNAP_OUT = "Riprenditi",
+	SKILLSNAP_OUTDESCRIPT = "Libera un alleato o te stesso dagli effetti di controllo. Non consuma il turno.",
+	TRAITEFFECTDIRECTORDER = "Ordine Diretto: +15 Velocità, +15% Danni",
+	TRAITEFFECTDIRECTORDER1 = "Ordine Diretto: +10 Velocità, +10% Danni",
+	STREE_DRAW_BLOOD = "Prelievo di sangue",
+	STREE_DRAW_BLOOD_R1 = "90% ATK, recupero 4",
+	STREE_DRAW_BLOOD_R2 = "100% ATK, recupero 3",
+	STREE_DRAW_BLOOD_R3 = "110% ATK, recupero 2",
+	STREE_DRAW_BLOOD_DESC = "Un colpo che fa sanguinare il bersaglio (10% degli HP massimi per turno). Il Sanguinamento dura 1 turno.",
+	STREE_SUNDER = "Sunder",
+	STREE_SUNDER_R1 = "Fino a 1 cumulo di Lacerazione",
+	STREE_SUNDER_R2 = "Fino a 2 cumuli",
+	STREE_SUNDER_DESC = "85% ATK e Lacerazione per 2 turni: -25% DEF per cumulo.",
+	STREE_HARDENED = "Temprato",
+	STREE_HARDENED_R1 = "+8 HP",
+	STREE_HARDENED_R2 = "+16 HP",
+	STREE_HARDENED_DESC = """Raises your max HP.""", # MISSING TRANSLATION
+	STREE_WEAK_POINTS = "Punti Deboli",
+	STREE_WEAK_POINTS_R1 = "+1 turno al Sanguinamento di Prelievo di sangue e alla Lacerazione di Sunder",
+	STREE_WEAK_POINTS_R2 = "+2 turni",
+	STREE_WEAK_POINTS_DESC = """Bleeding from Draw Blood and Shred from Sunder last longer.""", # MISSING TRANSLATION
+	STREE_OPPORTUNIST = "Opportunista",
+	STREE_OPPORTUNIST_DESC = "Vale per TUTTI gli attacchi e gli incantesimi.",
+	STREE_OPPORTUNIST_R1 = "+10% di Critico contro i bersagli Lacerati",
+	STREE_PRECISION = "Precisione",
+	STREE_PRECISION_DESC = "Vale per TUTTI gli attacchi e gli incantesimi.",
+	STREE_PRECISION_R1 = "+8 al Colpo, +2% di Critico",
+	STREE_PRECISION_R2 = "+16 al Colpo, +4% di Critico",
+	STREE_PRECISION_R3 = "+25 al Colpo, +6% di Critico",
+	STREE_SERRATED_EDGE = "Lama Seghettata",
+	STREE_SERRATED_EDGE_R1 = "Gli attacchi base causano Sanguinamento per 1 turno con il 30% di probabilità",
+	STREE_SERRATED_EDGE_DESC = """Your basic attacks can cause Bleeding.""", # MISSING TRANSLATION
+	STREE_CLEAVE = "Fendente",
+	STREE_CLEAVE_R1 = "70% ATK",
+	STREE_CLEAVE_R2 = "80% ATK, +15% contro i bersagli sanguinanti",
+	STREE_CLEAVE_R3 = "90% ATK, +15% contro i bersagli sanguinanti, 50% di probabilità di Sanguinamento per 1 turno",
+	STREE_CLEAVE_DESC = "Colpisce la prima linea nemica.",
+	STREE_STRIKE_THROUGH = "Affondo",
+	STREE_STRIKE_THROUGH_R1 = "5 MP, 95% ATK",
+	STREE_STRIKE_THROUGH_R2 = "4 MP, 105% ATK, acceca il bersaglio in retroguardia se quello davanti è Lacerato",
+	STREE_STRIKE_THROUGH_R3 = "3 MP, 110% ATK, acceca il bersaglio in retroguardia",
+	STREE_STRIKE_THROUGH_DESC = "Colpisce una colonna: il bersaglio e il nemico dietro di lui.",
+	STREE_WARCRY = "Grido di Guerra",
+	STREE_WARCRY_R1 = "Rimuove la Paura",
+	STREE_WARCRY_R2 = "Rimuove Paura e Silenzio",
+	STREE_WARCRY_DESC = "Istantanea, su di sé. Utilizzabile anche da Disarmati.",
+	STREE_RIPOSTE = "Riposta",
+	STREE_RIPOSTE_R1 = "+1 contrattacco per round",
+	STREE_RIPOSTE_R2 = "+2 contrattacchi per round",
+	STREE_RIPOSTE_DESC = "Aumenta il limite di contrattacchi. Serve una fonte di contrattacco: Rappresaglia, uno scudiero con scudo o Forgiato dal Fuoco.",
+	STREE_RUPTURE = "Squarcio",
+	STREE_RUPTURE_R1 = "Recupero 4: +20% ATK per ogni turno di Sanguinamento sul bersaglio (fino a 3)",
+	STREE_RUPTURE_R2 = "Recupero 3: +30% ATK per turno (fino a 3)",
+	STREE_RUPTURE_DESC = "6 MP: 100% ATK a un bersaglio, più forte quanto più a lungo sanguina.",
+	STREE_EXECUTION = "Esecuzione",
+	STREE_EXECUTION_R1 = "Sblocca l'abilità",
+	STREE_EXECUTION_DESC = "225% ATK, 8 MP, recupero 4. Un'uccisione impaurisce tutti i nemici per 1 turno.",
+	STREE_BLOOD_LOSS = "Perdita di Sangue",
+	STREE_BLOOD_LOSS_DESC = "TUTTI i tuoi colpi a un nemico sanguinante lo indeboliscono per 1 turno.",
+	STREE_BLOOD_LOSS_R1 = "Un nemico sanguinante che colpisci infligge il 10% di danni in meno",
+	STREE_BLOOD_LOSS_R2 = "Un nemico sanguinante che colpisci infligge il 15% di danni in meno",
+	STREE_BLOODLUST = "Sete di Sangue",
+	STREE_BLOODLUST_DESC = "Contano TUTTI i tuoi colpi, attacchi e incantesimi compresi.",
+	STREE_BLOODLUST_R1 = "I colpi ai bersagli sanguinanti ti curano del 10% dei danni inflitti",
+	STREE_RELENTLESS = "Implacabile",
+	STREE_RELENTLESS_DESC = "Contano TUTTE le uccisioni, e il colpo successivo può essere un attacco o un incantesimo.",
+	STREE_RELENTLESS_R1 = "Dopo un'uccisione il tuo colpo successivo è un colpo critico garantito",
+	STREE_RELENTLESS_R2 = "Si azzera anche il recupero dell'abilità finale",
+	STREE_RELENTLESS_R3 = "Critici garantiti per i 2 colpi successivi",
+	STREE_EXECUTIONER = "Carnefice",
+	STREE_EXECUTIONER_R1 = "+10% danno critico; +10% di Critico contro i bersagli sotto il 30% di HP",
+	STREE_EXECUTIONER_R2 = "+20% danno critico; +15% di Critico contro i bersagli sotto il 40% di HP",
+	STREE_EXECUTIONER_R3 = "+30% danno critico; +20% di Critico contro i bersagli sotto il 50% di HP",
+	STREE_EXECUTIONER_DESC = "Vale per TUTTI gli attacchi e gli incantesimi.",
+	STREE_IRON_SKIN = "Pelle di Ferro",
+	STREE_IRON_SKIN_R1 = "+4 DEF, +4% HP massimi",
+	STREE_IRON_SKIN_R2 = "+8 DEF, +7% HP massimi",
+	STREE_IRON_SKIN_R3 = "+12 DEF, +10% HP massimi",
+	STREE_IRON_SKIN_DESC = """Raises DEF and max HP.""", # MISSING TRANSLATION
+	STREE_BLINDING_BLOW = "Colpo Accecante",
+	STREE_BLINDING_BLOW_R1 = "90% ATK, Cecità per 1 turno, recupero 3",
+	STREE_BLINDING_BLOW_R2 = "100% ATK, Cecità per 1 turno, recupero 2",
+	STREE_BLINDING_BLOW_R3 = "110% ATK, Cecità per 2 turni, recupero 2",
+	STREE_BLINDING_BLOW_DESC = "4 MP, in mischia. Cecità: -50 al Colpo, il bersaglio manca più spesso con gli attacchi fisici; gli incantesimi non sono influenzati.",
+	STREE_TAUNT = "Schernire",
+	STREE_TAUNT_R1 = "5 MP, recupero 3",
+	STREE_TAUNT_R2 = "4 MP, recupero 2",
+	STREE_TAUNT_DESC = "Ogni nemico deve attaccarti per 2 turni.",
+	STREE_WARD = "Difesa Arcana",
+	STREE_WARD_R1 = "+10 MDEF",
+	STREE_WARD_R2 = "+20 MDEF",
+	STREE_WARD_DESC = """Raises MDEF.""", # MISSING TRANSLATION
+	STREE_LAST_STAND = "Ultima Resistenza",
+	STREE_LAST_STAND_R1 = "1 turno",
+	STREE_LAST_STAND_R2 = "2 turni",
+	STREE_LAST_STAND_DESC = "5 MP, recupero 6, istantanea: i tuoi HP non possono scendere sotto il 10%.",
+	STREE_DISARM = "Disarmo",
+	STREE_DISARM_R1 = "110% ATK, 2 turni, recupero 3",
+	STREE_DISARM_R2 = "120% ATK, 2 turni, recupero 2",
+	STREE_DISARM_R3 = "130% ATK, 3 turni, recupero 2",
+	STREE_DISARM_DESC = "4 MP, in mischia. Un nemico Disarmato non può usare abilità.",
+	STREE_PROVOCATION = "Provocazione",
+	STREE_PROVOCATION_R1 = "60% ATK, recupero 3",
+	STREE_PROVOCATION_R2 = "70% ATK, recupero 2",
+	STREE_PROVOCATION_R3 = "80% ATK, recupero 2, Paura per 1 turno (-25% danni)",
+	STREE_PROVOCATION_DESC = "5 MP. Il bersaglio attacca solo te e solo con abilità a bersaglio singolo.",
+	STREE_STONEWALL = "Stonewall",
+	STREE_STONEWALL_R1 = "-15% danni subiti per 3 turni, cura 10% HP, recupero 5",
+	STREE_STONEWALL_R2 = "-20% per 4 turni, cura 15% HP, recupero 4",
+	STREE_STONEWALL_R3 = "-25% per 5 turni, cura 15% HP, recupero 4",
+	STREE_STONEWALL_DESC = "10 MP, su se stessi: riduzione dei danni e cura.",
+	STREE_SECOND_WIND = "Secondo Fiato",
+	STREE_SECOND_WIND_R1 = "Cura il 20% degli HP massimi",
+	STREE_SECOND_WIND_DESC = "Una volta per combattimento, quando i tuoi HP scendono sotto il 40%.",
+	STREE_WIDE_SWING = "Fendente Ampio",
+	STREE_WIDE_SWING_R1 = "Colpo Accecante colpisce l'intera colonna nemica (fino a 3 bersagli), -20% danni",
+	STREE_WIDE_SWING_DESC = """Blinding Blow hits the whole enemy column, but weaker.""", # MISSING TRANSLATION
+	STREE_BULWARK = "Baluardo",
+	STREE_BULWARK_R1 = "2 turni, recupero 5",
+	STREE_BULWARK_R2 = "3 turni, recupero 4",
+	STREE_BULWARK_DESC = "6 MP, su se stessi. Gli attacchi a bersaglio singolo contro gli alleati in retroguardia colpiscono te. Gli attacchi ad area non vengono deviati; non funziona mentre sei stordito.",
+	STREE_SHAKE_OFF = "Scrollati di Dosso",
+	STREE_SHAKE_OFF_R1 = "Rimuove una di queste penalità, recupero 4",
+	STREE_SHAKE_OFF_R2 = "Le rimuove tutte, recupero 3",
+	STREE_SHAKE_OFF_DESC = "3 MP, istantanea, su se stessi, funziona anche da disarmati. Rimuove Disarmo, Cecità, Intrappolamento, Lacerazione e Frantumazione.",
+	STREE_RETALIATION = "Rappresaglia",
+	STREE_RETALIATION_R1 = "Solo con uno scudo",
+	STREE_RETALIATION_R2 = "Anche senza scudo",
+	STREE_RETALIATION_DESC = "Rispondi con un attacco base a un attacco in mischia contro di te, andato a segno o mancato. Usa il limite di contrattacchi (1 per round).",
+	STREE_UNDYING = "Immortale",
+	STREE_UNDYING_R1 = "Una volta per combattimento Ultima Resistenza scatta da sola quando un colpo ti ucciderebbe, anche in recupero",
+	STREE_UNDYING_DESC = """Last Stand triggers by itself when a hit would kill you, even on cooldown.""", # MISSING TRANSLATION
+	STREE_UNBREAKABLE = "Infrangibile",
+	STREE_UNBREAKABLE_R1 = "-6% danni subiti",
+	STREE_UNBREAKABLE_R2 = "-12% danni subiti",
+	STREE_UNBREAKABLE_DESC = """You take less damage from everything.""", # MISSING TRANSLATION
+	STREE_VANGUARD = "Avanguardia",
+	STREE_VANGUARD_R1 = "A inizio combattimento Baluardo si attiva da solo per 2 turni",
+	STREE_VANGUARD_DESC = "Il Baluardo automatico non mette l'abilità in recupero.",
+	STREE_MENACE = "Minaccia",
+	STREE_MENACE_R1 = "35% di probabilità",
+	STREE_MENACE_R2 = "70% di probabilità",
+	STREE_MENACE_R3 = "100% di probabilità",
+	STREE_MENACE_DESC = "I contrattacchi di Rappresaglia spaventano l'attaccante: Paura (-25% danni) per 1 turno.",
+	STREE_HIDE = "Nascondersi",
+	STREE_HIDE_R1 = "2 turni, 5 MP",
+	STREE_HIDE_R2 = "3 turni, 4 MP",
+	STREE_HIDE_R3 = "4 turni, 3 MP",
+	STREE_HIDE_DESC = "Istantanea, recupero 1, non con armatura pesante. Nell'ombra gli incantesimi a bersaglio singolo ti mancano il 50% delle volte. Un'abilità che non può essere usata dall'ombra la interrompe.",
+	STREE_DIP_POISON = "Intingi nel Veleno",
+	STREE_DIP_POISON_R1 = "90% ATK, Avvelenamento per 2 turni",
+	STREE_DIP_POISON_R2 = "100% ATK, Avvelenamento per 3 turni",
+	STREE_DIP_POISON_R3 = "100% ATK, Avvelenamento per 4 turni",
+	STREE_DIP_POISON_DESC = "3 MP, senza recupero. L'Avvelenamento infligge il 10% degli HP massimi del bersaglio per turno.",
+	STREE_TRAP = "Trappola",
+	STREE_TRAP_R1 = "35% di probabilità di stordire",
+	STREE_TRAP_R2 = "50% di probabilità di stordire",
+	STREE_TRAP_DESC = "1 MP, recupero 2, usa una trappola. Marchia una colonna nemica per 3 turni: un nemico marchiato che usa un'abilità può restare stordito per 2 turni.",
+	STREE_SHADOW_STRIKE = "Colpo dell'Ombra",
+	STREE_SHADOW_STRIKE_R1 = "+10% danni fisici, +10 penetrazione dell'armatura",
+	STREE_SHADOW_STRIKE_R2 = "+20% danni fisici, +15 penetrazione dell'armatura",
+	STREE_SHADOW_STRIKE_R3 = "+30% danni fisici, +20 penetrazione dell'armatura",
+	STREE_SHADOW_STRIKE_DESC = "Finché sei nell'ombra: TUTTE le abilità e gli attacchi fisici.",
+	STREE_TOXICOLOGY = "Tossicologia",
+	STREE_TOXICOLOGY_R1 = "+25% danni da veleno",
+	STREE_TOXICOLOGY_R2 = "+50% danni da veleno",
+	STREE_TOXICOLOGY_DESC = "TUTTI gli Avvelenamenti che applichi, comprese le Frecce Avvelenate.",
+	STREE_TRAPPER = "Trappolatore",
+	STREE_TRAPPER_R1 = "Trappola e Trappola a Dardi conservano la loro trappola con il 50% di probabilità",
+	STREE_TRAPPER_DESC = """Trap and Bolt Trap can keep their trap.""", # MISSING TRANSLATION
+	STREE_ELUSIVE = "Elusivo",
+	STREE_ELUSIVE_R1 = "+8 Evasione",
+	STREE_ELUSIVE_R2 = "+16 Evasione; nell'ombra gli attacchi ad area ti mancano il 20% in più",
+	STREE_ELUSIVE_DESC = """Raises Evasion. At rank 2 area attacks also miss you more often while you are in the shadows.""", # MISSING TRANSLATION
+	STREE_KILLER_INSTINCT = "Istinto Assassino",
+	STREE_KILLER_INSTINCT_DESC = "Vale per TUTTI gli attacchi e gli incantesimi.",
+	STREE_KILLER_INSTINCT_R1 = "+5% di Critico mentre sei nell'ombra",
+	STREE_KILLER_INSTINCT_R2 = "+10% di Critico mentre sei nell'ombra",
+	STREE_KILLER_INSTINCT_R3 = "+15% di Critico mentre sei nell'ombra",
+	STREE_BACKKICK = "Calcio posteriore",
+	STREE_BACKKICK_R1 = "110% ATK, Silenzio per 2 turni",
+	STREE_BACKKICK_R2 = "130% ATK, Silenzio per 3 turni",
+	STREE_BACKKICK_DESC = "4 MP, in mischia, silenzia il bersaglio.",
+	STREE_BOLT_TRAP = "Trappola a Dardi",
+	STREE_BOLT_TRAP_R1 = "Scatta con 90% ATK",
+	STREE_BOLT_TRAP_R2 = "Scatta con 110% ATK",
+	STREE_BOLT_TRAP_DESC = "4 MP, recupero 2, usa 2 trappole. Marchia una colonna nemica: un nemico marchiato che usa un'abilità subisce danni.",
+	STREE_LIGHT_STEP = "Passo Leggero",
+	STREE_LIGHT_STEP_R1 = "+15 Velocità",
+	STREE_LIGHT_STEP_DESC = """Raises Speed.""", # MISSING TRANSLATION
+	STREE_SIDESTEP = "Passo Laterale",
+	STREE_SIDESTEP_R1 = "20% ATK",
+	STREE_SIDESTEP_R2 = "35% ATK",
+	STREE_SIDESTEP_R3 = "50% ATK",
+	STREE_SIDESTEP_DESC = "Dopo aver schivato un attacco in mischia rispondi al colpo. Non è un contrattacco, ma non scatta quando scatta un contrattacco.",
+	STREE_VANISH = "Svanire",
+	STREE_VANISH_R1 = "Dopo TUTTE le uccisioni torni nell'ombra con il 50% di probabilità",
+	STREE_VANISH_R2 = "Dopo TUTTE le uccisioni torni nell'ombra",
+	STREE_VANISH_DESC = """After ALL kills you return to the shadows.""", # MISSING TRANSLATION
+	STREE_CRIPPLING_POISON = "Veleno Invalidante",
+	STREE_CRIPPLING_POISON_R1 = "-10 Velocità",
+	STREE_CRIPPLING_POISON_R2 = "-15 Velocità, -15% cure ricevute",
+	STREE_CRIPPLING_POISON_R3 = "-20 Velocità, -30% cure ricevute",
+	STREE_CRIPPLING_POISON_DESC = "TUTTI i tuoi colpi contro un nemico avvelenato lo indeboliscono per 1 turno.",
+	STREE_ASSASSINATE = "Assassinare",
+	STREE_ASSASSINATE_R1 = "170% ATK",
+	STREE_ASSASSINATE_R2 = "200% ATK",
+	STREE_ASSASSINATE_R3 = "220% ATK",
+	STREE_ASSASSINATE_DESC = "Solo dall'ombra. 8 MP, recupero 2, 3 cariche al giorno.",
+	STREE_DEATH_TRAP = "Trappola Mortale",
+	STREE_DEATH_TRAP_R1 = "75% ATK, Avvelenamento per 3 turni",
+	STREE_DEATH_TRAP_R2 = "90% ATK, Avvelenamento per 4 turni e Stordimento per 1 turno",
+	STREE_DEATH_TRAP_DESC = "Usa 2 trappole, 15 MP, una volta per combattimento. Marca tutto il lato nemico per 3 turni: il primo nemico che usa un'abilità viene colpito e avvelenato.",
+	STREE_DEVASTATION = "Devastazione",
+	STREE_DEVASTATION_R1 = "4 colpi",
+	STREE_DEVASTATION_R2 = "5 colpi",
+	STREE_DEVASTATION_R3 = "6 colpi",
+	STREE_DEVASTATION_DESC = "10 MP, recupero 5: colpi del 75% ATK su nemici casuali.",
+	STREE_STRAFE = "Mitragliare",
+	STREE_STRAFE_R1 = "2 x 35% ATK, 4 MP",
+	STREE_STRAFE_R2 = "2 x 40% ATK, 3 MP",
+	STREE_STRAFE_R3 = "2 x 45% ATK, 3 MP",
+	STREE_STRAFE_DESC = "Colpi sul bersaglio, 3 con Dita Rapide. Se muore, i colpi rimanenti vanno su nemici casuali. Richiede un arco.",
+	STREE_AIMED_SHOT = "Colpo Mirato",
+	STREE_AIMED_SHOT_R1 = "110% ATK, +10 penetrazione dell'armatura, recupero 3",
+	STREE_AIMED_SHOT_R2 = "120% ATK, +20 penetrazione dell'armatura, recupero 3",
+	STREE_AIMED_SHOT_R3 = "130% ATK, +30 penetrazione dell'armatura, recupero 2",
+	STREE_AIMED_SHOT_DESC = "5 MP, un bersaglio in qualsiasi linea. Richiede un arco.",
+	STREE_VANTAGE = "Posizione Dominante",
+	STREE_VANTAGE_R1 = "+10 % di Colpo in retroguardia",
+	STREE_VANTAGE_R2 = "+25 % di Colpo in retroguardia",
+	STREE_VANTAGE_R3 = "+40 % di Colpo in retroguardia",
+	STREE_VANTAGE_DESC = """More Hit chance while you are in the back line.""", # MISSING TRANSLATION
+	STREE_SWIFT_FINGERS = "Dita Rapide",
+	STREE_SWIFT_FINGERS_R1 = "Mitragliare scocca un colpo in più",
+	STREE_SWIFT_FINGERS_DESC = """Strafe fires more shots.""", # MISSING TRANSLATION
+	STREE_POISON_ARROWS = "Frecce Avvelenate",
+	STREE_POISON_ARROWS_R1 = "45% di probabilità di avvelenare",
+	STREE_POISON_ARROWS_R2 = "55% di probabilità di avvelenare",
+	STREE_POISON_ARROWS_R3 = "65% di probabilità di avvelenare",
+	STREE_POISON_ARROWS_DESC = "Aura, 1 MP per attacco. I colpi avvelenano per 3 turni.",
+	STREE_BARRAGE = "Sbarramento",
+	STREE_BARRAGE_R1 = "Mitragliare: +1 colpo",
+	STREE_BARRAGE_R2 = "Mitragliare: +2 colpi",
+	STREE_BARRAGE_DESC = "I colpi extra volano solo verso nemici non ancora colpiti da questo Mitragliare: contro un singolo bersaglio il danno non aumenta.",
+	STREE_ENSNARE = "Intrappolare",
+	STREE_ENSNARE_R1 = "40% ATK, Intrappolamento per 1 turno, recupero 3",
+	STREE_ENSNARE_R2 = "60% ATK, Intrappolamento per 2 turni, recupero 2",
+	STREE_ENSNARE_DESC = "6 MP, una colonna nemica. Intrappolamento: -75 Evasione.",
+	STREE_PIERCING_SHOT = "Colpo Perforante",
+	STREE_PIERCING_SHOT_R1 = "20% del colpo principale",
+	STREE_PIERCING_SHOT_R2 = "30% del colpo principale",
+	STREE_PIERCING_SHOT_R3 = "40% del colpo principale",
+	STREE_PIERCING_SHOT_DESC = "Le Schegge del Colpo Mirato infliggono danni bonus alla retroguardia nemica.",
+	STREE_KEEP_DISTANCE = "Mantenere le Distanze",
+	STREE_KEEP_DISTANCE_R1 = "+25 Evasione per 3 turni",
+	STREE_KEEP_DISTANCE_R2 = "+50 Evasione per 3 turni",
+	STREE_KEEP_DISTANCE_DESC = "Subire danni fisici concede evasione per 3 turni.",
+	STREE_FIRE_ARROWS = "Frecce di Fuoco",
+	STREE_FIRE_ARROWS_R1 = "15% di probabilità di bruciare, 2 turni",
+	STREE_FIRE_ARROWS_R2 = "20% di probabilità di bruciare",
+	STREE_FIRE_ARROWS_R3 = "30% di probabilità di bruciare",
+	STREE_FIRE_ARROWS_DESC = "Aura, 1 MP per attacco, danni da Fuoco. Può essere attiva una sola aura di frecce.",
+	STREE_CONCUSSIVE_SHOT = "Colpo Contusivo",
+	STREE_CONCUSSIVE_SHOT_R1 = "Il Colpo Mirato stordisce il bersaglio con il 25% di probabilità",
+	STREE_CONCUSSIVE_SHOT_R2 = "50% di probabilità",
+	STREE_CONCUSSIVE_SHOT_DESC = "Stordimento per 1 turno.",
+	STREE_DEADEYE = "Occhio morto",
+	STREE_DEADEYE_R1 = "+5% di Critico",
+	STREE_DEADEYE_R2 = "+10% di Critico",
+	STREE_DEADEYE_DESC = "Finché sei in retroguardia. Vale per TUTTI gli attacchi e gli incantesimi.",
+	STREE_ARROW_HAIL = "Grandine di Frecce",
+	STREE_ARROW_HAIL_R1 = "12 MP, recupero 2",
+	STREE_ARROW_HAIL_R2 = "12 MP, recupero 1",
+	STREE_ARROW_HAIL_R3 = "9 MP, recupero 1",
+	STREE_ARROW_HAIL_DESC = "120% ATK a tutti i nemici.",
+	STREE_ELEMENTAL_QUIVER = "Faretra Elementale",
+	STREE_ELEMENTAL_QUIVER_R1 = "Le Frecce Avvelenate infliggono Lacerazione, le Frecce di Fuoco infliggono Frantumazione per 2 turni",
+	STREE_ELEMENTAL_QUIVER_DESC = "Ogni aura di frecce tira un'altra volta il proprio stato a ogni colpo (avvelenamento 50%, bruciatura 25%).",
+	STREE_HEADHUNTER = "Cacciatore di Teste",
+	STREE_HEADHUNTER_R1 = "TUTTI i tuoi attacchi fisici hanno almeno l'80% di probabilità di colpire",
+	STREE_HEADHUNTER_R2 = "Il Colpo Mirato impaurisce il bersaglio per 3 turni",
+	STREE_HEADHUNTER_DESC = """ALL your physical attacks get a minimum hit chance. At rank 2 Aimed Shot also frightens its target.""", # MISSING TRANSLATION
+	STREE_SIXTH_SENSE = "Sesto Senso",
+	STREE_SIXTH_SENSE_R1 = "Una volta ogni 4 turni",
+	STREE_SIXTH_SENSE_DESC = "Se la tua Evasione è superiore alla tua DEF, un attacco magico contro di te, anche ad area, fallisce di sicuro.",
+	STREE_FIRST_AID = "Pronto soccorso",
+	STREE_FIRST_AID_R1 = "Cura il 20% degli HP max, rimuove Sanguinamento",
+	STREE_FIRST_AID_R2 = "Cura il 30%, rimuove Sanguinamento e Avvelenamento",
+	STREE_FIRST_AID_R3 = "Cura il 35%, rimuove Sanguinamento, Avvelenamento e Bruciatura; usa 2 bende",
+	STREE_FIRST_AID_DESC = "Usa una benda, nessun mana, recupero 3.",
+	STREE_DIRECT_ORDER = "Ordine Diretto",
+	STREE_DIRECT_ORDER_R1 = "+10 Velocità e +10% danni per 2 turni, recupero 3",
+	STREE_DIRECT_ORDER_R2 = "+15 Velocità e +15% danni per 2 turni, recupero 2",
+	STREE_DIRECT_ORDER_DESC = "4 MP, istantaneo, un alleato (non te stesso).",
+	STREE_TRIAGE = "Triage",
+	STREE_TRIAGE_R1 = "Pronto soccorso cura il 50% in più i bersagli sotto il 35% di HP",
+	STREE_TRIAGE_R2 = "Pronto soccorso cura il 100% in più i bersagli sotto il 35% di HP",
+	STREE_TRIAGE_DESC = """First Aid heals badly wounded targets more.""", # MISSING TRANSLATION
+	STREE_FIELD_MEDIC = "Medico da Campo",
+	STREE_FIELD_MEDIC_R1 = "Il bersaglio recupera il 5% degli HP max per turno per altri 2 turni",
+	STREE_FIELD_MEDIC_R2 = "8% per 3 turni",
+	STREE_FIELD_MEDIC_DESC = "Potenzia Pronto soccorso.",
+	STREE_LEADERSMARK = "Marchio del Leader",
+	STREE_LEADERSMARK_R1 = "+10% danni subiti per 3 turni",
+	STREE_LEADERSMARK_R2 = "+15% danni subiti per 3 turni",
+	STREE_LEADERSMARK_DESC = "3 MP, 70% ATK. Il bersaglio marchiato subisce più danni.",
+	STREE_CALMING_TOUCH = "Tocco Calmante",
+	STREE_CALMING_TOUCH_R1 = "Sblocca l'azione",
+	STREE_CALMING_TOUCH_DESC = "Azione nelle scene di sesso: allevia lo stress del partner dovuto ad atti non consensuali. 3 mana, una volta a scena.",
+	STREE_IRON_WILL = "Volontà di Ferro",
+	STREE_IRON_WILL_R1 = "+10 resistenza",
+	STREE_IRON_WILL_R2 = "+20 resistenza",
+	STREE_IRON_WILL_R3 = "+30 resistenza",
+	STREE_IRON_WILL_DESC = "Resistenza a Paura, Sonno e Confusione.",
+	STREE_QUARTERMASTER = "Intendente",
+	STREE_QUARTERMASTER_R1 = "Pronto soccorso conserva la benda con il 33% di probabilità",
+	STREE_QUARTERMASTER_R2 = "66% di probabilità",
+	STREE_QUARTERMASTER_DESC = """First Aid can keep its bandage.""", # MISSING TRANSLATION
+	STREE_VETERAN = "Veterano",
+	STREE_VETERAN_R1 = "+5% HP e MP massimi",
+	STREE_VETERAN_R2 = "+10% HP e MP massimi",
+	STREE_VETERAN_DESC = """Raises max HP and MP.""", # MISSING TRANSLATION
+	STREE_FOCUS_FIRE = "Fuoco Concentrato",
+	STREE_FOCUS_FIRE_R1 = "Gli alleati ottengono +15 di % di Colpo contro il bersaglio marchiato",
+	STREE_FOCUS_FIRE_R2 = "Alla morte del bersaglio, il marchio passa anche a un altro nemico",
+	STREE_FOCUS_FIRE_DESC = """Allies hit your Leader's Mark target more easily. At rank 2 the mark jumps to another enemy when the target dies.""", # MISSING TRANSLATION
+	STREE_TACTICS = "Tattica",
+	STREE_TACTICS_R1 = "+10 HP, +5 MP a inizio combattimento",
+	STREE_TACTICS_R2 = "+20 HP, +10 MP a inizio combattimento",
+	STREE_TACTICS_DESC = "Ripristina i tuoi HP e MP all'inizio di uno scontro.",
+	STREE_SNAP_OUT = "Riprenditi",
+	STREE_SNAP_OUT_R1 = "Rimuove uno fra Paura, Sonno o Confusione, recupero 3",
+	STREE_SNAP_OUT_R2 = "Li rimuove tutti, più Stordimento, recupero 3",
+	STREE_SNAP_OUT_DESC = "5 MP, istantanea, un alleato o te stesso.",
+	STREE_INTIMIDATING = "Presenza Intimidatoria",
+	STREE_INTIMIDATING_R1 = "Sblocca l'abilità",
+	STREE_INTIMIDATING_DESC = "Esplorazione: rimuove un gruppo ordinario di nemici da una stanza del dungeon.",
+	STREE_REGROUP = "Riorganizzarsi",
+	STREE_REGROUP_R1 = "30% del mana massimo",
+	STREE_REGROUP_R2 = "50% del mana massimo",
+	STREE_REGROUP_R3 = "75% del mana massimo",
+	STREE_REGROUP_DESC = "25 MP, una volta per combattimento: ripristina il mana di tutti gli altri combattenti del gruppo.",
+	STREE_STUN_IMMUNITY = "Immunità allo stordimento",
+	STREE_STUN_IMMUNITY_R1 = "Sblocca il tratto",
+	STREE_STUN_IMMUNITY_DESC = "Immunità allo Stordimento.",
+	STREE_RALLY = "Radunare",
+	STREE_RALLY_R1 = "Cura il 20% degli HP, recupero 6",
+	STREE_RALLY_R2 = "Cura il 30% degli HP, recupero 5",
+	STREE_RALLY_DESC = "15 MP, un alleato (non te stesso): azzera i suoi recuperi tranne Radunare e lo cura.",
+	STREE_INSPIRE = "Ispira",
+	STREE_INSPIRE_R1 = "+10% danni, DEF e MDEF",
+	STREE_INSPIRE_R2 = "+15% danni, DEF e MDEF",
+	STREE_INSPIRE_R3 = "+20% danni, DEF e MDEF",
+	STREE_INSPIRE_DESC = "Un incantesimo su tutto il gruppo fino alla fine del combattimento. 3 MP, una volta al giorno.",
+	SKILLRUPTURE = "Squarcio",
+	SKILLRUPTUREDESCRIPT = "Colpisci un nemico con più forza per ogni turno di Sanguinamento rimasto su di lui (fino a 3).",
+	SKILLBULWARK = "Baluardo",
+	SKILLBULWARKDESCRIPT = "Gli attacchi a bersaglio singolo contro i tuoi alleati in retroguardia colpiscono te. Gli attacchi ad area non vengono deviati e l'effetto cessa se sei Stordito.",
+	SKILLDEATH_TRAP = "Trappola Mortale",
+	SKILLDEATH_TRAPDESCRIPT = "Marchia ogni nemico per 3 turni: il primo che usa un'abilità subisce un colpo ed è Avvelenato. Usa 2 trappole, una volta per combattimento.",
+	SKILLREGROUP = "Riorganizzarsi",
+	SKILLREGROUPDESCRIPT = "Ripristina il mana di ogni altro combattente del gruppo. Una volta per combattimento.",
+	SKILLSTREE_SHRAPNEL = "Schegge",
+	SKILLSTREE_SHRAPNELDESCRIPT = "I frammenti di un Colpo Mirato colpiscono la retroguardia nemica.",
+	SKILLSTREE_COUNTER = "Contrattacco",
+	SKILLSTREE_COUNTERDESCRIPT = "Reagisci a chi ti attacca in mischia.",
+	SKILLSTREE_SIDESTEP = "Passo Laterale",
+	SKILLSTREE_SIDESTEPDESCRIPT = "Reagisci dopo aver schivato un attacco in mischia.",
+	TRAITEFFECTRELENTLESS = "Implacabile: il prossimo colpo è un colpo critico",
+	TRAITEFFECTKEEPDISTANCE1 = "Mantenere le Distanze: +25 Evasione",
+	TRAITEFFECTKEEPDISTANCE2 = "Mantenere le Distanze: +50 Evasione",
+	TRAITEFFECTSIXTHSENSECD = "Sesto Senso si ricarica",
+	EFFECTNAME_SHRED_ONE = "lacerazione",
+	EFFECTNAME_RELENTLESS = "implacabile",
+	EFFECTNAME_KEEP_DISTANCE = "mantenere le distanze",
+	EFFECTNAME_FIELD_MEDIC = "medico da campo",
+	EFFECTNAME_DEATHTRAP_DEBUFF = "trappola mortale",
+	EFFECTNAME_TREE_OVERFLOW = "eccedenza",
+	EFFECTNAME_TREE_MOUNTAIN_HEART = "cuore di montagna",
+	ROOM_WHISPERED_ENEMIES = "Nemici:",
+	SKILLFLASH_FIRE = "Lampo di Fuoco",
+	SKILLFLASH_FIREDESCRIPT = "Infligge danni da {color=yellow|Fuoco} in mischia. Un bersaglio in fiamme è anche Accecato per 1 turno.",
+	SKILLSTREE_TWIN_FLAME = "Fiamma Gemella",
+	SKILLSTREE_TWIN_FLAMEDESCRIPT = "La seconda fiamma di una Freccia di fuoco colpisce un altro nemico.",
+	SKILLCAUTERIZE = "Cauterizzare",
+	SKILLCAUTERIZEDESCRIPT = "Cura un alleato e gli cauterizza le ferite col fuoco.",
+	SKILLICE_LANCE = "Lancia di Ghiaccio",
+	SKILLICE_LANCEDESCRIPT = "Infligge danni da {color=yellow|Acqua} a un nemico. Un bersaglio Congelato subisce il 50% in più e si scongela.",
+	SKILLRIPTIDE = "Risucchio",
+	SKILLRIPTIDEDESCRIPT = "Infligge danni da {color=yellow|Acqua} alla prima linea nemica e la rende Bagnata.",
+	SKILLSAND_BLAST = "Getto di Sabbia",
+	SKILLSAND_BLASTDESCRIPT = "Infligge danni da {color=yellow|Terra} e Acceca il bersaglio per 4 turni.",
+	SKILLSTREE_MOUNTAIN_HEART = "Cuore di Montagna",
+	SKILLSTREE_MOUNTAIN_HEARTDESCRIPT = "Parte della MATK diventa Armatura e ATK per il resto dello scontro.",
+	SKILLSTREE_QUAKE_1_0 = "Terremoto",
+	SKILLSTREE_QUAKE_1_0DESCRIPT = "Il terreno continua a tremare.",
+	SKILLSTREE_QUAKE_1_1 = "Terremoto",
+	SKILLSTREE_QUAKE_1_1DESCRIPT = "Il terreno continua a tremare.",
+	SKILLSTREE_QUAKE_1_2 = "Terremoto",
+	SKILLSTREE_QUAKE_1_2DESCRIPT = "Il terreno continua a tremare.",
+	SKILLSTREE_QUAKE_2_0 = "Terremoto",
+	SKILLSTREE_QUAKE_2_0DESCRIPT = "Il terreno continua a tremare.",
+	SKILLSTREE_QUAKE_2_1 = "Terremoto",
+	SKILLSTREE_QUAKE_2_1DESCRIPT = "Il terreno continua a tremare.",
+	SKILLSTREE_QUAKE_2_2 = "Terremoto",
+	SKILLSTREE_QUAKE_2_2DESCRIPT = "Il terreno continua a tremare.",
+	SKILLAIR_DASH = "Scatto d'Aria",
+	SKILLAIR_DASHDESCRIPT = "Ti libera da trappole e reti. Non consuma il turno.",
+	SKILLTHUNDERCLAP = "Tuono Fragoroso",
+	SKILLTHUNDERCLAPDESCRIPT = "Infligge danni da {color=yellow|Aria} a una colonna nemica. I bersagli Folgorati sono Silenziati per 1 turno.",
+	TRAITEFFECTSTREE_BLOODBOIL15 = "Ebollizione del sangue: ATK +15%%, immune a Stordimento, Bagnato e Paura",
+	TRAITEFFECTSTREE_BLOODBOIL15FIRE = "Ebollizione del sangue: ATK +15%%, danni da Fuoco +20%%, immune a Stordimento, Bagnato e Paura",
+	TRAITEFFECTSTREE_BLOODBOIL25FIRE = "Ebollizione del sangue: ATK +25%%, danni da Fuoco +20%%, immune a Stordimento, Bagnato e Paura",
+	TRAITEFFECTSTREE_FIRESHIELD30 = "Scudo antincendio: +30 Resistenza all'Acqua",
+	TRAITEFFECTSTREE_WATERSHIELD30 = "Scudo d'acqua: +30 Resistenza al Fuoco",
+	TRAITEFFECTSTREE_CLARITY15 = "Chiarezza: MATK +15%%, immune a Cecità e Sonno",
+	TRAITEFFECTSTREE_OVERFLOW = "Eccedenza: il bonus maggiore agli HP massimi da sovracura dura fino alla fine dello scontro",
+	TRAITEFFECTSTREE_MOUNTAINHEART = "Cuore di Montagna: Armatura e ATK dalla MATK",
+	TRAITEFFECTSTREE_HASTE15_0 = "Fretta: +15 Velocità",
+	TRAITEFFECTSTREE_HASTE15_10 = "Fretta: +15 Velocità, +10 Evasione",
+	TRAITEFFECTSTREE_HASTE15_20 = "Fretta: +15 Velocità, +20 Evasione",
+	TRAITEFFECTSTREE_HASTE25_10 = "Fretta: +25 Velocità, +10 Evasione",
+	TRAITEFFECTSTREE_HASTE25_20 = "Fretta: +25 Velocità, +20 Evasione",
+	TRAITEFFECTSTREE_GUIDING10 = "Venti Guida: +10 Evasione",
+	TRAITEFFECTSTREE_GUIDING15 = "Venti Guida: +15 Evasione, +5 Velocità",
+	TRAITEFFECTSTREE_GUIDING20 = "Venti Guida: +20 Evasione, +10 Velocità",
+	STREE_FIREARR = "Freccia di fuoco",
+	STREE_FIREARR_R1 = "100% MATK",
+	STREE_FIREARR_R2 = "115% MATK",
+	STREE_FIREARR_R3 = "130% MATK",
+	STREE_FIREARR_DESC = "3 MP: danni da Fuoco a un nemico, 20% di probabilità di dargli fuoco per 2 turni.",
+	STREE_IGNITION = "Ignizione",
+	STREE_IGNITION_DESC = "TUTTI i tuoi danni da Fuoco, anche gli attacchi con arma che hanno un elemento Fuoco.",
+	STREE_IGNITION_R1 = "+10% danni da Fuoco",
+	STREE_IGNITION_R2 = "+20% danni da Fuoco",
+	STREE_IGNITION_R3 = "+30% danni da Fuoco",
+	STREE_CONFLAGRATION = "Conflagrazione",
+	STREE_CONFLAGRATION_R1 = "Freccia di fuoco dà fuoco al bersaglio con il 50% di probabilità",
+	STREE_CONFLAGRATION_R2 = "Con il 100% di probabilità",
+	STREE_CONFLAGRATION_R3 = "Con il 100% di probabilità, per 3 turni",
+	STREE_CONFLAGRATION_DESC = "Freccia di fuoco dà fuoco al bersaglio più spesso (da sola: 20% di probabilità, 2 turni).",
+	STREE_BLOODBOIL = "Ebollizione del sangue",
+	STREE_BLOODBOIL_R1 = "+15% ATK per 3 turni",
+	STREE_BLOODBOIL_R2 = "+25% ATK per 4 turni",
+	STREE_BLOODBOIL_DESC = "4 MP, recupero 1, un alleato: rimuove Stordimento, Bagnato e Paura e lo rende immune a essi.",
+	STREE_FLASH_FIRE = "Lampo di Fuoco",
+	STREE_FLASH_FIRE_R1 = "90% MATK, recupero 2",
+	STREE_FLASH_FIRE_R2 = "100% MATK, recupero 2",
+	STREE_FLASH_FIRE_R3 = "100% MATK a tutta la colonna di nemici (fino a 3 bersagli)",
+	STREE_FLASH_FIRE_DESC = "4 MP, in mischia: danni da Fuoco. Un bersaglio in fiamme è anche Accecato per 1 turno.",
+	STREE_TWIN_FLAMES = "Fiamme Gemelle",
+	STREE_TWIN_FLAMES_R1 = "25% di probabilità",
+	STREE_TWIN_FLAMES_R2 = "50% di probabilità",
+	STREE_TWIN_FLAMES_DESC = "Una Freccia di fuoco che colpisce può lanciare una seconda fiamma su un altro nemico a caso per metà dei danni.",
+	STREE_CAUTERIZE = "Cauterizzare",
+	STREE_CAUTERIZE_R1 = "Cura il 50% della MATK, rimuove Sanguinamento",
+	STREE_CAUTERIZE_R2 = "Cura il 70% della MATK, rimuove Sanguinamento e Avvelenamento",
+	STREE_CAUTERIZE_DESC = "5 MP, recupero 3, un alleato o te stesso: la ferita viene cauterizzata col fuoco.",
+	STREE_FIRE_SHIELD = "Scudo antincendio",
+	STREE_FIRE_SHIELD_R1 = "+30 resistenza all'Acqua per 4 turni",
+	STREE_FIRE_SHIELD_R2 = "+40 resistenza all'Acqua per 5 turni",
+	STREE_FIRE_SHIELD_R3 = "+40 per 5 turni; chi attacca in mischia il protetto prende fuoco con il 25% di probabilità",
+	STREE_FIRE_SHIELD_DESC = "7 MP, un alleato: resistenza all'Acqua.",
+	STREE_FLAME_SPHERE = "Sfera di Fiamma",
+	STREE_FLAME_SPHERE_R1 = "Sblocca l'abilità",
+	STREE_FLAME_SPHERE_DESC = "Esplorazione: all'inizio del prossimo scontro una sfera colpisce i nemici per il 25% dei loro HP massimi come danni da Fuoco.",
+	STREE_STOKE = "Attizzare le Fiamme",
+	STREE_STOKE_R1 = "Aggiunge 1 turno di Bruciatura (fino a 4)",
+	STREE_STOKE_R2 = "Aggiunge 2 turni di Bruciatura (fino a 5)",
+	STREE_STOKE_DESC = "TUTTI i tuoi danni da Fuoco contro un nemico in fiamme, anche gli attacchi con arma che hanno un elemento Fuoco.",
+	STREE_MAGMA_BLAST = "Esplosione di magma",
+	STREE_MAGMA_BLAST_R1 = "130% MATK, Frantumazione per 3 turni",
+	STREE_MAGMA_BLAST_R2 = "150% MATK, Frantumazione per 5 turni",
+	STREE_MAGMA_BLAST_DESC = "8 MP: danni da Fuoco a un nemico e Frantumazione: -25% MDEF.",
+	STREE_EMBER_BLADE = "Lama di Brace",
+	STREE_EMBER_BLADE_R1 = "20% di probabilità",
+	STREE_EMBER_BLADE_R2 = "35% di probabilità",
+	STREE_EMBER_BLADE_DESC = "Finché dura Ebollizione del sangue, i colpi dell'alleato possono dare fuoco ai nemici per 2 turni.",
+	STREE_FIRE_CIRCLE = "Cerchio di Fuoco",
+	STREE_FIRE_CIRCLE_R1 = "Scudo antincendio copre una colonna di alleati (fino a 3)",
+	STREE_FIRE_CIRCLE_R2 = "Scudo antincendio copre tutto il gruppo",
+	STREE_FIRE_CIRCLE_DESC = """Fire Shield covers more allies.""", # MISSING TRANSLATION
+	STREE_SPARE_SPHERE = "Sfera di Riserva",
+	STREE_SPARE_SPHERE_R1 = "+1 carica di Sfera di Fiamma al giorno",
+	STREE_SPARE_SPHERE_DESC = """Flame Sphere gets more charges.""", # MISSING TRANSLATION
+	STREE_INFERNO = "Inferno",
+	STREE_INFERNO_R1 = "Sblocca l'abilità",
+	STREE_INFERNO_DESC = "15 MP, recupero 5: 160% MATK come danni da Fuoco a tutti i nemici, li incendia per 2 turni.",
+	STREE_SHARED_BLAZE = "Fiamma Condivisa",
+	STREE_SHARED_BLAZE_R1 = "Ebollizione del sangue agisce anche su di te",
+	STREE_SHARED_BLAZE_R2 = "Dà anche +20% ai danni da Fuoco",
+	STREE_SHARED_BLAZE_DESC = "Potenzia Ebollizione del sangue.",
+	STREE_WILDFIRE = "Fuoco Selvaggio",
+	STREE_WILDFIRE_R1 = "A 1 nemico a caso",
+	STREE_WILDFIRE_R2 = "A 2 nemici a caso",
+	STREE_WILDFIRE_R3 = "A ogni nemico",
+	STREE_WILDFIRE_DESC = "Quando un nemico in fiamme muore per un tuo danno (un colpo, o un tick di bruciatura, avvelenamento o sanguinamento), le sue fiamme passano ad altri nemici con tutti i turni che gli restavano.",
+	STREE_WATER_EDGE = "Lama d'acqua",
+	STREE_WATER_EDGE_R1 = "90% MATK",
+	STREE_WATER_EDGE_R2 = "100% MATK",
+	STREE_WATER_EDGE_DESC = "3 MP: danni da Acqua, rende il bersaglio Bagnato.",
+	STREE_REJUVENATION = "Ringiovanimento",
+	STREE_REJUVENATION_R1 = "Cura 70% MATK, poi 50% MATK a turno",
+	STREE_REJUVENATION_R2 = "Cura 85% MATK, poi 60% MATK a turno",
+	STREE_REJUVENATION_R3 = "Cura 100% MATK, poi 70% MATK a turno",
+	STREE_REJUVENATION_DESC = "10 MP: una cura e 2 turni di rigenerazione; rimuove Bruciatura e Avvelenamento.",
+	STREE_EBB_FLOW = "Flusso e Riflusso",
+	STREE_EBB_FLOW_R1 = "-10% costo in mana",
+	STREE_EBB_FLOW_R2 = "-20% costo in mana",
+	STREE_EBB_FLOW_DESC = "Gli incantesimi d'Acqua costano meno.",
+	STREE_ICE_LANCE = "Lancia di Ghiaccio",
+	STREE_ICE_LANCE_R1 = "110% MATK, recupero 2",
+	STREE_ICE_LANCE_R2 = "125% MATK, recupero 2",
+	STREE_ICE_LANCE_R3 = "140% MATK, recupero 1",
+	STREE_ICE_LANCE_DESC = "9 MP: danni da Acqua a un nemico. Un bersaglio congelato subisce x1,5 e si scongela.",
+	STREE_UNDERTOW = "Risacca",
+	STREE_UNDERTOW_R1 = "Nemici Bagnati -10 Velocità",
+	STREE_UNDERTOW_R2 = "Nemici Bagnati -20 Velocità",
+	STREE_UNDERTOW_DESC = "I nemici resi Bagnati da Lama d'acqua, Risucchio o Grandinata sono rallentati finché restano bagnati.",
+	STREE_WATER_SHIELD = "Scudo d'acqua",
+	STREE_WATER_SHIELD_R1 = "+30 resistenza al Fuoco per 4 turni",
+	STREE_WATER_SHIELD_R2 = "+40 resistenza al Fuoco per 5 turni",
+	STREE_WATER_SHIELD_DESC = "8 MP, un alleato: resistenza al Fuoco.",
+	STREE_FROST_PRISON = "Prigione del gelo",
+	STREE_FROST_PRISON_R1 = "110% MATK, 35% di probabilità di Congelare",
+	STREE_FROST_PRISON_R2 = "130% MATK, 50% di probabilità di Congelare",
+	STREE_FROST_PRISON_DESC = "6 MP: danni da Acqua a un nemico; il Congelamento dura 1 turno.",
+	STREE_CLARITY = "Chiarezza",
+	STREE_CLARITY_R1 = "+15% MATK per 3 turni",
+	STREE_CLARITY_R2 = "+25% MATK per 4 turni",
+	STREE_CLARITY_DESC = "7 MP, un alleato: rimuove Cecità, Sonno e Ammaliamento e lo rende immune a essi.",
+	STREE_GLACIAL_SHIELD = "Scudo Glaciale",
+	STREE_GLACIAL_SHIELD_R1 = "Un attaccante in mischia del bersaglio di Scudo d'acqua diventa Bagnato",
+	STREE_GLACIAL_SHIELD_R2 = "E ha il 20% di probabilità di restare Congelato al turno successivo",
+	STREE_GLACIAL_SHIELD_DESC = "Potenzia Scudo d'acqua.",
+	STREE_FROSTBITE = "Congelamento Profondo",
+	STREE_FROSTBITE_R1 = "+10% probabilità di Congelare",
+	STREE_FROSTBITE_R2 = "+20% probabilità di Congelare",
+	STREE_FROSTBITE_R3 = "+30% probabilità di Congelare",
+	STREE_FROSTBITE_DESC = "Prigione del gelo e Tormenta Congelano più spesso.",
+	STREE_BLIZZARD = "Tormenta",
+	STREE_BLIZZARD_R1 = "50% di Colpo, 20% di Congelare",
+	STREE_BLIZZARD_R2 = "60% di Colpo, 25% di Congelare",
+	STREE_BLIZZARD_R3 = "70% di Colpo, 30% di Congelare",
+	STREE_BLIZZARD_DESC = "10 MP, recupero 2: stalattiti contro tutti i nemici per 90% MATK; i bersagli Bagnati e Congelati vengono sempre colpiti.",
+	STREE_RIPTIDE = "Risucchio",
+	STREE_RIPTIDE_R1 = "70% MATK, recupero 3",
+	STREE_RIPTIDE_R2 = "85% MATK, recupero 2",
+	STREE_RIPTIDE_DESC = "10 MP: un'onda sulla prima linea nemica; li rende Bagnati.",
+	STREE_TIDAL_REACH = "Portata della Marea",
+	STREE_TIDAL_REACH_R1 = "Ringiovanimento e Scudo d'acqua coprono una colonna di alleati (fino a 3)",
+	STREE_TIDAL_REACH_R2 = "Coprono tutto il gruppo",
+	STREE_TIDAL_REACH_DESC = """Rejuvenation and Water Shield cover more allies.""", # MISSING TRANSLATION
+	STREE_DEEP_CHILL = "Gelo Profondo",
+	STREE_DEEP_CHILL_R1 = "+15% danni ai bersagli Bagnati e Congelati",
+	STREE_DEEP_CHILL_R2 = "+30% danni ai bersagli Bagnati e Congelati",
+	STREE_DEEP_CHILL_DESC = "TUTTI i tuoi danni, sia attacchi che incantesimi. Si moltiplica con gli altri bonus ai danni.",
+	STREE_HAILSTORM = "Grandinata",
+	STREE_HAILSTORM_R1 = "Sblocca l'abilità",
+	STREE_HAILSTORM_DESC = "16 MP, recupero 3: 150% MATK come danni da Acqua a tutti i nemici, di più a quelli Bagnati e Congelati; li rende Bagnati.",
+	STREE_OVERFLOW = "Eccedenza",
+	STREE_OVERFLOW_R1 = "10% della cura oltre gli HP massimi",
+	STREE_OVERFLOW_R2 = "20% della cura oltre gli HP massimi",
+	STREE_OVERFLOW_R3 = "30% della cura oltre gli HP massimi",
+	STREE_OVERFLOW_DESC = "La cura di qualsiasi tuo incantesimo oltre gli HP massimi aumenta gli HP massimi del bersaglio. Si applica solo il bonus maggiore di una singola cura e dura fino alla fine dello scontro.",
+	STREE_FLUID_CASTING = "Lancio Fluido",
+	STREE_FLUID_CASTING_R1 = "Lo sconto di Flusso e Riflusso vale per TUTTI gli incantesimi",
+	STREE_FLUID_CASTING_DESC = "Estende Flusso e Riflusso.",
+	STREE_EARTH_SHIELD = "Scudo di Terra",
+	STREE_EARTH_SHIELD_R1 = "DEF",
+	STREE_EARTH_SHIELD_R2 = "DEF e MDEF",
+	STREE_EARTH_SHIELD_DESC = "5 MP, un alleato per 5 turni: DEF (e MDEF) in base al tuo MATK.",
+	STREE_STONESKIN = "Pelle di Pietra",
+	STREE_STONESKIN_R1 = "+10 HP",
+	STREE_STONESKIN_R2 = "+20 HP",
+	STREE_STONESKIN_R3 = "+30 HP",
+	STREE_STONESKIN_DESC = """Raises max HP.""", # MISSING TRANSLATION
+	STREE_STONE_SPIKES = "Spuntoni di Pietra",
+	STREE_STONE_SPIKES_R1 = "15% dell'MATK dell'incantatore dello scudo",
+	STREE_STONE_SPIKES_R2 = "30% dell'MATK dell'incantatore dello scudo",
+	STREE_STONE_SPIKES_DESC = "Potenzia Scudo di Terra: chi attacca in mischia il bersaglio protetto subisce danni da Terra.",
+	STREE_IMPALE = "Impalare",
+	STREE_IMPALE_R1 = "75% MATK, -50% cure per 2 turni",
+	STREE_IMPALE_R2 = "85% MATK, -75% cure per 3 turni, 50% di probabilità di Sanguinamento",
+	STREE_IMPALE_R3 = "95% MATK, -75% cure per 3 turni, causa sempre Sanguinamento",
+	STREE_IMPALE_DESC = "4 MP: danni da Terra; il bersaglio riceve meno cure.",
+	STREE_NATURES_GIFT = "Il dono della natura",
+	STREE_NATURES_GIFT_R1 = "MATK x10, 2 cariche al giorno",
+	STREE_NATURES_GIFT_DESC = "Esplorazione: raccoglie subito le risorse del luogo.",
+	STREE_BEDROCK = "Roccia Madre",
+	STREE_BEDROCK_R1 = "Scudo di Terra rimuove Lacerazione",
+	STREE_BEDROCK_R2 = "E Frantumazione e trappole",
+	STREE_BEDROCK_DESC = "Scudo di Terra purifica il bersaglio al lancio; non dà immunità.",
+	STREE_OVERGROWTH = "Crescita eccessiva",
+	STREE_OVERGROWTH_R1 = "40% MATK, 20% di probabilità",
+	STREE_OVERGROWTH_R2 = "50% MATK, 25% di probabilità",
+	STREE_OVERGROWTH_R3 = "60% MATK, 30% di probabilità",
+	STREE_OVERGROWTH_DESC = "7 MP, tutti i nemici: danni da Terra, può atterrarli per 2 turni (-50 alla probabilità di colpire e all'Evasione, -40 resistenza alla Terra).",
+	STREE_AFTERSHOCK = "Scossa di Assestamento",
+	STREE_AFTERSHOCK_R1 = "+20% danni",
+	STREE_AFTERSHOCK_R2 = "+40% danni",
+	STREE_AFTERSHOCK_R3 = "+60% danni",
+	STREE_AFTERSHOCK_DESC = "TUTTI i tuoi danni da Terra contro non morti, golem e costrutti, anche gli attacchi con arma di elemento Terra. Si moltiplica con gli altri bonus ai danni.",
+	STREE_BOUNTIFUL = "Raccolto Abbondante",
+	STREE_BOUNTIFUL_R1 = "+2 cariche al giorno di Il dono della natura",
+	STREE_BOUNTIFUL_R2 = "+3 cariche al giorno di Il dono della natura",
+	STREE_BOUNTIFUL_R3 = "+5 cariche al giorno di Il dono della natura",
+	STREE_BOUNTIFUL_DESC = """Nature's Gift gets more charges.""", # MISSING TRANSLATION
+	STREE_EARTHQUAKE = "Terremoto",
+	STREE_EARTHQUAKE_R1 = "30% MATK a turno",
+	STREE_EARTHQUAKE_R2 = "40% MATK a turno; nemici scossi -10 Velocità",
+	STREE_EARTHQUAKE_DESC = "16 MP: colpisce tutti i nemici per 3 turni.",
+	STREE_SAND_BLAST = "Getto di Sabbia",
+	STREE_SAND_BLAST_R1 = "50% MATK, recupero 3",
+	STREE_SAND_BLAST_R2 = "75% MATK, recupero 2",
+	STREE_SAND_BLAST_DESC = "7 MP: danni da Terra; Acceca il bersaglio per 4 turni.",
+	STREE_TELEPORT = "Teletrasporto",
+	STREE_TELEPORT_R1 = "1 carica al giorno, 25 MP",
+	STREE_TELEPORT_R2 = "2 cariche al giorno, 20 MP",
+	STREE_TELEPORT_R3 = "3 cariche al giorno, 20 MP",
+	STREE_TELEPORT_DESC = "Esplorazione: il prossimo viaggio del gruppo è istantaneo.",
+	STREE_MOUNTAIN_HEART = "Cuore di Montagna",
+	STREE_MOUNTAIN_HEART_R1 = "15% dell'MATK in DEF e ATK",
+	STREE_MOUNTAIN_HEART_R2 = "25% dell'MATK in DEF e ATK",
+	STREE_MOUNTAIN_HEART_R3 = "35% dell'MATK in DEF e ATK",
+	STREE_MOUNTAIN_HEART_DESC = "Dall'inizio di ogni scontro.",
+	STREE_BASTION = "Bastione",
+	STREE_BASTION_R1 = "Scudo di Terra copre una colonna di alleati (fino a 3)",
+	STREE_BASTION_R2 = "Scudo di Terra copre tutto il gruppo",
+	STREE_BASTION_DESC = """Earth Shield covers more allies.""", # MISSING TRANSLATION
+	STREE_TREMOR = "Tremito",
+	STREE_TREMOR_R1 = "Ogni turno di scosse stordisce un nemico a caso con 20% di probabilità",
+	STREE_TREMOR_R2 = "Con 35% di probabilità",
+	STREE_TREMOR_DESC = "Potenzia Terremoto. Lo Stordimento dura 1 turno.",
+	STREE_DISINTEGRATE = "Disintegrare",
+	STREE_DISINTEGRATE_R1 = "Sblocca l'abilità",
+	STREE_DISINTEGRATE_DESC = "12 MP, recupero 3: 165% MATK e Stordimento di 3 turni; 275% contro golem e costrutti; Lacerazione se il bersaglio non può essere stordito.",
+	STREE_FERTILE_GROUND = "Terreno Fertile",
+	STREE_FERTILE_GROUND_R1 = "Il dono della natura raccoglie MATK x15",
+	STREE_FERTILE_GROUND_R2 = "Il dono della natura raccoglie MATK x25",
+	STREE_FERTILE_GROUND_DESC = """Nature's Gift gathers more.""", # MISSING TRANSLATION
+	STREE_WIND_BLADE = "Lama del vento",
+	STREE_WIND_BLADE_R1 = "2 colpi da 50% MATK",
+	STREE_WIND_BLADE_R2 = "2 colpi da 60% MATK",
+	STREE_WIND_BLADE_DESC = "3 MP: danni da Aria al bersaglio e a un nemico a caso.",
+	STREE_GUIDING_WINDS = "Venti Guida",
+	STREE_GUIDING_WINDS_R1 = "+10 Evasione",
+	STREE_GUIDING_WINDS_R2 = "+15 Evasione, +5 Velocità",
+	STREE_GUIDING_WINDS_R3 = "+20 Evasione, +10 Velocità",
+	STREE_GUIDING_WINDS_DESC = "Dopo un incantesimo d'Aria ottieni il bonus fino al tuo turno successivo.",
+	STREE_AIR_DASH = "Scatto d'Aria",
+	STREE_AIR_DASH_R1 = "5 MP, recupero 3",
+	STREE_AIR_DASH_DESC = "Istantanea, su te stesso: rimuove trappole e reti.",
+	STREE_LIGHTNING = "Fulmine",
+	STREE_LIGHTNING_R1 = "110% MATK, 35% di probabilità di Shock",
+	STREE_LIGHTNING_R2 = "125% MATK, 50% di probabilità di Shock",
+	STREE_LIGHTNING_DESC = "5 MP, recupero 1: danni da Aria; Shock (-15% danni) per 2 turni.",
+	STREE_AIR_SHIELD = "Scudo d'aria",
+	STREE_AIR_SHIELD_R1 = "Un alleato",
+	STREE_AIR_SHIELD_R2 = "Una colonna di alleati (fino a 3)",
+	STREE_AIR_SHIELD_DESC = "7 MP: +40 resistenza alla Terra e +10 resistenza ai danni a distanza per 5 turni; rimuove le trappole.",
+	STREE_HASTE = "Fretta",
+	STREE_HASTE_R1 = "+15 Velocità per 3 turni",
+	STREE_HASTE_R2 = "+25 Velocità per 4 turni",
+	STREE_HASTE_DESC = "7 MP, un alleato.",
+	STREE_WIND_WHISPERS = "Sussurri del vento",
+	STREE_WIND_WHISPERS_R1 = "Sblocca l'abilità",
+	STREE_WIND_WHISPERS_DESC = "Esplorazione: rivela la mappa del piano attuale del dungeon.",
+	STREE_THUNDERCLAP = "Tuono Fragoroso",
+	STREE_THUNDERCLAP_R1 = "60% MATK, recupero 4",
+	STREE_THUNDERCLAP_R2 = "75% MATK, recupero 3",
+	STREE_THUNDERCLAP_DESC = "7 MP: tuono su una colonna di nemici; i bersagli Folgorati vengono Silenziati per 1 turno.",
+	STREE_FAR_WHISPERS = "Sussurri Lontani",
+	STREE_FAR_WHISPERS_R1 = "Sussurri del vento costa 5 MP e rivela anche i nemici di ogni scontro del piano",
+	STREE_FAR_WHISPERS_DESC = "Potenzia Sussurri del vento.",
+	STREE_TEASING_WINDS = "Venti Provocanti",
+	STREE_TEASING_WINDS_R1 = "Sblocca l'azione",
+	STREE_TEASING_WINDS_DESC = "Azione nelle scene di sesso: eccita intensamente senza far raggiungere l'orgasmo al partner.",
+	STREE_STATIC = "Carica Statica",
+	STREE_STATIC_R1 = "+10% danni",
+	STREE_STATIC_R2 = "+20% danni",
+	STREE_STATIC_DESC = "TUTTI i tuoi danni da Aria ai nemici Folgorati, anche per gli attacchi con arma di elemento Aria. Si moltiplica con gli altri bonus ai danni.",
+	STREE_CHAIN_LIGHTNING = "Catena di fulmini",
+	STREE_CHAIN_LIGHTNING_R1 = "70% MATK a 3-4 bersagli",
+	STREE_CHAIN_LIGHTNING_R2 = "80% MATK a 4-5 bersagli",
+	STREE_CHAIN_LIGHTNING_R3 = "90% MATK a 4-6 bersagli",
+	STREE_CHAIN_LIGHTNING_DESC = "8 MP: danni da Aria a nemici casuali.",
+	STREE_TEMPEST = "Tempesta",
+	STREE_TEMPEST_R1 = "100% MATK",
+	STREE_TEMPEST_R2 = "120% MATK",
+	STREE_TEMPEST_R3 = "140% MATK",
+	STREE_TEMPEST_DESC = "13 MP, recupero 1: danni da Aria a tutti i nemici, Shock per 2 turni.",
+	STREE_LIGHTNING_REFLEXES = "Riflessi Fulminei",
+	STREE_LIGHTNING_REFLEXES_R1 = "+4% di Critico",
+	STREE_LIGHTNING_REFLEXES_R2 = "+8% di Critico",
+	STREE_LIGHTNING_REFLEXES_R3 = "+12% di Critico",
+	STREE_LIGHTNING_REFLEXES_DESC = "Venti Guida dà anche % di Critico e dura 1 turno in più.",
+	STREE_SLIPSTREAM = "Scia",
+	STREE_SLIPSTREAM_R1 = "+10 Evasione al bersaglio di Fretta",
+	STREE_SLIPSTREAM_R2 = "+20 Evasione al bersaglio di Fretta",
+	STREE_SLIPSTREAM_DESC = "Fretta dà anche Evasione.",
+	STREE_CONDUCTOR = "Conduttore",
+	STREE_CONDUCTOR_R1 = "Il bersaglio resiste a Fulmine e Catena di fulmini al massimo del 75%",
+	STREE_CONDUCTOR_R2 = "Al massimo del 50%",
+	STREE_CONDUCTOR_R3 = "Al massimo del 25%",
+	STREE_CONDUCTOR_DESC = "La resistenza all'Aria conta solo fino al limite.",
+	STREE_WIND_AVATAR = "Avatar del Vento",
+	STREE_WIND_AVATAR_R1 = "Venti Guida dopo TUTTI gli incantesimi",
+	STREE_WIND_AVATAR_R2 = "E dopo le abilità di combattimento (non l'attacco base)",
+	STREE_WIND_AVATAR_DESC = "Senza armatura pesante Venti Guida dà anche +15 Evasione.",
+	STREE_GALE = "Bufera",
+	STREE_GALE_R1 = "Fretta copre una colonna di alleati (fino a 3)",
+	STREE_GALE_R2 = "Fretta copre tutto il gruppo",
+	STREE_GALE_DESC = """Haste covers more allies.""", # MISSING TRANSLATION
+	STREE_EYEOFTHESTORM = "Occhio della Tempesta",
+	STREE_EYEOFTHESTORM_R1 = "15% MATK",
+	STREE_EYEOFTHESTORM_R2 = "25% MATK",
+	STREE_EYEOFTHESTORM_R3 = "35% MATK",
+	STREE_EYEOFTHESTORM_DESC = "15 MP, recupero 2, istantaneo: per 6 turni ogni colpo dell'alleato aggiunge una quota della MATK dell'incantatore come danni da Aria.",
 
-{color=yellow|Savra: — The spirits don't care for temples or fancy words. They live in the hunt, the wind and the old trees. Breathe the smoke and listen.}
+	#skill trees: light, dark, mind
+	SKILLSMITE = "Punizione",
+	SKILLSMITEDESCRIPT = "Infligge danni da {color=yellow|Luce} a un nemico. Non morti e demoni subiscono il 50% in più.",
+	SKILLPRAYER_OF_LIGHT = "Preghiera della Luce",
+	SKILLPRAYER_OF_LIGHTDESCRIPT = "Cura tutti gli alleati.",
+	SKILLDRAIN_LIFE = "Drenaggio Vitale",
+	SKILLDRAIN_LIFEDESCRIPT = "Infligge danni da {color=yellow|Oscurità} a un nemico e ti cura di metà dei danni inflitti.",
+	SKILLSTREE_CULL_BOLT = "Falcia i Deboli",
+	SKILLSTREE_CULL_BOLTDESCRIPT = "Un'Oscurità attenuata contro un nemico stordito, accecato, atterrato o maledetto.",
+	SKILLCONFUSION = "Confusione",
+	SKILLCONFUSIONDESCRIPT = "Confonde un nemico: attacca un bersaglio a caso.",
+	SKILLSTREE_SLEEP_ECHO = "Sonno",
+	SKILLSTREE_SLEEP_ECHODESCRIPT = "Mette un altro nemico a caso a {color=yellow|Dormire} per 3 turni.",
+	SKILLMIND_WARD = "Difesa Mentale",
+	SKILLMIND_WARDDESCRIPT = "Aumenta la resistenza di un alleato a Paura, Sonno e Confusione.",
+	SKILLSTREE_PSY_WAVE_1 = "Onda Psicobarica",
+	SKILLSTREE_PSY_WAVE_1DESCRIPT = "Infligge il 40% della MATK come danni {color=yellow|Mentali} a ogni nemico.",
+	SKILLSTREE_PSY_WAVE_2 = "Onda Psicobarica",
+	SKILLSTREE_PSY_WAVE_2DESCRIPT = "Infligge il 40% della MATK come danni {color=yellow|Mentali} a ogni nemico e li rallenta di 20 Velocità per 1 turno.",
+	TRAITEFFECTSTREE_BLESSING20_0 = "Benedizione: +20 probabilità di colpire ed Evasione",
+	TRAITEFFECTSTREE_BLESSING20_10 = "Benedizione: +20 probabilità di colpire ed Evasione, +10% danni",
+	TRAITEFFECTSTREE_BLESSING20_20 = "Benedizione: +20 probabilità di colpire ed Evasione, +20% danni",
+	TRAITEFFECTSTREE_BLESSING35_10 = "Benedizione: +35 probabilità di colpire ed Evasione, +10% danni",
+	TRAITEFFECTSTREE_BLESSING35_20 = "Benedizione: +35 probabilità di colpire ed Evasione, +20% danni",
+	TRAITEFFECTSTREE_ELPROTECT15 = "Protezione Elementale: +15 Resistenza a Fuoco, Acqua e Aria, +25 Resistenza alla Terra",
+	TRAITEFFECTSTREE_CURSE20 = "Maledizione: -20 a ogni resistenza elementale e Mentale",
+	TRAITEFFECTSTREE_CURSE30 = "Maledizione: -30 a ogni resistenza elementale e Mentale",
+	TRAITEFFECTSTREE_MINDWARD30 = "Difesa Mentale: +30 resistenza a Paura, Sonno e Confusione",
+	TRAITEFFECTSTREE_MINDWARD50 = "Difesa Mentale: +50 resistenza a Paura, Sonno e Confusione",
+	TRAITEFFECTSTREE_PSYSLOW = "Rallentato: -20 Velocità",
+	EFFECTNAME_MIND_WARD = "difesa mentale",
+	EFFECTNAME_TREE_PSY_SLOW = "rallentamento",
+	EFFECTNAME_HARDENED_GRIP = "presa salda",
 
-For a long moment [name] stares into the fire. Something stirs at the edge of [his] senses — a rustle, a distant howl, a presence gone as soon as [he] turns toward it.
+	STREE_HEALING = "Luce curativa",
+	STREE_HEALING_R1 = "Cura il 100% MATK, rimuove Sanguinamento, recupero 3",
+	STREE_HEALING_R2 = "Cura il 130% MATK, recupero 2",
+	STREE_HEALING_R3 = "Cura il 150% MATK, recupero 2, rimuove Sanguinamento e Avvelenamento",
+	STREE_HEALING_DESC = "6 MP: cura un alleato, o infligge danni da Luce a un nemico non morto.",
+	STREE_DEVOTION = "Devozione",
+	STREE_DEVOTION_R1 = "+10% cura",
+	STREE_DEVOTION_R2 = "+20% cura",
+	STREE_DEVOTION_R3 = "+30% cura",
+	STREE_DEVOTION_DESC = "TUTTI i tuoi incantesimi e abilità di cura, tranne Pronto soccorso (cura in base agli HP massimi).",
+	STREE_SMITE = "Punizione",
+	STREE_SMITE_R1 = "90% MATK",
+	STREE_SMITE_R2 = "105% MATK",
+	STREE_SMITE_R3 = "120% MATK",
+	STREE_SMITE_DESC = "4 MP, recupero 1: danni da Luce a un nemico. Non morti e demoni subiscono il 50% in più.",
+	STREE_VIGOR = "Vigore",
+	STREE_VIGOR_R1 = "+33% rigenerazione della salute",
+	STREE_VIGOR_R2 = "+66% rigenerazione della salute",
+	STREE_VIGOR_DESC = "Rigenerazione della salute più rapida.",
+	STREE_BLESSING = "Benedizione",
+	STREE_BLESSING_R1 = "Rimuove Paura e Cecità; +20% di Colpo ed Evasione per 4 turni",
+	STREE_BLESSING_R2 = "Rimuove Paura, Intrappolamento, Cecità e Maledizione; +35% di Colpo ed Evasione per 5 turni",
+	STREE_BLESSING_DESC = "6 MP: potenzia un alleato.",
+	STREE_LUMINANCE = "Luminanza",
+	STREE_LUMINANCE_R1 = "+10% danni da Luce",
+	STREE_LUMINANCE_R2 = "+20% danni da Luce",
+	STREE_LUMINANCE_R3 = "+30% danni da Luce",
+	STREE_LUMINANCE_DESC = "TUTTI i tuoi danni da Luce, anche per gli attacchi con arma di elemento Luce.",
+	STREE_MERCY = "Clemenza",
+	STREE_MERCY_R1 = "+30% cura su un alleato sotto il 35% HP",
+	STREE_MERCY_R2 = "+60% cura su un alleato sotto il 35% HP",
+	STREE_MERCY_DESC = "Luce curativa cura di più gli alleati gravemente feriti.",
+	STREE_RESURRECT = "Resuscitare",
+	STREE_RESURRECT_R1 = "Con 25% HP, recupero 3",
+	STREE_RESURRECT_R2 = "Con 40% HP, recupero 2",
+	STREE_RESURRECT_DESC = "10 MP: riporta in vita un alleato caduto.",
+	STREE_ELEMENTAL_PROTECTION = "Protezione Elementale",
+	STREE_ELEMENTAL_PROTECTION_R1 = "+15 (Terra +25) per 2 turni",
+	STREE_ELEMENTAL_PROTECTION_R2 = "+20 (Terra +35) per 3 turni",
+	STREE_ELEMENTAL_PROTECTION_DESC = "7 MP: aumenta la resistenza di un alleato a Fuoco, Acqua, Aria e Terra.",
+	STREE_PACIFY = "Pacificare",
+	STREE_PACIFY_R1 = "110% MATK, Disarmo per 1 turno",
+	STREE_PACIFY_R2 = "130% MATK, Disarmo per 2 turni",
+	STREE_PACIFY_DESC = "7 MP, recupero 2: danni da Luce a un nemico e Disarmo.",
+	STREE_PRAYER = "Preghiera della Luce",
+	STREE_PRAYER_R1 = "40% MATK",
+	STREE_PRAYER_R2 = "50% MATK",
+	STREE_PRAYER_R3 = "60% MATK, rimuove Sanguinamento",
+	STREE_PRAYER_DESC = "12 MP, recupero 3: cura tutto il gruppo.",
+	STREE_HALO = "Alone",
+	STREE_HALO_R1 = "+10% danni",
+	STREE_HALO_R2 = "+20% danni",
+	STREE_HALO_DESC = "Benedizione aumenta anche i danni dell'alleato.",
+	STREE_SANCTIFIED = "Santificato",
+	STREE_SANCTIFIED_R1 = "+15% danni",
+	STREE_SANCTIFIED_R2 = "+30% danni",
+	STREE_SANCTIFIED_DESC = "TUTTI i tuoi danni contro non morti e demoni, sia con attacchi che con incantesimi.",
+	STREE_MASS_RESURRECT = "Resurrezione di massa",
+	STREE_MASS_RESURRECT_R1 = "20% degli HP massimi",
+	STREE_MASS_RESURRECT_R2 = "40% degli HP massimi",
+	STREE_MASS_RESURRECT_R3 = "80% degli HP massimi",
+	STREE_MASS_RESURRECT_DESC = "25 MP, recupero 6: riporta in vita ogni alleato caduto e cura tutto il gruppo.",
+	STREE_BEACON = "Faro di Luce",
+	STREE_BEACON_R1 = "Per 2 turni",
+	STREE_BEACON_R2 = "Per 4 turni",
+	STREE_BEACON_R3 = "Per 4 turni, insieme alla tua Protezione Elementale",
+	STREE_BEACON_DESC = "Inizi ogni scontro sotto la tua stessa Benedizione.",
+	STREE_PRISMATIC_WARD = "Barriera Prismatica",
+	STREE_PRISMATIC_WARD_R1 = "La Protezione Elementale copre una colonna di alleati (fino a 3)",
+	STREE_PRISMATIC_WARD_R2 = "Copre tutto il gruppo",
+	STREE_PRISMATIC_WARD_DESC = "La Protezione Elementale protegge più alleati.",
+	STREE_RADIANCE = "Radiosità",
+	STREE_RADIANCE_R1 = "70% MATK, Frantumazione per 2 turni",
+	STREE_RADIANCE_R2 = "80% MATK, Frantumazione per 3 turni",
+	STREE_RADIANCE_DESC = "9 MP, recupero 2: danni da Luce a ogni nemico e Frantumazione; rimuove Nell'Ombra.",
+	STREE_REFRESHING_PULSE = "Impulso Rigenerante",
+	STREE_REFRESHING_PULSE_R1 = "Sblocca l'azione",
+	STREE_REFRESHING_PULSE_DESC = "Azione delle scene di sesso: ogni partecipante recupera 2 turni, una volta a scena.",
 
-{color=yellow|Savra: — They heard you. From now on you hunt with them, not only for yourself. Now eat — a rite isn't done until the feast is.}""", # MISSING TRANSLATION
+	STREE_DARKNESS = "Oscurità",
+	STREE_DARKNESS_R1 = "75% MATK, Cecità per 1 turno",
+	STREE_DARKNESS_R2 = "75% MATK, Cecità per 2 turni",
+	STREE_DARKNESS_R3 = "90% MATK, Cecità per 2 turni",
+	STREE_DARKNESS_DESC = "3 MP: danni da Oscurità a un nemico e Cecità (-50 % di Colpo).",
+	STREE_DRAIN_LIFE = "Drenaggio Vitale",
+	STREE_DRAIN_LIFE_R1 = "50% MATK",
+	STREE_DRAIN_LIFE_R2 = "60% MATK",
+	STREE_DRAIN_LIFE_R3 = "70% MATK",
+	STREE_DRAIN_LIFE_DESC = "5 MP, recupero 2: danni da Oscurità a un nemico. Ti cura per metà dei danni inflitti.",
+	STREE_SHADOW_LORE = "Sapere d'Ombra",
+	STREE_SHADOW_LORE_R1 = "+10% danni da Oscurità",
+	STREE_SHADOW_LORE_R2 = "+20% danni da Oscurità",
+	STREE_SHADOW_LORE_R3 = "+30% danni da Oscurità",
+	STREE_SHADOW_LORE_DESC = "TUTTI i tuoi danni da Oscurità, anche gli attacchi con arma di elemento Oscurità.",
+	STREE_BLACK_TENDRILS = "Viticci neri",
+	STREE_BLACK_TENDRILS_R1 = "25% MATK, Intrappolamento per 1 turno",
+	STREE_BLACK_TENDRILS_R2 = "30% MATK, Intrappolamento per 1 turno",
+	STREE_BLACK_TENDRILS_R3 = "35% MATK, Intrappolamento per 2 turni",
+	STREE_BLACK_TENDRILS_DESC = "4 MP, recupero 1: danni da Oscurità a ogni nemico e Intrappolamento.",
+	STREE_DARK_RAPTURE = "Estasi Oscura",
+	STREE_DARK_RAPTURE_R1 = "Sblocca l'azione",
+	STREE_DARK_RAPTURE_DESC = "Azione delle scene di sesso: costringe la partner all'orgasmo.",
+	STREE_MALEDICTION = "Maledizione",
+	STREE_MALEDICTION_R1 = "50% MATK, -20 resistenze per 3 turni",
+	STREE_MALEDICTION_R2 = "55% MATK, -30 resistenze per 4 turni",
+	STREE_MALEDICTION_R3 = "60% MATK, -40 resistenze per 5 turni",
+	STREE_MALEDICTION_DESC = "8 MP, recupero 5: danni da Oscurità a un nemico e una Maledizione che riduce ogni resistenza elementale e Mentale.",
+	STREE_DEVOUR_MAGIC = "Divorare la magia",
+	STREE_DEVOUR_MAGIC_R1 = "Silenzio per 1 turno",
+	STREE_DEVOUR_MAGIC_R2 = "Silenzio per 3 turni",
+	STREE_DEVOUR_MAGIC_DESC = "5 MP, recupero 1: rimuove ogni potenziamento da un nemico e lo riduce al Silenzio.",
+	STREE_SOUL_SIPHON = "Risucchio d'Anima",
+	STREE_SOUL_SIPHON_R1 = "5% dei danni",
+	STREE_SOUL_SIPHON_R2 = "10% dei danni",
+	STREE_SOUL_SIPHON_DESC = "Parte di TUTTI i danni da Oscurità che infliggi ti torna come mana, anche con attacchi con arma di elemento Oscurità.",
+	STREE_DREAD = "Terrore",
+	STREE_DREAD_R1 = "50% di probabilità",
+	STREE_DREAD_R2 = "Sempre",
+	STREE_DREAD_DESC = "Maledizione applica anche Paura al bersaglio per 2 turni.",
+	STREE_WITHERING = "Avvizzimento",
+	STREE_WITHERING_R1 = "+10% danni",
+	STREE_WITHERING_R2 = "+20% danni",
+	STREE_WITHERING_DESC = "TUTTI i tuoi danni da Oscurità a un nemico maledetto, anche gli attacchi con arma di elemento Oscurità.",
+	STREE_VEIL = "Velo d'Ombra",
+	STREE_VEIL_R1 = "Un alleato",
+	STREE_VEIL_R2 = "Una colonna di alleati",
+	STREE_VEIL_DESC = "6 MP, per 5 turni: +30 resistenza a Luce e Oscurità, MDEF dalla tua MATK e Nell'Ombra.",
+	STREE_ECLIPSE = "Falcia i Deboli",
+	STREE_ECLIPSE_R1 = "15% MATK",
+	STREE_ECLIPSE_R2 = "25% MATK",
+	STREE_ECLIPSE_R3 = "35% MATK",
+	STREE_ECLIPSE_DESC = "TUTTI i tuoi colpi a un nemico stordito, accecato, atterrato o maledetto, sia attacchi che incantesimi, aggiungono una debole Oscurità.",
+	STREE_NIGHT_TERROR = "Terrore Notturno",
+	STREE_NIGHT_TERROR_R1 = "Funziona finché la tua Paura è su di loro",
+	STREE_NIGHT_TERROR_R2 = "Anche immunità a Sonno e Cecità",
+	STREE_NIGHT_TERROR_DESC = "TUTTA la tua Paura conta: un nemico impaurito attacca te per ultimo, finché ha qualcun altro da attaccare. Le provocazioni vincono comunque.",
+	STREE_DARK_HARVEST = "Raccolto Oscuro",
+	STREE_DARK_HARVEST_R1 = "5% degli MP massimi",
+	STREE_DARK_HARVEST_R2 = "10% degli HP massimi e 5% degli MP massimi",
+	STREE_DARK_HARVEST_R3 = "15% degli HP massimi e 10% degli MP massimi",
+	STREE_DARK_HARVEST_DESC = "Un'uccisione con TUTTI i tuoi incantesimi ti ripristina.",
+	STREE_SKILL_VOID = "Vuoto",
+	STREE_SKILL_VOID_R1 = "125% MATK",
+	STREE_SKILL_VOID_R2 = "140% MATK",
+	STREE_SKILL_VOID_R3 = "155% MATK",
+	STREE_SKILL_VOID_DESC = "16 MP, recupero 6: danni da Oscurità a ogni nemico; ognuno subisce a caso Silenzio, Cecità o Disarmo.",
+
+	STREE_SLEEP = "Sonno",
+	STREE_SLEEP_R1 = "2 turni, recupero 4",
+	STREE_SLEEP_R2 = "3 turni, recupero 3",
+	STREE_SLEEP_R3 = "3 turni, recupero 3, 4 MP; si addormenta anche un altro nemico a caso",
+	STREE_SLEEP_DESC = "7 MP: fa addormentare un nemico. Il danno lo risveglia.",
+	STREE_FOCUS = "Concentrazione",
+	STREE_FOCUS_R1 = "+10% MP max",
+	STREE_FOCUS_R2 = "+20% MP max",
+	STREE_FOCUS_R3 = "+30% MP max",
+	STREE_FOCUS_DESC = "Una riserva di mana più ampia.",
+	STREE_MINDREAD = "Lettura della mente",
+	STREE_MINDREAD_R1 = "Sblocca l'azione",
+	STREE_MINDREAD_DESC = "Azione di addestramento: scopri i punti di forza e di debolezza dell'addestrando. 3 mana.",
+	STREE_CONFUSION = "Confusione",
+	STREE_CONFUSION_R1 = "Confusione per 1 turno",
+	STREE_CONFUSION_R2 = "Confusione per 2 turni",
+	STREE_CONFUSION_DESC = "5 MP, recupero 3: confonde un nemico, che attacca un bersaglio a caso.",
+	STREE_MINDBLAST = "Esplosione Mentale",
+	STREE_MINDBLAST_R1 = "90% MATK",
+	STREE_MINDBLAST_R2 = "100% MATK",
+	STREE_MINDBLAST_R3 = "110% MATK",
+	STREE_MINDBLAST_DESC = "5 MP, recupero 1: danni Mentali a un nemico.",
+	STREE_MEDITATION = "Meditazione",
+	STREE_MEDITATION_R1 = "+10% rigenerazione del mana",
+	STREE_MEDITATION_R2 = "+20% rigenerazione del mana",
+	STREE_MEDITATION_R3 = "+33% rigenerazione del mana",
+	STREE_MEDITATION_DESC = "Rigenerazione del mana più rapida.",
+	STREE_INFLUENCE = "Influenza",
+	STREE_INFLUENCE_R1 = "Sblocca l'azione",
+	STREE_INFLUENCE_DESC = "Azione di addestramento: influenza magica che rende l'addestrando più obbediente. 5 mana.",
+	STREE_INVIGORATE = "Rinvigorire",
+	STREE_INVIGORATE_R1 = "Sblocca l'abilità",
+	STREE_INVIGORATE_DESC = "Esplorazione: restituisce a un alleato 1 carica di ogni sfida.",
+	STREE_MENTAL_STATIC = "Disturbo Mentale",
+	STREE_MENTAL_STATIC_R1 = "15% di probabilità",
+	STREE_MENTAL_STATIC_R2 = "30% di probabilità",
+	STREE_MENTAL_STATIC_DESC = "TUTTI i tuoi danni Mentali possono Confondere il bersaglio per 1 turno.",
+	STREE_HARDENED_GRIP = "Presa Salda",
+	STREE_HARDENED_GRIP_R1 = "Rimuove Disarmo",
+	STREE_HARDENED_GRIP_R2 = "Rimuove Disarmo e dà immunità per 3 turni",
+	STREE_HARDENED_GRIP_DESC = "7 MP, recupero 1: libera un alleato dal Disarmo.",
+	STREE_RENEWED_SPIRIT = "Spirito Rinnovato",
+	STREE_RENEWED_SPIRIT_R1 = "1 carica in più di ogni sfida",
+	STREE_RENEWED_SPIRIT_R2 = "2 cariche in più di ogni sfida",
+	STREE_RENEWED_SPIRIT_DESC = "Rinvigorire restituisce più cariche.",
+	STREE_SILVER_TONGUE = "Lingua d'Argento",
+	STREE_SILVER_TONGUE_R1 = "-15% mana",
+	STREE_SILVER_TONGUE_R2 = "-30% mana",
+	STREE_SILVER_TONGUE_DESC = "TUTTE le tue azioni di addestramento costano meno mana.",
+	STREE_MINDSHATTER = "Frantumazione Mentale",
+	STREE_MINDSHATTER_R1 = "140% MATK, Stordimento per 1 turno",
+	STREE_MINDSHATTER_R2 = "150% MATK, Stordimento per 2 turni",
+	STREE_MINDSHATTER_R3 = "160% MATK, Stordimento per 3 turni",
+	STREE_MINDSHATTER_DESC = "10 MP, recupero 4: danni Mentali a un nemico e Stordimento.",
+	STREE_MIND_WARD = "Difesa Mentale",
+	STREE_MIND_WARD_R1 = "+30 per 3 turni",
+	STREE_MIND_WARD_R2 = "+50 per 4 turni; rimuove subito Paura, Sonno e Confusione",
+	STREE_MIND_WARD_DESC = "6 MP, recupero 2: aumenta la resistenza di un alleato a Paura, Sonno e Confusione.",
+	STREE_STRONGINFLUENCE = "Forte influenza",
+	STREE_STRONGINFLUENCE_R1 = "Sblocca l'azione",
+	STREE_STRONGINFLUENCE_DESC = "Azione di addestramento: influenza magica più forte verso l'obbedienza. 10 mana.",
+	STREE_EMPATHIC_INSIGHT = "Intuizione Empatica",
+	STREE_EMPATHIC_INSIGHT_R1 = "Sblocca l'azione",
+	STREE_EMPATHIC_INSIGHT_DESC = "Azione nelle scene di sesso: +3 punti Connessione, una volta a scena.",
+	STREE_PSYCHOBARIC = "Esplosione Psicobarica",
+	STREE_PSYCHOBARIC_R1 = "Ignora il 50% di MDEF",
+	STREE_PSYCHOBARIC_R2 = "Un'onda di danni Mentali pari al 40% di MATK colpisce anche ogni nemico",
+	STREE_PSYCHOBARIC_R3 = "L'onda rallenta inoltre i nemici di 20 Velocità per 1 turno",
+	STREE_PSYCHOBARIC_DESC = "Frantumazione Mentale diventa più potente.",
+	STREE_OVERMIND = "La Mente sulla Materia",
+	STREE_OVERMIND_R1 = "Immunità a Sonno, Paura e Disarmo",
+	STREE_OVERMIND_R2 = "Anche immunità a Silenzio",
+	STREE_OVERMIND_R3 = "Anche 30% di danni in meno dagli attacchi fisici",
+	STREE_OVERMIND_DESC = "+30 resistenza Mentale e protezione dagli effetti di controllo.",
+	STREE_HYPNOSIS = "Ipnosi",
+	STREE_HYPNOSIS_R1 = "Sblocca l'azione",
+	STREE_HYPNOSIS_DESC = "Azione di addestramento: il controllo più forte, piega quasi ogni mente. 25 mana.",
+	ACT5_MAIN_QUEST_NAME = """The First God""", # MISSING TRANSLATION
+	ACT5_MAIN_QUEST_SUMMARY = """Mhyrana has raised the body of the First God over the ruined imperial palace. Find a way to stop her.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_FIND_SWORD = """Find the ruin Senerus marked outside Aliron and recover the stolen sword.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_GO_ELDEWYN = """Go to Freya's temple in Eldewyn and ask the high priestess to contact Freya.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_FIND_ALLIES = """Find allies for Eldewyn's defense: ask House Thalendir in Eldewyn and Savra at the Beastkin Capital. Go to the eastern gate when you're ready.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_DEFEND = """Hold Eldewyn's eastern gate.""", # MISSING TRANSLATION
+	ACT5_MAIN_STAGE_GO_DWARVES = """Travel to the dwarven kingdom and find the way to Elisia's altar in the southern mountains.""", # MISSING TRANSLATION
+	ACT5_FOREST_QUEST_NAME = """Rot in the Forest""", # MISSING TRANSLATION
+	ACT5_FOREST_QUEST_SUMMARY = """Savra asked you to find what is poisoning the woods near the Beastkin Capital.""", # MISSING TRANSLATION
+	ACT5_FOREST_STAGE_FIND_ROT = """Follow the rot into the forest near the Beastkin Capital and find its source.""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_NAME = """Ruin outside Aliron""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_DESC = """The ruin Senerus circled on his map. The stolen sword is somewhere below it.""", # MISSING TRANSLATION
+	ACT5_CULT_RUIN_OPT_ENTER = """Go down into the ruin""", # MISSING TRANSLATION
+	ACT5_GROVE_NAME = """Blighted Grove""", # MISSING TRANSLATION
+	ACT5_GROVE_DESC = """A hollow in the woods near the Beastkin Capital where the trees rot from the roots up.""", # MISSING TRANSLATION
+	ACT5_GROVE_OPT_ENTER = """Follow the rot""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_TEMPLE = """Visit Freya's temple""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_THALENDIR = """Ask House Thalendir for help""", # MISSING TRANSLATION
+	ACT5_ELF_CAPITAL_OPT_GATE = """Go to the eastern gate""", # MISSING TRANSLATION
+	ACT5_BEASTKIN_OPT_SAVRA = """Ask Savra for help""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_RAIDER = """Demon Raider""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_CASTER = """Demon Warlock""", # MISSING TRANSLATION
+	ENEMYACT5_MUTATED_CULTIST = """Mutated Cultist""", # MISSING TRANSLATION
+	ENEMYACT5_HELEVIEL = """Heleviel""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_COMMANDER = """Demon Commander""", # MISSING TRANSLATION
+	ENEMYACT5_DEMON_COMMANDER_DRAINED = """Drained Demon Commander""", # MISSING TRANSLATION
+	ACT5_OPENING_1 = """The palace steps break beneath you. Through the dust, the enormous figure rises above the remaining towers. Mhyrana's voice carries over the ruins, and the guards who survived Grotus abandon their posts to run.
+
+A broken arch blocks the route by which Melchor's men brought you in. You follow the fleeing soldiers through a side courtyard before the wall behind you gives way.""", # MISSING TRANSLATION
+	ACT5_OPENING_ROUGE = """Rouge catches your arm at the next crossing and pulls you away from the palace road.
+
+{color=yellow|Rouge: — Keep moving. You can stare at her handiwork once we are out from under it.}""", # MISSING TRANSLATION
+	ACT5_OPENING_2 = """Beyond the city gates, refugees crowd the road. The figure above the palace ruins is still visible over the walls.""", # MISSING TRANSLATION
+	ACT5_SENERUS_1 = """Senerus spots you from a roadside shelter and pushes past a cart to reach you. Behind him, a watchman is trying to explain where the demons came from.
+
+{color=yellow|Senerus: — [name]. You've survived. This is nothing short of disaster.}
+
+Senerus glances back at the city. Above the roofs a thin line of red opens, widens, then snaps shut.
+
+{color=yellow|Senerus: — Mhyrana and her cult are using the First's body to tear holes between worlds. It's only a body, but there's enough power in it to keep opening those holes wherever they want.}""", # MISSING TRANSLATION
+	ACT5_SENERUS_2 = """Senerus hands you a map. He's circled a ruin off the road outside Aliron.
+
+{color=yellow|Senerus: — The only things I know of that might reach him are his own artifacts. I've been scrying for the sword they stole in Aliron. I guess you're our best bet now.}""", # MISSING TRANSLATION
+	ACT5_RUIN_1 = """You find the ruin Senerus marked and take a stair down into a large chamber. The sword stands upright at the far end, inside a pale dome. Two cultists have dragged a bench across the foot of the stairs. One is wrapping a bandage around his burnt palm.
+
+{color=yellow|Cultist: — Can't believe I got roasted by this damn thing. It put that dome up all on its own.}
+
+{color=aqua|Second Cultist: — Might be something to do with what's going on up top. Just do your job and wait for her to get back.}""", # MISSING TRANSLATION
+	ACT5_RUIN_2 = """The second cultist sees you and reaches for his spear. His fingers buckle around the shaft and drive it through the stone floor. He stares at his hand, laughing until the laugh turns into a scream.
+
+{color=yellow|Second Cultist: — Argh, I can feel it... The power to destroy the infidels is flowing into me!}
+
+His body shudders. His shoulders swell until his coat splits, and horns push through his scalp. The others change with him. One knocks a fellow cultist aside to get at you.""", # MISSING TRANSLATION
+	ACT5_RUIN_AFTER = """The last cultist falls, but the dome stays up. You approach it, but it only hums quietly. You poke it with one of the scattered weapons, but it does not budge. Finally, you reach out to touch it. The closer your hand gets, the more you feel its pull.
+
+As it finally connects, you feel an unnatural warmth filling you.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1 = """The room is illuminated by a bright flash that makes you squint. Once you open your eyes again, you see a pale figure standing next to the dome.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_ZEPHYRA = """
+
+You get a feeling very similar to one you've felt before. Back in the illusion world when you were trapped by Ketch.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_KURO = """
+
+You get a feeling very similar to one you've felt before. The power that took over your body when you were swallowed by Nixx with Kuro on your side.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_BOTH = """
+
+You get a feeling very similar to one you've felt before. Back in the illusion world when you were trapped by Ketch. The same power that took over your body when you were swallowed by Nixx with Kuro on your side.""", # MISSING TRANSLATION
+	ACT5_ELISIA_1_WOMAN = """
+
+{color=yellow|Woman: — It's about time you arrived. These aren't the conditions I'd hoped for our reunion.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_WHO = """Who are you?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_FAMILIAR = """You seem familiar. Have we met before?""", # MISSING TRANSLATION
+	ACT5_ELISIA_INTRO = """Her voice is calm, unemotional even. It radiates both ancient wisdom and fading existence.
+
+{color=yellow|Elisia: — I'm Elisia. Or rather, what little is left of her soul after millennia. A consort of the First. And with his corpse raised by the demons, I can't stand aside and not try to stop it. It's protected by the First one's divine power, and only something equal can break its defence.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_SWORD = """Is it about this sword? Is that why you were protecting it?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_BODY = """Why do the demons need his body?""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_STOP = """How do we stop it?""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_SWORD = """{color=yellow|Elisia: — No. While the sword still holds some of his divine power, it'll barely leave a scratch. The First one's body is not just some ancient corpse; it holds nearly half of his original strength. I've been protecting the sword to meet you, as it was the most obvious trail for you to follow.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_BODY = """{color=yellow|Elisia: — Its power is enough to break the barrier between our world and theirs. Once they reach the far north, where the barrier is thinnest, they will break it and let evil flood in and devour this dimension.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_ANSWER_STOP = """{color=yellow|Elisia: — I shall sacrifice my power for it. I was the closest to the First one in ancient times, so my spirit comes closest to matching his power and overcoming its defence. However, to pass on my power I need a medium... one of the pieces of my soul that have persisted in this world all this time.}
+
+{color=yellow|Elisia: — One of you must become the vessel of my power in order to stop them.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_CHOOSE = """Elisia turns back to you, her expression hardening.
+
+{color=yellow|Elisia: — [name], you have to choose who shall take this heavy role, and support and protect her until the very end.}""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_ZEPHYRA = """Zephyra.""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_KURO = """Kuro.""", # MISSING TRANSLATION
+	ACT5_ELISIA_OPT_ROUGE = """Rouge.""", # MISSING TRANSLATION
+	ACT5_SISTER_ZEPHYRA = """{color=yellow|Elisia: — Zephyra... Are you certain you can do this?}
+
+{color=aqua|Zephyra: — If my [Master] is certain, who am I to refuse? We shouldn't waste time feeling sorry for me.}
+
+{color=yellow|Elisia: — But you are... Very well.}""", # MISSING TRANSLATION
+	ACT5_SISTER_KURO = """{color=yellow|Elisia: — Very well. No objections from you, Kuro?}
+
+{color=aqua|Kuro: — I should know better than anyone what we are dealing with here. Besides, I wonder what I can learn from this.}
+
+{color=yellow|Elisia: — I hope [name]'s trust in you is well measured.}""", # MISSING TRANSLATION
+	ACT5_SISTER_ROUGE = """{color=aqua|Rouge: — Heh, my pleasure.}
+
+{color=yellow|Elisia: — Rouge. This is not a childish game of cat and mouse this time.}
+
+{color=aqua|Rouge: — Right, sure, Mom. Guess I can call you that?}""", # MISSING TRANSLATION
+	ACT5_ELISIA_FINAL = """{color=yellow|Elisia: — Then it's settled. Now the difficult part. You need to find one of my altars that's still intact. Try Freya's temple in Eldewyn. Her priestesses are your best bet to find one now.}
+
+She takes a pause before continuing, as if remembering something important.
+
+{color=yellow|Elisia: — Ah, yes. The First's sword. You should take it with you. It's not much, but you need any help you can get now. I shall be watching over you, preparing myself for the ritual.}""", # MISSING TRANSLATION
+	ACT5_SWORD_1 = """You take the sword. As your hand closes around the grip, Elisia fades.""", # MISSING TRANSLATION
+	ACT5_SWORD_ANASTASIA = """Anastasia looks at the sword, recognizing her former royal emblem on it.
+
+{color=yellow|Anastasia: — That's... King Nicolas's sword? You've actually retrieved it.}
+
+She takes a step forward, something drawing her to it.
+
+{color=yellow|Anastasia: — I-I'm sorry, it's like my blood calls to it? I haven't felt like that before.}""", # MISSING TRANSLATION
+	ACT5_SWORD_OPT_GIVE = """Here. You carry it.""", # MISSING TRANSLATION
+	ACT5_SWORD_OPT_KEEP = """Forget about it, it's mine.""", # MISSING TRANSLATION
+	ACT5_SWORD_GIVEN = """You pass the sword to Anastasia. Her eyes widen in surprise as it faintly glimmers in her arms.
+
+{color=yellow|Anastasia: — Thank you. I need to get familiar with it so I can be useful for you.}""", # MISSING TRANSLATION
+	ACT5_SWORD_KEPT = """Anastasia meekly nods and turns away, fighting her temptation.
+
+{color=yellow|Anastasia: — Of course. I have no right to carry it anymore. Please take good care of it.}""", # MISSING TRANSLATION
+	ACT5_SET_OUT_ELDEWYN = """You leave the ruin with the sword and set out for Eldewyn.""", # MISSING TRANSLATION
+	ACT5_ELDEWYN_1 = """You smell smoke well before you see Eldewyn. The wardens' post is empty. A broken spear lies across the road.
+
+An elven scout steps out of the trees and motions you off the road.
+
+{color=yellow|Elven Scout: — [name]? The High Priestess sent me. Don't go any farther. They took the road this morning. There's a passage into the city farther up the slope.}""", # MISSING TRANSLATION
+	ACT5_ELDEWYN_2 = """You find the passage where the scout said it would be. The door stands open. Someone behind you laughs just as you reach it.
+
+{color=yellow|Demon: — Look who we have here, boys! A tasty [race] thought [he] could outsmart us!}""", # MISSING TRANSLATION
+	ACT5_ERLEN_PASSAGE = """An arrow strikes at the demon's feet. Erlen and his soldiers come out of the trees as it stumbles back.
+
+{color=yellow|Erlen: — Go on, [name]. Lira sent me to make sure you got inside. We'll hold the door.}""", # MISSING TRANSLATION
+	ACT5_ERLEN_OPT_FIGHT = """I'm not running from a fight.""", # MISSING TRANSLATION
+	ACT5_ERLEN_OPT_LEAVE = """Leave.""", # MISSING TRANSLATION
+	ACT5_ERLEN_FIGHT = """{color=yellow|Erlen: — All right. It will be good to fight beside you again.}""", # MISSING TRANSLATION
+	ACT5_ERLEN_AFTER = """When the last demon falls, Erlen sends a soldier to find the scout. He waits by the door until you're through.
+
+{color=yellow|Erlen: — I thought we were the only ones who knew about this passage. Tell Lira I'll be there as soon as I've got someone on the door.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_1 = """The shops are shuttered, but the streets are still intact. Heleviel meets you on the temple steps. She's watching a patrol file off toward the eastern gate.
+
+{color=yellow|Heleviel: — [name]. For three days they've been picking off our patrols. Now they're gathering outside the eastern gate. I've sent everyone I can spare. You want me to call on Freya? Then help me find people to stand beside them.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_DISCUSS = """I suppose this can be discussed.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_YOUR_WAR = """This is your war. I'm here for the information.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OFFER = """{color=yellow|Heleviel: — Bring me fighters for the eastern gate and stand there with them, and I'll ask Freya where to find the altar. I can have the rite ready by the time it's over.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_WORTH = """I think my help is worth more than that.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_FIND = """I'll find you your fighters.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_ALTAR = """Just tell me where the altar is.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_PRICE = """Heleviel watches the last soldier turn the corner before answering.
+
+{color=yellow|Heleviel: — What do you want? I can bargain for my people's lives. I won't bargain away their freedom.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_BODY = """[Sex Factor] I don't need your lands. Your body would be enough.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_TERMS = """How about more open borders and a bit of monetary reward, then?""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_CHANGED = """I've changed my mind. The altar's location is enough.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_BODY_YES = """Heleviel's breath hitches in shock.
+
+{color=yellow|Heleviel: — Y-you aren't serious, are you? That's completely...}
+
+Realizing you're serious, she averts her eyes.
+
+{color=yellow|Heleviel: — Damn it... To save my people... Fine, you can have it. But only after this is over.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_BODY_NO = """Heleviel's breath hitches in shock.
+
+{color=yellow|Heleviel: — No, this won't happen. My body belongs to my duty and nothing else.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_TERMS = """{color=yellow|Heleviel: — Very well. We'll settle the payment and the border terms once the gate is safe. You have my word.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES_DROP = """{color=yellow|Heleviel: — The altar, then. I won't pretend I'm sorry to hear it.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES_GOOD = """{color=yellow|Heleviel: — Good.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALLIES = """
+
+Heleviel slips the temple seal off her wrist and presses it into your hand.
+
+{color=yellow|Heleviel: — Show that to Lady Vaeloria. Her dragon hunters know what it is to stand their ground against something bigger than themselves. Your other chance is Savra. Leave the seal in your pocket when you speak to her. It'll do you more good there. Bring whoever answers to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_REFUSE = """{color=yellow|Heleviel: — No. If you're not here to help, I've got people who need me.}""", # MISSING TRANSLATION
+	ACT5_OPT_FORCE = """I'll force you if I must.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_DISCUSS_AGAIN = """Fine. Let's discuss this.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DUEL = """Heleviel glares at your announcement. She's not going down without a fight.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DURESS_1 = """Heleviel drops onto the ground, defeated by you. She raises her hands in surrender. Tears stream down her face.
+
+{color=yellow|Heleviel: — Damn you!.. I'll do this...}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_DURESS_2 = """Heleviel braces herself against the altar to kneel. She tries the first words of the prayer twice before her voice holds. The lamps dim. When she finally looks up, she doesn't ask you to help her stand.
+
+{color=yellow|Heleviel: — The southern mountains. Go through the dwarven kingdom. That's all I have for you.}""", # MISSING TRANSLATION
+	ACT5_LIRA_1 = """The benches have been pushed against the temple walls to make room for the wounded. Lira kneels beside a scout, trying to tie off his bandage with hands that won't keep still. A runner hovers at her shoulder, asking whether to take another message to Erlen. She starts to answer, then catches sight of you.""", # MISSING TRANSLATION
+	ACT5_LIRA_1_HELEVIEL = """
+
+Heleviel stays at the back of the hall with her hood up. Lira's eyes go to her once, then quickly come back to you.""", # MISSING TRANSLATION
+	ACT5_LIRA_1_ASK = """
+
+{color=yellow|Lira: — [Sir] [name]! Is Erlen all right? His last message said they were gathering for an attack. I asked how many men he needed and he sent back the names of the wounded. I've sent him healers, but I can't send him anyone to fight. Please, will you find us help? I'll do anything you ask.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_HELP = """I'll find you help.""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_ALTAR = """I came for the altar, not for your war.""", # MISSING TRANSLATION
+	ACT5_LIRA_NOT_NOW = """Lira's hands go still on the bandage.
+
+{color=yellow|Lira: — The altar? N-now? When Freya speaks through me, I can't stand for hours afterward. If I go into the sanctuary now, who will they call for? Please, [Sir] [name]. After the siege, I'll do it, I swear.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_FINE = """Fine. I'll find you help.""", # MISSING TRANSLATION
+	ACT5_LIRA_LOOK = """Lira lets out a shaky breath and finally lets an attendant take the bandage from her.
+
+{color=yellow|Lira: — The dragon hunters are closest. Lady Vaeloria hasn't spoken to me since I became high priestess, but perhaps she'll hear you out. Or you could ask Savra. Her hunters know those woods better than we do. Whoever you can bring, Sir Erlen will be at the eastern gate. And I'll have everything ready for the rite, I promise.}""", # MISSING TRANSLATION
+	ACT5_LIRA_SURRENDER_1 = """Your hand goes to your weapon. Lira scrambles back against a bench and throws up both hands. The runner steps toward you, but Lira shakes her head at him without taking her eyes off you.
+
+{color=yellow|Lira: — N-no, wait! I'll do it... I'll do it. Just let him go to Sir Erlen.}""", # MISSING TRANSLATION
+	ACT5_LIRA_SURRENDER_2 = """Lira kneels at the altar. Her hands shake too much to fold, so she presses them flat against the stone. The prayer comes out in pieces. The lamps dim, and a faint light gathers in her eyes.
+
+{color=yellow|Freya: — The southern mountains. Through the dwarven kingdom.}
+
+The light goes out. Lira stays on her knees, holding on to the altar. When someone calls her name from the hall, she answers without looking at you.
+
+{color=aqua|Lira: — Y-you have what you came for, [Sir] [name]. Please go.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_FORCE = """The guards at the Thalendir hall know you before you reach the steps. They don't draw, but they don't step aside either. Vaeloria comes out only far enough to be heard.
+
+{color=yellow|Vaeloria: — You took this hall by force once, [name]. Whatever you have come to ask, the answer is no.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_HALL = """Vaeloria receives you in the hall of House Thalendir. Half the house guard is already in armor, and nobody has bothered to clear the maps off the long table. You tell her what the high priestess asked of you.""", # MISSING TRANSLATION
+	ACT5_THALENDIR_HELEVIEL = """
+
+{color=yellow|Vaeloria: — There is no need for the seal, [name]. My mother held that gate for the temple, and the watch is mine now. Tell Lady Heleviel that House Thalendir will be there.}""", # MISSING TRANSLATION
+	ACT5_THALENDIR_LIRA = """
+
+{color=yellow|Vaeloria: — Two farms burned on Thalendir land last night, and it was my guards who brought those families out. Lady Lira found no use for the old houses when she took office. She can hardly object if House Thalendir now looks to its own people. My hunters stay here.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_1 = """Outside her lodge, Savra counts the hunters coming in from the trees. Only one has anything hanging from his belt. She leaves them to skin it when she hears why you've come.""", # MISSING TRANSLATION
+	ACT5_SAVRA_MAE = """Before Savra can answer, Mae steps up beside you, her tail swishing.
+
+{color=aqua|Mae: — Savra, I know you need those hunters. But when I needed help, [name] came all that way for me. Please. This time I'd like to be the one who sends help back.}
+
+{color=yellow|Savra: — Well, Mae doesn't ask much of me. She can have her answer. I'll send the hunters to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_NOTE = """Savra takes a folded note from her belt. You recognize Mae's careful hand. “If [name] comes to ask for help, please send it. I wouldn't be here to ask you otherwise.”
+
+{color=yellow|Savra: — Well, Mae doesn't ask much of me. She can have her answer. I'll send the hunters to the eastern gate.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK = """Savra hears you out without interrupting.""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK_HELEVIEL = """
+
+{color=yellow|Savra: — Lady Heleviel needs beastkin now? The same Lady Heleviel who wrote laws to keep us out from under her trees? Tell me, [name], why should my hunters bleed for her?}""", # MISSING TRANSLATION
+	ACT5_SAVRA_ASK_LIRA = """
+
+{color=yellow|Savra: — The elves have only lately remembered we exist. Tell me, [name], why should my hunters bleed for them?}""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_PERSUADE = """[Persuasion challenge] Better to meet them at an elven wall than at your own door.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_PAY = """[10,000 gold] I'll pay to feed the families they leave behind.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_NEVERMIND = """Never mind.""", # MISSING TRANSLATION
+	ACT5_SAVRA_AGREES_PERSUADED = """Savra snorts, but she's smiling.
+
+{color=yellow|Savra: — Hm. I'd sooner have a stone wall at my back than the door of this lodge. All right. I'll send the hunters.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_AGREES_GOLD = """Savra weighs the purse in her hand.
+
+{color=yellow|Savra: — For this much, they might even pretend to like the elves.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_FOREST = """Savra looks past you at the treeline.
+
+{color=yellow|Savra: — There is something else, since you're here. For a month now something has been howling in the forest at night. Where the hunters follow it, the trees rot from the roots up. They think the White Stag has come back early. I don't. The Stag has tested us for as long as there have been hunters, and it has never once poisoned the woods it walks in. Something foul is in there, [name]. It doesn't belong in our woods.}""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_LOOK = """I'll look into it.""", # MISSING TRANSLATION
+	ACT5_SAVRA_OPT_NO_TIME = """I don't have time for that.""", # MISSING TRANSLATION
+	ACT5_SAVRA_TRAIL = """{color=yellow|Savra: — Then follow the rot. You won't miss it. And [name]... whatever is doing this, it isn't one of ours.}""", # MISSING TRANSLATION
+	ACT5_GROVE_1 = """The forest goes quiet long before you find anything. Moss hangs black from the branches, and the bark comes away under your hand like wet paper.
+
+At the bottom of a hollow, the White Stag is chained to a split stone. The last time you saw her, she was vanishing under the beastkin's spears. Now the chains around her neck glow the same red as the rifts over the imperial capital, and each time she pulls against them, the rot spreads a little farther through the grass.
+
+Three demons crouch around the stone. One of them looks up and grins.
+
+{color=yellow|Demon: — Told you someone would follow the stink. Keep her bleeding, I'll handle this.}""", # MISSING TRANSLATION
+	ACT5_GROVE_STAG = """The last demon falls, and the chains go dark. The Stag takes one step, then her legs fold under her. Light runs off her like water and soaks into the grass.
+
+Mist rises out of the hollow. When it thins, she stands before you in the shape she wore in her realm, one hand pressed to the mark the chains left on her throat.
+
+{color=yellow|White Stag: — [name]. Of all the mortals in these woods, it had to be you. Those creatures bled me for a month, and Rundas's hunters followed my howling only far enough to blame me. You came all the way. I do not leave debts standing, mortal. Remember that.}
+
+When you look again, she's gone. Where she lay, the grass is green.""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_0 = """From the road you can see the last wagons filing in. The watch is waiting to bar the eastern gate.""", # MISSING TRANSLATION
+	ACT5_SIEGE_OPT_START = """*Take your place at the gate.*""", # MISSING TRANSLATION
+	ACT5_SIEGE_OPT_LATER = """*Finish your preparations first.*""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_HELEVIEL = """The eastern gate stays open for one last cart. A soldier calls to the driver to hurry, then walks out to take the reins himself. As the cart rattles past, you join the line at the gate. Behind you, one of Heleviel's healers is still clearing a place for it in the lane.""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_LIRA = """Erlen is at the eastern gate, helping two of Lira's healers clear a place for the wounded behind his line.
+
+{color=yellow|Erlen: — [name]. Lira said you'd come back. I'm glad she was right.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_GATE_DUSK = """
+
+By the time they shut the gate it's almost dark. The soldiers stop calling to each other. You hear the demons laughing among the trees before you see a single one.""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL = """The first wave breaks against the gate, but more are already coming up the road. Ladders hit the wall on both sides of the arch.""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL_THALENDIR = """Vaeloria comes up the lane with the Thalendir guard behind her in full armor. She sends half of them up onto the wall without breaking stride and takes a place beside you, glaive in hand.
+
+{color=yellow|Vaeloria: — Demons are not dragons. They still die when you cut them. We will hold the wall.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_WALL_ALONE = """The defenders on the walkway fall back to the gate towers. By the time you reach the steps, demons are already coming over the top.""", # MISSING TRANSLATION
+	ACT5_SIEGE_COMMANDER = """The demons pull back from the wall all at once. Out on the road, the host parts, and something much larger walks through it. Red light crawls over its arms, the same red as the rifts over the imperial capital.
+
+{color=yellow|Demon Commander: — Enough playing with the gate. Bring it down.}""", # MISSING TRANSLATION
+	ACT5_SIEGE_HUNTERS = """Horns sound from the forest behind the host. Savra's hunters come out of the trees and fall on the demons' rear, and the line on the road breaks apart.""", # MISSING TRANSLATION
+	ACT5_SIEGE_HUNTERS_MAE = """
+
+{color=yellow|Mae: — That's our horn! They came!}""", # MISSING TRANSLATION
+	ACT5_SIEGE_STAG = """
+
+The White Stag steps out onto the road between you and the commander. He strikes at her. His fist hits bare earth; the red light drains from his arm into the grass beneath her hooves. For the first time since he came through the ranks, he takes a step back.""", # MISSING TRANSLATION
+	ACT5_SIEGE_STAG_FIRST = """The White Stag steps out onto the road between you and the commander. He strikes at her. His fist hits bare earth; the red light drains from his arm into the grass beneath her hooves. For the first time since he came through the ranks, he takes a step back.""", # MISSING TRANSLATION
+	ACT5_SIEGE_NO_HELP = """The gate shudders under his first blow. The soldiers get it open just wide enough to let you through. His guard closes in behind him.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK = """The commander falls in front of the gate. Without him, the host comes apart, and the demons scatter back into the dark the way they came.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_THALENDIR = """
+
+Vaeloria wipes her glaive clean and inclines her head to you, no more than an inch. Then she takes her guards back up the lane.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_HUNTERS = """
+
+Savra's hunters don't wait to be thanked. By the time the gate opens, they're already gone into the trees.""", # MISSING TRANSLATION
+	ACT5_SIEGE_BREAK_STAG = """
+
+The White Stag looks at you a moment longer. Then she turns into the trees and fades, and the grass along the road is green where she stood.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_1 = """On your way back to the temple, you pass the cart again. The driver is tearing strips off a blanket for the healers.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_2 = """{color=yellow|Heleviel: — The scout tells me the gate held. Thank you, [name]. I had them prepare the altar while we still had time. Come with me.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_3 = """An attendant offers Heleviel a clean robe. She sends her to the healers with it and kneels at the altar in what she's wearing. Near the end of the prayer, the lamps dim and her voice trails off. An attendant starts forward; another catches her by the sleeve.
+
+Heleviel opens her eyes but stays kneeling.
+
+{color=yellow|Heleviel: — Freya answered. Elisia's altar is in the southern mountains. You'll have to go through the dwarven kingdom to reach it.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_4 = """{color=yellow|Heleviel: — I hope you find it. When we ring the all-clear tomorrow, people will want to know if they can go home. I'd like to be able to say yes.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_TERMS = """
+
+An attendant brings you the promised purse and a letter for the border wardens, sealed in Heleviel's hand.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_AFTER_BODY = """
+
+Heleviel averts her gaze again. Despite her usual paleness, you can spot a hint of embarrassment on her face.
+
+{color=yellow|Heleviel: — Now, if there's anything else left for you to do here...}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_PROMISE = """You haven't forgotten your promise? *Push her against the altar*""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_HURRY = """Never mind, I should hurry.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_ALTAR = """The priestess's eyes widen; she wasn't ready for such a direct advance.
+
+{color=yellow|Heleviel: — W-wait, what are you doing?! This is Freya's sacred place, of all things!}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_STOPPED = """She'd have stopped us if it were a problem.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_OPT_QUIET = """*Keep going quietly*""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_LEAVE = """Heleviel nods with a hint of relief. You leave the temple, preparing for the next step of your task.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1 = """Erlen sends a runner to the temple to tell Lira the gate held. The healers take the wounded first; you follow once there's room in the lane.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1_HELEVIEL = """
+
+Heleviel stops at the foot of the temple steps and pulls her hood lower. She doesn't follow you in.""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_1_MEET = """
+
+At the temple, Lira sees you start up the steps and hurries out to meet you. A prayer bead slips out of her hand. She doesn't notice it fall.
+
+{color=yellow|Lira: — The runner said the gate held... I-I wanted to see you for myself. Come in, [Sir] [name]. I haven't forgotten my promise.}""", # MISSING TRANSLATION
+	ACT5_LIRA_AFTER_2 = """For the first time since you arrived, no one is calling for Lira. She leaves the sanctuary door open and kneels at the altar.
+
+Her whisper goes on for a long time. Then the lamps dim, and a soft light gathers in her eyes.
+
+{color=yellow|Freya: — Elisia's altar still stands in the southern mountains. The way to it lies through the dwarven kingdom.}
+
+The light fades. Lira tries to rise too quickly, and you catch her before she falls.""", # MISSING TRANSLATION
+	ACT5_LIRA_ALONE = """Instead of steadying herself, Lira throws her arms around you and presses her face against your shoulder. Her hands are shaking where they've caught hold of your coat.
+
+{color=yellow|Lira: — I-I'm sorry... I kept telling everyone Sir Erlen would hold. Every time the door opened, I thought someone would come in and tell me he hadn't. Just... hold me a little, [name]. Please.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_HOLD = """*Hold her until she stops shaking*""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_KISS = """*Kiss her*""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_GO = """You did well, Lira. I have to go.""", # MISSING TRANSLATION
+	ACT5_LIRA_QUIET = """You stay with her until her grip on your coat loosens. When she steps back, she straightens the collar she's pulled crooked, her cheeks red.
+
+{color=yellow|Lira: — Th-thank you. I hadn't realized how long I'd been waiting to put my head down somewhere. Go on, [Sir] [name]. And... please come back when it's over.}""", # MISSING TRANSLATION
+	ACT5_LIRA_STAY = """Lira goes still when you kiss her. When you draw back, her eyes go past you to the altar.
+
+{color=yellow|Lira: — H-here? In front of...}
+
+She doesn't finish. Her fingers tighten on your coat, and she pulls you back down to her.
+
+{color=yellow|Lira: — Don't go yet. Stay.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT = """Heleviel stops in the open doorway, her hood pushed back.
+
+{color=yellow|Heleviel: — Lira! In the sanctuary? I shouldn't have to tell the high priestess which room this is.}""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT_OPT_FREYA = """If Freya minded, she'd have stopped us.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_INTERRUPT_OPT_STOP = """You're right. We'll stop.""", # MISSING TRANSLATION
+	ACT5_LIRA_ANSWER = """Lira steps back from you, then catches your hand before she speaks.
+
+{color=yellow|Lira: — I-I know what room this is, Lady Heleviel. I asked [name] to stay.}""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_INVITE = """Come here, Heleviel.""", # MISSING TRANSLATION
+	ACT5_LIRA_OPT_MOMENT = """Give us a moment.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_STAYS = """{color=yellow|Heleviel: — Lira? Do you want me here?}
+
+Lira hesitates, then holds out her free hand. Heleviel takes it and shuts the door behind her.""", # MISSING TRANSLATION
+	ACT5_HELEVIEL_LEAVES = """{color=yellow|Heleviel: — I'll tell the attendants to wait outside.}
+
+She leaves. Lira pulls you close again.""", # MISSING TRANSLATION
+	ACT5_STAG_WAYSIDE = """Outside the temple a healer is washing the mud off a soldier's face. He points over her shoulder. The White Stag is waiting for you by the road in the shape she wore in her realm. The people hurrying past give her a wide berth without quite knowing why.
+
+{color=yellow|White Stag: — The debt is paid, mortal. I wanted you to hear it from me, so that no one goes about telling the hunters the Stag still owes anyone anything.}""", # MISSING TRANSLATION
+	ACT5_STAG_OPT_PERSUADE = """[Persuasion challenge] Come with me. The world past these woods has never seen anything like you.""", # MISSING TRANSLATION
+	ACT5_STAG_OPT_HOME = """Then go home. Your forest needs you more than I do.""", # MISSING TRANSLATION
+	ACT5_STAG_JOINS = """{color=yellow|White Stag: — Flattery again. Though this time you are not wrong. Very well, mortal. I will walk with you and see whether your world deserves me.}
+
+She falls into step beside you. This time she stays in sight.""", # MISSING TRANSLATION
+	ACT5_STAG_HOME = """{color=yellow|White Stag: — It does. Pass through my woods again some day, mortal. This time no one will be hunting.}
+
+She turns away, and by the time she reaches the trees she is a stag again, white against the dark trunks.""", # MISSING TRANSLATION
+	ACT5_SET_OUT_DWARVES = """You leave Eldewyn and turn south, toward the mountains and the dwarven kingdom beneath them.""", # MISSING TRANSLATION
+	ACT5_OPT_LEAVE_FOR_NOW = """*Leave for now*""", # MISSING TRANSLATION
+	ACT5_SAVRA_RETURN = """{color=yellow|Savra: вЂ” Back again, [name]? My hunters haven't gone anywhere, and neither has my question. Why should they bleed for the elves?}""", # MISSING TRANSLATION
 }

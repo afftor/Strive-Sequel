@@ -1,6 +1,8 @@
 extends tooltip_main
 
 var person
+#the charges panel hangs outside the card; a flipped tooltip lays it over the hovered button
+export var show_charges = true
 
 func _init():
 	init_timer = 0.01
@@ -114,7 +116,7 @@ func update():
 		for i in ['chg_strength','chg_dexterity','chg_persuasion','chg_wisdom']:
 			if person.get_stat(i + "_max") == 0: continue
 			text += statdata.statdata[i].name + ": " +  str(person.get_stat(i+"_max") - person.get_stat(i)) + "/" + str(person.get_stat(i+"_max")) + '\n'
-		$Panel2.visible = text != ''
+		$Panel2.visible = show_charges and text != ''
 		$Panel2/RichTextLabel.bbcode_text = text
 	else:
 		hide()

@@ -163,40 +163,24 @@ func _open_window():
 	refresh_subject_card()
 	refresh_all()
 	input_handler.append_not_duplicate(gui_controller.windows_opened, self)
-	_hide_clock()
+	_cover_clock()
 
 
-#the estate's clock is drawn over everything on this screen, this window included, so it steps
-#aside while the room is open and comes back with it - the same thing the progression and
-#training popups do
-var clock_was_visible = false
+func _cover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.cover_with(self)
 
 
-func _hide_clock():
-	clock_was_visible = gui_controller.clock != null and gui_controller.clock.visible
-	if gui_controller.clock != null:
-		gui_controller.clock.hide()
-	set_process(true)
-
-
-func _restore_clock():
-	if clock_was_visible and gui_controller.clock != null:
-		gui_controller.clock.show()
-	clock_was_visible = false
-
-
-#gui_controller.clock_visibility() puts the clock back whenever the screen underneath is judged
-#again, so keeping it away is a standing job, not a one-off
-func _process(_delta):
-	if visible and gui_controller.clock != null and gui_controller.clock.visible:
-		gui_controller.clock.hide()
+func _uncover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.uncover_from(self)
 
 
 func hide():
 	_commit_looks()
 	_close_visual_submenu()
 	gui_controller.windows_opened.erase(self)
-	_restore_clock()
+	_uncover_clock()
 	.hide()
 	#the ritual room's panel that sent the character here comes back
 	if closed_target != null and is_instance_valid(closed_target) and closed_method != '':

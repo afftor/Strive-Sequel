@@ -77,8 +77,9 @@ func process_act(ev, data = {}):
 					_: #use with caution
 						if args.size() == 0: 
 							continue
+						#has_method, not "is class_slave": a mod rebuilds that class on a copy, and characters made before it fail "is"
 						var obj = get_arg(cond.type)
-						if obj == null or !(obj is ResourceScripts.scriptdict.class_slave):
+						if obj == null or !(obj is Object and obj.has_method("is_master")):
 							print('template error: arg0 is not character') 
 						else:
 							res = res and obj.process_check(cond.value)
@@ -89,7 +90,7 @@ func process_act(ev, data = {}):
 					ready = false
 					.clear_buffs()
 					var obj = get_applied_obj()
-					if obj is ResourceScripts.scriptdict.class_slave:
+					if obj is Object and obj.has_method("is_master"):
 						obj.reset_rebuild_delay()
 				
 
@@ -98,7 +99,7 @@ func process_reset(ev):
 	if !ready and (reset_event.has(ev) or reset_event.empty()):
 		ready = true
 		var obj = get_applied_obj()
-		if obj is ResourceScripts.scriptdict.class_slave:
+		if obj is Object and obj.has_method("is_master"):
 			obj.reset_rebuild_delay()
 
 
@@ -175,7 +176,7 @@ func e_apply(): #temporal solution until proper rework via apply_status
 					obj.apply_status(e, get_args_resolved())
 			_:
 				var obj = get_arg(eff.target)
-				if obj == null or !(obj is ResourceScripts.scriptdict.class_slave):
+				if obj == null or !(obj is Object and obj.has_method("is_master")):
 					print('template error: arg is not character') 
 					continue
 				if eff.type == 'oneshot':

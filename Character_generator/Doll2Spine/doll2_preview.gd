@@ -64,6 +64,7 @@ const TITHAND_DRAW_ORDER = [
 ]
 const OVERLAY_RULES = preload("res://Character_generator/Doll2Spine/doll2_overlay_rules.gd")
 var cum_enabled = false
+var cum_slot_filter = null
 var cum_visibility_by_animation = {}
 var cum_face_overlay = null
 var semen_residue = {}
@@ -445,6 +446,7 @@ func _ready():
 
 func _reset_animation_states():
 	cum_enabled = false
+	cum_slot_filter = null
 	cum_semen_cleared = false
 	cum_pose_playback.clear()
 	animation_states = {}
@@ -689,9 +691,21 @@ func has_cum_animation():
 	return animations.has(CUM_ANIMATION) and animations.has(CUM_FACE_ANIMATION)
 
 
+func play_cum(slot_filter = null):
+	# Several partners can finish before the first frame of the overlay is drawn.
+	if cum_enabled and cum_slot_filter != null and slot_filter != null and !cum_pose_playback.has(CUM_ANIMATION) and !cum_semen_cleared:
+		for slot_name in slot_filter:
+			if !cum_slot_filter.has(slot_name):
+				cum_slot_filter.append(slot_name)
+		_rebuild_model()
+		return
+	set_cum(false)
+	set_cum(true, slot_filter)
+
+
 # A separate overlay channel: neither the selected pose nor the ordinary
 # emotion is switched off, so both resume unchanged when Cum is disabled.
-func set_cum(value):
+func set_cum(value, slot_filter = null):
 	var enabled = bool(value) and has_cum_animation()
 	if enabled == cum_enabled:
 		return
@@ -702,6 +716,7 @@ func set_cum(value):
 	var previous_deforms = _capture_animated_attachment_deforms()
 	var previous_setup_slots = _active_emotion_setup_slots()
 	cum_enabled = enabled
+	cum_slot_filter = null if slot_filter == null else slot_filter.duplicate()
 	cum_semen_cleared = false
 	cum_pose_playback.clear()
 	for animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
@@ -734,6 +749,7 @@ func capture_cum_effect():
 		state["playback"] = cum_pose_playback.duplicate(true)
 		state["times"] = times
 		state["cleared"] = cum_semen_cleared
+		state["slot_filter"] = null if cum_slot_filter == null else cum_slot_filter.duplicate()
 	return state
 
 
@@ -743,6 +759,7 @@ func restore_cum_effect(state, same_pose):
 	semen_residue = state.get("residue", {}).duplicate(true)
 	if same_pose and state.has("playback"):
 		cum_enabled = true
+		cum_slot_filter = state.get("slot_filter", null)
 		cum_semen_cleared = bool(state.get("cleared", false))
 		cum_pose_playback = state.playback.duplicate(true)
 		for name in state.times:
@@ -2934,6 +2951,10 @@ func _cum_visible_slots():
 	# the original emitter again. It then carries over through the usual residue path.
 	if bool(cum_pose_playback.get(CUM_ANIMATION, {}).get("missionary_residue", false)):
 		result.erase("semen_vhole")
+	if cum_slot_filter != null:
+		for slot_name in result.keys():
+			if !(slot_name in cum_slot_filter):
+				result.erase(slot_name)
 	return result
 
 

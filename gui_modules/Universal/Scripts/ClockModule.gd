@@ -287,6 +287,11 @@ func _process(delta): #nearly obsolete
 		hide_turn_shine()
 	if input_locked and !turn_in_progress:
 		set_input_lock(false)
+	#a window can leave without saying so - its whole screen hidden under it
+	for window in covering_windows:
+		if !is_instance_valid(window) or !window.is_visible_in_tree():
+			apply_cover()
+			break
 	if self.visible == false:
 		return
 #	update_labels()
@@ -613,4 +618,73 @@ func on_ext_block_press():
 		get_tree().set_input_as_handled()
 		var blocker = ext_blockers.back()
 		blocker.ref.get_ref().call(blocker.act)
+
+
+#A window dimming the screen it opens on keeps the clock under its shade. The clock is that
+#screen's sibling, drawn after all of it, and only z reaches across the two trees: the screen
+#steps a level down, the window back up to where it was, the clock stays below - after the
+#screen in the tree, so still on top of it. Tooltips keep level 0, so they still cover the
+#window. Under a shade the clock takes no clicks and no turn keys.
+var covering_windows = []
+var lowered_screens = []
+var muted_mouse_filters = {}
+var mouse_muted = false
+
+
+func cover_with(window):
+	input_handler.append_not_duplicate(covering_windows, window)
+	apply_cover()
+
+
+func uncover_from(window):
+	covering_windows.erase(window)
+	if is_instance_valid(window):
+		VisualServer.canvas_item_set_z_index(window.get_canvas_item(), 0)
+	apply_cover()
+
+
+func is_covered():
+	return !covering_windows.empty()
+
+
+func apply_cover():
+	var screens = []
+	for window in covering_windows.duplicate():
+		if !is_instance_valid(window) or !window.is_visible_in_tree():
+			covering_windows.erase(window)
+			if is_instance_valid(window):
+				VisualServer.canvas_item_set_z_index(window.get_canvas_item(), 0)
+			continue
+		VisualServer.canvas_item_set_z_index(window.get_canvas_item(), 1)
+		input_handler.append_not_duplicate(screens, window.get_parent())
+	for screen in lowered_screens:
+		if is_instance_valid(screen) and !screen in screens:
+			VisualServer.canvas_item_set_z_index(screen.get_canvas_item(), 0)
+	for screen in screens:
+		VisualServer.canvas_item_set_z_index(screen.get_canvas_item(), -1)
+		if screen.get_parent() == get_parent() and screen.get_index() > get_index():
+			raise()
+	lowered_screens = screens
+	var covered = is_covered()
+	VisualServer.canvas_item_set_z_index(get_canvas_item(), -1 if covered else 0)
+	mute_mouse(covered)
+
+
+func mute_mouse(state):
+	if state == mouse_muted:
+		return
+	mouse_muted = state
+	if !state:
+		for node in muted_mouse_filters:
+			if is_instance_valid(node):
+				node.mouse_filter = muted_mouse_filters[node]
+		muted_mouse_filters.clear()
+		return
+	var pending = [self]
+	while !pending.empty():
+		var node = pending.pop_back()
+		if node is Control:
+			muted_mouse_filters[node] = node.mouse_filter
+			node.mouse_filter = MOUSE_FILTER_IGNORE
+		pending += node.get_children()
 

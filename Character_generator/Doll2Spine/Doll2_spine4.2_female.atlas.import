@@ -1,14 +1,3 @@
 [remap]
 
-importer="spine.atlas"
-type="SpineAtlasResource"
-path="res://.import/Doll2_spine4.2_female.atlas-291e0628b95d6b50e75964d5e04ab003.spatlas"
-
-[deps]
-
-source_file="res://Character_generator/Doll2Spine/Doll2_spine4.2_female.atlas"
-dest_files=[ "res://.import/Doll2_spine4.2_female.atlas-291e0628b95d6b50e75964d5e04ab003.spatlas" ]
-
-[params]
-
-normal_map_prefix="n"
+importer="keep"

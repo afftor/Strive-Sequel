@@ -1,5 +1,5 @@
 extends Node
-const gameversion = '0.16.6 experimental'
+const gameversion = '0.16.6a'
 #pure data script, no autoloads of its own - see its header
 const SaveSanitizer = preload("res://src/core/save_sanitizer.gd")
 #same rule as the sanitizer
@@ -3734,59 +3734,57 @@ func common_effects(effects, from_event = false):
 				text_log_add("mansion", "%s %s %s" % [
 					Items.materiallist[i.material].name, i.operant, i.value])
 			'make_story_character':
-				if ResourceScripts.game_party.get_unique_slave(i.value.to_lower()) != null:
-					continue
-				var newslave = ResourceScripts.scriptdict.class_slave.new("common_story")
-				newslave.generate_predescribed_character(worlddata.pregen_characters[i.value])
-				if "recruit_from_location" in i:
-					newslave.travel.area = input_handler.active_area.code
-					newslave.travel.location = input_handler.active_location.id
-				if "send_to_mansion" in i:
-					if i.send_to_mansion:
-						newslave.return_to_mansion()
-				if "slave_category" in i:
-					newslave.set_slave_category(i.slave_category)
-				#newslave.set_slave_category(newslave.slave_class)
-				ResourceScripts.game_party.add_slave(newslave)
-				ResourceScripts.game_party.build_starting_relations(newslave.id)
-				if from_event:
-					var unique_code = newslave.get_stat("unique")
-					if unique_code != null:
-						var recruited_decision = "%s_recruited" % str(unique_code).to_lower()
-						if !ResourceScripts.game_progress.decisions.has(recruited_decision):
-							ResourceScripts.game_progress.decisions.append(recruited_decision)
+				if ResourceScripts.game_party.get_unique_slave(i.value.to_lower()) == null:
+					var newslave = ResourceScripts.scriptdict.class_slave.new("common_story")
+					newslave.generate_predescribed_character(worlddata.pregen_characters[i.value])
+					if "recruit_from_location" in i:
+						newslave.travel.area = input_handler.active_area.code
+						newslave.travel.location = input_handler.active_location.id
+					if "send_to_mansion" in i:
+						if i.send_to_mansion:
+							newslave.return_to_mansion()
+					if "slave_category" in i:
+						newslave.set_slave_category(i.slave_category)
+					#newslave.set_slave_category(newslave.slave_class)
+					ResourceScripts.game_party.add_slave(newslave)
+					ResourceScripts.game_party.build_starting_relations(newslave.id)
+					if from_event:
+						var unique_code = newslave.get_stat("unique")
+						if unique_code != null:
+							var recruited_decision = "%s_recruited" % str(unique_code).to_lower()
+							if !ResourceScripts.game_progress.decisions.has(recruited_decision):
+								ResourceScripts.game_progress.decisions.append(recruited_decision)
 			'add_timed_event':
-				if i.has('skip_existing') and i.skip_existing and ResourceScripts.game_progress.timed_event_exists(i.value):
-					continue
-				var newevent = {reqs = [], code = i.value}
-				for k in i.args:
-					match k.type:
-						'add_to_date':
-							var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
-							newevent.reqs += newreq
-						'fixed_date':
-							var newreq = [{type = 'date', operant = 'eq', value = k.date}, {type = 'hour', operant = 'eq', value = k.hour}]
-							newevent.reqs += newreq
-						'add_to_hour':
-							#the day used to roll over when the CURRENT hour was the last of the
-							#day rather than when the sum actually ran past it. Anything landing
-							#more than one turn ahead was therefore dated to an hour of today
-							#that had already gone by - a schedule the tick could never match.
-							#Every use in the data today asks for a single hour, which is the one
-							#case the old arithmetic got right, so this only ever mattered to
-							#whoever wrote the next one
-							var date = ResourceScripts.game_globals.date
-							var hour = int(ResourceScripts.game_globals.hour) + int(round(rand_range(k.hour[0], k.hour[1])))
-							while hour > variables.HoursPerDay:
-								hour -= variables.HoursPerDay
-								date += 1
-							var newreq = [{type = 'date', operant = 'eq', value = date}, {type = 'hour', operant = 'eq', value = hour}]
-							newevent.reqs += newreq
-						'action_to_date':
-							var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
-							newevent.action = k.action
-							newevent.reqs += newreq
-				ResourceScripts.game_progress.stored_events.timed_events.append(newevent)
+				if !(i.has('skip_existing') and i.skip_existing and ResourceScripts.game_progress.timed_event_exists(i.value)):
+					var newevent = {reqs = [], code = i.value}
+					for k in i.args:
+						match k.type:
+							'add_to_date':
+								var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
+								newevent.reqs += newreq
+							'fixed_date':
+								var newreq = [{type = 'date', operant = 'eq', value = k.date}, {type = 'hour', operant = 'eq', value = k.hour}]
+								newevent.reqs += newreq
+							'add_to_hour':
+								#the day used to roll over when the CURRENT hour was the last of the
+								#day rather than when the sum actually ran past it. Anything landing
+								#more than one turn ahead was therefore dated to an hour of today
+								#that had already gone by - a schedule the tick could never match.
+								#Every use in the data today asks for a single hour, which is the one
+								#case the old arithmetic got right, so this only ever mattered to
+								#whoever wrote the next one
+								var date = ResourceScripts.game_globals.date
+								var hour = int(ResourceScripts.game_globals.hour) + int(round(rand_range(k.hour[0], k.hour[1])))
+								while hour > variables.HoursPerDay:
+									hour -= variables.HoursPerDay
+									date += 1
+								var newreq = [{type = 'date', operant = 'eq', value = date}, {type = 'hour', operant = 'eq', value = hour}]
+								newevent.reqs += newreq
+							'action_to_date':
+								var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
+								newevent.action = k.action
+								newevent.reqs += newreq
+					ResourceScripts.game_progress.stored_events.timed_events.append(newevent)
 			'remove_timed_events':
 				var array = []
 				for k in ResourceScripts.game_progress.stored_events.timed_events:
@@ -3800,53 +3798,52 @@ func common_effects(effects, from_event = false):
 					character = ResourceScripts.game_party.get_master()
 				else:
 					character = ResourceScripts.game_party.get_unique_slave(i.value)
-				if character == null:
-					continue
-				for k in i.args:
-					if k.has('reqs') and !character.checkreqs(k.reqs):
-						continue
-					if k.code == 'sextrait':
-						match k.operant:
-							'add':
-								character.add_sex_trait(k.value, k.known)
-					elif k.code == 'tag':
-						match k.operant:
-							'remove':
-								character.tags.erase(k.value)
-								if k.value == 'no_sex' and !character.has_status('no_sex'):
-									var text = character.get_short_name() + ": " + tr("CHARLOG_SEX_ACCESS_UNLOCKED")
-									text_log_add('char', text)
-#									manifest(text, character)
+				if character != null:
+					for k in i.args:
+						if k.has('reqs') and !character.checkreqs(k.reqs):
+							continue
+						if k.code == 'sextrait':
+							match k.operant:
+								'add':
+									character.add_sex_trait(k.value, k.known)
+						elif k.code == 'tag':
+							match k.operant:
+								'remove':
+									character.tags.erase(k.value)
+									if k.value == 'no_sex' and !character.has_status('no_sex'):
+										var text = character.get_short_name() + ": " + tr("CHARLOG_SEX_ACCESS_UNLOCKED")
+										text_log_add('char', text)
+	#									manifest(text, character)
 								
-								#character.stats.tags.erase(k.value)
-					elif k.code == 'assign_to_quest_and_make_unavalible':
-						character.assign_to_quest_and_make_unavalible(k.quest, k.work_time)
-					elif k.code == 'remove_character':
-						ResourceScripts.game_party.remove_slave(character)
-					elif k.code == 'add_profession':
-						character.unlock_class(k.profession)
-					elif k.code == 'add_trait':
-						character.offer_trait(k.trait, k.get('mode', 'ask'))
-					elif k.code == 'create_and_equip': #there should be static items only
-						var item = CreateGearItem(k.item, k.parts)
-						AddItemToInventory(item, false)
-						character.equip(item)
-					elif k.code == 'take_virginity':
-						if k.partner == 'master':
-							k.partner = ResourceScripts.game_party.get_master().id
-						character.take_virginity(k.type, k.partner)
-					elif k.code == 'add_partner':
-						if k.partner == 'master':
-							k.partner = ResourceScripts.game_party.get_master().id
-						character.add_partner(k.partner)
-					elif k.code == 'remove_combat_skill':
-						character.unlearn_c_skill(k.skill)
-					elif k.code == 'remove_social_skill':
-						character.unlearn_skill(k.skill)
-					elif k.code == 'remove_explore_skill':
-						character.unlearn_e_skill(k.skill)
-					else:
-						character_stat_change(character, k)
+									#character.stats.tags.erase(k.value)
+						elif k.code == 'assign_to_quest_and_make_unavalible':
+							character.assign_to_quest_and_make_unavalible(k.quest, k.work_time)
+						elif k.code == 'remove_character':
+							ResourceScripts.game_party.remove_slave(character)
+						elif k.code == 'add_profession':
+							character.unlock_class(k.profession)
+						elif k.code == 'add_trait':
+							character.offer_trait(k.trait, k.get('mode', 'ask'))
+						elif k.code == 'create_and_equip': #there should be static items only
+							var item = CreateGearItem(k.item, k.parts)
+							AddItemToInventory(item, false)
+							character.equip(item)
+						elif k.code == 'take_virginity':
+							if k.partner == 'master':
+								k.partner = ResourceScripts.game_party.get_master().id
+							character.take_virginity(k.type, k.partner)
+						elif k.code == 'add_partner':
+							if k.partner == 'master':
+								k.partner = ResourceScripts.game_party.get_master().id
+							character.add_partner(k.partner)
+						elif k.code == 'remove_combat_skill':
+							character.unlearn_c_skill(k.skill)
+						elif k.code == 'remove_social_skill':
+							character.unlearn_skill(k.skill)
+						elif k.code == 'remove_explore_skill':
+							character.unlearn_e_skill(k.skill)
+						else:
+							character_stat_change(character, k)
 			'start_event':
 				if i.data is Dictionary:
 					input_handler.interactive_message(i.data, 'direct', i.get('args', {}))
@@ -4198,15 +4195,16 @@ func common_effects(effects, from_event = false):
 				gui_controller.nav_panel.build_accessible_locations()
 			'teleport_location':
 				var locdata = ResourceScripts.game_world.find_location_by_data(i.from_loc)
-				if locdata.location == null:
+				#the lookup answers null when it finds nothing, so the guard crashed instead of printing
+				if locdata == null or locdata.location == null:
 					print("teleportation from %s failed" % str(i.from_loc))
-					continue
-				locdata = ResourceScripts.world_gen.get_location_from_code(locdata.location)
-				for pos in locdata.group:
-					var ch_id = locdata.group[pos]
-					if ch_id != null:
-						characters_pool.get_char_by_id(ch_id).teleport(i.to_loc)
-				gui_controller.nav_panel.build_accessible_locations()
+				else:
+					locdata = ResourceScripts.world_gen.get_location_from_code(locdata.location)
+					for pos in locdata.group:
+						var ch_id = locdata.group[pos]
+						if ch_id != null:
+							characters_pool.get_char_by_id(ch_id).teleport(i.to_loc)
+					gui_controller.nav_panel.build_accessible_locations()
 			'return_to_mansion':
 				gui_controller.nav_panel.return_to_mansion()
 			'update_mansion':
@@ -4548,6 +4546,13 @@ func valuecheck(dict):
 			return character.checkreqs(dict.value)
 		'master_is_beast':
 			return ResourceScripts.game_party.if_master_is_beast(dict.check)
+		'unique_character_exists':
+			return (ResourceScripts.game_party.get_unique_slave(dict.name) != null) == dict.check
+		'unique_character_at_location':
+			#one is_at_location answer for both checks; it passes everywhere when remote interaction is allowed
+			var character = ResourceScripts.game_party.get_unique_slave(dict.name)
+			var here = character != null and character.checkreqs([{code = 'is_at_location', value = dict.location, check = true}])
+			return here == dict.check
 		'unique_character_at_mansion':
 			var character = ResourceScripts.game_party.get_unique_slave(dict.name)
 			if character == null:return false

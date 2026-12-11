@@ -196,6 +196,10 @@ func fix_serialization():
 	if !seen_events.has("lira_quest3_intro_1") && !timed_event_exists("lira_quest3_intro_1") && completed_quests.has('lira_quest_2') && !completed_quests.has('lira_quest_3'):
 		globals.common_effects([{code = 'add_timed_event', value = "lira_quest3_intro_1", args = [{type = 'add_to_date', date = [3,3], hour = 1}]}])
 	
+	#act 5 came after these saves reached the act 4 end card; off until act 5 is finished
+#	var act4_road = get_active_quest("act4_road_project_quest")
+#	if act4_road != null and act4_road.stage == "story_end" and !seen_events.has("act5_opening_1") and !timed_event_exists("act5_opening_1"):
+#		globals.common_effects([{code = 'add_timed_event', value = "act5_opening_1", args = [{type = 'add_to_date', date = [1, 1], hour = 1}]}])
 	if !seen_events.has("mae_druid_event_start") && !timed_event_exists("mae_druid_event_start") && seen_events.has("mae_search_complete_final"):
 		globals.common_effects([
 			{code = "add_timed_event", value = "mae_druid_event_start", args = [{type = "add_to_date", date = [2, 2], hour = 2}]},

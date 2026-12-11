@@ -2385,6 +2385,7 @@ rect_min_size = Vector2( 470, 461 )
 theme = ExtResource( 37 )
 custom_styles/panel = ExtResource( 35 )
 script = ExtResource( 38 )
+show_charges = false
 
 [node name="SendFx" type="Control" parent="."]
 visible = false
