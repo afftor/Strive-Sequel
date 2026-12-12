@@ -14,6 +14,28 @@ var portrait_pinned = false #the pin keeps shown_member there
 var last_applied_action = null #the newest action dict, continuous or not, until it is stopped
 var test_outfits = {}
 var doll_effect_by_character = {} # CharacterClass.id -> visual state, for this encounter
+var pending_doll_traces = {} # CharacterClass.id -> finishes they took while someone else was on the portrait
+var pending_cum_targets = {} # member id -> the Cum bonus target, for the orgasm it triggers
+# The Cum bonus targets the female doll can draw; the rest land out of sight.
+const CUM_TARGET_SLOTS = {
+	"INTERACTION_CUM_TARGET_FACE": ["semen_face"],
+	"INTERACTION_CUM_TARGET_HAIR": ["semen_face"],
+	"INTERACTION_CUM_TARGET_MOUTH": ["semen_lips"],
+	"INTERACTION_CUM_TARGET_CHEST": ["semen_body"],
+	"INTERACTION_CUM_TARGET_BELLY": ["semen_body"],
+	"INTERACTION_CUM_TARGET_PUBIS": ["semen_vhole"],
+	"INTERACTION_CUM_TARGET_PUSSY": ["semen_vhole"],
+	"INTERACTION_CUM_TARGET_ASS": ["semen_ahole"],
+}
+# A target where his penis already is: he finishes there the usual way.
+const CUM_TARGET_INSIDE_ROLES = {
+	"INTERACTION_CUM_TARGET_PUSSY": "vaginal",
+	"INTERACTION_CUM_TARGET_ASS": "anal",
+	"INTERACTION_CUM_TARGET_MOUTH": "mouth",
+	"INTERACTION_CUM_TARGET_CHEST": "tits",
+}
+const CUM_PULLOUT_ROLES = ["vaginal", "anal", "mouth", "tits"]
+const CUM_FACE_TARGETS = ["INTERACTION_CUM_TARGET_FACE", "INTERACTION_CUM_TARGET_HAIR"]
 var grip_offsets_by_pair = {} # shown character ID -> partner ID -> palm-local Vector2
 const GRIP_ROLES = ["hand_left", "hand_right"]
 
@@ -397,6 +419,7 @@ func trigger_bonus_action(action, giver_member, taker_member):
 func SelectCumTarget(part):
 	var orgasm_text = decoder(tr(part.text), [OrgasmDenyPlayer], [OrgasmDenyVictim])
 	OrgasmDenyPlayer.orgasm_on_hold = false
+	pending_cum_targets[OrgasmDenyPlayer.id] = part.name
 	OrgasmDenyPlayer.orgasm(orgasm_text)
 	$CumSelect.hide()
 	get_node("Panel/sceneeffects").bbcode_text += '\n' + pending_turn_text
@@ -920,6 +943,8 @@ func startsequence(actors):
 	gui_controller.clock.visible = false
 	hidebody()
 	doll_effect_by_character.clear()
+	pending_doll_traces.clear()
+	pending_cum_targets.clear()
 	grip_offsets_by_pair.clear()
 	test_outfits.clear()
 	$Panel/HBoxContainer/test.visible = modding_core.test_mode_enabled
@@ -1088,27 +1113,84 @@ func _on_test_clear_semen_pressed():
 
 
 func _play_orgasm_animation(orgasming_member, action):
-	if !is_visible_in_tree() or $Control.visible or !participants.has(orgasming_member):
+	var target = pending_cum_targets.get(orgasming_member.id, null)
+	pending_cum_targets.erase(orgasming_member.id)
+	if !participants.has(orgasming_member):
+		return
+	var receivers = _finish_receivers(orgasming_member, action) if _emits_semen(orgasming_member) else []
+	for member in receivers:
+		if member != doll_member:
+			_queue_doll_trace(member, orgasming_member, action, target)
+	if !is_visible_in_tree() or $Control.visible:
 		return
 	if doll_member == null or !$Panel/BodyDisplay.visible or !participants.has(doll_member):
 		return
-	if doll_member != orgasming_member and (action == null or !(doll_member in action.givers or doll_member in action.takers)):
+	if doll_member != orgasming_member and !(doll_member in receivers):
 		return
 	var doll = $Panel/BodyDisplay/ragdoll
 	var model = doll.model
 	if model == null or !model.has_cum_animation():
 		return
 	var slots = null
-	if action != null and action.scene.get("taker_parts_by_giver") != null:
-		slots = DOLL_POSE.partner_finish_slots(doll.sex_pose, orgasming_member) if doll_member in action.takers else []
-	model.play_cum(slots)
-	# Doll2 owns the completion frame and holds it until the pose changes.
+	var forced = false
+	var style = {}
+	var role = _doll_partner_role(orgasming_member)
+	if doll_member == orgasming_member:
+		slots = [] # her own climax moves the take and the face; semen is always a partner's
+	elif target != null and (role == "" or CUM_TARGET_INSIDE_ROLES.get(target, "") != role):
+		slots = CUM_TARGET_SLOTS.get(target, [])
+		forced = true
+		# his penis pulls out of her and shoots it; a face takes it with her eyes shut, a mouth opens for it
+		var partners = doll.sex_pose.get("partners", {}) if doll.sex_pose != null else {}
+		style = {
+			"roles": [role] if role != "" else [],
+			"pullout": role in CUM_PULLOUT_ROLES,
+			"blink": target in CUM_FACE_TARGETS,
+			"mouth": target == "INTERACTION_CUM_TARGET_MOUTH" and !partners.has("mouth"),
+		}
+	elif action.scene.get("taker_parts_by_giver") != null:
+		slots = DOLL_POSE.partner_finish_slots(doll.sex_pose, orgasming_member)
+	model.play_cum(slots, forced, style)
 
 
+# The part of the shown doll this member's penis is drawn in, if any.
+func _doll_partner_role(member):
+	var pose = $Panel/BodyDisplay/ragdoll.sex_pose
+	var partners = pose.get("partners", {}) if pose != null else {}
+	for role in partners:
+		if partners[role].id == member.person.id and !partners[role].strapon:
+			return role
+	return ""
+
+
+func _emits_semen(member):
+	return !(str(member.person.get_stat('penis_size')) in ['', 'none'])
+
+
+# Whoever the act puts on the other side of the one who came.
+func _finish_receivers(member, action):
+	if action == null:
+		return []
+	if member in action.givers:
+		return action.takers.duplicate()
+	if member in action.takers:
+		return action.givers.duplicate()
+	return []
+
+
+func _queue_doll_trace(member, from, action, target):
+	var id = member.person.id
+	if !pending_doll_traces.has(id):
+		pending_doll_traces[id] = []
+	var slots = null if target == null else CUM_TARGET_SLOTS.get(target, [])
+	pending_doll_traces[id].append({"from": from, "slots": slots, "group": action.scene.get("taker_parts_by_giver") != null})
+
+
+# A finish breathes on until a new animation of hers starts.
 func _stop_orgasm_animation():
 	var model = $Panel/BodyDisplay/ragdoll.model
 	if model != null:
-		model.set_cum(false)
+		model.release_cum()
 
 
 # Key the effect by the character rather than the encounter's member wrapper.
@@ -1135,6 +1217,15 @@ func _restore_displayed_doll_effect():
 	var saved = doll_effect_by_character.get(doll_member.person.id, {})
 	if !saved.empty():
 		doll.model.restore_cum_effect(saved.effect, saved.pose == var2str(doll.sex_pose))
+	var traces = pending_doll_traces.get(doll_member.person.id, [])
+	pending_doll_traces.erase(doll_member.person.id)
+	for trace in traces:
+		if trace.slots != null:
+			doll.model.leave_semen(trace.slots, true)
+		elif trace.group:
+			doll.model.leave_semen(DOLL_POSE.partner_finish_slots(doll.sex_pose, trace.from))
+		else:
+			doll.model.leave_semen()
 
 
 func _update_character_resource_bars(node, member):
@@ -2105,16 +2196,17 @@ func _show_new_pose_member(dict):
 	var preferred = null
 	var fallback = null
 	for member in dict.takers + dict.givers:
+		# Any action that animates her ends a held finish, even in the pose she is in.
+		if DOLL_POSE.pose_for(member, [], dict) != null:
+			if member == doll_member:
+				_stop_orgasm_animation()
+			else:
+				var saved = doll_effect_by_character.get(member.person.id, {})
+				if !saved.empty():
+					saved.effect = {"residue": saved.effect.get("residue", {})}
 		var pose = DOLL_POSE.pose_for(member, others, dict)
 		if pose == null or var2str(pose) == var2str(DOLL_POSE.pose_for(member, others)):
 			continue
-		# A new action releases the held finish even when it uses the same pose.
-		if member == doll_member:
-			_stop_orgasm_animation()
-		else:
-			var saved = doll_effect_by_character.get(member.person.id, {})
-			if !saved.empty():
-				saved.effect = {"residue": saved.effect.get("residue", {})}
 		if member.person.get_stat('sex') != 'male':
 			if preferred == null:
 				preferred = member
@@ -3239,6 +3331,8 @@ func endencounter():
 	if model != null and !model.semen_residue.empty():
 		model.clear_semen()
 	doll_effect_by_character.clear()
+	pending_doll_traces.clear()
+	pending_cum_targets.clear()
 	grip_offsets_by_pair.clear()
 	$Panel/BodyDisplay/ragdoll.set_sex_grip_offsets({})
 	if !test_outfits.empty():

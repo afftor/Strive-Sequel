@@ -499,6 +499,11 @@ func finish_animation(node):
 func start_animation(node):
 	if !animations_queue[cur_timer].has(node):#temporal fix
 		return
+	#a card freed after its entries were queued (transform_unit replaces the old one) plays nothing:
+	#calling into it would throw before animation_delays is set and the queue would never drain
+	if !is_instance_valid(node):
+		animation_delays[node] = 0
+		return
 	var f_anim = animations_queue[cur_timer][node].front()
 	var delay = 0
 	for data in f_anim:

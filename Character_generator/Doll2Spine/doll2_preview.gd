@@ -70,11 +70,54 @@ var cum_face_overlay = null
 var semen_residue = {}
 var cum_semen_cleared = false
 var tithand_hand_bones = {}
-const CUM_POSE_SPEED = 1.3
-const CUM_POSE_FAST_DURATION = 1.0
-const CUM_POSE_BRAKE_DURATION = 1.0
-const CUM_POSE_HOLD_PHASE = 0.25
+# The orgasm on a sex take: the strokes speed up, drive into the deepest point (or
+# pull out) and hold it through the spurts, then breathe there until release_cum().
+const CUM_RAMP_DURATION = 1.2
+const CUM_PEAK_GAIN = 1.8
+# every thrusting take is deepest a quarter into its cycle and shallowest at its start
+const CUM_DEEP_PHASE = 0.25
+const CUM_DEEP_PHASES = {"deepthroat": 0.62}
+const CUM_SHALLOW_PHASE = 0.0
+const CUM_SHALLOW_PHASES = {"deepthroat": 0.12}
+const CUM_THRUST_DECEL = 0.2
+const CUM_MIN_FINAL_STROKE = 0.35
+# two loops of the spurt take: four spurts, a spasm on each
+const CUM_PEAK_HOLD = 4.0 / 3.0
+const CUM_PEAK_SPASMS = 4
+const CUM_SPASM_DEPTH = 0.07
+const CUM_PULL_SPASM_DEPTH = 0.04
+const CUM_BREATH_PERIOD = 2.7
+const CUM_BREATH_DEPTH = 0.11
+const CUM_PULL_BREATH_DEPTH = 0.06
+const CUM_BREATH_INHALE = 0.4
+# the breasts ride each breath on a soft spring, their tips on a looser one
+const CUM_SWAY_FREQ = 1.0
+const CUM_SWAY_DAMP = 0.2
+const CUM_SWAY_TIP_FREQ = 2.0
+const CUM_SWAY_TIP_DAMP = 0.15
+const CUM_SWAY_SPASM = 0.3
+const CUM_SWAY_LIFT = 16.0
+# the breath swings about her own shape: a little below it breathed out
+const CUM_SWAY_CENTRE = 0.4
+const CUM_SWAY_SPREAD = 3.0
+const CUM_SWAY_TIP = 120.0
+const CUM_SWAY_TURN = 50.0
+# held, the breasts settle into the rig's own shape instead of the thrust's bounce
+const CUM_BREAST_SETTLE = 0.6
+# the spurt each partner penis shoots, by the slot it is drawn in
+const CUM_PENIS_JETS = {"penis": "semen_p1", "penis2": "semen_p2", "penis3": "semen_p3", "penis_minet": "semen_pm2", "penis_minet2": "semen_pm1"}
+# a doll with no sex take has no strokes to build up
+const CUM_IDLE_LEAD = 0.3
+const CUM_RESUME_DURATION = 1.0
 var cum_pose_playback = {}
+var cum_forced = false
+# "roles": whose penis shoots the spurts; "pullout": it leaves her first; "blink": a flinch on each spurt; "mouth": open for it
+var cum_style = {}
+var cum_blinking = false
+var cum_mouth_open = false
+var cum_stage_seen = -1
+var cum_rebuild_needed = false
+var cum_sway_state = []
 # These authored full-body takes use their own anatomical layers. They share
 # the exclusive pose dropdown with idle poses and keep the selected worn gear.
 const ANATOMY_ANIMATIONS = ["sex_standing", "sex_missionary", "anal_missionary", "double_pen", "deepthroat", "blowjob", "titjob", "handjob2", "handjob1", "simult_handjob", "handjobside1", "handjobside2", "test_combo", "xray", "sex_fingers", "sex_fingers_anal"]
@@ -329,6 +372,7 @@ var animation_times = {}
 # how fast the sex takes play, against their authored speed (the sex scene's slider)
 var pose_speed = 1.0
 var pose_start_ramps = {}
+var pose_start_ramp_lengths = {}
 const POSE_START_RAMP_DURATION = 0.4
 const POSE_START_RAMP_RATE = 0.0
 var animation_durations = {}
@@ -449,9 +493,16 @@ func _reset_animation_states():
 	cum_slot_filter = null
 	cum_semen_cleared = false
 	cum_pose_playback.clear()
+	cum_forced = false
+	cum_style = {}
+	cum_blinking = false
+	cum_mouth_open = false
+	cum_stage_seen = -1
+	cum_rebuild_needed = false
 	animation_states = {}
 	animation_times = {}
 	pose_start_ramps.clear()
+	pose_start_ramp_lengths.clear()
 	pose_transition_from = {}
 	pose_transition_elapsed = POSE_TRANSITION_DURATION
 	pose_transition_sample = {}
@@ -495,6 +546,11 @@ func _process(delta):
 	if _advance_pose_offsets(delta):
 		pose_changed = true
 	pose_changed = _advance_animation_times(delta) or pose_changed
+	if cum_rebuild_needed:
+		cum_rebuild_needed = false
+		_solve_pose()
+		_rebuild_model()
+		return
 	if pose_changed:
 		# An order-only key reuses meshes; attachment changes still rebuild them.
 		if _animation_signature().hash() != animation_signature:
@@ -513,6 +569,11 @@ func _process(delta):
 
 func _advance_animation_times(delta):
 	var changed = false
+	var cum_motion = false
+	if cum_enabled:
+		var clock = _cum_clock()
+		clock["elapsed"] = float(clock.get("elapsed", 0.0)) + max(0.0, delta)
+		cum_motion = !str(_cum_schedule().get("master", "")).empty()
 	for animation_name in animation_states.keys():
 		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
 			continue
@@ -525,22 +586,29 @@ func _advance_animation_times(delta):
 			var rate = pose_speed if _is_anatomy_animation(animation_name) or side else 1.0
 			var step = _pose_start_delta(animation_name, delta) * rate
 			var next = fmod(previous + step, duration) if duration > 0.0 else 0.0
-			if cum_enabled and (_cum_controls_pose(animation_name) or side) and duration > 0.0:
-				next = _cum_pose_time(animation_name, delta, duration)
+			if cum_motion and (_cum_controls_pose(animation_name) or side) and duration > 0.0:
+				next = _cum_pose_time(animation_name, duration)
 			animation_times[animation_name] = next
 			changed = next != previous or changed
 	if cum_enabled:
-		var was_running = !_cum_has_finished()
 		for animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
 			var duration = float(animation_durations.get(animation_name, 0.0))
-			# All semen attachment, alpha and deform tracks share this overlay.
-			# Brake and hold it with the pose instead of leaving it looping.
 			if animation_name == CUM_ANIMATION and duration > 0.0:
-				animation_times[animation_name] = _cum_pose_time(animation_name, delta, duration)
+				animation_times[animation_name] = _cum_overlay_time(duration)
 			else:
 				animation_times[animation_name] = fmod(float(animation_times.get(animation_name, 0.0)) + delta, duration) if duration > 0.0 else 0.0
-		if was_running and _cum_has_finished():
-			_remember_visible_semen(_has_missionary_lower_take())
+		if bool(cum_style.get("blink", false)):
+			_cum_spurt_blink()
+		# the spurts starting, and the finish left behind, both change which semen slots are drawn
+		var stage = _cum_stage()
+		if stage != cum_stage_seen:
+			# kept from the first spurt: the spurt take fades its holes between pulses
+			if stage >= 1 and cum_stage_seen < 1:
+				_remember_finished_semen()
+			cum_stage_seen = stage
+			cum_mouth_open = bool(cum_style.get("mouth", false)) and stage == 1
+			bone_sample_key = ""
+			cum_rebuild_needed = true
 		changed = true
 	return changed
 
@@ -567,57 +635,351 @@ func _pose_has_partner_attachment(animation_name):
 func _pose_start_delta(animation_name, delta):
 	if !pose_start_ramps.has(animation_name):
 		return delta
+	var length = float(pose_start_ramp_lengths.get(animation_name, POSE_START_RAMP_DURATION))
 	var elapsed = float(pose_start_ramps[animation_name])
-	var ramp_step = min(delta, POSE_START_RAMP_DURATION - elapsed)
+	var ramp_step = min(delta, length - elapsed)
 	var finish = elapsed + ramp_step
-	if finish >= POSE_START_RAMP_DURATION:
+	if finish >= length:
 		pose_start_ramps.erase(animation_name)
+		pose_start_ramp_lengths.erase(animation_name)
 	else:
 		pose_start_ramps[animation_name] = finish
 	# Integrate the linear ramp over the part of the frame inside it.
 	# It runs once per activation, independently of frame rate or loops.
-	var midpoint = (elapsed + ramp_step * 0.5) / POSE_START_RAMP_DURATION
+	var midpoint = (elapsed + ramp_step * 0.5) / length
 	return delta - ramp_step * (1.0 - POSE_START_RAMP_RATE) * (1.0 - midpoint)
 
 
+# Only a sex take has strokes to speed up; an idle keeps breathing on its own.
 func _cum_controls_pose(animation_name):
-	return !_is_emotion_animation(animation_name) and !_is_sex_side_animation(animation_name) and !(animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION, BLINK_ANIMATION, SAY_ANIMATION, HAND_UP_ANIMATION]) and _poses_the_skeleton(animation_name)
+	return _is_anatomy_animation(animation_name) and _poses_the_skeleton(animation_name)
+
+
+func _cum_clock():
+	if !cum_pose_playback.has(CUM_ANIMATION):
+		cum_pose_playback[CUM_ANIMATION] = {"elapsed": 0.0}
+	return cum_pose_playback[CUM_ANIMATION]
+
+
+func _cum_master():
+	for animation_name in animation_states.keys():
+		if animation_states[animation_name] and _cum_controls_pose(animation_name) and float(animation_durations.get(animation_name, 0.0)) > 0.0:
+			return animation_name
+	return ""
+
+
+func _cum_take_of(animation_name):
+	var takes = composed_info.get(animation_name, {}).get("takes", [animation_name])
+	return str(takes[0]) if !takes.empty() else str(animation_name)
+
+
+# The slots of the partner penises that shoot this finish.
+func _cum_role_slots(pose_name):
+	var result = []
+	var roles = cum_style.get("roles", [])
+	var slot_roles = composed_info.get(pose_name, {}).get("slots", {})
+	for slot_name in slot_roles:
+		if slot_roles[slot_name] in roles:
+			result.append(slot_name)
+	return result
+
+
+# 0 while the strokes run, easing to 1 once the finish holds the take still.
+func _cum_breast_rest():
+	if !cum_enabled or !cum_pose_playback.has(CUM_ANIMATION):
+		return 0.0
+	var clock = _cum_schedule()
+	if str(clock.get("master", "")).empty():
+		return 0.0
+	var u = clamp((float(clock.elapsed) - float(clock.peak_start)) / CUM_BREAST_SETTLE, 0.0, 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+# A quick inhale and a slower exhale, 0..1.
+func _cum_breath_curve(breath):
+	if breath <= 0.0:
+		return 0.0
+	var f = fposmod(breath / CUM_BREATH_PERIOD, 1.0)
+	var u = f / CUM_BREATH_INHALE if f < CUM_BREATH_INHALE else 1.0 - (f - CUM_BREATH_INHALE) / (1.0 - CUM_BREATH_INHALE)
+	return u * u * (3.0 - 2.0 * u)
+
+
+func _cum_sway_drive(clock, at):
+	var tau = at - float(clock.peak_start)
+	if tau < 0.0:
+		return 0.0
+	if at < float(clock.release_start):
+		var spasm = sin(PI * tau * CUM_PEAK_SPASMS / CUM_PEAK_HOLD)
+		return CUM_SWAY_SPASM * spasm * spasm
+	return _cum_breath_curve(at - float(clock.breath_start))
+
+
+# [lift, tip lag]: two springs stepped up to the clock, kept between frames.
+func _cum_breast_sway(clock):
+	var elapsed = float(clock.elapsed)
+	var state = cum_sway_state
+	if state.empty() or elapsed < float(state[0]) or elapsed - float(state[0]) > 1.0:
+		var begin = max(float(clock.peak_start), elapsed - 3.0)
+		var still = _cum_sway_drive(clock, begin)
+		state = [begin, still, 0.0, still, 0.0]
+	var steps = int(ceil((elapsed - float(state[0])) * 120.0))
+	if steps > 0:
+		var w = TAU * CUM_SWAY_FREQ
+		var tip_w = TAU * CUM_SWAY_TIP_FREQ
+		var dt = (elapsed - float(state[0])) / steps
+		var at = float(state[0])
+		var root = float(state[1])
+		var root_v = float(state[2])
+		var tip = float(state[3])
+		var tip_v = float(state[4])
+		for _step in range(steps):
+			at += dt
+			root_v += (w * w * (_cum_sway_drive(clock, at) - root) - 2.0 * CUM_SWAY_DAMP * w * root_v) * dt
+			root += root_v * dt
+			tip_v += (tip_w * tip_w * (root - tip) - 2.0 * CUM_SWAY_TIP_DAMP * tip_w * tip_v) * dt
+			tip += tip_v * dt
+		state = [elapsed, root, root_v, tip, tip_v]
+	cum_sway_state = state
+	return [float(state[1]), float(state[3]) - float(state[1])]
+
+
+func _add_cum_breast_sway(sample, weight):
+	var sway = _cum_breast_sway(_cum_schedule())
+	var lift = (float(sway[0]) - CUM_SWAY_CENTRE) * weight
+	var lag = float(sway[1]) * weight
+	for side in ["l", "r"]:
+		var outward = 1.0 if side == "l" else -1.0
+		for size in [2, 3, 4, 5]:
+			var name = "nipple%d_%s" % [size, side]
+			if !bone_setup_sample.has(name):
+				continue
+			var gain = 0.6 if size == 2 else 1.0
+			var root = sample.get(name, bone_setup_sample[name]).duplicate()
+			root[0] += CUM_SWAY_LIFT * lift * gain
+			root[1] += CUM_SWAY_SPREAD * lift * gain * outward
+			root[2] -= CUM_SWAY_TURN * lag * gain * outward
+			sample[name] = root
+			var tip_name = name + "2"
+			if !bone_setup_sample.has(tip_name):
+				continue
+			var tip = sample.get(tip_name, bone_setup_sample[tip_name]).duplicate()
+			var trail = Vector2(CUM_SWAY_TIP * lag * gain, 0.0).rotated(-deg2rad(float(root[2])))
+			tip[0] += trail.x
+			tip[1] += trail.y
+			sample[tip_name] = tip
+
+
+# A penis pulled out of her mouth shoots past the mask that hides it in there.
+func _cum_jet_unclipped(slot_name):
+	if !cum_enabled or !cum_forced or !bool(cum_style.get("pullout", false)):
+		return false
+	for penis_slot in _cum_schedule().get("jet_slots", []):
+		if CUM_PENIS_JETS.get(penis_slot, "") == slot_name:
+			return true
+	return false
+
+
+# Lets the next pose's breast motion fade in from where the held finish left them.
+func _ease_breasts_out():
+	var mask = emotion_transition_bone_mask.duplicate() if emotion_transition_bone_mask != null else {}
+	for bone_name in bones.keys():
+		if str(bone_name).begins_with("nipple"):
+			mask[bone_name] = true
+	emotion_transition_bone_mask = mask
+
+
+# Laid out once, from where the stroke is when the orgasm begins, so the last
+# thrust lands on the deepest point whatever phase it started in.
+func _cum_schedule():
+	var clock = _cum_clock()
+	if clock.has("peak_start"):
+		return clock
+	var master = _cum_master()
+	clock["master"] = master
+	clock["pull_slots"] = []
+	clock["jet_slots"] = []
+	if master.empty():
+		clock["peak_start"] = CUM_IDLE_LEAD
+		clock["release_start"] = CUM_IDLE_LEAD + CUM_PEAK_HOLD
+		clock["breath_start"] = CUM_IDLE_LEAD + CUM_PEAK_HOLD
+		return clock
+	var length = float(animation_durations[master])
+	var start = float(animation_times.get(master, 0.0))
+	var rate = max(0.1, pose_speed)
+	var peak = rate * CUM_PEAK_GAIN
+	# a finish that follows another starts from the breathing, not at full stroke
+	var r0 = 0.0 if bool(clock.get("from_rest", false)) else rate
+	var ramp_end = start + CUM_RAMP_DURATION * (r0 + peak) * 0.5
+	var take = _cum_take_of(master)
+	var jet_slots = _cum_role_slots(master)
+	var pull_slots = jet_slots if bool(cum_style.get("pullout", false)) else []
+	var deep = float(CUM_DEEP_PHASES.get(take, CUM_DEEP_PHASE)) * length
+	if !pull_slots.empty():
+		deep = float(CUM_SHALLOW_PHASES.get(take, CUM_SHALLOW_PHASE)) * length
+	var gap = fposmod(deep - ramp_end, length)
+	if gap < CUM_MIN_FINAL_STROKE * length:
+		gap += length
+	var decel = min(gap, CUM_THRUST_DECEL * length)
+	var cruise = (gap - decel) / peak
+	clock["length"] = length
+	clock["start"] = start
+	clock["rate"] = r0
+	clock["peak"] = peak
+	clock["pull_slots"] = pull_slots
+	clock["jet_slots"] = jet_slots
+	clock["ramp_end"] = ramp_end
+	clock["deep"] = ramp_end + gap
+	clock["decel"] = decel
+	clock["cruise"] = cruise
+	clock["peak_start"] = CUM_RAMP_DURATION + cruise + 2.0 * decel / peak
+	clock["release_start"] = float(clock.peak_start) + CUM_PEAK_HOLD
+	clock["breath_start"] = float(clock.release_start)
+	return clock
+
+
+# Take time of the master take, unwrapped: every phase starts and ends at rest
+# speed of the one before it, so nothing snaps.
+func _cum_master_position(clock, elapsed):
+	var start = float(clock.start)
+	var length = float(clock.length)
+	var rate = float(clock.rate)
+	var peak = float(clock.peak)
+	if elapsed <= CUM_RAMP_DURATION:
+		var u = elapsed / CUM_RAMP_DURATION
+		return start + rate * elapsed + (peak - rate) * CUM_RAMP_DURATION * (u * u * u - u * u * u * u * 0.5)
+	if elapsed < float(clock.peak_start):
+		var t = elapsed - CUM_RAMP_DURATION
+		var cruise = float(clock.cruise)
+		if t <= cruise:
+			return float(clock.ramp_end) + peak * t
+		var d = t - cruise
+		var braking = peak * peak / (2.0 * float(clock.decel))
+		return float(clock.ramp_end) + peak * cruise + peak * d - 0.5 * braking * d * d
+	var deep = float(clock.deep)
+	# pulled out, she only shivers back along the slow withdrawal
+	var pulled = !clock.get("pull_slots", []).empty()
+	var way = -1.0 if pulled else 1.0
+	if elapsed < float(clock.release_start):
+		var tau = elapsed - float(clock.peak_start)
+		var spasm = sin(PI * tau * CUM_PEAK_SPASMS / CUM_PEAK_HOLD)
+		var depth = CUM_PULL_SPASM_DEPTH if pulled else CUM_SPASM_DEPTH
+		return deep + way * depth * length * spasm * spasm * (1.0 - 0.4 * tau / CUM_PEAK_HOLD)
+	var breath = _cum_breath_curve(elapsed - float(clock.breath_start))
+	return deep + way * (CUM_PULL_BREATH_DEPTH if pulled else CUM_BREATH_DEPTH) * length * breath
+
+
+func _cum_pose_time(animation_name, duration):
+	var clock = _cum_schedule()
+	if !cum_pose_playback.has(animation_name):
+		cum_pose_playback[animation_name] = {"start": float(animation_times.get(animation_name, 0.0))}
+	var travelled = _cum_master_position(clock, float(clock.elapsed)) - float(clock.start)
+	if animation_name == str(clock.master):
+		return fposmod(float(clock.start) + travelled, duration)
+	# the hand takes follow the master stroke for stroke
+	return fposmod(float(cum_pose_playback[animation_name].start) + travelled * duration / float(clock.length), duration)
+
+
+# The spurts begin with the peak and play out once; the finish stays behind as residue.
+func _cum_overlay_time(duration):
+	var tau = float(_cum_clock().elapsed) - float(_cum_schedule().peak_start)
+	if tau <= 0.0:
+		return 0.0
+	var end = ceil(CUM_PEAK_HOLD / duration - 0.001) * duration
+	return duration if tau >= end else fmod(tau, duration)
+
+
+# A moment of the spurt take where every hole and the lips are fully drawn.
+func _cum_capture_time(duration):
+	return duration * 0.25
+
+
+# Each spurt on her face makes her shut her eyes.
+func _cum_spurt_blink():
+	if !animation_states.has(BLINK_ANIMATION):
+		return
+	var clock = _cum_clock()
+	var tau = float(clock.elapsed) - float(_cum_schedule().peak_start)
+	if tau < 0.0 or tau >= CUM_PEAK_HOLD:
+		return
+	var spurt = int(tau / (CUM_PEAK_HOLD / CUM_PEAK_SPASMS))
+	if spurt < int(clock.get("blinks", 0)):
+		return
+	clock["blinks"] = spurt + 1
+	animation_states[BLINK_ANIMATION] = true
+	animation_times[BLINK_ANIMATION] = 0.0
+	cum_blinking = true
+
+
+func _cum_emitting():
+	var clock = _cum_clock()
+	return bool(clock.get("force_finished", false)) or float(clock.elapsed) >= float(_cum_schedule().peak_start)
 
 
 func _cum_has_finished():
-	return float(cum_pose_playback.get(CUM_ANIMATION, {}).get("elapsed", 0.0)) >= CUM_POSE_FAST_DURATION + CUM_POSE_BRAKE_DURATION
+	if !cum_enabled or !cum_pose_playback.has(CUM_ANIMATION):
+		return false
+	var clock = _cum_clock()
+	return bool(clock.get("force_finished", false)) or float(clock.elapsed) >= float(_cum_schedule().release_start)
 
 
-# Use elapsed time so a frame crossing a phase boundary lands at the same
-# animation position at every frame rate.
-func _cum_pose_time(animation_name, delta, duration):
-	if !cum_pose_playback.has(animation_name):
-		var start = float(animation_times.get(animation_name, 0.0))
-		var brake_start = start + CUM_POSE_SPEED * CUM_POSE_FAST_DURATION
-		var hold = duration * CUM_POSE_HOLD_PHASE
-		var ideal_stop = brake_start + CUM_POSE_SPEED * CUM_POSE_BRAKE_DURATION * 0.5
-		var stop = hold + round((ideal_stop - hold) / duration) * duration
-		if stop <= brake_start:
-			stop += duration * (floor((brake_start - stop) / duration) + 1.0)
-		cum_pose_playback[animation_name] = {"start": start, "elapsed": 0.0, "distance": stop - brake_start}
-	var state = cum_pose_playback[animation_name]
-	state.elapsed = min(CUM_POSE_FAST_DURATION + CUM_POSE_BRAKE_DURATION, float(state.elapsed) + max(0.0, delta))
-	var elapsed = float(state.elapsed)
-	if elapsed <= CUM_POSE_FAST_DURATION:
-		return fmod(float(state.start) + CUM_POSE_SPEED * elapsed, duration)
-	if elapsed >= CUM_POSE_FAST_DURATION + CUM_POSE_BRAKE_DURATION:
-		return duration * CUM_POSE_HOLD_PHASE
-	var amount = (elapsed - CUM_POSE_FAST_DURATION) / CUM_POSE_BRAKE_DURATION
-	var distance = float(state.distance)
-	# Align the stop to a forward 25% phase, close to a linear brake's travel.
-	# Its power curve starts at 130% and reaches zero speed without a final snap.
-	var exponent = CUM_POSE_SPEED * CUM_POSE_BRAKE_DURATION / distance
-	var progress = 1.0 - pow(1.0 - amount, exponent)
-	if exponent <= 1.0:
-		# A very long cycle can put the next 25% phase beyond the brake's normal
-		# travel. A forward Hermite catch-up still arrives continuously at rest.
-		progress = (-2.0 * amount + 3.0) * amount * amount + exponent * amount * (amount - 1.0) * (amount - 1.0)
-	return fmod(float(state.start) + CUM_POSE_SPEED * CUM_POSE_FAST_DURATION + distance * progress, duration)
+func _cum_stage():
+	if !cum_enabled:
+		return -1
+	if _cum_has_finished():
+		return 2
+	return 1 if _cum_emitting() else 0
+
+
+# What a finish leaves, at full strength: also when it is cut short, or lands on a
+# partner who was not on the portrait.
+func _remember_finished_semen():
+	if !cum_enabled or cum_semen_cleared:
+		return
+	var clock = _cum_clock()
+	var was_forced = bool(clock.get("force_finished", false))
+	var time = float(animation_times.get(CUM_ANIMATION, 0.0))
+	var duration = float(animation_durations.get(CUM_ANIMATION, 0.0))
+	clock["force_finished"] = true
+	if duration > 0.0:
+		animation_times[CUM_ANIMATION] = _cum_capture_time(duration)
+	_remember_visible_semen(_has_missionary_lower_take())
+	clock["force_finished"] = was_forced
+	animation_times[CUM_ANIMATION] = time
+
+
+func leave_semen(slot_filter = null, forced = false):
+	if !has_cum_animation():
+		return
+	var kept = [cum_enabled, cum_slot_filter, cum_forced, cum_semen_cleared, cum_pose_playback, float(animation_times.get(CUM_ANIMATION, 0.0)), cum_style]
+	cum_enabled = true
+	cum_slot_filter = null if slot_filter == null else slot_filter.duplicate()
+	cum_forced = bool(forced)
+	cum_semen_cleared = false
+	cum_pose_playback = {}
+	cum_style = {}
+	_remember_finished_semen()
+	cum_enabled = kept[0]
+	cum_slot_filter = kept[1]
+	cum_forced = kept[2]
+	cum_semen_cleared = kept[3]
+	cum_pose_playback = kept[4]
+	animation_times[CUM_ANIMATION] = kept[5]
+	cum_style = kept[6]
+	_rebuild_model()
+
+
+# A new animation takes the doll out of its finish; the strokes come back gradually.
+func release_cum():
+	if !cum_enabled:
+		return
+	var resumed = []
+	for animation_name in animation_states.keys():
+		if animation_states[animation_name] and (_cum_controls_pose(animation_name) or _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION):
+			resumed.append(animation_name)
+	set_cum(false)
+	for animation_name in resumed:
+		pose_start_ramps[animation_name] = 0.0
+		pose_start_ramp_lengths[animation_name] = CUM_RESUME_DURATION
 
 
 # The authored breast take is an overlay and runs once. It is kept out of the
@@ -691,37 +1053,58 @@ func has_cum_animation():
 	return animations.has(CUM_ANIMATION) and animations.has(CUM_FACE_ANIMATION)
 
 
-func play_cum(slot_filter = null):
-	# Several partners can finish before the first frame of the overlay is drawn.
-	if cum_enabled and cum_slot_filter != null and slot_filter != null and !cum_pose_playback.has(CUM_ANIMATION) and !cum_semen_cleared:
+func play_cum(slot_filter = null, forced = false, style = null):
+	# Several partners can finish before the spurts begin: one orgasm carries them all.
+	if cum_enabled and !cum_forced and !forced and (style == null or style.empty()) and cum_style.empty() and cum_slot_filter != null and slot_filter != null and !_cum_emitting() and !cum_semen_cleared:
 		for slot_name in slot_filter:
 			if !cum_slot_filter.has(slot_name):
 				cum_slot_filter.append(slot_name)
 		_rebuild_model()
 		return
+	var from_rest = cum_enabled and _cum_has_finished()
+	var breasts_held = _cum_breast_rest() > 0.0
 	set_cum(false)
-	set_cum(true, slot_filter)
+	set_cum(true, slot_filter, forced, style)
+	if breasts_held:
+		_ease_breasts_out()
+	if cum_enabled and from_rest:
+		# laid out again: the rebuild above already planned it from full stroke
+		var clock = _cum_clock()
+		clock.erase("peak_start")
+		clock["from_rest"] = true
 
 
 # A separate overlay channel: neither the selected pose nor the ordinary
 # emotion is switched off, so both resume unchanged when Cum is disabled.
-func set_cum(value, slot_filter = null):
+# `forced` draws exactly the slots asked for, wherever the pose would put its own.
+func set_cum(value, slot_filter = null, forced = false, style = null):
 	var enabled = bool(value) and has_cum_animation()
 	if enabled == cum_enabled:
 		return
+	var breasts_held = _cum_breast_rest() > 0.0
 	if !enabled:
-		_remember_visible_semen()
+		if _cum_has_finished():
+			_remember_visible_semen()
+		else:
+			_remember_finished_semen()
 	var previous_pose = _sampled_bone_timelines().duplicate(true)
 	var previous_colours = _capture_animated_slot_colours()
 	var previous_deforms = _capture_animated_attachment_deforms()
 	var previous_setup_slots = _active_emotion_setup_slots()
 	cum_enabled = enabled
 	cum_slot_filter = null if slot_filter == null else slot_filter.duplicate()
+	cum_forced = enabled and bool(forced)
+	cum_style = style.duplicate(true) if enabled and style != null else {}
+	cum_mouth_open = false
+	cum_stage_seen = 0 if enabled else -1
 	cum_semen_cleared = false
 	cum_pose_playback.clear()
+	cum_sway_state = []
 	for animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
 		animation_times[animation_name] = 0.0
 	_begin_emotion_transition(previous_pose, previous_colours, previous_deforms, previous_setup_slots, true)
+	if breasts_held:
+		_ease_breasts_out()
 	_rebuild_model()
 
 
@@ -738,10 +1121,17 @@ func clear_semen():
 # sense if the character comes back in the same pose.
 func capture_cum_effect():
 	_remember_visible_semen()
+	var live = semen_residue.duplicate(true)
+	# without its playback the effect comes back as a finished one
+	if cum_enabled and !_cum_has_finished():
+		_remember_finished_semen()
 	var state = {}
 	if !semen_residue.empty():
 		state["residue"] = semen_residue.duplicate(true)
 	if cum_enabled:
+		state["live_residue"] = live
+		state["forced"] = cum_forced
+		state["style"] = cum_style.duplicate(true)
 		var times = {}
 		for name in cum_pose_playback:
 			times[name] = float(animation_times.get(name, 0.0))
@@ -758,8 +1148,11 @@ func restore_cum_effect(state, same_pose):
 		return
 	semen_residue = state.get("residue", {}).duplicate(true)
 	if same_pose and state.has("playback"):
+		semen_residue = state.get("live_residue", semen_residue).duplicate(true)
 		cum_enabled = true
 		cum_slot_filter = state.get("slot_filter", null)
+		cum_forced = bool(state.get("forced", false))
+		cum_style = state.get("style", {}).duplicate(true)
 		cum_semen_cleared = bool(state.get("cleared", false))
 		cum_pose_playback = state.playback.duplicate(true)
 		for name in state.times:
@@ -767,6 +1160,8 @@ func restore_cum_effect(state, same_pose):
 				animation_times[name] = state.times[name]
 		pose_transition_elapsed = POSE_TRANSITION_DURATION
 		bone_sample_key = ""
+		cum_stage_seen = _cum_stage()
+		cum_mouth_open = bool(cum_style.get("mouth", false)) and cum_stage_seen == 1
 	_rebuild_model()
 
 
@@ -932,7 +1327,7 @@ func _schedule_blink():
 
 
 func _advance_blink(delta):
-	if !blink_enabled or !animation_states.has(BLINK_ANIMATION):
+	if !(blink_enabled or cum_blinking) or !animation_states.has(BLINK_ANIMATION):
 		return
 	if animation_states[BLINK_ANIMATION]:
 		# The take runs once rather than looping, so it is stopped a frame before
@@ -941,7 +1336,10 @@ func _advance_blink(delta):
 		if float(animation_times.get(BLINK_ANIMATION, 0.0)) + delta >= duration:
 			animation_states[BLINK_ANIMATION] = false
 			animation_times[BLINK_ANIMATION] = 0.0
+			cum_blinking = false
 			_schedule_blink()
+		return
+	if !blink_enabled:
 		return
 	blink_delay -= delta
 	if blink_delay <= 0.0:
@@ -1806,6 +2204,9 @@ func _sample_current_bone_timelines():
 	var key = ""
 	for animation_name in active:
 		key += "%s@%.6f|" % [animation_name, float(animation_times.get(animation_name, 0.0))]
+	var breast_rest = _cum_breast_rest()
+	if breast_rest > 0.0:
+		key += "rest%.4f@%.4f" % [breast_rest, float(_cum_schedule().elapsed)]
 	# An empty key is never a hit: `bone_sample_key = ""` is how callers throw the
 	# sample away, and it is also the key of "nothing is running".  Taken as a hit,
 	# the last animation to stop - a titjump with the idle off - stayed applied.
@@ -1819,6 +2220,7 @@ func _sample_current_bone_timelines():
 		var animation = _animation_data(animation_name)
 		var bone_timelines = animation.get("bones", {})
 		var time = float(animation_times.get(animation_name, 0.0))
+		var held = breast_rest > 0.0 and _cum_controls_pose(animation_name)
 		for keyed in _keyed_bones(animation_name, bone_timelines):
 			var name = keyed[0]
 			var x = keyed[1]
@@ -1829,24 +2231,28 @@ func _sample_current_bone_timelines():
 			var shear_x = keyed[6]
 			var shear_y = keyed[7]
 			var channels = keyed[8]
+			# every take keys the breasts to their setup shape at its start
+			var amount = 1.0 - breast_rest if held and str(name).begins_with("nipple") else 1.0
 			if channels.has("translate"):
 				var translation = _sample_timeline(channels.translate, time, ["x", "y"])
-				x += float(translation.get("x", 0.0))
-				y += float(translation.get("y", 0.0))
+				x += float(translation.get("x", 0.0)) * amount
+				y += float(translation.get("y", 0.0)) * amount
 			if channels.has("rotate"):
 				var turn = _sample_timeline(channels.rotate, time, ["value"])
-				rotation += float(turn.get("value", 0.0))
+				rotation += float(turn.get("value", 0.0)) * amount
 			if channels.has("scale"):
 				var scale = _sample_timeline(channels.scale, time, ["x", "y"], 1.0)
-				scale_x *= float(scale.get("x", 1.0))
-				scale_y *= float(scale.get("y", 1.0))
+				scale_x *= lerp(1.0, float(scale.get("x", 1.0)), amount)
+				scale_y *= lerp(1.0, float(scale.get("y", 1.0)), amount)
 			if channels.has("shear"):
 				var shear = _sample_timeline(channels.shear, time, ["x", "y"])
-				shear_x += float(shear.get("x", 0.0))
-				shear_y += float(shear.get("y", 0.0))
+				shear_x += float(shear.get("x", 0.0)) * amount
+				shear_y += float(shear.get("y", 0.0)) * amount
 			# A bone two animations both key is written by the later one, which is
 			# what the pass this replaced did as well.
 			bone_sample[name] = [x, y, rotation, scale_x, scale_y, shear_x, shear_y]
+	if breast_rest > 0.0:
+		_add_cum_breast_sway(bone_sample, breast_rest)
 	return bone_sample
 
 
@@ -2822,7 +3228,7 @@ func _poses_the_skeleton(animation_name):
 # attachments would still let lower-level colour/deform passes change the mouth.
 func _animation_data(animation_name):
 	var animation = skeleton.get("animations", {}).get(animation_name, {})
-	if animation_name != CUM_FACE_ANIMATION:
+	if animation_name != CUM_FACE_ANIMATION or cum_mouth_open:
 		return animation
 	if cum_face_overlay == null:
 		cum_face_overlay = OVERLAY_RULES.cum_face(animation)
@@ -2906,6 +3312,9 @@ func _ordered_active_animations():
 		if _is_anatomy_animation(animation_name):
 			ordinary.erase(animation_name)
 			ordinary.append(animation_name)
+	if cum_blinking and BLINK_ANIMATION in ordinary:
+		ordinary.erase(BLINK_ANIMATION)
+		ordinary.append(BLINK_ANIMATION)
 	# Independent sex_side channel owns its authored keys over the base pose.
 	# Emotions and the scoped Cum overlay retain their existing higher priority.
 	side.sort()
@@ -2928,13 +3337,12 @@ func _ordered_active_animations():
 
 func _cum_visible_slots():
 	var result = {}
-	if !cum_enabled or cum_semen_cleared:
+	if !cum_enabled or cum_semen_cleared or !_cum_emitting():
 		return result
 	var finished = _cum_has_finished()
 	for animation_name in _ordered_active_animations():
-		if !_poses_the_skeleton(animation_name) or _is_emotion_animation(animation_name):
-			continue
-		if animation_name in [TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION, HAND_UP_ANIMATION]:
+		# only a sex take puts a partner's semen anywhere; an idle's moving slots are not a finish
+		if cum_forced or !_is_anatomy_animation(animation_name):
 			continue
 		var pose = composed_info.get(animation_name, {})
 		var standing_anal = "anal" in pose.get("slots", {}).values()
@@ -2949,9 +3357,16 @@ func _cum_visible_slots():
 					result[slot_name] = true
 	# On the held frame, render the saved missionary cut rather than issuing
 	# the original emitter again. It then carries over through the usual residue path.
+	if cum_forced and cum_slot_filter != null:
+		for slot_name in cum_slot_filter:
+			result[slot_name] = true
+		# the penis that aims it shoots it, the way the titjob one does
+		for slot_name in _cum_schedule().get("jet_slots", []):
+			if CUM_PENIS_JETS.has(slot_name):
+				result[CUM_PENIS_JETS[slot_name]] = true
 	if bool(cum_pose_playback.get(CUM_ANIMATION, {}).get("missionary_residue", false)):
 		result.erase("semen_vhole")
-	if cum_slot_filter != null:
+	if cum_slot_filter != null and !cum_forced:
 		for slot_name in result.keys():
 			if !(slot_name in cum_slot_filter):
 				result.erase(slot_name)
@@ -3049,6 +3464,7 @@ func _on_animation_toggled(enabled, animation_name):
 		animation_states[HAND_UP_ANIMATION] = false
 		animation_times[HAND_UP_ANIMATION] = 0.0
 		cum_pose_playback.erase(HAND_UP_ANIMATION)
+	pose_start_ramp_lengths.erase(animation_name)
 	if !enabled:
 		pose_start_ramps.erase(animation_name)
 	elif !bool(animation_states.get(animation_name, false)) and _pose_has_partner_attachment(animation_name):
@@ -4356,6 +4772,8 @@ func _current_draw_order():
 	if chest_is_flat():
 		# on a copy: the catalogue's order is the one every doll on the rig reads
 		order = _apply_draw_order_fixes(order.duplicate(), FLAT_CHEST_DRAW_ORDER_FIXES)
+	if order.find("penis") > order.find("breasts") and order.find("semen_body") > order.find("penis"):
+		order = _apply_draw_order_fixes(order, [{"slot": "semen_body", "before": "penis"}])
 	if composed.has("pregnancy_belly"):
 		for fix in PREGNANT_DRAW_ORDER_FIXES:
 			if order.find(fix.slot) < order.find(fix.after):
@@ -4965,6 +5383,8 @@ func _emotion_setup_slot_alpha(slot_name):
 
 func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
 	clipping = mixed_blowjob_clipping.get(slot.name, clipping)
+	if !clipping.empty() and _cum_jet_unclipped(slot.name):
+		clipping = {}
 	var attachment_type = attachment.get("type", "region")
 	if attachment_type == "clipping" or attachment_type == "path" or attachment_type == "point":
 		return
@@ -5172,6 +5592,8 @@ func _reorder_mesh_records(records, root, ordered, inset = false):
 		if by_slot.has(name):
 			var record = by_slot[name]
 			record.clipping = mixed_blowjob_clipping.get(name, clipping)
+			if _cum_jet_unclipped(name):
+				record.clipping = {}
 			record["clipping_changed"] = true
 			root.move_child(record.polygon, root.get_child_count() - 1)
 			reordered.append(record)

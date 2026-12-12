@@ -1890,6 +1890,8 @@ func LoadGame(filename):
 	if !file.file_exists(variables.userfolder+'saves/'+ filename + '.sav') :
 		print("no file %s" % (variables.userfolder+'saves/'+ filename + '.sav'))
 		return
+	#F9 and the in-game Load bypass the main menu, which used to be the only place clearing this
+	gameover_process = false
 
 	# Fade the current UI to black, install the loading screen at the opaque midpoint,
 	# then reveal it before doing any save parsing or state repair.
@@ -2208,6 +2210,7 @@ func ImportGame(filename):
 	if !file.file_exists(variables.userfolder+'saves/'+ filename + '.sav') :
 		print("no file %s" % (variables.userfolder+'saves/'+ filename + '.sav'))
 		return
+	gameover_process = false
 
 	ResourceScripts.core_animations.BlackScreenTransition(1)
 	yield(get_tree().create_timer(1), 'timeout')
@@ -4110,7 +4113,9 @@ func common_effects(effects, from_event = false):
 				gameover_process = true
 				ResourceScripts.core_animations.GameOverScreen()
 				yield(get_tree().create_timer(7.5), "timeout")
-				return_to_main_menu()
+				#a load started during the wait cleared the flag - leaving now would wipe the loaded game
+				if gameover_process:
+					return_to_main_menu()
 			'complete_active_location_quests':
 				if input_handler.active_location.has('questid'):
 					var quest = ResourceScripts.game_world.get_quest_by_id(input_handler.active_location.questid)

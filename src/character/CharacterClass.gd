@@ -3055,6 +3055,9 @@ func affect_char(template, manifest = false):
 		'transform_into':
 			if input_handler.combat_node == null: 
 				return
+			#a fighter already replaced keeps its triggers; it must not transform whoever now holds its slot
+			if input_handler.combat_node.battlefield[position] != id:
+				return
 			input_handler.combat_node.transform_unit(position, template.unit)
 		'sfx':
 			#optional params reach the animation function the way an sfx entry's keys do, and an
