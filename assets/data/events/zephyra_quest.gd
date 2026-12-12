@@ -1041,7 +1041,7 @@ var data = {
 				negative = "repeat_next_day"
 			}
 		],
-		character = "zephyra_nude",
+		character = "zephyra",
 		text = "ZEPHYRA_BATH_1",
 		common_effects = [
 			{
