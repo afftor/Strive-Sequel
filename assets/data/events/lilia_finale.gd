@@ -1,6 +1,40 @@
 extends Reference
 
 var data = {
+	lilia_finale_1 = {
+		image = "letter",
+		tags = [
+			"dialogue_scene",
+			"master_translate"
+		],
+		reqs = [{type = 'unique_character_checks', name = 'lilia', value = [], negative = 'repeat_next_day'}, {type = 'has_active_quest', name = 'lilia_finale_quest', check = false}, {type = 'quest_completed', name = 'sick_lilia_quest', check = true}],
+		text = [
+			{
+				text = "LILIA_FINALE_LETTER",
+				reqs = [
+
+				]
+			}
+		],
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{
+						code = "progress_quest",
+						value = "lilia_finale_quest",
+						stage = "stage1"
+					}
+				]
+			}
+		]
+	},
 	lilia_finale_2 = {
 		image = null,
 		tags = [
