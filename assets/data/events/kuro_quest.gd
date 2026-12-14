@@ -1391,5 +1391,126 @@ var data = {
 				]
 			}
 		]
-	}
+	},
+	
+	kuro_tome_sex = { #censored version
+		reqs = [],
+		music = 'intimate_dark',
+		tags = [
+			"dialogue_scene"
+		],
+		custom_background = "kuro_book_0_0",
+		start_dialogue_option = 9,
+		text = [
+			{
+				text = "KURO_TOME_SEX",
+				reqs = [
+
+				],
+				previous_dialogue_option = 9
+			},
+			{
+				text = "KURO_TOME_REPLY_MEANING",
+				reqs = [
+
+				],
+				previous_dialogue_option = 1
+			}
+		],
+		options = [
+			{
+				code = "kuro_tome_sex",
+				text = "KURO_TOME_OPT_MEANING",
+				dialogue_argument = 1,
+				reqs = [],
+			},
+			{
+				code = "close",
+				text = "KURO_TOME_OPT_DO",
+				dialogue_argument = 9,
+				type = "next_dialogue",
+				reqs = [],
+				bonus_effects = [
+					{
+						code = "complete_quest",
+						value = "kuro_tome_quest"
+					},
+					{
+						code = "add_timed_event",
+						value = "kuro_church_start",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									6,
+									6
+								],
+								hour = 1
+							}
+						]
+					},
+					{
+						code = "add_timed_event",
+						value = "kuro_zeph_start",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									3,
+									4
+								],
+								hour = 1
+							}
+						]
+					}
+				]
+			},
+			{
+				code = "close",
+				text = "KURO_TOME_OPT_LEAVE",
+				dialogue_argument = 9,
+				type = "next_dialogue",
+				reqs = [],
+				bonus_effects = [
+					{code = "affect_unique_character", name = "kuro", type = "stat", stat = "respect", value = 20},
+					{
+						code = "decision",
+						value = "KuroSkippedSex"
+					},
+					{
+						code = "complete_quest",
+						value = "kuro_tome_quest"
+					},
+					{
+						code = "add_timed_event",
+						value = "kuro_church_start",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									6,
+									6
+								],
+								hour = 1
+							}
+						]
+					},
+					{
+						code = "add_timed_event",
+						value = "kuro_zeph_start",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									3,
+									4
+								],
+								hour = 1
+							}
+						]
+					}
+				]
+			}
+		]
+	},
 }
