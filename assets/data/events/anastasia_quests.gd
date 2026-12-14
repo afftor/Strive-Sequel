@@ -1614,4 +1614,294 @@ var data = {
 			}
 		]
 	},
-}
+
+
+	ana_letter_1 = {
+		tags = [
+			"dialogue_scene"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		text = [
+			{
+				text = "ANA_LETTER_1_1",
+				reqs = [
+
+				],
+				previous_dialogue_option = 0
+			},
+			{
+				text = "ANA_LETTER_1_2",
+				reqs = [
+
+				],
+				previous_dialogue_option = 2
+			}
+		],
+		options = [
+			{
+				code = "ana_letter_2",
+				text = "ANA_LETTER_1_OPTION_1_1",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{code = "affect_unique_character", name = "anastasia", type = "stat", stat = "affection", value = 15}
+				]
+			},
+			{
+				code = "ana_letter_2",
+				text = "ANA_LETTER_1_OPTION_1",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue"
+			},
+			{
+				code = "ana_letter_end",
+				text = "ANA_LETTER_1_OPTION_2",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{code = "affect_unique_character", name = "anastasia", type = "stat", stat = "affection", value = -20}
+				]
+			},
+			{
+				code = "ana_letter_1",
+				text = "ANA_LETTER_1_OPTION_3",
+				reqs = [
+
+				],
+				dialogue_argument = 2
+			},
+			{
+				code = "ana_letter_2",
+				text = "ANA_LETTER_1_OPTION_4",
+				reqs = [
+
+				],
+				dialogue_argument = 2,
+				type = "next_dialogue",
+				previous_dialogue_option = 2
+			}
+		]
+	},
+
+	ana_letter_2 = {
+		image = null,
+		tags = [
+			"dialogue_scene"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		text = [
+			{
+				text = "ANA_LETTER_2_1",
+				reqs = [
+
+				],
+				previous_dialogue_option = 1
+			},
+			{
+				text = "ANA_LETTER_2_2",
+				reqs = [
+
+				],
+				previous_dialogue_option = 2
+			}
+		],
+		options = [
+			{
+				code = "ana_letter_3",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{
+						code = "screen_black_transition",
+						value = 1
+					}
+				]
+			}
+		]
+	},
+
+	ana_letter_3 = {
+		image = null,
+		tags = [
+			"dialogue_scene"
+		],
+		reqs = [
+
+		],
+		text = [
+			{
+				text = "ANA_LETTER_3",
+				reqs = [
+
+				]
+			}
+		],
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{
+						code = "progress_quest",
+						value = "anastasia_quest",
+						stage = "stage2"
+					}
+				]
+			}
+		]
+	},
+
+	ana_letter_end = {
+		image = null,
+		tags = [
+			"dialogue_scene"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		text = [
+			{
+				text = "ANA_LETTER_END",
+				reqs = [
+
+				]
+			}
+		],
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue"
+			}
+		]
+	},
+
+	anastasia_pt2_1 = {
+		tags = [
+			"dialogue_scene"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		start_dialogue_option = 9,
+		text = [
+			{
+				text = "ANASTASIA_PT2_1_1",
+				reqs = [
+
+				],
+				previous_dialogue_option = 9
+			},
+			{
+				text = "ANASTASIA_PT2_1_2",
+				reqs = [
+
+				],
+				previous_dialogue_option = 2
+			},
+			{
+				text = "ANASTASIA_PT2_1_3",
+				reqs = [
+
+				],
+				previous_dialogue_option = 3
+			}
+		],
+		options = [
+			{
+				code = "anastasia_pt2_1",
+				text = "ANASTASIA_PT2_1_OPTION_1",
+				reqs = [
+
+				],
+				dialogue_argument = 2,
+				remove_after_first_use = true
+			},
+			{
+				code = "anastasia_pt2_1",
+				text = "ANASTASIA_PT2_1_OPTION_2",
+				reqs = [
+
+				],
+				dialogue_argument = 3,
+				remove_after_first_use = true
+			},
+			{
+				code = "anastasia_pt2_2",
+				text = "ANASTASIA_PT2_1_OPTION_3",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue"
+			}
+		]
+	},
+
+	anastasia_pt2_2 = {
+		image = null,
+		tags = [
+			"dialogue_scene",
+			"master_translate"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		text = [
+			{
+				text = "ANASTASIA_PT2_2",
+				reqs = [
+
+				]
+			}
+		],
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{
+						code = "progress_quest",
+						value = "anastasia_quest_2",
+						stage = "stage8"
+					}
+				]
+			}
+		]
+	},}

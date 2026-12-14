@@ -1,49 +1,5 @@
 extends Reference
 var data = {
-	kuro_church_start = {
-		reqs = [
-
-		],
-		common_effects = [
-			{
-				code = 'affect_unique_character',
-				name = 'kuro',
-				type = 'set_availability',
-				value = false
-			}
-		],
-		tags = [
-			"dialogue_scene"
-		],
-		image = "letter",
-		text = [
-			{
-				text = "KURO_CHURCH_START",
-				reqs = [
-
-				]
-			}
-		],
-		options = [
-			{
-				code = "close",
-				text = "DIALOGUECLOSE",
-				dialogue_argument = 9,
-				type = "next_dialogue",
-				reqs = [
-
-				],
-				bonus_effects = [
-					{
-						code = "progress_quest",
-						value = "kuro_errand_quest",
-						stage = "church"
-					}
-				]
-			}
-		]
-	},
-
 	kuro_hideout_medium = {
 		reqs = [
 

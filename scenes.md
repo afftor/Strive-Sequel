@@ -1,12 +1,12 @@
 # Scene Graph Analysis
 
-Generated: 2026-12-02
+Generated: 2026-12-14
 
 ## Scope and method
 
-Analyzed **3,633 scenes** and **3,771 effective bodies** from `assets/data/scenedata.gd` and `assets/data/events/`.
+Analyzed **3,633 scenes** and **3,834 effective bodies** from `assets/data/scenedata.gd` and `assets/data/events/`.
 
-- **G1:** any base/variation body with `scene_type = 'ero_scene'`.
+- **G1:** any non-duplicate scene with a base/variation body using `scene_type = 'ero_scene'`.
 - **Hard edges:** literal scene options, `quest_fight` victory targets, self-loops, and `scene_code` redirects.
 - **Soft edges:** `add_timed_event`, `plan_mansion_event`, `plan_loc_event`, and positive `progress_quest` → starting-stage requirements. Soft edges enable availability but never force a visit.
 - **Exits:** any enabled route to a non-scene option, plus optionless bodies. Self-options remain loops rather than exits.
@@ -14,7 +14,7 @@ Analyzed **3,633 scenes** and **3,771 effective bodies** from `assets/data/scene
 - **Variations:** effective bodies are analyzed separately. Stable SCCs use fixed body products; switching SCCs use SCC-local abstract guard state with ordered first-match dispatch.
 - **Edge-local state:** `previous_dialogue_option` is carried on transitions; implicit seen/selected writes are modeled.
 - **G4:** direct hard edges into G1-G3 only; multi-hop chains through G4/G5 scenes and soft availability edges never promote a scene.
-- **Companions:** `%name%_.gd` data files are merged with their originals; the companion record wins on duplicate keys, so group membership always reflects the full (uncensored) variant.
+- **Companions:** when a key exists in both `%name%.gd` and `%name%_.gd`, both versions contribute bodies and outgoing edges to predecessor/reachability analysis. The duplicated scene itself is forced to G4 as a hard rule, overriding G1/G2/G3/G5.
 - **Partition:** G1 → G2 → G3 → G4 → G5 priority over final body-level reachability.
 - **Location gate:** a `make_quest_location` location qualifies only when every creator scene is already G1-G3; its bound G4/G5 scenes then move to G3.
 
@@ -22,14 +22,14 @@ Analyzed **3,633 scenes** and **3,771 effective bodies** from `assets/data/scene
 
 | Group | Meaning | Scenes |
 | --- | --- | ---: |
-| 1 | Ero scenes | 370 |
-| 2 | At least one effective body cannot finish without G1 | 211 |
-| 3 | No effective body can be entered without G1, or bound to a G1-G3-only created location | 32 |
-| 4 | Sex-free entry/exit exists, but a direct hard target leads to G1-G3 | 55 |
-| 5 | Fully sex-independent | 2965 |
+| 1 | Ero scenes (non-duplicate) | 369 |
+| 2 | At least one effective body cannot finish without G1 | 198 |
+| 3 | No effective body can be entered without G1, or bound to a G1-G3-only created location | 26 |
+| 4 | Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3 | 58 |
+| 5 | Fully sex-independent | 2982 |
 | **Total** | | **3,633** |
 
-Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles without merging mutually exclusive bodies.
+Baseline body-level G2 = 139. The hybrid SCC-local pass refines variation cycles without merging mutually exclusive bodies.
 
 ## Variation-cycle audit
 
@@ -38,7 +38,7 @@ Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles
 | switching | `dwarf_aftermatch_reply_c_kuro`, `dwarf_aftermatch_reply_free`, `dwarf_aftermatch_reply_k_jean`, `dwarf_aftermatch_reply_k_kuro`, `dwarf_aftermatch_reply_pay`, `dwarf_aftermatch_reply_take`, `dwarf_aftermatch_reply_ties`, `dwarf_aftermatch_slave`, `dwarf_aftermatch_slave2`, `dwarf_aftermatch_start`, `jean_recruit_go`, `jean_recruit_reply`, `jean_recruit_reply_asap`, `jean_recruit_start` | `dwarf_aftermatch_reply_k_jean`, `dwarf_aftermatch_start`, `jean_recruit_start` | 12 | ('decision', 'TempBlockJean'), ('decision', 'TempRecruitKuro'), ('dialogue_seen', 'DWARF_AFTERMATCH_KING_NOKURO'), ('dialogue_seen', 'DWARF_AFTERMATCH_K_JEAN_REPORT'), ('dialogue_selected', 'DWARF_AFTERMATCH_OPT_HARA'), ('dialogue_selected', 'DWARF_AFTERMATCH_OPT_JEAN'), ('dialogue_selected', 'DWARF_AFTERMATCH_OPT_KURO'), ('has_active_quest', 'jean_free_quest'), ('quest_completed', 'hara_scales_quest') | False |
 | switching | `dtavern_bark_reply_tense`, `dwarf_tavern`, `dwarf_tavern_bark_conflict1`, `dwarf_tavern_bark_conflict2`, `dwarf_tavern_bark_conflict3`, `dwarf_tavern_bark_physics`, `dwarf_tavern_barkeep`, `dwarf_tavern_barkeep2`, `dwarf_tavern_barkeep2_dwarf`, `dwarf_tavern_barkeep_end`, `dwarf_tavern_patron`, `dwarf_tavern_patron2`, `dwarf_tavern_patron_end` | `dwarf_tavern_bark_physics`, `dwarf_tavern_barkeep`, `dwarf_tavern_patron` | 8 | ('dialogue_seen', 'DTAVERN_BARK_REPLY_TENSE') | False |
 | switching | `lilia_recruit_1`, `lilia_recruit_1_4`, `lilia_seduction_2_4`, `lilia_sex_scene_0`, `lilia_sex_scene_1`, `lilia_sex_scene_1_1`, `lilia_sex_scene_1_2`, `lilia_sex_scene_2`, `lilia_sex_scene_3`, `lilia_starting_2` | `lilia_sex_scene_0` | 2 | ('decision', 'seduced_lilia') | False |
-| switching | `dking2task_hara_1`, `dking2task_hara_10`, `dking2task_hara_3`, `dking2task_kuro_1`, `dking2task_kuro_2`, `dking2task_kuro_3`, `dwarf_workshop`, `kuro_questions` | `dwarf_workshop` | 3 | ('counter', 'kuros_questions'), ('dialogue_seen', 'DKING2TASK_HARA_START'), ('dialogue_seen', 'KURO_QUESTIONS_END'), ('dialogue_seen', 'KURO_QUESTIONS_REPLAY_SIDE'), ('has_active_quest', 'hara_scales_quest'), ('quest_stage', 'hara_scales_quest') | False |
+| switching | `dking2task_hara_1`, `dking2task_hara_10`, `dking2task_hara_3`, `dking2task_kuro_1`, `dking2task_kuro_2`, `dking2task_kuro_3`, `dwarf_workshop`, `kuro_questions` | `dwarf_workshop` | 3 | ('counter', 'kuros_questions'), ('dialogue_seen', 'DKING2TASK_HARA_START'), ('dialogue_seen', 'DKING2TASK_KURO_3'), ('dialogue_seen', 'KURO_QUESTIONS_END'), ('dialogue_seen', 'KURO_QUESTIONS_REPLAY_SIDE'), ('has_active_quest', 'hara_scales_quest'), ('quest_stage', 'hara_scales_quest') | False |
 | switching | `aliron_church_celena`, `aliron_church_enter`, `aliron_church_firstcome`, `aliron_church_introduction`, `aliron_church_quest_complete`, `faith_conversion_celena` | `aliron_church_enter`, `aliron_church_quest_complete` | 10 | ('dialogue_seen', 'ALIRONCHURCHFIRSTCOME'), ('dialogue_seen', 'ALIRONCHURCHQUESTCOMPLETE1'), ('has_active_quest', 'aliron_church_quest'), ('quest_completed', 'aliron_church_quest'), ('quest_stage', 'aliron_church_quest') | False |
 | switching | `after_ritual_group_2`, `after_ritual_group_3`, `after_ritual_powder_2`, `after_ritual_variant` | `after_ritual_variant` | 3 | ('counter', 'mae_sympathy'), ('decision', 'letFuck'), ('decision', 'putPowder') | False |
 | switching | `cali_william_11`, `cali_william_3`, `cali_william_4`, `cali_william_5` | `cali_william_11` | 2 | ('decision', 'cali_heirloom_bargain'), ('decision', 'cali_heirloom_discount') | False |
@@ -58,13 +58,10 @@ Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles
 | stable | `after_ritual` | `after_ritual` | 2 | none | False |
 | stable | `after_temple_priestess_5_1` | `after_temple_priestess_5_1` | 2 | none | False |
 | stable | `aire_recruiment_1` | `aire_recruiment_1` | 2 | none | False |
-| stable | `amelia_herbs_end_1` | `amelia_herbs_end_1` | 2 | none | False |
 | switching | `cali_farmer_4` | `cali_farmer_4` | 2 | ('decision', 'cali_wood_discount') | False |
 | stable | `cali_goblins_1` | `cali_goblins_1` | 2 | none | False |
-| stable | `cali_wedding_1` | `cali_wedding_1` | 2 | none | False |
 | stable | `cali_william_1` | `cali_william_1` | 2 | none | False |
 | stable | `chieftain_meeting_3` | `chieftain_meeting_3` | 2 | none | False |
-| stable | `daisy_admirer_first_event_1` | `daisy_admirer_first_event_1` | 2 | none | False |
 | stable | `daisy_dress_acquired_normal_3` | `daisy_dress_acquired_normal_3` | 2 | none | False |
 | stable | `daisy_purchase_negotiate` | `daisy_purchase_negotiate` | 3 | none | False |
 | stable | `divine_symbol_11` | `divine_symbol_11` | 2 | none | False |
@@ -117,7 +114,6 @@ Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles
 | stable | `pre_final_boss_start` | `pre_final_boss_start` | 2 | none | False |
 | stable | `pre_ritual_4_1_2` | `pre_ritual_4_1_2` | 2 | none | False |
 | stable | `pre_ritual_4_2` | `pre_ritual_4_2` | 2 | none | False |
-| stable | `princess_cutscene_init` | `princess_cutscene_init` | 2 | none | False |
 | stable | `princess_persuation_2_2_1` | `princess_persuation_2_2_1` | 2 | none | False |
 | stable | `princess_persuation_2_2_2` | `princess_persuation_2_2_2` | 2 | none | False |
 | switching | `princess_persuation_2_2_3` | `princess_persuation_2_2_3` | 2 | ('counter', 'sympathy2') | False |
@@ -138,7 +134,6 @@ Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles
 | stable | `spring_loot` | `spring_loot` | 2 | none | False |
 | stable | `take_the_gold` | `take_the_gold` | 3 | none | False |
 | stable | `temple_6` | `temple_6` | 2 | none | False |
-| stable | `xari_encounter7` | `xari_encounter7` | 4 | none | False |
 | stable | `zephyra_brush_2` | `zephyra_brush_2` | 2 | none | False |
 | stable | `zephyra_costume_1` | `zephyra_costume_1` | 2 | none | False |
 | stable | `zephyra_quest_11` | `zephyra_quest_11` | 2 | none | False |
@@ -148,13 +143,14 @@ Baseline body-level G2 = 142. The hybrid SCC-local pass refines variation cycles
 
 ## Graph audit
 
-- Unique hard body edges: **3974** (legacy baseline: **3765**).
-- Soft availability body edges: **190**.
-- Entry bodies: **612**; exit bodies: **1020**.
-- Cyclic SCCs: **194**; variation-bearing cyclic SCCs: **110**.
+- Unique hard body edges: **4115** (legacy baseline: **3891**).
+- Soft availability body edges: **218**.
+- Entry bodies: **628**; exit bodies: **1043**.
+- Cyclic SCCs: **194**; variation-bearing cyclic SCCs: **105**.
 - Boundary probes capped: **0**.
 - Location-gate additions: **0**.
-- Self-loop bodies: **188**.
+- Main+companion duplicate scenes forced to G4: **58**.
+- Self-loop bodies: **193**.
 
 ## Location-gate audit
 
@@ -162,7 +158,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ## Group indexes
 
-### Group 1 — Ero scenes (370)
+### Group 1 — Ero scenes (non-duplicate) (369)
 
 | Scene | Source |
 | --- | --- |
@@ -196,11 +192,11 @@ Qualifying locations: **0**; added scenes: **0**.
 | `amelia_wedding_4_2` | [assets/data/events/wedding_events_.gd:115](assets/data/events/wedding_events_.gd#L115) |
 | `amelia_wedding_5` | [assets/data/events/wedding_events_.gd:126](assets/data/events/wedding_events_.gd#L126) |
 | `amelia_wedding_6` | [assets/data/events/wedding_events_.gd:137](assets/data/events/wedding_events_.gd#L137) |
-| `ana_blow_1` | [assets/data/events/anastasia_quests_.gd:415](assets/data/events/anastasia_quests_.gd#L415) |
-| `ana_blow_2` | [assets/data/events/anastasia_quests_.gd:442](assets/data/events/anastasia_quests_.gd#L442) |
-| `ana_blow_3` | [assets/data/events/anastasia_quests_.gd:475](assets/data/events/anastasia_quests_.gd#L475) |
-| `ana_blow_4` | [assets/data/events/anastasia_quests_.gd:508](assets/data/events/anastasia_quests_.gd#L508) |
-| `ana_blow_5` | [assets/data/events/anastasia_quests_.gd:541](assets/data/events/anastasia_quests_.gd#L541) |
+| `ana_blow_1` | [assets/data/events/anastasia_quests_.gd:125](assets/data/events/anastasia_quests_.gd#L125) |
+| `ana_blow_2` | [assets/data/events/anastasia_quests_.gd:152](assets/data/events/anastasia_quests_.gd#L152) |
+| `ana_blow_3` | [assets/data/events/anastasia_quests_.gd:185](assets/data/events/anastasia_quests_.gd#L185) |
+| `ana_blow_4` | [assets/data/events/anastasia_quests_.gd:218](assets/data/events/anastasia_quests_.gd#L218) |
+| `ana_blow_5` | [assets/data/events/anastasia_quests_.gd:251](assets/data/events/anastasia_quests_.gd#L251) |
 | `ana_gryphon_sex_10` | [assets/data/events/aire_gryphon_quest_.gd:124](assets/data/events/aire_gryphon_quest_.gd#L124) |
 | `ana_gryphon_sex_3` | [assets/data/events/aire_gryphon_quest_.gd:38](assets/data/events/aire_gryphon_quest_.gd#L38) |
 | `ana_gryphon_sex_4` | [assets/data/events/aire_gryphon_quest_.gd:52](assets/data/events/aire_gryphon_quest_.gd#L52) |
@@ -340,24 +336,24 @@ Qualifying locations: **0**; added scenes: **0**.
 | `goblin_quest_sex_2` | [assets/data/events/hara_goblin_quest_.gd:33](assets/data/events/hara_goblin_quest_.gd#L33) |
 | `goblin_quest_sex_3` | [assets/data/events/hara_goblin_quest_.gd:45](assets/data/events/hara_goblin_quest_.gd#L45) |
 | `halloween_10` | [assets/data/events/halloween_event_.gd:115](assets/data/events/halloween_event_.gd#L115) |
-| `heleviel_bar_sex_3` | [assets/data/events/heleviel_questline_.gd:296](assets/data/events/heleviel_questline_.gd#L296) |
-| `heleviel_bar_sex_4` | [assets/data/events/heleviel_questline_.gd:329](assets/data/events/heleviel_questline_.gd#L329) |
-| `heleviel_bar_sex_5` | [assets/data/events/heleviel_questline_.gd:362](assets/data/events/heleviel_questline_.gd#L362) |
-| `heleviel_bar_sex_6` | [assets/data/events/heleviel_questline_.gd:387](assets/data/events/heleviel_questline_.gd#L387) |
-| `heleviel_bar_sex_7` | [assets/data/events/heleviel_questline_.gd:420](assets/data/events/heleviel_questline_.gd#L420) |
-| `heleviel_forest_sex_1` | [assets/data/events/heleviel_questline_.gd:490](assets/data/events/heleviel_questline_.gd#L490) |
-| `heleviel_forest_sex_2` | [assets/data/events/heleviel_questline_.gd:517](assets/data/events/heleviel_questline_.gd#L517) |
-| `heleviel_forest_sex_3` | [assets/data/events/heleviel_questline_.gd:550](assets/data/events/heleviel_questline_.gd#L550) |
-| `heleviel_forest_sex_4` | [assets/data/events/heleviel_questline_.gd:583](assets/data/events/heleviel_questline_.gd#L583) |
+| `heleviel_bar_sex_3` | [assets/data/events/heleviel_questline_.gd:201](assets/data/events/heleviel_questline_.gd#L201) |
+| `heleviel_bar_sex_4` | [assets/data/events/heleviel_questline_.gd:234](assets/data/events/heleviel_questline_.gd#L234) |
+| `heleviel_bar_sex_5` | [assets/data/events/heleviel_questline_.gd:267](assets/data/events/heleviel_questline_.gd#L267) |
+| `heleviel_bar_sex_6` | [assets/data/events/heleviel_questline_.gd:292](assets/data/events/heleviel_questline_.gd#L292) |
+| `heleviel_bar_sex_7` | [assets/data/events/heleviel_questline_.gd:325](assets/data/events/heleviel_questline_.gd#L325) |
+| `heleviel_forest_sex_1` | [assets/data/events/heleviel_questline_.gd:395](assets/data/events/heleviel_questline_.gd#L395) |
+| `heleviel_forest_sex_2` | [assets/data/events/heleviel_questline_.gd:422](assets/data/events/heleviel_questline_.gd#L422) |
+| `heleviel_forest_sex_3` | [assets/data/events/heleviel_questline_.gd:455](assets/data/events/heleviel_questline_.gd#L455) |
+| `heleviel_forest_sex_4` | [assets/data/events/heleviel_questline_.gd:488](assets/data/events/heleviel_questline_.gd#L488) |
 | `heleviel_mansion_4` | [assets/data/events/heleviel_mansion_.gd:83](assets/data/events/heleviel_mansion_.gd#L83) |
 | `heleviel_mansion_5` | [assets/data/events/heleviel_mansion_.gd:129](assets/data/events/heleviel_mansion_.gd#L129) |
 | `heleviel_mansion_6` | [assets/data/events/heleviel_mansion_.gd:163](assets/data/events/heleviel_mansion_.gd#L163) |
 | `heleviel_mansion_7` | [assets/data/events/heleviel_mansion_.gd:195](assets/data/events/heleviel_mansion_.gd#L195) |
-| `heleviel_wedding_2` | [assets/data/events/heleviel_questline_.gd:643](assets/data/events/heleviel_questline_.gd#L643) |
-| `heleviel_wedding_3` | [assets/data/events/heleviel_questline_.gd:668](assets/data/events/heleviel_questline_.gd#L668) |
-| `heleviel_wedding_4` | [assets/data/events/heleviel_questline_.gd:693](assets/data/events/heleviel_questline_.gd#L693) |
-| `heleviel_wedding_5` | [assets/data/events/heleviel_questline_.gd:718](assets/data/events/heleviel_questline_.gd#L718) |
-| `heleviel_wedding_6` | [assets/data/events/heleviel_questline_.gd:743](assets/data/events/heleviel_questline_.gd#L743) |
+| `heleviel_wedding_2` | [assets/data/events/heleviel_questline_.gd:548](assets/data/events/heleviel_questline_.gd#L548) |
+| `heleviel_wedding_3` | [assets/data/events/heleviel_questline_.gd:573](assets/data/events/heleviel_questline_.gd#L573) |
+| `heleviel_wedding_4` | [assets/data/events/heleviel_questline_.gd:598](assets/data/events/heleviel_questline_.gd#L598) |
+| `heleviel_wedding_5` | [assets/data/events/heleviel_questline_.gd:623](assets/data/events/heleviel_questline_.gd#L623) |
+| `heleviel_wedding_6` | [assets/data/events/heleviel_questline_.gd:648](assets/data/events/heleviel_questline_.gd#L648) |
 | `jean_dream_2` | [assets/data/events/jean_quest3_.gd:176](assets/data/events/jean_quest3_.gd#L176) |
 | `jean_dream_3` | [assets/data/events/jean_quest3_.gd:189](assets/data/events/jean_quest3_.gd#L189) |
 | `jean_dream_4` | [assets/data/events/jean_quest3_.gd:202](assets/data/events/jean_quest3_.gd#L202) |
@@ -368,12 +364,11 @@ Qualifying locations: **0**; added scenes: **0**.
 | `jean_wed_4` | [assets/data/events/wedding_events_.gd:706](assets/data/events/wedding_events_.gd#L706) |
 | `jean_wed_5` | [assets/data/events/wedding_events_.gd:716](assets/data/events/wedding_events_.gd#L716) |
 | `jean_wed_6` | [assets/data/events/wedding_events_.gd:726](assets/data/events/wedding_events_.gd#L726) |
-| `kuro_hideout_sex` | [assets/data/events/kuro_quest2_.gd:173](assets/data/events/kuro_quest2_.gd#L173) |
-| `kuro_hideout_sex3` | [assets/data/events/kuro_quest2_.gd:343](assets/data/events/kuro_quest2_.gd#L343) |
-| `kuro_hideout_sex4` | [assets/data/events/kuro_quest2_.gd:374](assets/data/events/kuro_quest2_.gd#L374) |
-| `kuro_hideout_sex5` | [assets/data/events/kuro_quest2_.gd:405](assets/data/events/kuro_quest2_.gd#L405) |
-| `kuro_hideout_sex6` | [assets/data/events/kuro_quest2_.gd:436](assets/data/events/kuro_quest2_.gd#L436) |
-| `kuro_tome_sex` | [assets/data/events/kuro_quest_.gd:3](assets/data/events/kuro_quest_.gd#L3) |
+| `kuro_hideout_sex` | [assets/data/events/kuro_quest2_.gd:129](assets/data/events/kuro_quest2_.gd#L129) |
+| `kuro_hideout_sex3` | [assets/data/events/kuro_quest2_.gd:299](assets/data/events/kuro_quest2_.gd#L299) |
+| `kuro_hideout_sex4` | [assets/data/events/kuro_quest2_.gd:330](assets/data/events/kuro_quest2_.gd#L330) |
+| `kuro_hideout_sex5` | [assets/data/events/kuro_quest2_.gd:361](assets/data/events/kuro_quest2_.gd#L361) |
+| `kuro_hideout_sex6` | [assets/data/events/kuro_quest2_.gd:392](assets/data/events/kuro_quest2_.gd#L392) |
 | `kuro_tome_sex3` | [assets/data/events/kuro_quest_.gd:125](assets/data/events/kuro_quest_.gd#L125) |
 | `kuro_tome_sex4` | [assets/data/events/kuro_quest_.gd:149](assets/data/events/kuro_quest_.gd#L149) |
 | `kuro_tome_sex5` | [assets/data/events/kuro_quest_.gd:180](assets/data/events/kuro_quest_.gd#L180) |
@@ -385,11 +380,11 @@ Qualifying locations: **0**; added scenes: **0**.
 | `kuro_wedding_ass2` | [assets/data/events/wedding_events_.gd:443](assets/data/events/wedding_events_.gd#L443) |
 | `kuro_wedding_pussy` | [assets/data/events/wedding_events_.gd:401](assets/data/events/wedding_events_.gd#L401) |
 | `kuro_wedding_pussy2` | [assets/data/events/wedding_events_.gd:414](assets/data/events/wedding_events_.gd#L414) |
-| `kuro_zeph_tailjob4` | [assets/data/events/kuro_zeph_.gd:222](assets/data/events/kuro_zeph_.gd#L222) |
-| `kuro_zeph_tailjob5` | [assets/data/events/kuro_zeph_.gd:254](assets/data/events/kuro_zeph_.gd#L254) |
-| `kuro_zeph_tailjob6` | [assets/data/events/kuro_zeph_.gd:285](assets/data/events/kuro_zeph_.gd#L285) |
-| `kuro_zeph_tailjob7` | [assets/data/events/kuro_zeph_.gd:317](assets/data/events/kuro_zeph_.gd#L317) |
-| `kuro_zeph_tailjob8` | [assets/data/events/kuro_zeph_.gd:349](assets/data/events/kuro_zeph_.gd#L349) |
+| `kuro_zeph_tailjob4` | [assets/data/events/kuro_zeph_.gd:128](assets/data/events/kuro_zeph_.gd#L128) |
+| `kuro_zeph_tailjob5` | [assets/data/events/kuro_zeph_.gd:160](assets/data/events/kuro_zeph_.gd#L160) |
+| `kuro_zeph_tailjob6` | [assets/data/events/kuro_zeph_.gd:191](assets/data/events/kuro_zeph_.gd#L191) |
+| `kuro_zeph_tailjob7` | [assets/data/events/kuro_zeph_.gd:223](assets/data/events/kuro_zeph_.gd#L223) |
+| `kuro_zeph_tailjob8` | [assets/data/events/kuro_zeph_.gd:255](assets/data/events/kuro_zeph_.gd#L255) |
 | `lich_aire_talk4_3` | [assets/data/events/export_fighters_quest_.gd:97](assets/data/events/export_fighters_quest_.gd#L97) |
 | `lich_aire_talk4_4` | [assets/data/events/export_fighters_quest_.gd:111](assets/data/events/export_fighters_quest_.gd#L111) |
 | `lich_aire_talk6_2` | [assets/data/events/export_fighters_quest_.gd:156](assets/data/events/export_fighters_quest_.gd#L156) |
@@ -403,29 +398,29 @@ Qualifying locations: **0**; added scenes: **0**.
 | `lilia_sex_scene_1_2` | [assets/data/events/lilia_starting_.gd:92](assets/data/events/lilia_starting_.gd#L92) |
 | `lilia_sex_scene_2` | [assets/data/events/lilia_starting_.gd:105](assets/data/events/lilia_starting_.gd#L105) |
 | `lilia_sex_scene_3` | [assets/data/events/lilia_starting_.gd:117](assets/data/events/lilia_starting_.gd#L117) |
-| `lilia_transform_1` | [assets/data/events/lilia_finale_.gd:543](assets/data/events/lilia_finale_.gd#L543) |
-| `lilia_transform_2` | [assets/data/events/lilia_finale_.gd:585](assets/data/events/lilia_finale_.gd#L585) |
-| `lilia_transform_3` | [assets/data/events/lilia_finale_.gd:619](assets/data/events/lilia_finale_.gd#L619) |
-| `lilia_transform_4` | [assets/data/events/lilia_finale_.gd:652](assets/data/events/lilia_finale_.gd#L652) |
-| `lilia_transform_5` | [assets/data/events/lilia_finale_.gd:686](assets/data/events/lilia_finale_.gd#L686) |
-| `lilia_transform_6` | [assets/data/events/lilia_finale_.gd:720](assets/data/events/lilia_finale_.gd#L720) |
-| `lilia_transform_7` | [assets/data/events/lilia_finale_.gd:745](assets/data/events/lilia_finale_.gd#L745) |
-| `lilia_transform_8` | [assets/data/events/lilia_finale_.gd:770](assets/data/events/lilia_finale_.gd#L770) |
+| `lilia_transform_1` | [assets/data/events/lilia_finale_.gd:508](assets/data/events/lilia_finale_.gd#L508) |
+| `lilia_transform_2` | [assets/data/events/lilia_finale_.gd:550](assets/data/events/lilia_finale_.gd#L550) |
+| `lilia_transform_3` | [assets/data/events/lilia_finale_.gd:584](assets/data/events/lilia_finale_.gd#L584) |
+| `lilia_transform_4` | [assets/data/events/lilia_finale_.gd:617](assets/data/events/lilia_finale_.gd#L617) |
+| `lilia_transform_5` | [assets/data/events/lilia_finale_.gd:651](assets/data/events/lilia_finale_.gd#L651) |
+| `lilia_transform_6` | [assets/data/events/lilia_finale_.gd:685](assets/data/events/lilia_finale_.gd#L685) |
+| `lilia_transform_7` | [assets/data/events/lilia_finale_.gd:710](assets/data/events/lilia_finale_.gd#L710) |
+| `lilia_transform_8` | [assets/data/events/lilia_finale_.gd:735](assets/data/events/lilia_finale_.gd#L735) |
 | `lilia_wedding_2` | [assets/data/events/wedding_events_.gd:240](assets/data/events/wedding_events_.gd#L240) |
 | `lilia_wedding_3` | [assets/data/events/wedding_events_.gd:252](assets/data/events/wedding_events_.gd#L252) |
 | `lilia_wedding_4` | [assets/data/events/wedding_events_.gd:263](assets/data/events/wedding_events_.gd#L263) |
 | `lilia_wedding_5` | [assets/data/events/wedding_events_.gd:274](assets/data/events/wedding_events_.gd#L274) |
 | `lilia_wedding_6` | [assets/data/events/wedding_events_.gd:285](assets/data/events/wedding_events_.gd#L285) |
 | `lilia_wedding_7` | [assets/data/events/wedding_events_.gd:296](assets/data/events/wedding_events_.gd#L296) |
-| `lilith_blow_1` | [assets/data/events/lilia_finale_.gd:827](assets/data/events/lilia_finale_.gd#L827) |
-| `lilith_blow_2` | [assets/data/events/lilia_finale_.gd:862](assets/data/events/lilia_finale_.gd#L862) |
-| `lilith_blow_3` | [assets/data/events/lilia_finale_.gd:895](assets/data/events/lilia_finale_.gd#L895) |
-| `lilith_blow_4` | [assets/data/events/lilia_finale_.gd:928](assets/data/events/lilia_finale_.gd#L928) |
-| `lilith_blow_5` | [assets/data/events/lilia_finale_.gd:962](assets/data/events/lilia_finale_.gd#L962) |
-| `lilith_ride_1` | [assets/data/events/lilia_finale_.gd:996](assets/data/events/lilia_finale_.gd#L996) |
-| `lilith_ride_2` | [assets/data/events/lilia_finale_.gd:1032](assets/data/events/lilia_finale_.gd#L1032) |
-| `lilith_ride_3` | [assets/data/events/lilia_finale_.gd:1065](assets/data/events/lilia_finale_.gd#L1065) |
-| `lilith_ride_4` | [assets/data/events/lilia_finale_.gd:1098](assets/data/events/lilia_finale_.gd#L1098) |
+| `lilith_blow_1` | [assets/data/events/lilia_finale_.gd:792](assets/data/events/lilia_finale_.gd#L792) |
+| `lilith_blow_2` | [assets/data/events/lilia_finale_.gd:827](assets/data/events/lilia_finale_.gd#L827) |
+| `lilith_blow_3` | [assets/data/events/lilia_finale_.gd:860](assets/data/events/lilia_finale_.gd#L860) |
+| `lilith_blow_4` | [assets/data/events/lilia_finale_.gd:893](assets/data/events/lilia_finale_.gd#L893) |
+| `lilith_blow_5` | [assets/data/events/lilia_finale_.gd:927](assets/data/events/lilia_finale_.gd#L927) |
+| `lilith_ride_1` | [assets/data/events/lilia_finale_.gd:961](assets/data/events/lilia_finale_.gd#L961) |
+| `lilith_ride_2` | [assets/data/events/lilia_finale_.gd:997](assets/data/events/lilia_finale_.gd#L997) |
+| `lilith_ride_3` | [assets/data/events/lilia_finale_.gd:1030](assets/data/events/lilia_finale_.gd#L1030) |
+| `lilith_ride_4` | [assets/data/events/lilia_finale_.gd:1063](assets/data/events/lilia_finale_.gd#L1063) |
 | `lilith_wedding_2` | [assets/data/events/wedding_events_.gd:318](assets/data/events/wedding_events_.gd#L318) |
 | `lilith_wedding_3` | [assets/data/events/wedding_events_.gd:330](assets/data/events/wedding_events_.gd#L330) |
 | `lilith_wedding_4` | [assets/data/events/wedding_events_.gd:341](assets/data/events/wedding_events_.gd#L341) |
@@ -537,7 +532,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `zephyra_wed_7` | [assets/data/events/wedding_events_.gd:609](assets/data/events/wedding_events_.gd#L609) |
 | `zephyra_wedding_1` | [assets/data/events/wedding_events_.gd:544](assets/data/events/wedding_events_.gd#L544) |
 
-### Group 2 — At least one effective body cannot finish without G1 (212)
+### Group 2 — At least one effective body cannot finish without G1 (198)
 
 | Scene | Source |
 | --- | --- |
@@ -588,15 +583,9 @@ Qualifying locations: **0**; added scenes: **0**.
 | `ana_gryphon_sex_1` | [assets/data/events/aire_gryphon_quest_.gd:13](assets/data/events/aire_gryphon_quest_.gd#L13) |
 | `ana_gryphon_sex_2` | [assets/data/events/aire_gryphon_quest_.gd:26](assets/data/events/aire_gryphon_quest_.gd#L26) |
 | `ana_gryphon_sex_start` | [assets/data/events/aire_gryphon_quest_.gd:3](assets/data/events/aire_gryphon_quest_.gd#L3) |
-| `ana_letter_1` | [assets/data/events/anastasia_quests_.gd:3](assets/data/events/anastasia_quests_.gd#L3) |
-| `ana_letter_2` | [assets/data/events/anastasia_quests_.gd:112](assets/data/events/anastasia_quests_.gd#L112) |
-| `ana_letter_3` | [assets/data/events/anastasia_quests_.gd:156](assets/data/events/anastasia_quests_.gd#L156) |
-| `ana_letter_end` | [assets/data/events/anastasia_quests_.gd:82](assets/data/events/anastasia_quests_.gd#L82) |
 | `anastasia_execution_1` | [assets/data/events/act1_caprute_wrapup_.gd:53](assets/data/events/act1_caprute_wrapup_.gd#L53) |
 | `anastasia_execution_start` | [assets/data/events/act1_caprute_wrapup_.gd:40](assets/data/events/act1_caprute_wrapup_.gd#L40) |
-| `anastasia_pt2_1` | [assets/data/events/anastasia_quests_.gd:314](assets/data/events/anastasia_quests_.gd#L314) |
-| `anastasia_pt2_2` | [assets/data/events/anastasia_quests_.gd:377](assets/data/events/anastasia_quests_.gd#L377) |
-| `anastasia_return_4` | [assets/data/events/anastasia_quests_.gd:258](assets/data/events/anastasia_quests_.gd#L258) |
+| `anastasia_return_4` | [assets/data/events/anastasia_quests_.gd:69](assets/data/events/anastasia_quests_.gd#L69) |
 | `cali_act3_blow_1` | [assets/data/events/cali_acts_.gd:123](assets/data/events/cali_acts_.gd#L123) |
 | `cali_act3_blow_2` | [assets/data/events/cali_acts_.gd:132](assets/data/events/cali_acts_.gd#L132) |
 | `cali_act3_blow_9` | [assets/data/events/cali_acts_.gd:213](assets/data/events/cali_acts_.gd#L213) |
@@ -657,58 +646,52 @@ Qualifying locations: **0**; added scenes: **0**.
 | `halloween_8` | [assets/data/events/halloween_event_.gd:93](assets/data/events/halloween_event_.gd#L93) |
 | `halloween_9` | [assets/data/events/halloween_event_.gd:104](assets/data/events/halloween_event_.gd#L104) |
 | `halloween_start` | [assets/data/events/halloween_event_.gd:3](assets/data/events/halloween_event_.gd#L3) |
-| `heleviel_bar_sex_1` | [assets/data/events/heleviel_questline_.gd:237](assets/data/events/heleviel_questline_.gd#L237) |
-| `heleviel_bar_sex_2` | [assets/data/events/heleviel_questline_.gd:263](assets/data/events/heleviel_questline_.gd#L263) |
-| `heleviel_bar_sex_8` | [assets/data/events/heleviel_questline_.gd:453](assets/data/events/heleviel_questline_.gd#L453) |
+| `heleviel_bar_sex_1` | [assets/data/events/heleviel_questline_.gd:142](assets/data/events/heleviel_questline_.gd#L142) |
+| `heleviel_bar_sex_2` | [assets/data/events/heleviel_questline_.gd:168](assets/data/events/heleviel_questline_.gd#L168) |
+| `heleviel_bar_sex_8` | [assets/data/events/heleviel_questline_.gd:358](assets/data/events/heleviel_questline_.gd#L358) |
 | `heleviel_mansion_2` | [assets/data/events/heleviel_mansion_.gd:36](assets/data/events/heleviel_mansion_.gd#L36) |
 | `heleviel_mansion_3` | [assets/data/events/heleviel_mansion_.gd:59](assets/data/events/heleviel_mansion_.gd#L59) |
 | `heleviel_mansion_8` | [assets/data/events/heleviel_mansion_.gd:229](assets/data/events/heleviel_mansion_.gd#L229) |
-| `heleviel_slave_ritual_request` | [assets/data/events/heleviel_questline_.gd:36](assets/data/events/heleviel_questline_.gd#L36) |
-| `heleviel_slave_ritual_request_response` | [assets/data/events/heleviel_questline_.gd:94](assets/data/events/heleviel_questline_.gd#L94) |
-| `heleviel_slave_ritual_sex_attempt` | [assets/data/events/heleviel_questline_.gd:163](assets/data/events/heleviel_questline_.gd#L163) |
-| `heleviel_wedding_1` | [assets/data/events/heleviel_questline_.gd:616](assets/data/events/heleviel_questline_.gd#L616) |
+| `heleviel_slave_ritual_sex_attempt` | [assets/data/events/heleviel_questline_.gd:68](assets/data/events/heleviel_questline_.gd#L68) |
+| `heleviel_wedding_1` | [assets/data/events/heleviel_questline_.gd:521](assets/data/events/heleviel_questline_.gd#L521) |
 | `jean_dream_1` | [assets/data/events/jean_quest3_.gd:164](assets/data/events/jean_quest3_.gd#L164) |
 | `jean_sylas_client_accept` | [assets/data/events/jean_quest3_.gd:120](assets/data/events/jean_quest3_.gd#L120) |
 | `jean_sylas_client_accept_2` | [assets/data/events/jean_quest3_.gd:142](assets/data/events/jean_quest3_.gd#L142) |
 | `jean_wedding_1` | [assets/data/events/wedding_events_.gd:673](assets/data/events/wedding_events_.gd#L673) |
-| `kuro_back_end` | [assets/data/events/kuro_quest2_.gd:729](assets/data/events/kuro_quest2_.gd#L729) |
-| `kuro_back_start` | [assets/data/events/kuro_quest2_.gd:496](assets/data/events/kuro_quest2_.gd#L496) |
-| `kuro_back_start2` | [assets/data/events/kuro_quest2_.gd:573](assets/data/events/kuro_quest2_.gd#L573) |
-| `kuro_back_start3` | [assets/data/events/kuro_quest2_.gd:602](assets/data/events/kuro_quest2_.gd#L602) |
-| `kuro_back_start4` | [assets/data/events/kuro_quest2_.gd:631](assets/data/events/kuro_quest2_.gd#L631) |
-| `kuro_hideout_medium` | [assets/data/events/kuro_quest2_.gd:47](assets/data/events/kuro_quest2_.gd#L47) |
-| `kuro_hideout_medium2` | [assets/data/events/kuro_quest2_.gd:84](assets/data/events/kuro_quest2_.gd#L84) |
-| `kuro_hideout_medium3` | [assets/data/events/kuro_quest2_.gd:114](assets/data/events/kuro_quest2_.gd#L114) |
-| `kuro_hideout_medium4` | [assets/data/events/kuro_quest2_.gd:143](assets/data/events/kuro_quest2_.gd#L143) |
-| `kuro_hideout_refuse` | [assets/data/events/kuro_quest2_.gd:281](assets/data/events/kuro_quest2_.gd#L281) |
-| `kuro_hideout_reply_strug` | [assets/data/events/kuro_quest2_.gd:240](assets/data/events/kuro_quest2_.gd#L240) |
-| `kuro_hideout_sex2` | [assets/data/events/kuro_quest2_.gd:311](assets/data/events/kuro_quest2_.gd#L311) |
-| `kuro_hideout_sex7` | [assets/data/events/kuro_quest2_.gd:467](assets/data/events/kuro_quest2_.gd#L467) |
+| `kuro_back_end` | [assets/data/events/kuro_quest2_.gd:685](assets/data/events/kuro_quest2_.gd#L685) |
+| `kuro_back_start` | [assets/data/events/kuro_quest2_.gd:452](assets/data/events/kuro_quest2_.gd#L452) |
+| `kuro_back_start2` | [assets/data/events/kuro_quest2_.gd:529](assets/data/events/kuro_quest2_.gd#L529) |
+| `kuro_back_start3` | [assets/data/events/kuro_quest2_.gd:558](assets/data/events/kuro_quest2_.gd#L558) |
+| `kuro_back_start4` | [assets/data/events/kuro_quest2_.gd:587](assets/data/events/kuro_quest2_.gd#L587) |
+| `kuro_hideout_medium` | [assets/data/events/kuro_quest2_.gd:3](assets/data/events/kuro_quest2_.gd#L3) |
+| `kuro_hideout_medium2` | [assets/data/events/kuro_quest2_.gd:40](assets/data/events/kuro_quest2_.gd#L40) |
+| `kuro_hideout_medium3` | [assets/data/events/kuro_quest2_.gd:70](assets/data/events/kuro_quest2_.gd#L70) |
+| `kuro_hideout_medium4` | [assets/data/events/kuro_quest2_.gd:99](assets/data/events/kuro_quest2_.gd#L99) |
+| `kuro_hideout_refuse` | [assets/data/events/kuro_quest2_.gd:237](assets/data/events/kuro_quest2_.gd#L237) |
+| `kuro_hideout_reply_strug` | [assets/data/events/kuro_quest2_.gd:196](assets/data/events/kuro_quest2_.gd#L196) |
+| `kuro_hideout_sex2` | [assets/data/events/kuro_quest2_.gd:267](assets/data/events/kuro_quest2_.gd#L267) |
+| `kuro_hideout_sex7` | [assets/data/events/kuro_quest2_.gd:423](assets/data/events/kuro_quest2_.gd#L423) |
 | `kuro_tome_sex2` | [assets/data/events/kuro_quest_.gd:101](assets/data/events/kuro_quest_.gd#L101) |
-| `kuro_zeph_tailjob` | [assets/data/events/kuro_zeph_.gd:97](assets/data/events/kuro_zeph_.gd#L97) |
-| `kuro_zeph_tailjob2` | [assets/data/events/kuro_zeph_.gd:157](assets/data/events/kuro_zeph_.gd#L157) |
-| `kuro_zeph_tailjob3` | [assets/data/events/kuro_zeph_.gd:188](assets/data/events/kuro_zeph_.gd#L188) |
+| `kuro_zeph_tailjob` | [assets/data/events/kuro_zeph_.gd:3](assets/data/events/kuro_zeph_.gd#L3) |
+| `kuro_zeph_tailjob2` | [assets/data/events/kuro_zeph_.gd:63](assets/data/events/kuro_zeph_.gd#L63) |
+| `kuro_zeph_tailjob3` | [assets/data/events/kuro_zeph_.gd:94](assets/data/events/kuro_zeph_.gd#L94) |
 | `lich_aire_talk4` | [assets/data/events/export_fighters_quest_.gd:34](assets/data/events/export_fighters_quest_.gd#L34) |
 | `lich_aire_talk4_1` | [assets/data/events/export_fighters_quest_.gd:72](assets/data/events/export_fighters_quest_.gd#L72) |
 | `lich_aire_talk4_2` | [assets/data/events/export_fighters_quest_.gd:84](assets/data/events/export_fighters_quest_.gd#L84) |
 | `lich_aire_talk6_1` | [assets/data/events/export_fighters_quest_.gd:144](assets/data/events/export_fighters_quest_.gd#L144) |
 | `lich_aire_talk7` | [assets/data/events/export_fighters_quest_.gd:228](assets/data/events/export_fighters_quest_.gd#L228) |
-| `lilia_mansion_1` | [assets/data/events/lilia_starting_.gd:130](assets/data/events/lilia_starting_.gd#L130) |
 | `lilia_mansion_2` | [assets/data/events/lilia_starting_.gd:144](assets/data/events/lilia_starting_.gd#L144) |
 | `lilia_mansion_5` | [assets/data/events/lilia_starting_.gd:181](assets/data/events/lilia_starting_.gd#L181) |
 | `lilia_sex_scene_0` | [assets/data/events/lilia_starting_.gd:25](assets/data/events/lilia_starting_.gd#L25) |
 | `lilia_sex_scene_1` | [assets/data/events/lilia_starting_.gd:66](assets/data/events/lilia_starting_.gd#L66) |
-| `lilia_transform_9` | [assets/data/events/lilia_finale_.gd:796](assets/data/events/lilia_finale_.gd#L796) |
+| `lilia_transform_9` | [assets/data/events/lilia_finale_.gd:761](assets/data/events/lilia_finale_.gd#L761) |
 | `lilia_wedding_1` | [assets/data/events/wedding_events_.gd:230](assets/data/events/wedding_events_.gd#L230) |
-| `lilith_after_sex_scene` | [assets/data/events/lilia_finale_.gd:506](assets/data/events/lilia_finale_.gd#L506) |
-| `lilith_bad_route_1` | [assets/data/events/lilia_finale_.gd:328](assets/data/events/lilia_finale_.gd#L328) |
-| `lilith_bad_route_2` | [assets/data/events/lilia_finale_.gd:386](assets/data/events/lilia_finale_.gd#L386) |
-| `lilith_bad_route_3` | [assets/data/events/lilia_finale_.gd:433](assets/data/events/lilia_finale_.gd#L433) |
-| `lilith_bad_route_4` | [assets/data/events/lilia_finale_.gd:470](assets/data/events/lilia_finale_.gd#L470) |
-| `lilith_finish_dungeon_3` | [assets/data/events/lilia_finale_.gd:131](assets/data/events/lilia_finale_.gd#L131) |
-| `lilith_finish_dungeon_4` | [assets/data/events/lilia_finale_.gd:168](assets/data/events/lilia_finale_.gd#L168) |
-| `lilith_finish_dungeon_after_scene` | [assets/data/events/lilia_finale_.gd:191](assets/data/events/lilia_finale_.gd#L191) |
-| `lilith_finish_dungeon_after_scene_1` | [assets/data/events/lilia_finale_.gd:241](assets/data/events/lilia_finale_.gd#L241) |
+| `lilith_after_sex_scene` | [assets/data/events/lilia_finale_.gd:471](assets/data/events/lilia_finale_.gd#L471) |
+| `lilith_bad_route_4` | [assets/data/events/lilia_finale_.gd:435](assets/data/events/lilia_finale_.gd#L435) |
+| `lilith_finish_dungeon_3` | [assets/data/events/lilia_finale_.gd:96](assets/data/events/lilia_finale_.gd#L96) |
+| `lilith_finish_dungeon_4` | [assets/data/events/lilia_finale_.gd:133](assets/data/events/lilia_finale_.gd#L133) |
+| `lilith_finish_dungeon_after_scene` | [assets/data/events/lilia_finale_.gd:156](assets/data/events/lilia_finale_.gd#L156) |
+| `lilith_finish_dungeon_after_scene_1` | [assets/data/events/lilia_finale_.gd:206](assets/data/events/lilia_finale_.gd#L206) |
 | `lilith_wedding_1` | [assets/data/events/wedding_events_.gd:308](assets/data/events/wedding_events_.gd#L308) |
 | `lira_bonus1_1` | [assets/data/events/lira_bonus2_.gd:3](assets/data/events/lira_bonus2_.gd#L3) |
 | `lira_mansion_1` | [assets/data/events/lira_mansion_.gd:3](assets/data/events/lira_mansion_.gd#L3) |
@@ -738,7 +721,6 @@ Qualifying locations: **0**; added scenes: **0**.
 | `ritual_1_1` | [assets/data/events/act2_ritual_.gd:43](assets/data/events/act2_ritual_.gd#L43) |
 | `ritual_1_2` | [assets/data/events/act2_ritual_.gd:106](assets/data/events/act2_ritual_.gd#L106) |
 | `ritual_6_2` | [assets/data/events/act2_ritual_.gd:352](assets/data/events/act2_ritual_.gd#L352) |
-| `ritual_start` | [assets/data/events/act2_ritual_.gd:3](assets/data/events/act2_ritual_.gd#L3) |
 | `training_complete_fucktoy_4` | [assets/data/events/daisy_questline_.gd:2037](assets/data/events/daisy_questline_.gd#L2037) |
 | `training_complete_sex_3` | [assets/data/events/daisy_questline_.gd:1438](assets/data/events/daisy_questline_.gd#L1438) |
 | `zephyra_bath_2` | [assets/data/events/zephyra_quest_.gd:77](assets/data/events/zephyra_quest_.gd#L77) |
@@ -753,7 +735,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `zephyra_lilia_5` | [assets/data/events/zephyra_quest_.gd:564](assets/data/events/zephyra_quest_.gd#L564) |
 | `zephyra_lilia_6` | [assets/data/events/zephyra_quest_.gd:601](assets/data/events/zephyra_quest_.gd#L601) |
 
-### Group 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location (32)
+### Group 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location (26)
 
 | Scene | Source |
 | --- | --- |
@@ -775,82 +757,79 @@ Qualifying locations: **0**; added scenes: **0**.
 | `cali_act5_pet_start` | [assets/data/events/cali_acts_.gd:361](assets/data/events/cali_acts_.gd#L361) |
 | `cali_act6_naked_1` | [assets/data/events/cali_acts_.gd:440](assets/data/events/cali_acts_.gd#L440) |
 | `cali_act6_naked_2_3` | [assets/data/events/cali_acts_.gd:465](assets/data/events/cali_acts_.gd#L465) |
-| `kuro_church_start` | [assets/data/events/kuro_quest2_.gd:3](assets/data/events/kuro_quest2_.gd#L3) |
-| `kuro_zeph_start` | [assets/data/events/kuro_zeph_.gd:3](assets/data/events/kuro_zeph_.gd#L3) |
-| `kuro_zeph_start2` | [assets/data/events/kuro_zeph_.gd:35](assets/data/events/kuro_zeph_.gd#L35) |
-| `kuro_zeph_start3` | [assets/data/events/kuro_zeph_.gd:66](assets/data/events/kuro_zeph_.gd#L66) |
-| `lilia_finale_1` | [assets/data/events/lilia_finale_.gd:3](assets/data/events/lilia_finale_.gd#L3) |
-| `mae_initiate_close` | [assets/data/events/mae_quest_market_.gd:81](assets/data/events/mae_quest_market_.gd#L81) |
-| `mae_initiate_request` | [assets/data/events/mae_quest_market_.gd:57](assets/data/events/mae_quest_market_.gd#L57) |
-| `mae_initiate_start` | [assets/data/events/mae_quest_market_.gd:3](assets/data/events/mae_quest_market_.gd#L3) |
-| `mae_initiate_start_followup` | [assets/data/events/mae_quest_market_.gd:28](assets/data/events/mae_quest_market_.gd#L28) |
+| `lilith_bad_route_1` | [assets/data/events/lilia_finale_.gd:293](assets/data/events/lilia_finale_.gd#L293) |
+| `lilith_bad_route_2` | [assets/data/events/lilia_finale_.gd:351](assets/data/events/lilia_finale_.gd#L351) |
+| `lilith_bad_route_3` | [assets/data/events/lilia_finale_.gd:398](assets/data/events/lilia_finale_.gd#L398) |
 | `zephyra_lilia_1` | [assets/data/events/zephyra_quest_.gd:294](assets/data/events/zephyra_quest_.gd#L294) |
 | `zephyra_lilia_2` | [assets/data/events/zephyra_quest_.gd:361](assets/data/events/zephyra_quest_.gd#L361) |
 | `zephyra_lilia_3` | [assets/data/events/zephyra_quest_.gd:393](assets/data/events/zephyra_quest_.gd#L393) |
 | `zephyra_lilia_4_1` | [assets/data/events/zephyra_quest_.gd:455](assets/data/events/zephyra_quest_.gd#L455) |
 | `zephyra_lilia_4_2` | [assets/data/events/zephyra_quest_.gd:497](assets/data/events/zephyra_quest_.gd#L497) |
 
-### Group 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3 (56)
+### Group 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3 (58)
 
 | Scene | Source |
 | --- | --- |
-| `about_princess_1` | [assets/data/events/act1_caprute_wrapup_.gd:21](assets/data/events/act1_caprute_wrapup_.gd#L21) |
-| `act4_erdyna_after_leave_hub` | [assets/data/events/act4_erdyna_continuation_.gd:3](assets/data/events/act4_erdyna_continuation_.gd#L3) |
-| `after_temple_priestess_4` | [assets/data/events/act2_finish_.gd:3](assets/data/events/act2_finish_.gd#L3) |
-| `amelia_final_5` | [assets/data/events/amelia_questline2_.gd:3](assets/data/events/amelia_questline2_.gd#L3) |
-| `amelia_herbs_end_1` | [assets/data/events/amelia_questline_.gd:111](assets/data/events/amelia_questline_.gd#L111) |
-| `amelia_silk_1` | [assets/data/events/amelia_questline_.gd:3](assets/data/events/amelia_questline_.gd#L3) |
-| `amelia_wedding_1` | [assets/data/events/wedding_events_.gd:69](assets/data/events/wedding_events_.gd#L69) |
-| `anastasia_dialogue_start` | [assets/data/events/character_dialogues_.gd:3](assets/data/events/character_dialogues_.gd#L3) |
-| `anastasia_return_3` | [assets/data/events/anastasia_quests_.gd:192](assets/data/events/anastasia_quests_.gd#L192) |
-| `cali_act5_pet_6` | [assets/data/events/cali_acts_.gd:371](assets/data/events/cali_acts_.gd#L371) |
-| `cali_dialogue_start` | [assets/data/events/character_dialogues_.gd:555](assets/data/events/character_dialogues_.gd#L555) |
-| `cali_grat_1` | [assets/data/events/cali_heirloom_.gd:65](assets/data/events/cali_heirloom_.gd#L65) |
-| `cali_grat_2` | [assets/data/events/cali_heirloom_.gd:85](assets/data/events/cali_heirloom_.gd#L85) |
-| `cali_serve_start` | [assets/data/events/character_dialogues_.gd:736](assets/data/events/character_dialogues_.gd#L736) |
-| `cali_sex_5` | [assets/data/events/cali_servants_.gd:3](assets/data/events/cali_servants_.gd#L3) |
-| `cali_wedding_1` | [assets/data/events/wedding_events_.gd:148](assets/data/events/wedding_events_.gd#L148) |
-| `daisy_admirer_first_event_1` | [assets/data/events/daisy_questline_.gd:495](assets/data/events/daisy_questline_.gd#L495) |
-| `daisy_dress_acquired_lewd_1` | [assets/data/events/daisy_questline_.gd:127](assets/data/events/daisy_questline_.gd#L127) |
-| `daisy_dress_acquired_normal_1` | [assets/data/events/daisy_questline_.gd:3](assets/data/events/daisy_questline_.gd#L3) |
-| `daisy_first_event` | [assets/data/scenedata_.gd:3](assets/data/scenedata_.gd#L3) |
-| `daisy_lost_11` | [assets/data/events/daisy_questline_.gd:598](assets/data/events/daisy_questline_.gd#L598) |
-| `daisy_lost_12` | [assets/data/events/daisy_questline_.gd:666](assets/data/events/daisy_questline_.gd#L666) |
-| `daisy_serve_start` | [assets/data/events/character_dialogues_.gd:189](assets/data/events/character_dialogues_.gd#L189) |
-| `daisy_wedding_1` | [assets/data/events/wedding_events_.gd:3](assets/data/events/wedding_events_.gd#L3) |
-| `goblin_quest_15` | [assets/data/events/hara_goblin_quest_.gd:3](assets/data/events/hara_goblin_quest_.gd#L3) |
-| `got_cali_1_1` | [assets/data/events/small_quests_.gd:3](assets/data/events/small_quests_.gd#L3) |
-| `got_cali_1_2` | [assets/data/events/small_quests_.gd:38](assets/data/events/small_quests_.gd#L38) |
-| `guilds_meeting_5` | [assets/data/events/act1_caprute_wrapup_.gd:3](assets/data/events/act1_caprute_wrapup_.gd#L3) |
-| `heleviel_mansion_1` | [assets/data/events/heleviel_mansion_.gd:3](assets/data/events/heleviel_mansion_.gd#L3) |
-| `heleviel_quest_12` | [assets/data/events/heleviel_questline_.gd:3](assets/data/events/heleviel_questline_.gd#L3) |
-| `heleviel_slave_ritual_interlude` | [assets/data/events/heleviel_questline_.gd:131](assets/data/events/heleviel_questline_.gd#L131) |
-| `jean_sylas_client_offer` | [assets/data/events/jean_quest3_.gd:3](assets/data/events/jean_quest3_.gd#L3) |
-| `lich_aire_talk1` | [assets/data/events/export_fighters_quest_.gd:3](assets/data/events/export_fighters_quest_.gd#L3) |
-| `lich_aire_talk3` | [assets/data/events/export_fighters_quest_.gd:19](assets/data/events/export_fighters_quest_.gd#L19) |
-| `lich_aire_talk5` | [assets/data/events/export_fighters_quest_.gd:128](assets/data/events/export_fighters_quest_.gd#L128) |
-| `lilia_seduction_2_4` | [assets/data/events/lilia_starting_.gd:52](assets/data/events/lilia_starting_.gd#L52) |
-| `lilia_starting_2` | [assets/data/events/lilia_starting_.gd:3](assets/data/events/lilia_starting_.gd#L3) |
-| `lilith_finish_dungeon_2` | [assets/data/events/lilia_finale_.gd:38](assets/data/events/lilia_finale_.gd#L38) |
-| `lira_quest2_epilogue2` | [assets/data/events/lira_quest_2_.gd:3](assets/data/events/lira_quest_2_.gd#L3) |
-| `lira_quest_1_head_back` | [assets/data/events/lira_quest_1_.gd:3](assets/data/events/lira_quest_1_.gd#L3) |
-| `mae_ancient_jungle_ritual_choice` | [assets/data/events/mae_quest_ritual_.gd:3](assets/data/events/mae_quest_ritual_.gd#L3) |
-| `mae_druid_return_1` | [assets/data/events/mae_quest_druid_.gd:3](assets/data/events/mae_quest_druid_.gd#L3) |
-| `mae_spirit_northern_offer_2` | [assets/data/events/mae_quest_ritual_.gd:337](assets/data/events/mae_quest_ritual_.gd#L337) |
-| `pre_ritual_6` | [assets/data/events/act2_pre_ritual_.gd:3](assets/data/events/act2_pre_ritual_.gd#L3) |
-| `princess_cutscene_bad_1` | [assets/data/events/act1_princess_declaration_.gd:815](assets/data/events/act1_princess_declaration_.gd#L815) |
-| `princess_cutscene_good_1` | [assets/data/events/act1_princess_declaration_.gd:433](assets/data/events/act1_princess_declaration_.gd#L433) |
-| `princess_cutscene_init` | [assets/data/events/act1_princess_declaration_.gd:3](assets/data/events/act1_princess_declaration_.gd#L3) |
-| `rouge_furniture_reward` | [assets/data/events/rouge_quest_.gd:3](assets/data/events/rouge_quest_.gd#L3) |
-| `training_complete_fucktoy_1` | [assets/data/events/daisy_questline_.gd:373](assets/data/events/daisy_questline_.gd#L373) |
-| `training_complete_sex_1` | [assets/data/events/daisy_questline_.gd:250](assets/data/events/daisy_questline_.gd#L250) |
-| `training_complete_sex_4` | [assets/data/events/daisy_questline_.gd:333](assets/data/events/daisy_questline_.gd#L333) |
-| `xari_encounter7` | [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3) |
-| `zephyra_bath_1` | [assets/data/events/zephyra_quest_.gd:3](assets/data/events/zephyra_quest_.gd#L3) |
-| `zephyra_disappearance_ketch_6` | [assets/data/events/zephyra_disappearance_.gd:3](assets/data/events/zephyra_disappearance_.gd#L3) |
-| `zephyra_disappearance_ketch_7_1` | [assets/data/events/zephyra_disappearance_.gd:17](assets/data/events/zephyra_disappearance_.gd#L17) |
+| `about_princess_1` | [assets/data/events/act1_caprute_wrapup.gd:247](assets/data/events/act1_caprute_wrapup.gd#L247) |
+| `act4_erdyna_after_leave_hub` | [assets/data/events/act4_erdyna_continuation.gd:1651](assets/data/events/act4_erdyna_continuation.gd#L1651) |
+| `after_temple_priestess_4` | [assets/data/events/act2_finish.gd:1955](assets/data/events/act2_finish.gd#L1955) |
+| `amelia_final_5` | [assets/data/events/amelia_questline2.gd:4034](assets/data/events/amelia_questline2.gd#L4034) |
+| `amelia_herbs_end_1` | [assets/data/events/amelia_questline.gd:206](assets/data/events/amelia_questline.gd#L206) |
+| `amelia_silk_1` | [assets/data/events/amelia_questline.gd:12](assets/data/events/amelia_questline.gd#L12) |
+| `amelia_wedding_1` | [assets/data/events/wedding_events.gd:22](assets/data/events/wedding_events.gd#L22) |
+| `anastasia_dialogue_start` | [assets/data/events/character_dialogues.gd:512](assets/data/events/character_dialogues.gd#L512) |
+| `anastasia_return_3` | [assets/data/events/anastasia_quests.gd:678](assets/data/events/anastasia_quests.gd#L678) |
+| `cali_act5_pet_6` | [assets/data/events/cali_acts.gd:559](assets/data/events/cali_acts.gd#L559) |
+| `cali_dialogue_start` | [assets/data/events/character_dialogues.gd:1140](assets/data/events/character_dialogues.gd#L1140) |
+| `cali_grat_1` | [assets/data/events/cali_heirloom.gd:640](assets/data/events/cali_heirloom.gd#L640) |
+| `cali_grat_2` | [assets/data/events/cali_heirloom.gd:655](assets/data/events/cali_heirloom.gd#L655) |
+| `cali_serve_start` | [assets/data/events/character_dialogues.gd:1307](assets/data/events/character_dialogues.gd#L1307) |
+| `cali_sex_5` | [assets/data/events/cali_servants.gd:202](assets/data/events/cali_servants.gd#L202) |
+| `cali_wedding_1` | [assets/data/events/wedding_events.gd:40](assets/data/events/wedding_events.gd#L40) |
+| `daisy_admirer_first_event_1` | [assets/data/events/daisy_questline.gd:1884](assets/data/events/daisy_questline.gd#L1884) |
+| `daisy_dress_acquired_lewd_1` | [assets/data/events/daisy_questline.gd:827](assets/data/events/daisy_questline.gd#L827) |
+| `daisy_dress_acquired_normal_1` | [assets/data/events/daisy_questline.gd:676](assets/data/events/daisy_questline.gd#L676) |
+| `daisy_first_event` | [assets/data/scenedata.gd:1338](assets/data/scenedata.gd#L1338) |
+| `daisy_lost_11` | [assets/data/events/daisy_questline.gd:2552](assets/data/events/daisy_questline.gd#L2552) |
+| `daisy_lost_12` | [assets/data/events/daisy_questline.gd:2605](assets/data/events/daisy_questline.gd#L2605) |
+| `daisy_serve_start` | [assets/data/events/character_dialogues.gd:897](assets/data/events/character_dialogues.gd#L897) |
+| `daisy_wedding_1` | [assets/data/events/wedding_events.gd:3](assets/data/events/wedding_events.gd#L3) |
+| `goblin_quest_15` | [assets/data/events/hara_goblin_quest.gd:208](assets/data/events/hara_goblin_quest.gd#L208) |
+| `got_cali_1_1` | [assets/data/events/small_quests.gd:930](assets/data/events/small_quests.gd#L930) |
+| `got_cali_1_2` | [assets/data/events/small_quests.gd:955](assets/data/events/small_quests.gd#L955) |
+| `guilds_meeting_5` | [assets/data/events/act1_caprute_wrapup.gd:119](assets/data/events/act1_caprute_wrapup.gd#L119) |
+| `heleviel_mansion_1` | [assets/data/events/heleviel_mansion.gd:3](assets/data/events/heleviel_mansion.gd#L3) |
+| `heleviel_quest_12` | [assets/data/events/heleviel_questline.gd:438](assets/data/events/heleviel_questline.gd#L438) |
+| `heleviel_slave_ritual_interlude` | [assets/data/events/heleviel_questline.gd:1784](assets/data/events/heleviel_questline.gd#L1784) |
+| `jean_sylas_client_offer` | [assets/data/events/jean_quest3.gd:2141](assets/data/events/jean_quest3.gd#L2141) |
+| `kuro_tome_sex` | [assets/data/events/kuro_quest.gd:1396](assets/data/events/kuro_quest.gd#L1396) |
+| `lich_aire_talk1` | [assets/data/events/export_fighters_quest.gd:318](assets/data/events/export_fighters_quest.gd#L318) |
+| `lich_aire_talk3` | [assets/data/events/export_fighters_quest.gd:348](assets/data/events/export_fighters_quest.gd#L348) |
+| `lich_aire_talk5` | [assets/data/events/export_fighters_quest.gd:362](assets/data/events/export_fighters_quest.gd#L362) |
+| `lilia_mansion_1` | [assets/data/events/lilia_starting.gd:368](assets/data/events/lilia_starting.gd#L368) |
+| `lilia_seduction_2_4` | [assets/data/events/lilia_starting.gd:59](assets/data/events/lilia_starting.gd#L59) |
+| `lilia_starting_2` | [assets/data/events/lilia_starting.gd:39](assets/data/events/lilia_starting.gd#L39) |
+| `lilith_finish_dungeon_2` | [assets/data/events/lilia_finale.gd:633](assets/data/events/lilia_finale.gd#L633) |
+| `lira_quest2_epilogue2` | [assets/data/events/lira_quest_2.gd:918](assets/data/events/lira_quest_2.gd#L918) |
+| `lira_quest_1_head_back` | [assets/data/events/lira_quest_1.gd:255](assets/data/events/lira_quest_1.gd#L255) |
+| `mae_ancient_jungle_ritual_choice` | [assets/data/events/mae_quest_ritual.gd:858](assets/data/events/mae_quest_ritual.gd#L858) |
+| `mae_druid_return_1` | [assets/data/events/mae_quest_druid.gd:185](assets/data/events/mae_quest_druid.gd#L185) |
+| `mae_spirit_northern_offer_2` | [assets/data/events/mae_quest_ritual.gd:1209](assets/data/events/mae_quest_ritual.gd#L1209) |
+| `pre_ritual_6` | [assets/data/events/act2_pre_ritual.gd:2702](assets/data/events/act2_pre_ritual.gd#L2702) |
+| `princess_cutscene_bad_1` | [assets/data/events/act1_princess_declaration.gd:706](assets/data/events/act1_princess_declaration.gd#L706) |
+| `princess_cutscene_good_1` | [assets/data/events/act1_princess_declaration.gd:602](assets/data/events/act1_princess_declaration.gd#L602) |
+| `princess_cutscene_init` | [assets/data/events/act1_princess_declaration.gd:451](assets/data/events/act1_princess_declaration.gd#L451) |
+| `ritual_start` | [assets/data/events/act2_ritual.gd:3](assets/data/events/act2_ritual.gd#L3) |
+| `rouge_furniture_reward` | [assets/data/events/rouge_quest.gd:1218](assets/data/events/rouge_quest.gd#L1218) |
+| `training_complete_fucktoy_1` | [assets/data/events/daisy_questline.gd:1533](assets/data/events/daisy_questline.gd#L1533) |
+| `training_complete_sex_1` | [assets/data/events/daisy_questline.gd:1387](assets/data/events/daisy_questline.gd#L1387) |
+| `training_complete_sex_4` | [assets/data/events/daisy_questline.gd:1459](assets/data/events/daisy_questline.gd#L1459) |
+| `xari_encounter7` | [assets/data/events/export_mages_quest.gd:278](assets/data/events/export_mages_quest.gd#L278) |
+| `zephyra_bath_1` | [assets/data/events/zephyra_quest.gd:1020](assets/data/events/zephyra_quest.gd#L1020) |
+| `zephyra_disappearance_ketch_6` | [assets/data/events/zephyra_disappearance.gd:553](assets/data/events/zephyra_disappearance.gd#L553) |
+| `zephyra_disappearance_ketch_7_1` | [assets/data/events/zephyra_disappearance.gd:565](assets/data/events/zephyra_disappearance.gd#L565) |
 
-### Group 5 — Fully sex-independent (2963)
+### Group 5 — Fully sex-independent (2982)
 
 | Scene | Source |
 | --- | --- |
@@ -1319,7 +1298,13 @@ Qualifying locations: **0**; added scenes: **0**.
 | `ana_fort_7` | [assets/data/events/anastasia_quests.gd:1284](assets/data/events/anastasia_quests.gd#L1284) |
 | `ana_fort_8` | [assets/data/events/anastasia_quests.gd:1315](assets/data/events/anastasia_quests.gd#L1315) |
 | `ana_fort_9` | [assets/data/events/anastasia_quests.gd:1351](assets/data/events/anastasia_quests.gd#L1351) |
+| `ana_letter_1` | [assets/data/events/anastasia_quests.gd:1619](assets/data/events/anastasia_quests.gd#L1619) |
+| `ana_letter_2` | [assets/data/events/anastasia_quests.gd:1698](assets/data/events/anastasia_quests.gd#L1698) |
+| `ana_letter_3` | [assets/data/events/anastasia_quests.gd:1742](assets/data/events/anastasia_quests.gd#L1742) |
+| `ana_letter_end` | [assets/data/events/anastasia_quests.gd:1778](assets/data/events/anastasia_quests.gd#L1778) |
 | `ana_travel_initiate` | [assets/data/events/anastasia_quests.gd:1036](assets/data/events/anastasia_quests.gd#L1036) |
+| `anastasia_pt2_1` | [assets/data/events/anastasia_quests.gd:1808](assets/data/events/anastasia_quests.gd#L1808) |
+| `anastasia_pt2_2` | [assets/data/events/anastasia_quests.gd:1871](assets/data/events/anastasia_quests.gd#L1871) |
 | `anastasia_return_1` | [assets/data/events/anastasia_quests.gd:549](assets/data/events/anastasia_quests.gd#L549) |
 | `anastasia_return_2` | [assets/data/events/anastasia_quests.gd:596](assets/data/events/anastasia_quests.gd#L596) |
 | `anastasia_return_5` | [assets/data/events/anastasia_quests.gd:731](assets/data/events/anastasia_quests.gd#L731) |
@@ -2276,6 +2261,8 @@ Qualifying locations: **0**; added scenes: **0**.
 | `heleviel_slave_ritual_pay` | [assets/data/events/heleviel_questline.gd:1450](assets/data/events/heleviel_questline.gd#L1450) |
 | `heleviel_slave_ritual_pay_after` | [assets/data/events/heleviel_questline.gd:1494](assets/data/events/heleviel_questline.gd#L1494) |
 | `heleviel_slave_ritual_postpone` | [assets/data/events/heleviel_questline.gd:1472](assets/data/events/heleviel_questline.gd#L1472) |
+| `heleviel_slave_ritual_request` | [assets/data/events/heleviel_questline.gd:1890](assets/data/events/heleviel_questline.gd#L1890) |
+| `heleviel_slave_ritual_request_response` | [assets/data/events/heleviel_questline.gd:1948](assets/data/events/heleviel_questline.gd#L1948) |
 | `heleviel_snowset_2` | [assets/data/events/heleviel_mansion.gd:37](assets/data/events/heleviel_mansion.gd#L37) |
 | `heleviel_snowset_3` | [assets/data/events/heleviel_mansion.gd:48](assets/data/events/heleviel_mansion.gd#L48) |
 | `heleviel_snowset_4` | [assets/data/events/heleviel_mansion.gd:59](assets/data/events/heleviel_mansion.gd#L59) |
@@ -2677,6 +2664,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `kuro_church_note` | [assets/data/events/kuro_quest2.gd:3](assets/data/events/kuro_quest2.gd#L3) |
 | `kuro_church_note2` | [assets/data/events/kuro_quest2.gd:32](assets/data/events/kuro_quest2.gd#L32) |
 | `kuro_church_note3` | [assets/data/events/kuro_quest2.gd:70](assets/data/events/kuro_quest2.gd#L70) |
+| `kuro_church_start` | [assets/data/events/kuro_quest2.gd:699](assets/data/events/kuro_quest2.gd#L699) |
 | `kuro_dialogue_start` | [assets/data/events/character_dialogues.gd:1631](assets/data/events/character_dialogues.gd#L1631) |
 | `kuro_first_girl` | [assets/data/events/act3_dwarf_king1.gd:708](assets/data/events/act3_dwarf_king1.gd#L708) |
 | `kuro_first_start` | [assets/data/events/act3_dwarf_king1.gd:644](assets/data/events/act3_dwarf_king1.gd#L644) |
@@ -2761,6 +2749,9 @@ Qualifying locations: **0**; added scenes: **0**.
 | `kuro_whiskey_reply_hand` | [assets/data/events/kuro_quest.gd:671](assets/data/events/kuro_quest.gd#L671) |
 | `kuro_whiskey_reply_mean` | [assets/data/events/kuro_quest.gd:716](assets/data/events/kuro_quest.gd#L716) |
 | `kuro_whiskey_reply_poison` | [assets/data/events/kuro_quest.gd:1074](assets/data/events/kuro_quest.gd#L1074) |
+| `kuro_zeph_start` | [assets/data/events/kuro_zeph.gd:3](assets/data/events/kuro_zeph.gd#L3) |
+| `kuro_zeph_start2` | [assets/data/events/kuro_zeph.gd:34](assets/data/events/kuro_zeph.gd#L34) |
+| `kuro_zeph_start3` | [assets/data/events/kuro_zeph.gd:64](assets/data/events/kuro_zeph.gd#L64) |
 | `kurores_finale_chase` | [assets/data/events/act3_finish.gd:914](assets/data/events/act3_finish.gd#L914) |
 | `kurores_finale_chase2` | [assets/data/events/act3_finish.gd:942](assets/data/events/act3_finish.gd#L942) |
 | `kurores_finale_helpkuro` | [assets/data/events/act3_finish.gd:718](assets/data/events/act3_finish.gd#L718) |
@@ -2778,12 +2769,12 @@ Qualifying locations: **0**; added scenes: **0**.
 | `leon_encounter_start_2` | [assets/data/events/act2_finish.gd:73](assets/data/events/act2_finish.gd#L73) |
 | `leon_encounter_start_3` | [assets/data/events/act2_finish.gd:113](assets/data/events/act2_finish.gd#L113) |
 | `leon_encounter_start_4` | [assets/data/events/act2_finish.gd:161](assets/data/events/act2_finish.gd#L161) |
-| `leon_fight_1` | [assets/data/events/act2_ritual.gd:145](assets/data/events/act2_ritual.gd#L145) |
-| `leon_fight_2` | [assets/data/events/act2_ritual.gd:184](assets/data/events/act2_ritual.gd#L184) |
-| `leon_fight_3` | [assets/data/events/act2_ritual.gd:222](assets/data/events/act2_ritual.gd#L222) |
-| `leon_visit_1_1` | [assets/data/events/act2_ritual.gd:32](assets/data/events/act2_ritual.gd#L32) |
-| `leon_visit_1_2` | [assets/data/events/act2_ritual.gd:73](assets/data/events/act2_ritual.gd#L73) |
-| `leon_visit_start` | [assets/data/events/act2_ritual.gd:3](assets/data/events/act2_ritual.gd#L3) |
+| `leon_fight_1` | [assets/data/events/act2_ritual.gd:195](assets/data/events/act2_ritual.gd#L195) |
+| `leon_fight_2` | [assets/data/events/act2_ritual.gd:234](assets/data/events/act2_ritual.gd#L234) |
+| `leon_fight_3` | [assets/data/events/act2_ritual.gd:272](assets/data/events/act2_ritual.gd#L272) |
+| `leon_visit_1_1` | [assets/data/events/act2_ritual.gd:82](assets/data/events/act2_ritual.gd#L82) |
+| `leon_visit_1_2` | [assets/data/events/act2_ritual.gd:123](assets/data/events/act2_ritual.gd#L123) |
+| `leon_visit_start` | [assets/data/events/act2_ritual.gd:53](assets/data/events/act2_ritual.gd#L53) |
 | `lich_aire_leave` | [assets/data/events/export_fighters_quest.gd:377](assets/data/events/export_fighters_quest.gd#L377) |
 | `lich_aire_talk2` | [assets/data/events/export_fighters_quest.gd:334](assets/data/events/export_fighters_quest.gd#L334) |
 | `lich_ech_fight_scholar` | [assets/data/events/export_fighters_quest.gd:158](assets/data/events/export_fighters_quest.gd#L158) |
@@ -2798,67 +2789,68 @@ Qualifying locations: **0**; added scenes: **0**.
 | `lich_enc_talk6` | [assets/data/events/export_fighters_quest.gd:239](assets/data/events/export_fighters_quest.gd#L239) |
 | `lich_enc_win` | [assets/data/events/export_fighters_quest.gd:286](assets/data/events/export_fighters_quest.gd#L286) |
 | `lilia_dialogue_start` | [assets/data/events/character_dialogues.gd:1363](assets/data/events/character_dialogues.gd#L1363) |
-| `lilia_finale_2` | [assets/data/events/lilia_finale.gd:4](assets/data/events/lilia_finale.gd#L4) |
-| `lilia_finale_3` | [assets/data/events/lilia_finale.gd:47](assets/data/events/lilia_finale.gd#L47) |
-| `lilia_finale_4` | [assets/data/events/lilia_finale.gd:90](assets/data/events/lilia_finale.gd#L90) |
-| `lilia_finale_5` | [assets/data/events/lilia_finale.gd:124](assets/data/events/lilia_finale.gd#L124) |
-| `lilia_finale_6` | [assets/data/events/lilia_finale.gd:157](assets/data/events/lilia_finale.gd#L157) |
-| `lilia_finale_7` | [assets/data/events/lilia_finale.gd:204](assets/data/events/lilia_finale.gd#L204) |
-| `lilia_finale_8` | [assets/data/events/lilia_finale.gd:252](assets/data/events/lilia_finale.gd#L252) |
-| `lilia_finale_9` | [assets/data/events/lilia_finale.gd:303](assets/data/events/lilia_finale.gd#L303) |
+| `lilia_finale_1` | [assets/data/events/lilia_finale.gd:4](assets/data/events/lilia_finale.gd#L4) |
+| `lilia_finale_2` | [assets/data/events/lilia_finale.gd:38](assets/data/events/lilia_finale.gd#L38) |
+| `lilia_finale_3` | [assets/data/events/lilia_finale.gd:81](assets/data/events/lilia_finale.gd#L81) |
+| `lilia_finale_4` | [assets/data/events/lilia_finale.gd:124](assets/data/events/lilia_finale.gd#L124) |
+| `lilia_finale_5` | [assets/data/events/lilia_finale.gd:158](assets/data/events/lilia_finale.gd#L158) |
+| `lilia_finale_6` | [assets/data/events/lilia_finale.gd:191](assets/data/events/lilia_finale.gd#L191) |
+| `lilia_finale_7` | [assets/data/events/lilia_finale.gd:238](assets/data/events/lilia_finale.gd#L238) |
+| `lilia_finale_8` | [assets/data/events/lilia_finale.gd:286](assets/data/events/lilia_finale.gd#L286) |
+| `lilia_finale_9` | [assets/data/events/lilia_finale.gd:337](assets/data/events/lilia_finale.gd#L337) |
 | `lilia_recruit_1` | [assets/data/events/lilia_starting.gd:71](assets/data/events/lilia_starting.gd#L71) |
 | `lilia_recruit_1_4` | [assets/data/events/lilia_starting.gd:108](assets/data/events/lilia_starting.gd#L108) |
 | `lilia_recruited` | [assets/data/events/lilia_starting.gd:89](assets/data/events/lilia_starting.gd#L89) |
 | `lilia_search_start` | [assets/data/events/lilia_starting.gd:3](assets/data/events/lilia_starting.gd#L3) |
 | `lilia_search_start_1` | [assets/data/events/lilia_starting.gd:11](assets/data/events/lilia_starting.gd#L11) |
 | `lilia_startring_1` | [assets/data/events/lilia_starting.gd:21](assets/data/events/lilia_starting.gd#L21) |
-| `lilith_after_demon_defeat` | [assets/data/events/lilia_finale.gd:2541](assets/data/events/lilia_finale.gd#L2541) |
-| `lilith_bad_route_village` | [assets/data/events/lilia_finale.gd:1705](assets/data/events/lilia_finale.gd#L1705) |
-| `lilith_bad_route_village_1` | [assets/data/events/lilia_finale.gd:1736](assets/data/events/lilia_finale.gd#L1736) |
-| `lilith_bad_route_village_2` | [assets/data/events/lilia_finale.gd:1765](assets/data/events/lilia_finale.gd#L1765) |
-| `lilith_bad_route_village_3` | [assets/data/events/lilia_finale.gd:1788](assets/data/events/lilia_finale.gd#L1788) |
-| `lilith_bad_route_village_4` | [assets/data/events/lilia_finale.gd:1818](assets/data/events/lilia_finale.gd#L1818) |
-| `lilith_beat_demon` | [assets/data/events/lilia_finale.gd:2481](assets/data/events/lilia_finale.gd#L2481) |
-| `lilith_deal_1` | [assets/data/events/lilia_finale.gd:2383](assets/data/events/lilia_finale.gd#L2383) |
-| `lilith_demon_submission` | [assets/data/events/lilia_finale.gd:2511](assets/data/events/lilia_finale.gd#L2511) |
-| `lilith_demon_voice` | [assets/data/events/lilia_finale.gd:2421](assets/data/events/lilia_finale.gd#L2421) |
+| `lilith_after_demon_defeat` | [assets/data/events/lilia_finale.gd:2575](assets/data/events/lilia_finale.gd#L2575) |
+| `lilith_bad_route_village` | [assets/data/events/lilia_finale.gd:1739](assets/data/events/lilia_finale.gd#L1739) |
+| `lilith_bad_route_village_1` | [assets/data/events/lilia_finale.gd:1770](assets/data/events/lilia_finale.gd#L1770) |
+| `lilith_bad_route_village_2` | [assets/data/events/lilia_finale.gd:1799](assets/data/events/lilia_finale.gd#L1799) |
+| `lilith_bad_route_village_3` | [assets/data/events/lilia_finale.gd:1822](assets/data/events/lilia_finale.gd#L1822) |
+| `lilith_bad_route_village_4` | [assets/data/events/lilia_finale.gd:1852](assets/data/events/lilia_finale.gd#L1852) |
+| `lilith_beat_demon` | [assets/data/events/lilia_finale.gd:2515](assets/data/events/lilia_finale.gd#L2515) |
+| `lilith_deal_1` | [assets/data/events/lilia_finale.gd:2417](assets/data/events/lilia_finale.gd#L2417) |
+| `lilith_demon_submission` | [assets/data/events/lilia_finale.gd:2545](assets/data/events/lilia_finale.gd#L2545) |
+| `lilith_demon_voice` | [assets/data/events/lilia_finale.gd:2455](assets/data/events/lilia_finale.gd#L2455) |
 | `lilith_dialogue_start` | [assets/data/events/character_dialogues.gd:1441](assets/data/events/character_dialogues.gd#L1441) |
-| `lilith_finish_dungeon_1` | [assets/data/events/lilia_finale.gd:520](assets/data/events/lilia_finale.gd#L520) |
-| `lilith_finish_dungeon_fight` | [assets/data/events/lilia_finale.gd:673](assets/data/events/lilia_finale.gd#L673) |
-| `lilith_finish_new_dungeon` | [assets/data/events/lilia_finale.gd:2345](assets/data/events/lilia_finale.gd#L2345) |
-| `lilith_flirting_1` | [assets/data/events/lilia_finale.gd:353](assets/data/events/lilia_finale.gd#L353) |
-| `lilith_flirting_2` | [assets/data/events/lilia_finale.gd:402](assets/data/events/lilia_finale.gd#L402) |
-| `lilith_flirting_3` | [assets/data/events/lilia_finale.gd:478](assets/data/events/lilia_finale.gd#L478) |
-| `lilith_good_route_1` | [assets/data/events/lilia_finale.gd:702](assets/data/events/lilia_finale.gd#L702) |
-| `lilith_good_route_2` | [assets/data/events/lilia_finale.gd:742](assets/data/events/lilia_finale.gd#L742) |
-| `lilith_good_route_3` | [assets/data/events/lilia_finale.gd:799](assets/data/events/lilia_finale.gd#L799) |
-| `lilith_good_route_4` | [assets/data/events/lilia_finale.gd:838](assets/data/events/lilia_finale.gd#L838) |
-| `lilith_good_route_5` | [assets/data/events/lilia_finale.gd:888](assets/data/events/lilia_finale.gd#L888) |
-| `lilith_good_route_village` | [assets/data/events/lilia_finale.gd:925](assets/data/events/lilia_finale.gd#L925) |
-| `lilith_good_route_village_1` | [assets/data/events/lilia_finale.gd:956](assets/data/events/lilia_finale.gd#L956) |
-| `lilith_good_route_village_11` | [assets/data/events/lilia_finale.gd:1489](assets/data/events/lilia_finale.gd#L1489) |
-| `lilith_good_route_village_2` | [assets/data/events/lilia_finale.gd:985](assets/data/events/lilia_finale.gd#L985) |
-| `lilith_good_route_village_3` | [assets/data/events/lilia_finale.gd:1007](assets/data/events/lilia_finale.gd#L1007) |
-| `lilith_good_route_village_4` | [assets/data/events/lilia_finale.gd:1029](assets/data/events/lilia_finale.gd#L1029) |
-| `lilith_good_route_village_5` | [assets/data/events/lilia_finale.gd:1050](assets/data/events/lilia_finale.gd#L1050) |
-| `lilith_good_route_village_6` | [assets/data/events/lilia_finale.gd:1081](assets/data/events/lilia_finale.gd#L1081) |
-| `lilith_good_route_village_7` | [assets/data/events/lilia_finale.gd:1104](assets/data/events/lilia_finale.gd#L1104) |
-| `lilith_good_route_village_8` | [assets/data/events/lilia_finale.gd:1162](assets/data/events/lilia_finale.gd#L1162) |
-| `lilith_good_route_village_8_1` | [assets/data/events/lilia_finale.gd:1237](assets/data/events/lilia_finale.gd#L1237) |
-| `lilith_good_route_village_8_2` | [assets/data/events/lilia_finale.gd:1302](assets/data/events/lilia_finale.gd#L1302) |
-| `lilith_good_route_village_9_2` | [assets/data/events/lilia_finale.gd:1424](assets/data/events/lilia_finale.gd#L1424) |
-| `lilith_good_route_village_win` | [assets/data/events/lilia_finale.gd:1343](assets/data/events/lilia_finale.gd#L1343) |
-| `lilith_mage_guild_option` | [assets/data/events/lilia_finale.gd:2133](assets/data/events/lilia_finale.gd#L2133) |
-| `lilith_patron_meeting` | [assets/data/events/lilia_finale.gd:2246](assets/data/events/lilia_finale.gd#L2246) |
-| `lilith_proposal_1` | [assets/data/events/lilia_finale.gd:1870](assets/data/events/lilia_finale.gd#L1870) |
-| `lilith_proposal_2` | [assets/data/events/lilia_finale.gd:1947](assets/data/events/lilia_finale.gd#L1947) |
-| `lilith_proposal_3` | [assets/data/events/lilia_finale.gd:1998](assets/data/events/lilia_finale.gd#L1998) |
-| `lilith_proposal_4` | [assets/data/events/lilia_finale.gd:2048](assets/data/events/lilia_finale.gd#L2048) |
-| `lilith_set_fairies_free` | [assets/data/events/lilia_finale.gd:1574](assets/data/events/lilia_finale.gd#L1574) |
-| `lilith_set_fairies_free_1` | [assets/data/events/lilia_finale.gd:1623](assets/data/events/lilia_finale.gd#L1623) |
-| `lilith_set_fairies_free_2` | [assets/data/events/lilia_finale.gd:1666](assets/data/events/lilia_finale.gd#L1666) |
-| `lilith_thank_xari` | [assets/data/events/lilia_finale.gd:2206](assets/data/events/lilia_finale.gd#L2206) |
-| `lilith_xari_location` | [assets/data/events/lilia_finale.gd:2176](assets/data/events/lilia_finale.gd#L2176) |
+| `lilith_finish_dungeon_1` | [assets/data/events/lilia_finale.gd:554](assets/data/events/lilia_finale.gd#L554) |
+| `lilith_finish_dungeon_fight` | [assets/data/events/lilia_finale.gd:707](assets/data/events/lilia_finale.gd#L707) |
+| `lilith_finish_new_dungeon` | [assets/data/events/lilia_finale.gd:2379](assets/data/events/lilia_finale.gd#L2379) |
+| `lilith_flirting_1` | [assets/data/events/lilia_finale.gd:387](assets/data/events/lilia_finale.gd#L387) |
+| `lilith_flirting_2` | [assets/data/events/lilia_finale.gd:436](assets/data/events/lilia_finale.gd#L436) |
+| `lilith_flirting_3` | [assets/data/events/lilia_finale.gd:512](assets/data/events/lilia_finale.gd#L512) |
+| `lilith_good_route_1` | [assets/data/events/lilia_finale.gd:736](assets/data/events/lilia_finale.gd#L736) |
+| `lilith_good_route_2` | [assets/data/events/lilia_finale.gd:776](assets/data/events/lilia_finale.gd#L776) |
+| `lilith_good_route_3` | [assets/data/events/lilia_finale.gd:833](assets/data/events/lilia_finale.gd#L833) |
+| `lilith_good_route_4` | [assets/data/events/lilia_finale.gd:872](assets/data/events/lilia_finale.gd#L872) |
+| `lilith_good_route_5` | [assets/data/events/lilia_finale.gd:922](assets/data/events/lilia_finale.gd#L922) |
+| `lilith_good_route_village` | [assets/data/events/lilia_finale.gd:959](assets/data/events/lilia_finale.gd#L959) |
+| `lilith_good_route_village_1` | [assets/data/events/lilia_finale.gd:990](assets/data/events/lilia_finale.gd#L990) |
+| `lilith_good_route_village_11` | [assets/data/events/lilia_finale.gd:1523](assets/data/events/lilia_finale.gd#L1523) |
+| `lilith_good_route_village_2` | [assets/data/events/lilia_finale.gd:1019](assets/data/events/lilia_finale.gd#L1019) |
+| `lilith_good_route_village_3` | [assets/data/events/lilia_finale.gd:1041](assets/data/events/lilia_finale.gd#L1041) |
+| `lilith_good_route_village_4` | [assets/data/events/lilia_finale.gd:1063](assets/data/events/lilia_finale.gd#L1063) |
+| `lilith_good_route_village_5` | [assets/data/events/lilia_finale.gd:1084](assets/data/events/lilia_finale.gd#L1084) |
+| `lilith_good_route_village_6` | [assets/data/events/lilia_finale.gd:1115](assets/data/events/lilia_finale.gd#L1115) |
+| `lilith_good_route_village_7` | [assets/data/events/lilia_finale.gd:1138](assets/data/events/lilia_finale.gd#L1138) |
+| `lilith_good_route_village_8` | [assets/data/events/lilia_finale.gd:1196](assets/data/events/lilia_finale.gd#L1196) |
+| `lilith_good_route_village_8_1` | [assets/data/events/lilia_finale.gd:1271](assets/data/events/lilia_finale.gd#L1271) |
+| `lilith_good_route_village_8_2` | [assets/data/events/lilia_finale.gd:1336](assets/data/events/lilia_finale.gd#L1336) |
+| `lilith_good_route_village_9_2` | [assets/data/events/lilia_finale.gd:1458](assets/data/events/lilia_finale.gd#L1458) |
+| `lilith_good_route_village_win` | [assets/data/events/lilia_finale.gd:1377](assets/data/events/lilia_finale.gd#L1377) |
+| `lilith_mage_guild_option` | [assets/data/events/lilia_finale.gd:2167](assets/data/events/lilia_finale.gd#L2167) |
+| `lilith_patron_meeting` | [assets/data/events/lilia_finale.gd:2280](assets/data/events/lilia_finale.gd#L2280) |
+| `lilith_proposal_1` | [assets/data/events/lilia_finale.gd:1904](assets/data/events/lilia_finale.gd#L1904) |
+| `lilith_proposal_2` | [assets/data/events/lilia_finale.gd:1981](assets/data/events/lilia_finale.gd#L1981) |
+| `lilith_proposal_3` | [assets/data/events/lilia_finale.gd:2032](assets/data/events/lilia_finale.gd#L2032) |
+| `lilith_proposal_4` | [assets/data/events/lilia_finale.gd:2082](assets/data/events/lilia_finale.gd#L2082) |
+| `lilith_set_fairies_free` | [assets/data/events/lilia_finale.gd:1608](assets/data/events/lilia_finale.gd#L1608) |
+| `lilith_set_fairies_free_1` | [assets/data/events/lilia_finale.gd:1657](assets/data/events/lilia_finale.gd#L1657) |
+| `lilith_set_fairies_free_2` | [assets/data/events/lilia_finale.gd:1700](assets/data/events/lilia_finale.gd#L1700) |
+| `lilith_thank_xari` | [assets/data/events/lilia_finale.gd:2240](assets/data/events/lilia_finale.gd#L2240) |
+| `lilith_xari_location` | [assets/data/events/lilia_finale.gd:2210](assets/data/events/lilia_finale.gd#L2210) |
 | `liora_1` | [assets/data/events/anastasia_quests.gd:3](assets/data/events/anastasia_quests.gd#L3) |
 | `liora_2` | [assets/data/events/anastasia_quests.gd:57](assets/data/events/anastasia_quests.gd#L57) |
 | `liora_3` | [assets/data/events/anastasia_quests.gd:107](assets/data/events/anastasia_quests.gd#L107) |
@@ -3103,40 +3095,44 @@ Qualifying locations: **0**; added scenes: **0**.
 | `mae_druid_lorien_reinitiate` | [assets/data/events/mae_quest_druid.gd:143](assets/data/events/mae_quest_druid.gd#L143) |
 | `mae_druid_lorien_time` | [assets/data/events/mae_quest_druid.gd:41](assets/data/events/mae_quest_druid.gd#L41) |
 | `mae_druid_return_2` | [assets/data/events/mae_quest_druid.gd:202](assets/data/events/mae_quest_druid.gd#L202) |
-| `mae_friend_visit_1` | [assets/data/events/mae_quest_market.gd:163](assets/data/events/mae_quest_market.gd#L163) |
-| `mae_friend_visit_1_after` | [assets/data/events/mae_quest_market.gd:175](assets/data/events/mae_quest_market.gd#L175) |
-| `mae_friend_visit_2_crash` | [assets/data/events/mae_quest_market.gd:247](assets/data/events/mae_quest_market.gd#L247) |
-| `mae_friend_visit_2_start` | [assets/data/events/mae_quest_market.gd:227](assets/data/events/mae_quest_market.gd#L227) |
-| `mae_friend_visit_2_track_success` | [assets/data/events/mae_quest_market.gd:302](assets/data/events/mae_quest_market.gd#L302) |
-| `mae_friend_visit_2_wait` | [assets/data/events/mae_quest_market.gd:238](assets/data/events/mae_quest_market.gd#L238) |
-| `mae_market_fruit_after` | [assets/data/events/mae_quest_market.gd:72](assets/data/events/mae_quest_market.gd#L72) |
-| `mae_market_fruit_buy` | [assets/data/events/mae_quest_market.gd:54](assets/data/events/mae_quest_market.gd#L54) |
-| `mae_market_fruit_intro` | [assets/data/events/mae_quest_market.gd:19](assets/data/events/mae_quest_market.gd#L19) |
-| `mae_market_fruit_move_on` | [assets/data/events/mae_quest_market.gd:81](assets/data/events/mae_quest_market.gd#L81) |
-| `mae_market_fruit_steal` | [assets/data/events/mae_quest_market.gd:63](assets/data/events/mae_quest_market.gd#L63) |
-| `mae_market_shelia_intro` | [assets/data/events/mae_quest_market.gd:90](assets/data/events/mae_quest_market.gd#L90) |
-| `mae_market_shelia_request` | [assets/data/events/mae_quest_market.gd:108](assets/data/events/mae_quest_market.gd#L108) |
-| `mae_market_shelia_response` | [assets/data/events/mae_quest_market.gd:139](assets/data/events/mae_quest_market.gd#L139) |
-| `mae_market_shelia_talk` | [assets/data/events/mae_quest_market.gd:98](assets/data/events/mae_quest_market.gd#L98) |
-| `mae_market_shelia_wait` | [assets/data/events/mae_quest_market.gd:117](assets/data/events/mae_quest_market.gd#L117) |
-| `mae_market_start` | [assets/data/events/mae_quest_market.gd:3](assets/data/events/mae_quest_market.gd#L3) |
+| `mae_friend_visit_1` | [assets/data/events/mae_quest_market.gd:258](assets/data/events/mae_quest_market.gd#L258) |
+| `mae_friend_visit_1_after` | [assets/data/events/mae_quest_market.gd:270](assets/data/events/mae_quest_market.gd#L270) |
+| `mae_friend_visit_2_crash` | [assets/data/events/mae_quest_market.gd:342](assets/data/events/mae_quest_market.gd#L342) |
+| `mae_friend_visit_2_start` | [assets/data/events/mae_quest_market.gd:322](assets/data/events/mae_quest_market.gd#L322) |
+| `mae_friend_visit_2_track_success` | [assets/data/events/mae_quest_market.gd:397](assets/data/events/mae_quest_market.gd#L397) |
+| `mae_friend_visit_2_wait` | [assets/data/events/mae_quest_market.gd:333](assets/data/events/mae_quest_market.gd#L333) |
+| `mae_initiate_close` | [assets/data/events/mae_quest_market.gd:81](assets/data/events/mae_quest_market.gd#L81) |
+| `mae_initiate_request` | [assets/data/events/mae_quest_market.gd:57](assets/data/events/mae_quest_market.gd#L57) |
+| `mae_initiate_start` | [assets/data/events/mae_quest_market.gd:3](assets/data/events/mae_quest_market.gd#L3) |
+| `mae_initiate_start_followup` | [assets/data/events/mae_quest_market.gd:28](assets/data/events/mae_quest_market.gd#L28) |
+| `mae_market_fruit_after` | [assets/data/events/mae_quest_market.gd:167](assets/data/events/mae_quest_market.gd#L167) |
+| `mae_market_fruit_buy` | [assets/data/events/mae_quest_market.gd:149](assets/data/events/mae_quest_market.gd#L149) |
+| `mae_market_fruit_intro` | [assets/data/events/mae_quest_market.gd:114](assets/data/events/mae_quest_market.gd#L114) |
+| `mae_market_fruit_move_on` | [assets/data/events/mae_quest_market.gd:176](assets/data/events/mae_quest_market.gd#L176) |
+| `mae_market_fruit_steal` | [assets/data/events/mae_quest_market.gd:158](assets/data/events/mae_quest_market.gd#L158) |
+| `mae_market_shelia_intro` | [assets/data/events/mae_quest_market.gd:185](assets/data/events/mae_quest_market.gd#L185) |
+| `mae_market_shelia_request` | [assets/data/events/mae_quest_market.gd:203](assets/data/events/mae_quest_market.gd#L203) |
+| `mae_market_shelia_response` | [assets/data/events/mae_quest_market.gd:234](assets/data/events/mae_quest_market.gd#L234) |
+| `mae_market_shelia_talk` | [assets/data/events/mae_quest_market.gd:193](assets/data/events/mae_quest_market.gd#L193) |
+| `mae_market_shelia_wait` | [assets/data/events/mae_quest_market.gd:212](assets/data/events/mae_quest_market.gd#L212) |
+| `mae_market_start` | [assets/data/events/mae_quest_market.gd:98](assets/data/events/mae_quest_market.gd#L98) |
 | `mae_meeting_1` | [assets/data/events/act2_pre_ritual.gd:1701](assets/data/events/act2_pre_ritual.gd#L1701) |
 | `mae_meeting_1_1` | [assets/data/events/act2_pre_ritual.gd:1731](assets/data/events/act2_pre_ritual.gd#L1731) |
 | `mae_meeting_2` | [assets/data/events/act2_pre_ritual.gd:1761](assets/data/events/act2_pre_ritual.gd#L1761) |
 | `mae_meeting_2_1` | [assets/data/events/act2_pre_ritual.gd:1809](assets/data/events/act2_pre_ritual.gd#L1809) |
 | `mae_meeting_3` | [assets/data/events/act2_pre_ritual.gd:1857](assets/data/events/act2_pre_ritual.gd#L1857) |
 | `mae_meeting_4` | [assets/data/events/act2_pre_ritual.gd:1927](assets/data/events/act2_pre_ritual.gd#L1927) |
-| `mae_meeting_4_5` | [assets/data/events/act2_pre_ritual.gd:2060](assets/data/events/act2_pre_ritual.gd#L2060) |
-| `mae_potion_ready` | [assets/data/events/mae_quest_market.gd:210](assets/data/events/mae_quest_market.gd#L210) |
-| `mae_search_complete_final` | [assets/data/events/mae_quest_market.gd:451](assets/data/events/mae_quest_market.gd#L451) |
-| `mae_search_complete_home` | [assets/data/events/mae_quest_market.gd:412](assets/data/events/mae_quest_market.gd#L412) |
-| `mae_search_complete_response_1` | [assets/data/events/mae_quest_market.gd:424](assets/data/events/mae_quest_market.gd#L424) |
-| `mae_search_complete_start` | [assets/data/events/mae_quest_market.gd:338](assets/data/events/mae_quest_market.gd#L338) |
-| `mae_search_complete_voice_1` | [assets/data/events/mae_quest_market.gd:357](assets/data/events/mae_quest_market.gd#L357) |
-| `mae_search_complete_voice_2` | [assets/data/events/mae_quest_market.gd:366](assets/data/events/mae_quest_market.gd#L366) |
-| `mae_search_complete_voice_3` | [assets/data/events/mae_quest_market.gd:375](assets/data/events/mae_quest_market.gd#L375) |
-| `mae_search_complete_voice_4` | [assets/data/events/mae_quest_market.gd:384](assets/data/events/mae_quest_market.gd#L384) |
-| `mae_search_complete_voice_5` | [assets/data/events/mae_quest_market.gd:399](assets/data/events/mae_quest_market.gd#L399) |
+| `mae_meeting_4_5` | [assets/data/events/act2_pre_ritual.gd:2050](assets/data/events/act2_pre_ritual.gd#L2050) |
+| `mae_potion_ready` | [assets/data/events/mae_quest_market.gd:305](assets/data/events/mae_quest_market.gd#L305) |
+| `mae_search_complete_final` | [assets/data/events/mae_quest_market.gd:546](assets/data/events/mae_quest_market.gd#L546) |
+| `mae_search_complete_home` | [assets/data/events/mae_quest_market.gd:507](assets/data/events/mae_quest_market.gd#L507) |
+| `mae_search_complete_response_1` | [assets/data/events/mae_quest_market.gd:519](assets/data/events/mae_quest_market.gd#L519) |
+| `mae_search_complete_start` | [assets/data/events/mae_quest_market.gd:433](assets/data/events/mae_quest_market.gd#L433) |
+| `mae_search_complete_voice_1` | [assets/data/events/mae_quest_market.gd:452](assets/data/events/mae_quest_market.gd#L452) |
+| `mae_search_complete_voice_2` | [assets/data/events/mae_quest_market.gd:461](assets/data/events/mae_quest_market.gd#L461) |
+| `mae_search_complete_voice_3` | [assets/data/events/mae_quest_market.gd:470](assets/data/events/mae_quest_market.gd#L470) |
+| `mae_search_complete_voice_4` | [assets/data/events/mae_quest_market.gd:479](assets/data/events/mae_quest_market.gd#L479) |
+| `mae_search_complete_voice_5` | [assets/data/events/mae_quest_market.gd:494](assets/data/events/mae_quest_market.gd#L494) |
 | `mae_spirit_after_choice` | [assets/data/events/mae_quest_ritual.gd:731](assets/data/events/mae_quest_ritual.gd#L731) |
 | `mae_spirit_after_choice_response` | [assets/data/events/mae_quest_ritual.gd:771](assets/data/events/mae_quest_ritual.gd#L771) |
 | `mae_spirit_choice_result` | [assets/data/events/mae_quest_ritual.gd:708](assets/data/events/mae_quest_ritual.gd#L708) |
@@ -3314,18 +3310,18 @@ Qualifying locations: **0**; added scenes: **0**.
 | `pre_final_boss_paladin_knight` | [assets/data/events/act1_mines_grasha_demon.gd:76](assets/data/events/act1_mines_grasha_demon.gd#L76) |
 | `pre_final_boss_refuse` | [assets/data/events/act1_mines_grasha_demon.gd:137](assets/data/events/act1_mines_grasha_demon.gd#L137) |
 | `pre_final_boss_start` | [assets/data/events/act1_mines_grasha_demon.gd:3](assets/data/events/act1_mines_grasha_demon.gd#L3) |
-| `pre_ritual_1` | [assets/data/events/act2_pre_ritual.gd:2274](assets/data/events/act2_pre_ritual.gd#L2274) |
-| `pre_ritual_10` | [assets/data/events/act2_pre_ritual.gd:2885](assets/data/events/act2_pre_ritual.gd#L2885) |
-| `pre_ritual_2_1` | [assets/data/events/act2_pre_ritual.gd:2304](assets/data/events/act2_pre_ritual.gd#L2304) |
-| `pre_ritual_2_2` | [assets/data/events/act2_pre_ritual.gd:2333](assets/data/events/act2_pre_ritual.gd#L2333) |
-| `pre_ritual_3` | [assets/data/events/act2_pre_ritual.gd:2362](assets/data/events/act2_pre_ritual.gd#L2362) |
-| `pre_ritual_4_1` | [assets/data/events/act2_pre_ritual.gd:2409](assets/data/events/act2_pre_ritual.gd#L2409) |
-| `pre_ritual_4_1_2` | [assets/data/events/act2_pre_ritual.gd:2474](assets/data/events/act2_pre_ritual.gd#L2474) |
-| `pre_ritual_4_2` | [assets/data/events/act2_pre_ritual.gd:2570](assets/data/events/act2_pre_ritual.gd#L2570) |
-| `pre_ritual_4_3` | [assets/data/events/act2_pre_ritual.gd:2653](assets/data/events/act2_pre_ritual.gd#L2653) |
-| `pre_ritual_5` | [assets/data/events/act2_pre_ritual.gd:2683](assets/data/events/act2_pre_ritual.gd#L2683) |
-| `pre_ritual_7_1and2and4` | [assets/data/events/act2_pre_ritual.gd:2781](assets/data/events/act2_pre_ritual.gd#L2781) |
-| `pre_ritual_8` | [assets/data/events/act2_pre_ritual.gd:2823](assets/data/events/act2_pre_ritual.gd#L2823) |
+| `pre_ritual_1` | [assets/data/events/act2_pre_ritual.gd:2264](assets/data/events/act2_pre_ritual.gd#L2264) |
+| `pre_ritual_10` | [assets/data/events/act2_pre_ritual.gd:2875](assets/data/events/act2_pre_ritual.gd#L2875) |
+| `pre_ritual_2_1` | [assets/data/events/act2_pre_ritual.gd:2294](assets/data/events/act2_pre_ritual.gd#L2294) |
+| `pre_ritual_2_2` | [assets/data/events/act2_pre_ritual.gd:2323](assets/data/events/act2_pre_ritual.gd#L2323) |
+| `pre_ritual_3` | [assets/data/events/act2_pre_ritual.gd:2352](assets/data/events/act2_pre_ritual.gd#L2352) |
+| `pre_ritual_4_1` | [assets/data/events/act2_pre_ritual.gd:2399](assets/data/events/act2_pre_ritual.gd#L2399) |
+| `pre_ritual_4_1_2` | [assets/data/events/act2_pre_ritual.gd:2464](assets/data/events/act2_pre_ritual.gd#L2464) |
+| `pre_ritual_4_2` | [assets/data/events/act2_pre_ritual.gd:2560](assets/data/events/act2_pre_ritual.gd#L2560) |
+| `pre_ritual_4_3` | [assets/data/events/act2_pre_ritual.gd:2643](assets/data/events/act2_pre_ritual.gd#L2643) |
+| `pre_ritual_5` | [assets/data/events/act2_pre_ritual.gd:2673](assets/data/events/act2_pre_ritual.gd#L2673) |
+| `pre_ritual_7_1and2and4` | [assets/data/events/act2_pre_ritual.gd:2771](assets/data/events/act2_pre_ritual.gd#L2771) |
+| `pre_ritual_8` | [assets/data/events/act2_pre_ritual.gd:2813](assets/data/events/act2_pre_ritual.gd#L2813) |
 | `priestess_sword_talk_1` | [assets/data/events/act2_pre_ritual.gd:1008](assets/data/events/act2_pre_ritual.gd#L1008) |
 | `priestess_sword_talk_2` | [assets/data/events/act2_pre_ritual.gd:1056](assets/data/events/act2_pre_ritual.gd#L1056) |
 | `priestess_sword_talk_3` | [assets/data/events/act2_pre_ritual.gd:1112](assets/data/events/act2_pre_ritual.gd#L1112) |
@@ -3438,7 +3434,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `reim_encounter5` | [assets/data/events/export_workers_quest.gd:196](assets/data/events/export_workers_quest.gd#L196) |
 | `resource_gather` | [assets/data/scenedata.gd:1750](assets/data/scenedata.gd#L1750) |
 | `reveal_map` | [assets/data/scenedata.gd:2052](assets/data/scenedata.gd#L2052) |
-| `ritual_ask_around` | [assets/data/events/act2_ritual.gd:102](assets/data/events/act2_ritual.gd#L102) |
+| `ritual_ask_around` | [assets/data/events/act2_ritual.gd:152](assets/data/events/act2_ritual.gd#L152) |
 | `rouge_chat_cult` | [assets/data/events/character_dialogues.gd:1595](assets/data/events/character_dialogues.gd#L1595) |
 | `rouge_chat_melchor` | [assets/data/events/character_dialogues.gd:1622](assets/data/events/character_dialogues.gd#L1622) |
 | `rouge_demoness_intermission_grotus_1` | [assets/data/events/rouge_quest.gd:31](assets/data/events/rouge_quest.gd#L31) |
@@ -3560,19 +3556,19 @@ Qualifying locations: **0**; added scenes: **0**.
 | `sacred_sap_lira_2` | [assets/data/events/act3_dwarf_king2.gd:1208](assets/data/events/act3_dwarf_king2.gd#L1208) |
 | `sacred_sap_lira_3` | [assets/data/events/act3_dwarf_king2.gd:1256](assets/data/events/act3_dwarf_king2.gd#L1256) |
 | `sacred_sap_lira_4` | [assets/data/events/act3_dwarf_king2.gd:1311](assets/data/events/act3_dwarf_king2.gd#L1311) |
-| `savra_ritual_start` | [assets/data/events/act2_pre_ritual.gd:2209](assets/data/events/act2_pre_ritual.gd#L2209) |
-| `savra_supplies_1` | [assets/data/events/act2_pre_ritual.gd:2150](assets/data/events/act2_pre_ritual.gd#L2150) |
-| `savra_supplies_start` | [assets/data/events/act2_pre_ritual.gd:2100](assets/data/events/act2_pre_ritual.gd#L2100) |
-| `savra_talk_1` | [assets/data/events/act2_ritual.gd:465](assets/data/events/act2_ritual.gd#L465) |
-| `savra_talk_2` | [assets/data/events/act2_ritual.gd:512](assets/data/events/act2_ritual.gd#L512) |
-| `savra_talk_3` | [assets/data/events/act2_ritual.gd:560](assets/data/events/act2_ritual.gd#L560) |
-| `savra_talk_4` | [assets/data/events/act2_ritual.gd:600](assets/data/events/act2_ritual.gd#L600) |
-| `savra_talk_5` | [assets/data/events/act2_ritual.gd:660](assets/data/events/act2_ritual.gd#L660) |
-| `savra_talk_6` | [assets/data/events/act2_ritual.gd:690](assets/data/events/act2_ritual.gd#L690) |
-| `savra_talk_6_1` | [assets/data/events/act2_ritual.gd:766](assets/data/events/act2_ritual.gd#L766) |
-| `savra_talk_6_2` | [assets/data/events/act2_ritual.gd:826](assets/data/events/act2_ritual.gd#L826) |
-| `savra_talk_start` | [assets/data/events/act2_ritual.gd:262](assets/data/events/act2_ritual.gd#L262) |
-| `savra_talk_white_stag` | [assets/data/events/act2_ritual.gd:886](assets/data/events/act2_ritual.gd#L886) |
+| `savra_ritual_start` | [assets/data/events/act2_pre_ritual.gd:2199](assets/data/events/act2_pre_ritual.gd#L2199) |
+| `savra_supplies_1` | [assets/data/events/act2_pre_ritual.gd:2140](assets/data/events/act2_pre_ritual.gd#L2140) |
+| `savra_supplies_start` | [assets/data/events/act2_pre_ritual.gd:2090](assets/data/events/act2_pre_ritual.gd#L2090) |
+| `savra_talk_1` | [assets/data/events/act2_ritual.gd:515](assets/data/events/act2_ritual.gd#L515) |
+| `savra_talk_2` | [assets/data/events/act2_ritual.gd:562](assets/data/events/act2_ritual.gd#L562) |
+| `savra_talk_3` | [assets/data/events/act2_ritual.gd:610](assets/data/events/act2_ritual.gd#L610) |
+| `savra_talk_4` | [assets/data/events/act2_ritual.gd:650](assets/data/events/act2_ritual.gd#L650) |
+| `savra_talk_5` | [assets/data/events/act2_ritual.gd:710](assets/data/events/act2_ritual.gd#L710) |
+| `savra_talk_6` | [assets/data/events/act2_ritual.gd:740](assets/data/events/act2_ritual.gd#L740) |
+| `savra_talk_6_1` | [assets/data/events/act2_ritual.gd:816](assets/data/events/act2_ritual.gd#L816) |
+| `savra_talk_6_2` | [assets/data/events/act2_ritual.gd:876](assets/data/events/act2_ritual.gd#L876) |
+| `savra_talk_start` | [assets/data/events/act2_ritual.gd:312](assets/data/events/act2_ritual.gd#L312) |
+| `savra_talk_white_stag` | [assets/data/events/act2_ritual.gd:936](assets/data/events/act2_ritual.gd#L936) |
 | `select_tutelage` | [assets/data/scenedata.gd:83](assets/data/scenedata.gd#L83) |
 | `servants_election` | [assets/data/events/export_servants.gd:180](assets/data/events/export_servants.gd#L180) |
 | `servants_election_finish1` | [assets/data/events/export_servants.gd:501](assets/data/events/export_servants.gd#L501) |
@@ -3693,7 +3689,7 @@ Qualifying locations: **0**; added scenes: **0**.
 | `xari_encounter3` | [assets/data/events/export_mages_quest.gd:212](assets/data/events/export_mages_quest.gd#L212) |
 | `xari_encounter4` | [assets/data/events/export_mages_quest.gd:228](assets/data/events/export_mages_quest.gd#L228) |
 | `xari_encounter5` | [assets/data/events/export_mages_quest.gd:244](assets/data/events/export_mages_quest.gd#L244) |
-| `xari_encounter6` | [assets/data/events/export_mages_quest.gd:263](assets/data/events/export_mages_quest_.gd#L263) |
+| `xari_encounter6` | [assets/data/events/export_mages_quest.gd:263](assets/data/events/export_mages_quest.gd#L263) |
 | `xari_encounter9` | [assets/data/events/export_mages_quest.gd:313](assets/data/events/export_mages_quest.gd#L313) |
 | `zephyra_brush_1` | [assets/data/events/zephyra_disappearance.gd:587](assets/data/events/zephyra_disappearance.gd#L587) |
 | `zephyra_brush_10` | [assets/data/events/zephyra_disappearance.gd:725](assets/data/events/zephyra_disappearance.gd#L725) |
@@ -3883,7 +3879,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ZCEvent_10`
 
 - **File:** [assets/data/events/zephyra_cali_event_.gd:109](assets/data/events/zephyra_cali_event_.gd#L109)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ZCEvent_11`
 - **Soft availability targets:** None.
@@ -3922,7 +3918,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ZCEvent_11`
 
 - **File:** [assets/data/events/zephyra_cali_event_.gd:121](assets/data/events/zephyra_cali_event_.gd#L121)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ZCEvent_12`
 - **Soft availability targets:** None.
@@ -4277,7 +4273,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ZCEvent_9`
 
 - **File:** [assets/data/events/zephyra_cali_event_.gd:94](assets/data/events/zephyra_cali_event_.gd#L94)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ZCEvent_10`
 - **Soft availability targets:** None.
@@ -4319,14 +4315,45 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `about_princess_1`
 
-- **File:** [assets/data/events/act1_caprute_wrapup_.gd:21](assets/data/events/act1_caprute_wrapup_.gd#L21)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act1_caprute_wrapup.gd:247](assets/data/events/act1_caprute_wrapup.gd#L247)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act1_caprute_wrapup.gd:247](assets/data/events/act1_caprute_wrapup.gd#L247), [assets/data/events/act1_caprute_wrapup_.gd:21](assets/data/events/act1_caprute_wrapup_.gd#L21)
 - **Hard targets:** `about_princess_2`, `fighters_introduction2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "duncan",
+  "text": [
+    {
+      "text": "MIND_CONTROL_7",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "fighters_introduction2",
+      "text": "NO",
+      "reqs": [],
+      "dialogue_argument": 0,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -4480,7 +4507,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "prologue"
     }
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -4523,7 +4555,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "act2_start"
     }
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -4667,7 +4704,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "act3_start"
     }
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -4737,7 +4779,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ARTIFACT_FOUND_ALONE",
+  "text": [
+    {
+      "text": "ACT4_3_ARTIFACT_FOUND_ALONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -4780,7 +4827,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ARTIFACT_FOUND_ERDYNA",
+  "text": [
+    {
+      "text": "ACT4_3_ARTIFACT_FOUND_ERDYNA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -4823,7 +4875,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_RELEASED_1",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_RELEASED_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_erdyna_released_2",
@@ -4857,7 +4914,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_RELEASED_2",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_RELEASED_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_erdyna_released_3",
@@ -4892,7 +4954,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_RELEASED_3",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_RELEASED_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_1",
@@ -4925,7 +4992,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_OPENED_SEAL_1",
+  "text": [
+    {
+      "text": "ACT4_3_OPENED_SEAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_opened_seal_2",
@@ -4957,7 +5029,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_OPENED_SEAL_2",
+  "text": [
+    {
+      "text": "ACT4_3_OPENED_SEAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -4991,7 +5068,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_OPENED_SEAL_AFTER_FIGHT",
+  "text": [
+    {
+      "text": "ACT4_3_OPENED_SEAL_AFTER_FIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_artifact_found_alone",
@@ -5076,7 +5158,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RECORDS_BRIBE",
+  "text": [
+    {
+      "text": "ACT4_3_RECORDS_BRIBE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_erdyna_released_1",
@@ -5219,7 +5306,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RECORDS_FIGHT_ENTRY",
+  "text": [
+    {
+      "text": "ACT4_3_RECORDS_FIGHT_ENTRY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -5254,7 +5346,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RECORDS_LEAVE_ERDYNA",
+  "text": [
+    {
+      "text": "ACT4_3_RECORDS_LEAVE_ERDYNA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -5384,7 +5481,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RECORDS_RESULT_2",
+  "text": [
+    {
+      "text": "ACT4_3_RECORDS_RESULT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_records_negotiation",
@@ -5429,7 +5531,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_SEALED_DOORS_ALONE_1",
+  "text": [
+    {
+      "text": "ACT4_3_SEALED_DOORS_ALONE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_sealed_doors_alone_2",
@@ -5461,7 +5568,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_SEALED_DOORS_ALONE_2",
+  "text": [
+    {
+      "text": "ACT4_3_SEALED_DOORS_ALONE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_opened_seal_1",
@@ -5495,7 +5607,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_SEALED_DOORS_ERDYNA_1",
+  "text": [
+    {
+      "text": "ACT4_3_SEALED_DOORS_ERDYNA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_sealed_doors_erdyna_2",
@@ -5528,7 +5645,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_SEALED_DOORS_ERDYNA_2",
+  "text": [
+    {
+      "text": "ACT4_3_SEALED_DOORS_ERDYNA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_opened_seal_1",
@@ -5562,7 +5684,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_AFTER_LEAVE_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_2",
@@ -5595,7 +5722,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_AFTER_LEAVE_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_reveal",
@@ -5617,14 +5749,83 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `act4_erdyna_after_leave_hub`
 
-- **File:** [assets/data/events/act4_erdyna_continuation_.gd:3](assets/data/events/act4_erdyna_continuation_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act4_erdyna_continuation.gd:1651](assets/data/events/act4_erdyna_continuation.gd#L1651)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act4_erdyna_continuation.gd:1651](assets/data/events/act4_erdyna_continuation.gd#L1651), [assets/data/events/act4_erdyna_continuation_.gd:3](assets/data/events/act4_erdyna_continuation_.gd#L3)
 - **Hard targets:** `act4_erdyna_after_leave_hub`, `act4_erdyna_campfire_nonflirt`, `act4_erdyna_flirt_result`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "character": "$erdyna",
+  "tags": [
+    "dialogue_scene",
+    "master_translate",
+    "act4_erdyna"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_HUB_0",
+      "reqs": [],
+      "previous_dialogue_option": 0
+    },
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_HUB_1",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_HUB_2",
+      "reqs": [],
+      "previous_dialogue_option": 2
+    },
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_HUB_3",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    }
+  ],
+  "options": [
+    {
+      "code": "act4_erdyna_after_leave_hub",
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_OPTION_GANG",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "remove_after_first_use": true
+    },
+    {
+      "code": "act4_erdyna_after_leave_hub",
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_OPTION_SORRY",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "remove_after_first_use": true
+    },
+    {
+      "code": "act4_erdyna_after_leave_hub",
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_OPTION_HONOR",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "remove_after_first_use": true
+    },
+    {
+      "code": "act4_erdyna_campfire_nonflirt",
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_OPTION_REST",
+      "reqs": [],
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -5765,7 +5966,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_AFTER_LEAVE_REVEAL_ANY_1B",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_REVEAL_ANY_1B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_reveal_2",
@@ -5798,7 +6004,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_AFTER_LEAVE_REVEAL_ANY_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_AFTER_LEAVE_REVEAL_ANY_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_hub",
@@ -5831,7 +6042,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_ARCHIVE_DUNGEON_COMPLETE",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_ARCHIVE_DUNGEON_COMPLETE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -5877,7 +6093,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_ARCHIVE_REQUEST_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_ARCHIVE_REQUEST_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_archive_request_2",
@@ -5910,7 +6131,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_ARCHIVE_REQUEST_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_ARCHIVE_REQUEST_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -5957,7 +6183,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_ARCHIVE_SEARCH_COMPLETE_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_ARCHIVE_SEARCH_COMPLETE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_archive_search_complete_2",
@@ -5989,7 +6220,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_ARCHIVE_SEARCH_COMPLETE_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_ARCHIVE_SEARCH_COMPLETE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -6035,7 +6271,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ERDYNA_CAMPFIRE_EPILOGUE_NONFLIRT",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_EPILOGUE_NONFLIRT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -6089,7 +6330,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FIGHT_ENTRY",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FIGHT_ENTRY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_negotiate_hub",
@@ -6129,7 +6375,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FIGHT_WIN_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FIGHT_WIN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_fight_win_2",
@@ -6161,7 +6412,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FIGHT_WIN_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FIGHT_WIN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_fight_win_3",
@@ -6194,7 +6450,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FIGHT_WIN_3",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FIGHT_WIN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_after_leave_1",
@@ -6325,7 +6586,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_DELIVERY_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_DELIVERY_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_grotus_delivery_2",
@@ -6365,7 +6631,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_DELIVERY_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_DELIVERY_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -6409,7 +6680,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_FIND",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_FIND",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_grotus_delivery",
@@ -6461,7 +6737,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_OFFER_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_OFFER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_grotus_price",
@@ -6500,7 +6781,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_OFFER_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_OFFER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -6563,7 +6849,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_GROTUS_PRICE",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_GROTUS_PRICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_grotus_delivery",
@@ -6615,7 +6906,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_LINEAGE_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_LINEAGE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_lineage_2",
@@ -6648,7 +6944,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_LINEAGE_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_LINEAGE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -6696,7 +6997,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_MELCHOR_ARCHIVES_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_MELCHOR_ARCHIVES_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_melchor_archives_2",
@@ -6729,7 +7035,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_MELCHOR_ARCHIVES_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_MELCHOR_ARCHIVES_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_grotus_offer_1",
@@ -6857,7 +7168,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_NEGOTIATE_INTRO",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_NEGOTIATE_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_negotiate_hub",
@@ -6890,7 +7206,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_RECORDS_RESULT_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_RECORDS_RESULT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_3_records_result_2",
@@ -6924,7 +7245,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_RETURN_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_RETURN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_records_result_1",
@@ -6971,7 +7297,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_VISIT_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_VISIT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_visit_2",
@@ -7003,7 +7334,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_VISIT_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_VISIT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_erdyna_visit_entry_reply",
@@ -7180,7 +7516,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_ACT4_END",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ACT4_END",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -7218,7 +7559,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_AFTER_AMBUSH_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_AFTER_AMBUSH_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_reveal_1",
@@ -7247,7 +7593,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_ARRIVE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ARRIVE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_arrive_2",
@@ -7280,7 +7631,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_ROAD_ARRIVE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ARRIVE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_tunnel_1",
@@ -7403,7 +7759,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_CAPITAL_CHAOS_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_CAPITAL_CHAOS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_capital_chaos_2",
@@ -7434,7 +7795,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_CAPITAL_CHAOS_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_CAPITAL_CHAOS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_giant_doors_1",
@@ -7466,7 +7832,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_CITY_RETURN_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_CITY_RETURN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rouge_stays_ally",
@@ -7535,7 +7906,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_COURIER_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_COURIER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -7583,7 +7959,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_FIRST_GOD_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_FIRST_GOD_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_act4_end",
@@ -7624,7 +8005,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GIANT_DOORS_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GIANT_DOORS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_giant_doors_2",
@@ -7656,7 +8042,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GIANT_DOORS_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GIANT_DOORS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_arrives",
@@ -7685,7 +8076,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_ASCENDED_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_ASCENDED_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_ascended_2",
@@ -7717,7 +8113,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_ASCENDED_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_ASCENDED_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_palace_1",
@@ -7755,7 +8156,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": []
 }
 ```
@@ -7777,7 +8183,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_DEFEAT_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_DEFEAT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_returns_1",
@@ -7809,7 +8220,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_GROTUS_EMPEROR_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_EMPEROR_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_emperor_2",
@@ -7840,7 +8256,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_EMPEROR_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_EMPEROR_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_hall_1",
@@ -7878,7 +8299,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_GROTUS_HALL_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_HALL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_hall_2",
@@ -7909,7 +8335,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_HALL_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_HALL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_throne_1",
@@ -7941,7 +8372,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_GROTUS_PALACE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_PALACE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_palace_2",
@@ -7972,7 +8408,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_PALACE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_PALACE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_palace_3",
@@ -8003,7 +8444,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_PALACE_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_PALACE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_palace_4",
@@ -8034,7 +8480,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_PALACE_4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_PALACE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_emperor_1",
@@ -8072,7 +8523,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_GROTUS_POWER_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_POWER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_comic_entry",
@@ -8103,7 +8559,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_THRONE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_THRONE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_throne_2",
@@ -8134,7 +8595,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_THRONE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_THRONE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_throne_3",
@@ -8165,7 +8631,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_THRONE_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_THRONE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_throne_4",
@@ -8196,7 +8667,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_THRONE_4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_THRONE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_throne_5",
@@ -8227,7 +8703,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GROTUS_THRONE_5",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GROTUS_THRONE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_wake_1",
@@ -8261,7 +8742,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GUILD_DEEPER_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GUILD_DEEPER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_guild_deeper_2",
@@ -8293,7 +8779,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GUILD_DEEPER_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GUILD_DEEPER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_guild_deeper_3",
@@ -8323,7 +8814,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GUILD_DEEPER_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GUILD_DEEPER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_ritual_chamber_1",
@@ -8353,7 +8849,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GUILD_QUARTERS_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GUILD_QUARTERS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_guild_quarters_2",
@@ -8385,7 +8886,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_GUILD_QUARTERS_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_GUILD_QUARTERS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -8417,7 +8923,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_LICH_MONOLOGUE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_LICH_MONOLOGUE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_lich_monologue_2",
@@ -8454,7 +8965,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_LICH_MONOLOGUE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_LICH_MONOLOGUE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_lich_prefight",
@@ -8483,7 +8999,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_LICH_PREFIGHT",
+  "text": [
+    {
+      "text": "ACT4_ROAD_LICH_PREFIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -8516,7 +9037,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_ROAD_LICH_REVEAL",
+  "text": [
+    {
+      "text": "ACT4_ROAD_LICH_REVEAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_leaves",
@@ -8560,7 +9086,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_ARRIVES",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_ARRIVES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_side_choice",
@@ -8589,7 +9120,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_HIDING_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_HIDING_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_hiding_2",
@@ -8621,7 +9157,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_HIDING_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_HIDING_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_hiding_rouge",
@@ -8670,7 +9211,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_HIDING_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_HIDING_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_hiding_4",
@@ -8707,7 +9253,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_HIDING_4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_HIDING_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -8748,7 +9299,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_HIDING_ROUGE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_HIDING_ROUGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_hiding_3",
@@ -8778,7 +9334,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_MELCHOR_MESSENGER_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_MESSENGER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_messenger_2",
@@ -8810,7 +9371,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_MESSENGER_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_MESSENGER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -8849,7 +9415,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_PLAN_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_PLAN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_plan_2",
@@ -8887,7 +9458,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_PLAN_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_PLAN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_plan_rouge",
@@ -8946,7 +9522,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MELCHOR_PLAN_ROUGE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MELCHOR_PLAN_ROUGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -8987,7 +9568,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_LEAVES",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_LEAVES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_lich_monologue_1",
@@ -9016,7 +9602,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RETURNS_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RETURNS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_returns_2",
@@ -9050,7 +9641,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RETURNS_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RETURNS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_first_god_1",
@@ -9091,7 +9687,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RITUAL_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RITUAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_ritual_rouge",
@@ -9141,7 +9742,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RITUAL_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RITUAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_ritual_3",
@@ -9172,7 +9778,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RITUAL_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RITUAL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_grotus_power_1",
@@ -9209,7 +9820,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_MHYRANA_RITUAL_ROUGE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_MHYRANA_RITUAL_ROUGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_mhyrana_ritual_2",
@@ -9238,7 +9854,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_PALACE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_PALACE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_palace_2",
@@ -9270,7 +9891,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_PALACE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_PALACE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -9402,7 +10028,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_EXIT_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_EXIT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_exit_2",
@@ -9433,7 +10064,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_EXIT_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_EXIT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_exit_3",
@@ -9470,7 +10106,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_EXIT_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_EXIT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -9589,7 +10230,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_Q4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_Q4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_exit_1",
@@ -9618,7 +10264,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_REVEAL_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_REVEAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_reveal_2",
@@ -9657,7 +10308,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_RILU_REVEAL_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_REVEAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_hub",
@@ -9688,7 +10344,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_SACRIFICE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_SACRIFICE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_sacrifice_2",
@@ -9718,7 +10379,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_SACRIFICE_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_SACRIFICE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_sacrifice_3",
@@ -9747,7 +10413,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RILU_SACRIFICE_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_SACRIFICE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rilu_sacrifice_4",
@@ -9784,7 +10455,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_RILU_SACRIFICE_4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RILU_SACRIFICE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_capital_chaos_1",
@@ -9816,7 +10492,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_RITUAL_CHAMBER_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_RITUAL_CHAMBER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_lich_reveal",
@@ -9847,7 +10528,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_ROUGE_DISMISSED",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ROUGE_DISMISSED",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_messenger_1",
@@ -9897,7 +10583,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_ROUGE_FORK",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ROUGE_FORK",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_rouge_dismissed",
@@ -9934,7 +10625,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_ROUGE_STAYS",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ROUGE_STAYS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_messenger_1",
@@ -9971,7 +10667,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_ROUGE_STAYS_ALLY",
+  "text": [
+    {
+      "text": "ACT4_ROAD_ROUGE_STAYS_ALLY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_melchor_messenger_1",
@@ -10006,7 +10707,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_senerus_2",
@@ -10038,7 +10744,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_senerus_hub",
@@ -10069,7 +10780,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_ARROW",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_ARROW",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -10111,7 +10827,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_SENERUS_ARTIFACT_DONE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_ARTIFACT_DONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -10156,7 +10877,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_ARTIFACT_HUB",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_ARTIFACT_HUB",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_senerus_artifact_done",
@@ -10267,7 +10993,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_ASURA",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_ASURA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -10313,7 +11044,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_ROAD_SENERUS_HELEVIEL",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_HELEVIEL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -10358,7 +11094,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_HUB",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_HUB",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_senerus_asura",
@@ -10532,7 +11273,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SENERUS_SATORI",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SENERUS_SATORI",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -10577,7 +11323,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SIDE_ALONE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SIDE_ALONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -10610,7 +11361,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_ROAD_SIDE_CHOICE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SIDE_CHOICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_side_rouge",
@@ -10653,7 +11409,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_SIDE_ROUGE",
+  "text": [
+    {
+      "text": "ACT4_ROAD_SIDE_ROUGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -10685,7 +11446,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_TUNNEL_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_TUNNEL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_tunnel_2",
@@ -10716,7 +11482,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_TUNNEL_2",
+  "text": [
+    {
+      "text": "ACT4_ROAD_TUNNEL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_tunnel_3",
@@ -10744,7 +11515,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_TUNNEL_3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_TUNNEL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_tunnel_4",
@@ -10776,7 +11552,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_TUNNEL_4",
+  "text": [
+    {
+      "text": "ACT4_ROAD_TUNNEL_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -10807,7 +11588,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_ROAD_WAKE_1",
+  "text": [
+    {
+      "text": "ACT4_ROAD_WAKE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_wake_2",
@@ -10953,7 +11739,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_ROAD_WAKE_Q3",
+  "text": [
+    {
+      "text": "ACT4_ROAD_WAKE_Q3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_road_city_return_1",
@@ -10990,7 +11781,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_OFFER_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_OFFER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_offer_2",
@@ -11021,7 +11817,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_OFFER_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_OFFER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_offer_3",
@@ -11058,7 +11859,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_OFFER_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_OFFER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_offer_4",
@@ -11089,7 +11895,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_OFFER_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_OFFER_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_offer_accept",
@@ -11127,7 +11938,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_OFFER_ACCEPT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_OFFER_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11163,7 +11979,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_PRESSURE_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_PRESSURE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_pressure_3",
@@ -11200,7 +12021,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_PRESSURE_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_PRESSURE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11241,7 +12067,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_protect_2",
@@ -11272,7 +12103,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_protect_4",
@@ -11309,7 +12145,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_PROTECT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11351,7 +12192,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_CHURCH_VISIT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_CHURCH_VISIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_protect_1",
@@ -11389,7 +12235,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_find_warehouse_owner_2",
@@ -11420,7 +12271,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_1B",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_1B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_find_warehouse_owner_3",
@@ -11457,7 +12313,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_FIND_WAREHOUSE_OWNER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_warehouse_purchase",
@@ -11506,7 +12367,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_GINNY_DOMINATOR",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_GINNY_DOMINATOR",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11551,7 +12417,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_GINNY_INSIST_FAIL_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_GINNY_INSIST_FAIL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_ginny_insist_fail_2",
@@ -11582,7 +12453,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_GINNY_INSIST_FAIL_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_GINNY_INSIST_FAIL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11633,7 +12509,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_GINNY_PARISHIONERS_PERSUADED",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_GINNY_PARISHIONERS_PERSUADED",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11679,7 +12560,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_CAPITAL_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_CAPITAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_capital_2",
@@ -11711,7 +12597,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_CAPITAL_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_CAPITAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_capital_3",
@@ -11748,7 +12639,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_CAPITAL_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_CAPITAL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_capital_4",
@@ -11779,7 +12675,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_CAPITAL_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_CAPITAL_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_capital_accept",
@@ -11816,7 +12717,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_CAPITAL_ACCEPT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_CAPITAL_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11873,7 +12779,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_MANSION_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_MANSION_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_mansion_2",
@@ -11904,7 +12815,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_MANSION_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_MANSION_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_hara_mansion_accept",
@@ -11941,7 +12857,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_HARA_MANSION_ACCEPT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_HARA_MANSION_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -11986,7 +12907,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_ACCEPT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -12035,7 +12961,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_INTRO_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_intro_2",
@@ -12067,7 +12998,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_INTRO_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_INTRO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_intro_3",
@@ -12104,7 +13040,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_INTRO_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_INTRO_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_intro_4",
@@ -12135,7 +13076,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_INTRO_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_INTRO_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_offer_hub",
@@ -12166,7 +13112,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_LATER",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_LATER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -12206,7 +13157,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_OFFER_HUB",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_OFFER_HUB",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_wits",
@@ -12273,7 +13229,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_PAY",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_PAY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_accept",
@@ -12304,7 +13265,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_RETURN",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_offer_hub",
@@ -12335,7 +13301,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KARGUN_WITS",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KARGUN_WITS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kargun_accept",
@@ -12366,7 +13337,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_after_undead_2",
@@ -12397,7 +13373,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_after_undead_3",
@@ -12428,7 +13409,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_AFTER_UNDEAD_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -12469,7 +13455,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_ARRIVE_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_ARRIVE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_arrive_2",
@@ -12500,7 +13491,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_ARRIVE_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_ARRIVE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -12532,7 +13528,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_tomb_2",
@@ -12563,7 +13564,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_tomb_3",
@@ -12594,7 +13600,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -12626,7 +13637,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_VICTORY_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_VICTORY_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_kharzug_tomb_victory_2",
@@ -12657,7 +13673,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_VICTORY_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_KHARZUG_TOMB_VICTORY_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -12710,7 +13731,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_MANSION_VISIT_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_MANSION_VISIT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_mansion_visit_2",
@@ -12747,7 +13773,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_MANSION_VISIT_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_MANSION_VISIT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_mansion_visit_3",
@@ -12778,7 +13809,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_MANSION_VISIT_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_MANSION_VISIT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_mansion_visit_4",
@@ -12809,7 +13845,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_MANSION_VISIT_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_MANSION_VISIT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -12850,7 +13891,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_new_church_opening_2",
@@ -12881,7 +13927,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_new_church_opening_3",
@@ -12918,7 +13969,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_new_church_opening_4",
@@ -12956,7 +14012,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_NEW_CHURCH_OPENING_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -13012,7 +14073,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_OFFER_ALTERNATIVE_SITE_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_OFFER_ALTERNATIVE_SITE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_ginny_dominator",
@@ -13060,7 +14126,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PARISHIONER_TASK_DONE",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PARISHIONER_TASK_DONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -13101,7 +14172,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PARISHIONERS_READY",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PARISHIONERS_READY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -13159,7 +14235,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_PROJECT_OFFER_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROJECT_OFFER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_project_offer_2",
@@ -13190,7 +14271,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROJECT_OFFER_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROJECT_OFFER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_project_offer_3",
@@ -13233,7 +14319,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROJECT_OFFER_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROJECT_OFFER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -13274,7 +14365,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_2",
@@ -13305,7 +14401,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_3",
@@ -13336,7 +14437,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_4",
@@ -13368,7 +14474,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_support",
@@ -13405,7 +14516,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_CAUTION",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_CAUTION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_merge",
@@ -13436,7 +14552,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_MERGE",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_MERGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_project_offer_1",
@@ -13467,7 +14588,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_SUPPORT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_BOLTHAR_SUPPORT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_bolthar_merge",
@@ -13498,7 +14624,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_2",
@@ -13529,7 +14660,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_3",
@@ -13560,7 +14696,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_4",
@@ -13592,7 +14733,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_support",
@@ -13629,7 +14775,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_CAUTION",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_CAUTION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_merge",
@@ -13660,7 +14811,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_MERGE",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_MERGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_project_offer_1",
@@ -13691,7 +14847,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_SUPPORT",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_PROPOSAL_DKING_SUPPORT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_proposal_dwarf_king_merge",
@@ -13723,7 +14884,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_kharzug_2",
@@ -13754,7 +14920,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_kharzug_response_1",
@@ -13804,7 +14975,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_church_offer_1",
@@ -13842,7 +15018,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_kharzug_3",
@@ -13873,7 +15054,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_kharzug_3",
@@ -13904,7 +15090,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_KHARZUG_RESPONSE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_kharzug_3",
@@ -13936,7 +15127,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_technician_2",
@@ -13967,7 +15163,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_technician_3",
@@ -13998,7 +15199,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_TECHNICIAN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14054,7 +15260,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_warehouse_solution_2",
@@ -14092,7 +15303,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_warehouse_solution_3",
@@ -14124,7 +15340,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_warehouse_solution_4",
@@ -14161,7 +15382,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_report_warehouse_solution_5",
@@ -14193,7 +15419,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_5",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REPORT_WAREHOUSE_SOLUTION_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14249,7 +15480,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_return_ginny_refusal_2",
@@ -14281,7 +15517,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_return_ginny_refusal_3",
@@ -14318,7 +15559,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_RETURN_GINNY_REFUSAL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14359,7 +15605,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_RETURN_HARA",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_RETURN_HARA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14400,7 +15651,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_RETURN_KARGUN",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_RETURN_KARGUN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14441,7 +15697,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_WAREHOUSE_LATER",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_WAREHOUSE_LATER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14477,7 +15738,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_REVISIT_WAREHOUSE_OWNER",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_REVISIT_WAREHOUSE_OWNER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_warehouse_purchase_return",
@@ -14526,7 +15792,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_HARA_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_HARA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_hara_2",
@@ -14557,7 +15828,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_HARA_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_HARA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_hara_3",
@@ -14588,7 +15864,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_HARA_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_HARA_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_hara_4",
@@ -14625,7 +15906,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_HARA_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_HARA_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14670,7 +15956,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_1",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_kargun_2",
@@ -14701,7 +15992,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_2",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_kargun_3",
@@ -14732,7 +16028,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_3",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "act4_sebastian_trouble_kargun_4",
@@ -14769,7 +16070,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_4",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_TROUBLE_KARGUN_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14814,7 +16120,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_WAREHOUSE_LATER",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_WAREHOUSE_LATER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14855,7 +16166,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_WAREHOUSE_PURCHASE",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_WAREHOUSE_PURCHASE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -14900,7 +16216,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ACT4_SEBASTIAN_WAREHOUSE_PURCHASE_RETURN",
+  "text": [
+    {
+      "text": "ACT4_SEBASTIAN_WAREHOUSE_PURCHASE_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -17867,14 +19188,53 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `after_temple_priestess_4`
 
-- **File:** [assets/data/events/act2_finish_.gd:3](assets/data/events/act2_finish_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act2_finish.gd:1955](assets/data/events/act2_finish.gd#L1955)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act2_finish.gd:1955](assets/data/events/act2_finish.gd#L1955), [assets/data/events/act2_finish_.gd:3](assets/data/events/act2_finish_.gd#L3)
 - **Hard targets:** `after_temple_priestess_5_1`, `after_temple_priestess_5_1and2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$heleviel",
+  "text": [
+    {
+      "text": "AFTER_TEMPLE_PRIESTESS_4",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "after_temple_priestess_5_1and2",
+      "text": "AFTER_TEMPLE_PRIESTESS_4_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "after_temple_priestess_5_1and2",
+      "text": "AFTER_TEMPLE_PRIESTESS_4_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -18045,7 +19405,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `after_temple_priestess_5_1_3`
 
 - **File:** [assets/data/events/act2_finish_.gd:167](assets/data/events/act2_finish_.gd#L167)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `after_temple_priestess_5_1_4`
 - **Soft availability targets:** None.
@@ -18099,7 +19459,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `after_temple_priestess_5_1_4`
 
 - **File:** [assets/data/events/act2_finish_.gd:214](assets/data/events/act2_finish_.gd#L214)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `after_temple_priestess_5_1_5`
 - **Soft availability targets:** None.
@@ -18139,7 +19499,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `after_temple_priestess_5_1_5`
 
 - **File:** [assets/data/events/act2_finish_.gd:247](assets/data/events/act2_finish_.gd#L247)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `after_temple_priestess_5_1_6`
 - **Soft availability targets:** None.
@@ -18179,7 +19539,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `after_temple_priestess_5_1_6`
 
 - **File:** [assets/data/events/act2_finish_.gd:280](assets/data/events/act2_finish_.gd#L280)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `after_temple_priestess_5_1and2`
 - **Soft availability targets:** None.
@@ -18333,7 +19693,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `aire_amelia2`
 
 - **File:** [assets/data/events/act1_princess_search_.gd:23](assets/data/events/act1_princess_search_.gd#L23)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `aire_amelia3`
 - **Soft availability targets:** None.
@@ -18473,7 +19833,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `aire_amelia6`
 
 - **File:** [assets/data/events/act1_princess_search_.gd:71](assets/data/events/act1_princess_search_.gd#L71)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -18561,7 +19921,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `aire_anastasia1`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1110](assets/data/events/act1_princess_declaration_.gd#L1110)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `aire_anastasia2`
 - **Soft availability targets:** None.
@@ -18600,7 +19960,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `aire_anastasia2`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1140](assets/data/events/act1_princess_declaration_.gd#L1140)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `aire_anastasia3`
 - **Soft availability targets:** None.
@@ -18638,7 +19998,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `aire_anastasia3`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1169](assets/data/events/act1_princess_declaration_.gd#L1169)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -20415,7 +21775,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEALIRONEXOTICTRADER\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEALIRONEXOTICTRADER\")",
+      "reqs": []
+    }
+  ],
   "image": "avermik",
   "bonus_effects": [
     {
@@ -20692,7 +22057,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_bondage_4`
 
 - **File:** [assets/data/events/amelia_questline_.gd:205](assets/data/events/amelia_questline_.gd#L205)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_bondage_5`
 - **Soft availability targets:** None.
@@ -20733,7 +22098,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_bondage_5`
 
 - **File:** [assets/data/events/amelia_questline_.gd:217](assets/data/events/amelia_questline_.gd#L217)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_bondage_6`
 - **Soft availability targets:** None.
@@ -20773,7 +22138,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_bondage_6`
 
 - **File:** [assets/data/events/amelia_questline_.gd:228](assets/data/events/amelia_questline_.gd#L228)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_bondage_7`
 - **Soft availability targets:** None.
@@ -20813,7 +22178,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_bondage_7`
 
 - **File:** [assets/data/events/amelia_questline_.gd:239](assets/data/events/amelia_questline_.gd#L239)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_bondage_8`
 - **Soft availability targets:** None.
@@ -20853,7 +22218,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_bondage_8`
 
 - **File:** [assets/data/events/amelia_questline_.gd:250](assets/data/events/amelia_questline_.gd#L250)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_bondage_9`
 - **Soft availability targets:** None.
@@ -21433,14 +22798,60 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `amelia_final_5`
 
-- **File:** [assets/data/events/amelia_questline2_.gd:3](assets/data/events/amelia_questline2_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/amelia_questline2.gd:4034](assets/data/events/amelia_questline2.gd#L4034)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/amelia_questline2.gd:4034](assets/data/events/amelia_questline2.gd#L4034), [assets/data/events/amelia_questline2_.gd:3](assets/data/events/amelia_questline2_.gd#L3)
 - **Hard targets:** `amelia_final_6`, `amelia_final_7`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$amelia",
+  "text": [
+    {
+      "text": "AMELIA_FINAL_5_1",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "AMELIA_FINAL_5_2",
+      "reqs": [],
+      "previous_dialogue_option": 2
+    },
+    {
+      "text": "AMELIA_FINAL_5_3",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    },
+    {
+      "text": "AMELIA_FINAL_5",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "amelia_final_7",
+      "text": "AMELIA_FINAL_5_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -22330,15 +23741,111 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `amelia_herbs_end_1`
 
-- **File:** [assets/data/events/amelia_questline_.gd:111](assets/data/events/amelia_questline_.gd#L111)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/amelia_questline.gd:206](assets/data/events/amelia_questline.gd#L206)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/amelia_questline.gd:206](assets/data/events/amelia_questline.gd#L206), [assets/data/events/amelia_questline_.gd:111](assets/data/events/amelia_questline_.gd#L111)
 - **Hard targets:** `amelia_herbs_end_1_2_1`, `amelia_herbs_end_good_no_sex`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = True, reach G1 = True
-- **Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Main Variation 1 outcomes:** exit without G1 = True, reach G1 = False
+- **Main Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Variation 2 outcomes:** exit without G1 = True, reach G1 = False
 
-#### Variation 1
+#### Main Variation 1
+
+```json
+{
+  "reqs": [
+    {
+      "type": "has_material",
+      "material": "herbs",
+      "operant": "gte",
+      "value": 1
+    }
+  ],
+  "music": "amelia_theme",
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "character": "$amelia",
+  "text": [
+    {
+      "text": "AMELIA_HERBS_END_REPLY_START",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "material_change",
+      "operant": "-",
+      "material": "herbs",
+      "value": 1
+    },
+    {
+      "code": "money_change",
+      "operant": "+",
+      "value": 500
+    }
+  ],
+  "options": [
+    {
+      "code": "amelia_herbs_end_good_no_sex",
+      "text": "AMELIA_HERBS_END_OPTION_1_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": []
+    }
+  ]
+}
+```
+
+#### Main Variation 2
+
+```json
+{
+  "reqs": [
+    {
+      "type": "has_material",
+      "material": "herbs",
+      "operant": "lt",
+      "value": 1
+    }
+  ],
+  "image": null,
+  "music": "amelia_theme",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "character": "$amelia",
+  "text": [
+    {
+      "text": "AMELIA_HERBS_END_REPLY_START_FAIL",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUELEAVE",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "amelia_herbs_quest"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 1
 
 ```json
 {
@@ -22395,7 +23902,7 @@ Qualifying locations: **0**; added scenes: **0**.
 }
 ```
 
-#### Variation 2
+#### Companion Variation 2
 
 ```json
 {
@@ -24639,7 +26146,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_sex_1`
 
 - **File:** [assets/data/events/amelia_questline2_.gd:93](assets/data/events/amelia_questline2_.gd#L93)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_sex_2`
 - **Soft availability targets:** None.
@@ -24659,7 +26166,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "AMELIA_SEX_1",
+  "text": [
+    {
+      "text": "AMELIA_SEX_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "amelia_sex_2",
@@ -24682,7 +26194,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_sex_2`
 
 - **File:** [assets/data/events/amelia_questline2_.gd:129](assets/data/events/amelia_questline2_.gd#L129)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_sex_3`
 - **Soft availability targets:** None.
@@ -24732,7 +26244,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_sex_3`
 
 - **File:** [assets/data/events/amelia_questline2_.gd:176](assets/data/events/amelia_questline2_.gd#L176)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_sex_4`
 - **Soft availability targets:** None.
@@ -24772,7 +26284,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_sex_4`
 
 - **File:** [assets/data/events/amelia_questline2_.gd:209](assets/data/events/amelia_questline2_.gd#L209)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_sex_5`
 - **Soft availability targets:** None.
@@ -24819,7 +26331,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_sex_5`
 
 - **File:** [assets/data/events/amelia_questline2_.gd:251](assets/data/events/amelia_questline2_.gd#L251)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -24868,14 +26380,58 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `amelia_silk_1`
 
-- **File:** [assets/data/events/amelia_questline_.gd:3](assets/data/events/amelia_questline_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/amelia_questline.gd:12](assets/data/events/amelia_questline.gd#L12)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/amelia_questline.gd:12](assets/data/events/amelia_questline.gd#L12), [assets/data/events/amelia_questline_.gd:3](assets/data/events/amelia_questline_.gd#L3)
 - **Hard targets:** `amelia_silk_1_finish`, `amelia_silk_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "amelia_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$amelia",
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "amelia_titjob",
+  "save_scene_to_gallery": true,
+  "text": [
+    {
+      "text": "AMELIA_SILK_REPLY_START",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "material_change",
+      "operant": "-",
+      "material": "clothsilk",
+      "value": 50
+    }
+  ],
+  "options": [
+    {
+      "code": "amelia_silk_1_finish",
+      "text": "AMELIA_SILK_OPTION_1_2",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -25189,7 +26745,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_silk_6`
 
 - **File:** [assets/data/events/amelia_questline_.gd:50](assets/data/events/amelia_questline_.gd#L50)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_silk_7`
 - **Soft availability targets:** None.
@@ -25229,7 +26785,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_silk_7`
 
 - **File:** [assets/data/events/amelia_questline_.gd:63](assets/data/events/amelia_questline_.gd#L63)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_silk_8`
 - **Soft availability targets:** None.
@@ -25268,7 +26824,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_silk_8`
 
 - **File:** [assets/data/events/amelia_questline_.gd:75](assets/data/events/amelia_questline_.gd#L75)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_silk_9`
 - **Soft availability targets:** None.
@@ -28435,14 +29991,47 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `amelia_wedding_1`
 
-- **File:** [assets/data/events/wedding_events_.gd:69](assets/data/events/wedding_events_.gd#L69)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/wedding_events.gd:22](assets/data/events/wedding_events.gd#L22)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/wedding_events.gd:22](assets/data/events/wedding_events.gd#L22), [assets/data/events/wedding_events_.gd:69](assets/data/events/wedding_events_.gd#L69)
 - **Hard targets:** `amelia_wedding_2_1`, `amelia_wedding_2_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "amelia_wed_body",
+  "text": [
+    {
+      "text": "AMELIA_WEDDING_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "amelia_wedding_2_2",
+      "text": "AMELIA_WEDDING_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -28567,7 +30156,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:89](assets/data/events/wedding_events_.gd#L89)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_wedding_4_1`, `amelia_wedding_4_2`
 - **Soft availability targets:** None.
@@ -28615,7 +30204,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_wedding_4_1`
 
 - **File:** [assets/data/events/wedding_events_.gd:104](assets/data/events/wedding_events_.gd#L104)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_wedding_5`
 - **Soft availability targets:** None.
@@ -28654,7 +30243,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_wedding_4_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:115](assets/data/events/wedding_events_.gd#L115)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_wedding_5`
 - **Soft availability targets:** None.
@@ -28693,7 +30282,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:126](assets/data/events/wedding_events_.gd#L126)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `amelia_wedding_6`
 - **Soft availability targets:** None.
@@ -28732,7 +30321,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `amelia_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:137](assets/data/events/wedding_events_.gd#L137)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -28779,8 +30368,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_blow_1`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:415](assets/data/events/anastasia_quests_.gd#L415)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/anastasia_quests_.gd:125](assets/data/events/anastasia_quests_.gd#L125)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_blow_2`
 - **Soft availability targets:** None.
@@ -28804,7 +30393,12 @@ Qualifying locations: **0**; added scenes: **0**.
   },
   "unlocked_gallery_seq": "ana_blow",
   "reqs": [],
-  "text": "ANA_BLOW_1",
+  "text": [
+    {
+      "text": "ANA_BLOW_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ana_blow_2",
@@ -28819,8 +30413,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_blow_2`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:442](assets/data/events/anastasia_quests_.gd#L442)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/anastasia_quests_.gd:152](assets/data/events/anastasia_quests_.gd#L152)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_blow_3`
 - **Soft availability targets:** None.
@@ -28859,8 +30453,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_blow_3`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:475](assets/data/events/anastasia_quests_.gd#L475)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/anastasia_quests_.gd:185](assets/data/events/anastasia_quests_.gd#L185)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_blow_4`
 - **Soft availability targets:** None.
@@ -28899,8 +30493,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_blow_4`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:508](assets/data/events/anastasia_quests_.gd#L508)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/anastasia_quests_.gd:218](assets/data/events/anastasia_quests_.gd#L218)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_blow_5`
 - **Soft availability targets:** None.
@@ -28939,8 +30533,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_blow_5`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:541](assets/data/events/anastasia_quests_.gd#L541)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/anastasia_quests_.gd:251](assets/data/events/anastasia_quests_.gd#L251)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -29453,7 +31047,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ANA_FORT_1",
+  "text": [
+    {
+      "text": "ANA_FORT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ana_fort_2",
@@ -29931,7 +31530,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ANA_FORT_9",
+  "text": [
+    {
+      "text": "ANA_FORT_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ana_fort_10",
@@ -29997,7 +31601,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_10`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:124](assets/data/events/aire_gryphon_quest_.gd#L124)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -30092,7 +31696,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_3`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:38](assets/data/events/aire_gryphon_quest_.gd#L38)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_4`
 - **Soft availability targets:** None.
@@ -30144,7 +31748,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_4`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:52](assets/data/events/aire_gryphon_quest_.gd#L52)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_5`
 - **Soft availability targets:** None.
@@ -30183,7 +31787,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_5`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:64](assets/data/events/aire_gryphon_quest_.gd#L64)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_6`
 - **Soft availability targets:** None.
@@ -30222,7 +31826,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_6`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:76](assets/data/events/aire_gryphon_quest_.gd#L76)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_7`
 - **Soft availability targets:** None.
@@ -30261,7 +31865,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_7`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:88](assets/data/events/aire_gryphon_quest_.gd#L88)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_8`
 - **Soft availability targets:** None.
@@ -30300,7 +31904,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_8`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:100](assets/data/events/aire_gryphon_quest_.gd#L100)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_9`
 - **Soft availability targets:** None.
@@ -30339,7 +31943,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_gryphon_sex_9`
 
 - **File:** [assets/data/events/aire_gryphon_quest_.gd:112](assets/data/events/aire_gryphon_quest_.gd#L112)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_gryphon_sex_10`
 - **Soft availability targets:** None.
@@ -30416,12 +32020,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_letter_1`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:3](assets/data/events/anastasia_quests_.gd#L3)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1619](assets/data/events/anastasia_quests.gd#L1619)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `ana_letter_1`, `ana_letter_2`, `ana_letter_end`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -30504,12 +32108,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_letter_2`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:112](assets/data/events/anastasia_quests_.gd#L112)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1698](assets/data/events/anastasia_quests.gd#L1698)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `ana_letter_3`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -30553,12 +32157,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_letter_3`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:156](assets/data/events/anastasia_quests_.gd#L156)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1742](assets/data/events/anastasia_quests.gd#L1742)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -30596,12 +32200,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ana_letter_end`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:82](assets/data/events/anastasia_quests_.gd#L82)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1778](assets/data/events/anastasia_quests.gd#L1778)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -30683,7 +32287,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:474](assets/data/events/wedding_events_.gd#L474)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_3`
 - **Soft availability targets:** None.
@@ -30723,7 +32327,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:484](assets/data/events/wedding_events_.gd#L484)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_4`
 - **Soft availability targets:** None.
@@ -30763,7 +32367,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:494](assets/data/events/wedding_events_.gd#L494)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -30812,7 +32416,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:504](assets/data/events/wedding_events_.gd#L504)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_6`
 - **Soft availability targets:** None.
@@ -30852,7 +32456,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:514](assets/data/events/wedding_events_.gd#L514)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_7`
 - **Soft availability targets:** None.
@@ -30892,7 +32496,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_7`
 
 - **File:** [assets/data/events/wedding_events_.gd:524](assets/data/events/wedding_events_.gd#L524)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_8`
 - **Soft availability targets:** None.
@@ -30932,7 +32536,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ana_wed_8`
 
 - **File:** [assets/data/events/wedding_events_.gd:534](assets/data/events/wedding_events_.gd#L534)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -30980,14 +32584,186 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `anastasia_dialogue_start`
 
-- **File:** [assets/data/events/character_dialogues_.gd:3](assets/data/events/character_dialogues_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/character_dialogues.gd:512](assets/data/events/character_dialogues.gd#L512)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/character_dialogues.gd:512](assets/data/events/character_dialogues.gd#L512), [assets/data/events/character_dialogues_.gd:3](assets/data/events/character_dialogues_.gd#L3)
 - **Hard targets:** `ana_gryphon_sex_start`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$anastasia",
+  "text": [
+    {
+      "text": "DIALOGUEANAINITIATELP",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": false
+        },
+        {
+          "type": "decision",
+          "value": "anastasia_rape_scene",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": false
+            },
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUEANAINITIATEHP",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": false
+        },
+        {
+          "type": "decision",
+          "value": "anastasia_rape_scene",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": true
+            },
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUEANAINITIATELN",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": false
+        },
+        {
+          "type": "decision",
+          "value": "anastasia_rape_scene",
+          "check": true
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUEANAINITIATEHN",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": false
+        },
+        {
+          "type": "decision",
+          "value": "anastasia_rape_scene",
+          "check": true
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUEANAINITIATEM",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": false
+        },
+        {
+          "type": "decision",
+          "value": "anastasia_rape_scene",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUEANAINITIATEB",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mindbreak_completed",
+          "check": true
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUELEAVE",
+      "reqs": [],
+      "dialogue_argument": 4
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -31225,7 +33001,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_2`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:63](assets/data/events/act1_caprute_wrapup_.gd#L63)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_3`
 - **Soft availability targets:** None.
@@ -31264,7 +33040,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_3`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:74](assets/data/events/act1_caprute_wrapup_.gd#L74)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_4`
 - **Soft availability targets:** None.
@@ -31303,7 +33079,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_4`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:84](assets/data/events/act1_caprute_wrapup_.gd#L84)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_5`
 - **Soft availability targets:** None.
@@ -31353,7 +33129,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_5`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:98](assets/data/events/act1_caprute_wrapup_.gd#L98)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_6`
 - **Soft availability targets:** None.
@@ -31392,7 +33168,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_6`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:113](assets/data/events/act1_caprute_wrapup_.gd#L113)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_7`
 - **Soft availability targets:** None.
@@ -31431,7 +33207,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_7`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:123](assets/data/events/act1_caprute_wrapup_.gd#L123)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `anastasia_execution_8`
 - **Soft availability targets:** None.
@@ -31470,7 +33246,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_execution_8`
 
 - **File:** [assets/data/events/act1_caprute_wrapup_.gd:133](assets/data/events/act1_caprute_wrapup_.gd#L133)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `duncans_declaration_start`
 - **Soft availability targets:** None.
@@ -31557,12 +33333,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `anastasia_pt2_1`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:314](assets/data/events/anastasia_quests_.gd#L314)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1808](assets/data/events/anastasia_quests.gd#L1808)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `anastasia_pt2_1`, `anastasia_pt2_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -31619,12 +33395,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `anastasia_pt2_2`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:377](assets/data/events/anastasia_quests_.gd#L377)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/anastasia_quests.gd:1871](assets/data/events/anastasia_quests.gd#L1871)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -31801,14 +33577,89 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `anastasia_return_3`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:192](assets/data/events/anastasia_quests_.gd#L192)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/anastasia_quests.gd:678](assets/data/events/anastasia_quests.gd#L678)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/anastasia_quests.gd:678](assets/data/events/anastasia_quests.gd#L678), [assets/data/events/anastasia_quests_.gd:3](assets/data/events/anastasia_quests_.gd#L3)
 - **Hard targets:** `anastasia_return_4`, `anastasia_return_5`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$anastasia",
+  "text": [
+    {
+      "text": "ANASTASIA_RETURN_3_1",
+      "reqs": [
+        {
+          "type": "decision",
+          "check": true,
+          "value": "ana_liora_good"
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "anastasia",
+          "type": "stat",
+          "stat": "affection",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "text": "ANASTASIA_RETURN_3_2",
+      "reqs": [
+        {
+          "type": "decision",
+          "check": true,
+          "value": "ana_liora_bad"
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "anastasia",
+          "type": "stat",
+          "stat": "affection",
+          "value": -15
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "anastasia_return_5",
+      "text": "ANASTASIA_RETURN_3_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "anastasia",
+          "type": "stat",
+          "stat": "affection",
+          "value": -15
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -31898,7 +33749,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `anastasia_return_4`
 
-- **File:** [assets/data/events/anastasia_quests_.gd:258](assets/data/events/anastasia_quests_.gd#L258)
+- **File:** [assets/data/events/anastasia_quests_.gd:69](assets/data/events/anastasia_quests_.gd#L69)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `ana_blow_1`
@@ -32010,7 +33861,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `anastasia_wedding_1`
 
 - **File:** [assets/data/events/wedding_events_.gd:459](assets/data/events/wedding_events_.gd#L459)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ana_wed_2`, `ana_wed_5`
 - **Soft availability targets:** None.
@@ -32074,7 +33925,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ASHEN_RIDGE_1",
+  "text": [
+    {
+      "text": "ASHEN_RIDGE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ashen_ridge_2",
@@ -32119,7 +33975,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ASHEN_RIDGE_2",
+  "text": [
+    {
+      "text": "ASHEN_RIDGE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -32157,7 +34018,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ASHEN_RIDGE_3",
+  "text": [
+    {
+      "text": "ASHEN_RIDGE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ashen_ridge_4",
@@ -32319,7 +34185,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ASHEN_RIDGE_END",
+  "text": [
+    {
+      "text": "ASHEN_RIDGE_END",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -33047,7 +34918,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"BODYRITE_SCENE_FORM_CHANGE\")",
+  "text": [
+    {
+      "text": "tr(\"BODYRITE_SCENE_FORM_CHANGE\")",
+      "reqs": []
+    }
+  ],
   "image": "ritual_room",
   "tags": [
     "active_character_translate"
@@ -33075,7 +34951,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"BODYRITE_SCENE_PERSONALITY\")",
+  "text": [
+    {
+      "text": "tr(\"BODYRITE_SCENE_PERSONALITY\")",
+      "reqs": []
+    }
+  ],
   "image": "ritual_room",
   "tags": [
     "custom_effect",
@@ -33167,7 +35048,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"BODYRITE_SCENE_SEX_CHANGE\")",
+  "text": [
+    {
+      "text": "tr(\"BODYRITE_SCENE_SEX_CHANGE\")",
+      "reqs": []
+    }
+  ],
   "image": "ritual_room",
   "tags": [
     "active_character_translate"
@@ -33195,7 +35081,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"BODYRITE_SCENE_UPGRADE\")",
+  "text": [
+    {
+      "text": "tr(\"BODYRITE_SCENE_UPGRADE\")",
+      "reqs": []
+    }
+  ],
   "image": "ritual_room",
   "tags": [
     "active_character_translate"
@@ -33223,7 +35114,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"BODYRITE_SCENE_VIRGINITY\")",
+  "text": [
+    {
+      "text": "tr(\"BODYRITE_SCENE_VIRGINITY\")",
+      "reqs": []
+    }
+  ],
   "image": "ritual_room",
   "tags": [
     "active_character_translate"
@@ -33356,7 +35252,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "BOLTHAR_HARA_REPLY_TOKING",
+  "text": [
+    {
+      "text": "BOLTHAR_HARA_REPLY_TOKING",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "bolthar_return_recruit",
@@ -33396,7 +35297,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common",
     "master_translate"
   ],
-  "text": "BOLTHAR_RETURN",
+  "text": [
+    {
+      "text": "BOLTHAR_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "bolthar_return_to_hara",
@@ -33442,7 +35348,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "BOLTHAR_RETURN_HARA",
+  "text": [
+    {
+      "text": "BOLTHAR_RETURN_HARA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "bolthar_hara_intro",
@@ -33636,7 +35547,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "image": "abuse",
   "tags": [
     "dialogue_scene",
@@ -35240,7 +37156,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_3`
 
 - **File:** [assets/data/events/cali_acts_.gd:141](assets/data/events/cali_acts_.gd#L141)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_4`
 - **Soft availability targets:** None.
@@ -35280,7 +37196,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_4`
 
 - **File:** [assets/data/events/cali_acts_.gd:153](assets/data/events/cali_acts_.gd#L153)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_5`
 - **Soft availability targets:** None.
@@ -35320,7 +37236,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_5`
 
 - **File:** [assets/data/events/cali_acts_.gd:165](assets/data/events/cali_acts_.gd#L165)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_6`
 - **Soft availability targets:** None.
@@ -35360,7 +37276,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_6`
 
 - **File:** [assets/data/events/cali_acts_.gd:177](assets/data/events/cali_acts_.gd#L177)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_7`
 - **Soft availability targets:** None.
@@ -35400,7 +37316,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_7`
 
 - **File:** [assets/data/events/cali_acts_.gd:189](assets/data/events/cali_acts_.gd#L189)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_8`
 - **Soft availability targets:** None.
@@ -35440,7 +37356,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act3_blow_8`
 
 - **File:** [assets/data/events/cali_acts_.gd:201](assets/data/events/cali_acts_.gd#L201)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act3_blow_9`
 - **Soft availability targets:** None.
@@ -36312,7 +38228,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_fuck_1`
 
 - **File:** [assets/data/events/cali_acts_.gd:324](assets/data/events/cali_acts_.gd#L324)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_fuck_2`
 - **Soft availability targets:** None.
@@ -36352,7 +38268,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_fuck_2`
 
 - **File:** [assets/data/events/cali_acts_.gd:336](assets/data/events/cali_acts_.gd#L336)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** `cali_act5_pet_start`
@@ -36459,7 +38375,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_mast_2`
 
 - **File:** [assets/data/events/cali_acts_.gd:260](assets/data/events/cali_acts_.gd#L260)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_mast_3`
 - **Soft availability targets:** None.
@@ -36499,7 +38415,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_mast_3`
 
 - **File:** [assets/data/events/cali_acts_.gd:272](assets/data/events/cali_acts_.gd#L272)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_mast_4`, `cali_act4_mast_4_leave`
 - **Soft availability targets:** None.
@@ -36565,7 +38481,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_mast_4`
 
 - **File:** [assets/data/events/cali_acts_.gd:288](assets/data/events/cali_acts_.gd#L288)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_mast_5`, `cali_act4_mast_6`
 - **Soft availability targets:** None.
@@ -36665,7 +38581,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_mast_5`
 
 - **File:** [assets/data/events/cali_acts_.gd:312](assets/data/events/cali_acts_.gd#L312)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_fuck_1`
 - **Soft availability targets:** None.
@@ -36705,7 +38621,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act4_mast_6`
 
 - **File:** [assets/data/events/cali_acts_.gd:349](assets/data/events/cali_acts_.gd#L349)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act4_fuck_1`
 - **Soft availability targets:** None.
@@ -37487,14 +39403,46 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_act5_pet_6`
 
-- **File:** [assets/data/events/cali_acts_.gd:371](assets/data/events/cali_acts_.gd#L371)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/cali_acts.gd:559](assets/data/events/cali_acts.gd#L559)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/cali_acts.gd:559](assets/data/events/cali_acts.gd#L559), [assets/data/events/cali_acts_.gd:371](assets/data/events/cali_acts_.gd#L371)
 - **Hard targets:** `cali_act5_pet_7`, `cali_act5_pet_7_gone`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$cali",
+  "text": [
+    {
+      "text": "CALI_ACT5_PET_6",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_act5_pet_7_gone",
+      "text": "CALI_ACT5_PET_6_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -37542,7 +39490,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act5_pet_7`
 
 - **File:** [assets/data/events/cali_acts_.gd:384](assets/data/events/cali_acts_.gd#L384)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act5_pet_8`
 - **Soft availability targets:** None.
@@ -37641,7 +39589,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act5_pet_8`
 
 - **File:** [assets/data/events/cali_acts_.gd:396](assets/data/events/cali_acts_.gd#L396)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act5_pet_9_1`
 - **Soft availability targets:** None.
@@ -37963,7 +39911,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act6_naked_3`
 
 - **File:** [assets/data/events/cali_acts_.gd:475](assets/data/events/cali_acts_.gd#L475)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act6_naked_4`
 - **Soft availability targets:** None.
@@ -38003,7 +39951,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act6_naked_4`
 
 - **File:** [assets/data/events/cali_acts_.gd:487](assets/data/events/cali_acts_.gd#L487)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act6_naked_5`
 - **Soft availability targets:** None.
@@ -38043,7 +39991,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act6_naked_5`
 
 - **File:** [assets/data/events/cali_acts_.gd:499](assets/data/events/cali_acts_.gd#L499)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act6_naked_6`
 - **Soft availability targets:** None.
@@ -38083,7 +40031,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_act6_naked_6`
 
 - **File:** [assets/data/events/cali_acts_.gd:511](assets/data/events/cali_acts_.gd#L511)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_act6_naked_7`
 - **Soft availability targets:** None.
@@ -38385,7 +40333,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_amelia_4_1`
 
 - **File:** [assets/data/events/cali_servants_.gd:288](assets/data/events/cali_servants_.gd#L288)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_amelia_5`
 - **Soft availability targets:** None.
@@ -38427,7 +40375,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_amelia_5`
 
 - **File:** [assets/data/events/cali_servants_.gd:310](assets/data/events/cali_servants_.gd#L310)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_amelia_6`
 - **Soft availability targets:** None.
@@ -38466,7 +40414,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_amelia_6`
 
 - **File:** [assets/data/events/cali_servants_.gd:330](assets/data/events/cali_servants_.gd#L330)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_amelia_7`
 - **Soft availability targets:** None.
@@ -38940,14 +40888,183 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_dialogue_start`
 
-- **File:** [assets/data/events/character_dialogues_.gd:555](assets/data/events/character_dialogues_.gd#L555)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/character_dialogues.gd:1140](assets/data/events/character_dialogues.gd#L1140)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/character_dialogues.gd:1140](assets/data/events/character_dialogues.gd#L1140), [assets/data/events/character_dialogues_.gd:555](assets/data/events/character_dialogues_.gd#L555)
 - **Hard targets:** `cali_act3_blow_1`, `cali_act5_pet_3`, `cali_serve_start`, `cali_sword_return_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "active_character_translate"
+  ],
+  "reqs": [],
+  "character": "$cali",
+  "text": [
+    {
+      "text": "DIALOGUECALIINITIATELP",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "cali_raped",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": false
+            },
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUECALIINITIATEHP",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "cali_raped",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": true
+            },
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUECALIINITIATELN",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "cali_raped",
+          "check": true
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUECALIINITIATEHN",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "cali_raped",
+          "check": true
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "trait",
+              "trait": "training_s_relation",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DIALOGUECALIINITIATEM",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "cali_raped",
+          "check": false
+        },
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "spouse",
+              "check": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_sword_return_1",
+      "text": "CALI_SWORD_RETURN_INIT",
+      "reqs": [
+        {
+          "type": "active_quest_stage",
+          "value": "cali_heirloom_quest",
+          "stage": "stage9"
+        }
+      ],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "cali_act5_pet_3",
+      "text": "CALI_ACT3_BLOW_OPTION_INIT",
+      "reqs": [
+        {
+          "type": "active_quest_stage",
+          "value": "cali_taming_quest",
+          "stage": "stage16"
+        }
+      ],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "cali_serve_start",
+      "text": "DAISY_SERVE_OPTION_START",
+      "reqs": [],
+      "dialogue_argument": 1
+    },
+    {
+      "code": "close",
+      "text": "DIALOGUELEAVE",
+      "reqs": [],
+      "dialogue_argument": 3
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -40920,14 +43037,72 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_grat_1`
 
-- **File:** [assets/data/events/cali_heirloom_.gd:65](assets/data/events/cali_heirloom_.gd#L65)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/cali_heirloom.gd:640](assets/data/events/cali_heirloom.gd#L640)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/cali_heirloom.gd:640](assets/data/events/cali_heirloom.gd#L640), [assets/data/events/cali_heirloom_.gd:65](assets/data/events/cali_heirloom_.gd#L65)
 - **Hard targets:** `cali_grat_2`, `cali_grat_4`, `cali_grat_5`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "cali_theme",
+  "tags": [
+    "dialogue_scene",
+    "blackscreen_transition_common"
+  ],
+  "reqs": [],
+  "character": "$cali",
+  "text": [
+    {
+      "text": "CALI_GRAT_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_grat_2",
+      "text": "CALI_GRAT_1_OPTION_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "cali",
+          "type": "stat",
+          "stat": "affection",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "code": "cali_grat_5",
+      "text": "CALI_GRAT_1_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "cali",
+          "type": "stat",
+          "stat": "affection",
+          "value": -15
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -41000,14 +43175,46 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_grat_2`
 
-- **File:** [assets/data/events/cali_heirloom_.gd:85](assets/data/events/cali_heirloom_.gd#L85)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/cali_heirloom.gd:655](assets/data/events/cali_heirloom.gd#L655)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/cali_heirloom.gd:655](assets/data/events/cali_heirloom.gd#L655), [assets/data/events/cali_heirloom_.gd:85](assets/data/events/cali_heirloom_.gd#L85)
 - **Hard targets:** `cali_grat_3`, `cali_grat_sex_1`, `cali_grat_sex_alter_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$cali",
+  "text": [
+    {
+      "text": "CALI_GRAT_2",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_grat_3",
+      "text": "CALI_GRAT_2_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -41423,7 +43630,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_1`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:159](assets/data/events/cali_heirloom_.gd#L159)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_sex_2`
 - **Soft availability targets:** None.
@@ -41470,7 +43677,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_2`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:178](assets/data/events/cali_heirloom_.gd#L178)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_sex_3`
 - **Soft availability targets:** None.
@@ -41509,7 +43716,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_3`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:196](assets/data/events/cali_heirloom_.gd#L196)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_7`
 - **Soft availability targets:** None.
@@ -41549,7 +43756,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_alter_1`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:215](assets/data/events/cali_heirloom_.gd#L215)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_sex_alter_2`
 - **Soft availability targets:** None.
@@ -41596,7 +43803,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_alter_2`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:234](assets/data/events/cali_heirloom_.gd#L234)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_sex_alter_3`
 - **Soft availability targets:** None.
@@ -41635,7 +43842,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_alter_3`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:252](assets/data/events/cali_heirloom_.gd#L252)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_grat_sex_alter_4`
 - **Soft availability targets:** None.
@@ -41674,7 +43881,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_grat_sex_alter_4`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:270](assets/data/events/cali_heirloom_.gd#L270)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -43926,7 +46133,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$cali",
-  "text": "CALI_SERVANTS_NEW_LEADER_END_DIALOGUE",
+  "text": [
+    {
+      "text": "CALI_SERVANTS_NEW_LEADER_END_DIALOGUE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -43983,7 +46195,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_1_1`
 
 - **File:** [assets/data/events/character_dialogues_.gd:821](assets/data/events/character_dialogues_.gd#L821)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_1_2`
 - **Soft availability targets:** None.
@@ -44023,7 +46235,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_1_2`
 
 - **File:** [assets/data/events/character_dialogues_.gd:854](assets/data/events/character_dialogues_.gd#L854)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_1_3`
 - **Soft availability targets:** None.
@@ -44063,7 +46275,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_1_3`
 
 - **File:** [assets/data/events/character_dialogues_.gd:887](assets/data/events/character_dialogues_.gd#L887)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_1_4`
 - **Soft availability targets:** None.
@@ -44103,7 +46315,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_1_4`
 
 - **File:** [assets/data/events/character_dialogues_.gd:920](assets/data/events/character_dialogues_.gd#L920)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_1_5`
 - **Soft availability targets:** None.
@@ -44147,7 +46359,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_1_5`
 
 - **File:** [assets/data/events/character_dialogues_.gd:959](assets/data/events/character_dialogues_.gd#L959)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -44187,7 +46399,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_2_1`
 
 - **File:** [assets/data/events/character_dialogues_.gd:992](assets/data/events/character_dialogues_.gd#L992)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_2_2`
 - **Soft availability targets:** None.
@@ -44227,7 +46439,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_2_2`
 
 - **File:** [assets/data/events/character_dialogues_.gd:1025](assets/data/events/character_dialogues_.gd#L1025)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_serve_2_3`
 - **Soft availability targets:** None.
@@ -44267,7 +46479,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_serve_2_3`
 
 - **File:** [assets/data/events/character_dialogues_.gd:1058](assets/data/events/character_dialogues_.gd#L1058)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -44306,14 +46518,74 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_serve_start`
 
-- **File:** [assets/data/events/character_dialogues_.gd:736](assets/data/events/character_dialogues_.gd#L736)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/character_dialogues.gd:1307](assets/data/events/character_dialogues.gd#L1307)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/character_dialogues.gd:1307](assets/data/events/character_dialogues.gd#L1307), [assets/data/events/character_dialogues_.gd:736](assets/data/events/character_dialogues_.gd#L736)
 - **Hard targets:** `cali_dialogue_start`, `cali_serve_1_1`, `cali_serve_2_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "active_character_translate"
+  ],
+  "reqs": [],
+  "character": "$cali",
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "cali_riding",
+  "save_scene_to_gallery": true,
+  "text": [
+    {
+      "text": "CALI_SERVE_START_1",
+      "reqs": [
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "sextoy",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "CALI_SERVE_START_2",
+      "reqs": [
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "sextoy",
+              "check": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_dialogue_start",
+      "text": "CALI_SERVE_OPTION_1_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -44401,7 +46673,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_10`
 
 - **File:** [assets/data/events/cali_servants_.gd:120](assets/data/events/cali_servants_.gd#L120)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_11`
 - **Soft availability targets:** None.
@@ -44439,7 +46711,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_11`
 
 - **File:** [assets/data/events/cali_servants_.gd:138](assets/data/events/cali_servants_.gd#L138)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_12`
 - **Soft availability targets:** None.
@@ -44477,7 +46749,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_12`
 
 - **File:** [assets/data/events/cali_servants_.gd:156](assets/data/events/cali_servants_.gd#L156)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_13`
 - **Soft availability targets:** None.
@@ -44566,7 +46838,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_1_1`
 
 - **File:** [assets/data/events/cali_fighters_.gd:3](assets/data/events/cali_fighters_.gd#L3)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_1_2`
 - **Soft availability targets:** None.
@@ -44622,7 +46894,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_1_2`
 
 - **File:** [assets/data/events/cali_fighters_.gd:18](assets/data/events/cali_fighters_.gd#L18)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_2`, `cali_sex_2_3`
 - **Soft availability targets:** None.
@@ -44677,7 +46949,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_2`
 
 - **File:** [assets/data/events/cali_fighters_.gd:34](assets/data/events/cali_fighters_.gd#L34)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_3_1`
 - **Soft availability targets:** None.
@@ -44786,7 +47058,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_3_1`
 
 - **File:** [assets/data/events/cali_fighters_.gd:48](assets/data/events/cali_fighters_.gd#L48)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_3_2`
 - **Soft availability targets:** None.
@@ -44827,7 +47099,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_3_2`
 
 - **File:** [assets/data/events/cali_fighters_.gd:60](assets/data/events/cali_fighters_.gd#L60)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_4`
 - **Soft availability targets:** None.
@@ -44924,14 +47196,80 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_sex_5`
 
-- **File:** [assets/data/events/cali_servants_.gd:3](assets/data/events/cali_servants_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/cali_servants.gd:202](assets/data/events/cali_servants.gd#L202)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/cali_servants.gd:202](assets/data/events/cali_servants.gd#L202), [assets/data/events/cali_servants_.gd:3](assets/data/events/cali_servants_.gd#L3)
 - **Hard targets:** `cali_sex_5_1`, `cali_sex_5_2`, `cali_sex_6`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "cali_theme",
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "cali_bj_happy",
+  "save_scene_to_gallery": true,
+  "character": "$cali",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [
+    {
+      "type": "unique_character_checks",
+      "name": "cali",
+      "value": [
+        {
+          "code": "true"
+        }
+      ],
+      "negative": "cancel"
+    }
+  ],
+  "text": [
+    {
+      "text": "CALI_SEX_5",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_sex_5_1",
+      "text": "CALI_SEX_5_OPTION_2",
+      "type": "next_dialogue",
+      "reqs": [
+        {
+          "type": "dialogue_seen",
+          "value": "CALI_SEX_5_1",
+          "check": false
+        }
+      ],
+      "dialogue_argument": 2
+    },
+    {
+      "code": "cali_sex_5_2",
+      "text": "CALI_SEX_5_OPTION_2",
+      "type": "next_dialogue",
+      "reqs": [
+        {
+          "type": "dialogue_seen",
+          "value": "CALI_SEX_5_1",
+          "check": true
+        }
+      ],
+      "dialogue_argument": 2
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -45246,7 +47584,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_sex_9`
 
 - **File:** [assets/data/events/cali_servants_.gd:99](assets/data/events/cali_servants_.gd#L99)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_sex_10`
 - **Soft availability targets:** None.
@@ -46152,15 +48490,83 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `cali_wedding_1`
 
-- **File:** [assets/data/events/wedding_events_.gd:148](assets/data/events/wedding_events_.gd#L148)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/wedding_events.gd:40](assets/data/events/wedding_events.gd#L40)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/wedding_events.gd:40](assets/data/events/wedding_events.gd#L40), [assets/data/events/wedding_events_.gd:148](assets/data/events/wedding_events_.gd#L148)
 - **Hard targets:** `cali_wedding_2_1`, `cali_wedding_2_2`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = True, reach G1 = True
-- **Variation 2 outcomes:** exit without G1 = True, reach G1 = True
+- **Main Variation 1 outcomes:** exit without G1 = True, reach G1 = False
+- **Main Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Variation 2 outcomes:** exit without G1 = True, reach G1 = True
 
-#### Variation 1
+#### Main Variation 1
+
+```json
+{
+  "reqs": [
+    {
+      "type": "decision",
+      "value": "cali_raped",
+      "check": false
+    }
+  ],
+  "image": null,
+  "music": "cali_theme",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "character": "cali_wed",
+  "text": [
+    {
+      "text": "CALI_WEDDING_GOOD_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_wedding_2_2",
+      "text": "CALI_WEDDING_GOOD_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Main Variation 2
+
+```json
+{
+  "reqs": [],
+  "music": "cali_theme",
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "character": "cali_wed",
+  "text": [
+    {
+      "text": "CALI_WEDDING_BAD_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "cali_wedding_2_2",
+      "text": "CALI_WEDDING_BAD_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 4,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Variation 1
 
 ```json
 {
@@ -46202,7 +48608,7 @@ Qualifying locations: **0**; added scenes: **0**.
 }
 ```
 
-#### Variation 2
+#### Companion Variation 2
 
 ```json
 {
@@ -46337,7 +48743,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:184](assets/data/events/wedding_events_.gd#L184)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_wedding_4`
 - **Soft availability targets:** None.
@@ -46394,7 +48800,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_wedding_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:197](assets/data/events/wedding_events_.gd#L197)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_wedding_5`
 - **Soft availability targets:** None.
@@ -46433,7 +48839,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:208](assets/data/events/wedding_events_.gd#L208)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_wedding_6`
 - **Soft availability targets:** None.
@@ -46488,7 +48894,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:219](assets/data/events/wedding_events_.gd#L219)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -47645,7 +50051,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_william_evening_1`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:3](assets/data/events/cali_heirloom_.gd#L3)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_william_evening_2`
 - **Soft availability targets:** None.
@@ -47688,7 +50094,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_william_evening_2`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:17](assets/data/events/cali_heirloom_.gd#L17)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_william_evening_3`
 - **Soft availability targets:** None.
@@ -47727,7 +50133,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_william_evening_3`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:29](assets/data/events/cali_heirloom_.gd#L29)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_william_evening_4`
 - **Soft availability targets:** None.
@@ -47766,7 +50172,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_william_evening_4`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:41](assets/data/events/cali_heirloom_.gd#L41)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `cali_william_evening_5`
 - **Soft availability targets:** None.
@@ -47805,7 +50211,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `cali_william_evening_5`
 
 - **File:** [assets/data/events/cali_heirloom_.gd:53](assets/data/events/cali_heirloom_.gd#L53)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -48578,7 +50984,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINECELENA\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINECELENA\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine",
     "active_character_translate"
@@ -48614,7 +51025,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINECELENA\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINECELENA\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "celena_shrine",
   "options": [
@@ -48813,7 +51229,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "erlen",
   "character2": "$heleviel",
-  "text": "CEREMONY_HELEVIEL_1",
+  "text": [
+    {
+      "text": "CEREMONY_HELEVIEL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ceremony_heleviel_2",
@@ -49220,7 +51641,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "erlen",
   "character2": "$heleviel",
-  "text": "CEREMONY_LIRA_1",
+  "text": [
+    {
+      "text": "CEREMONY_LIRA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ceremony_lira_2",
@@ -50309,7 +52735,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "CHARRND_BROKENVASE",
+  "text": [
+    {
+      "text": "CHARRND_BROKENVASE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "char_rnd_brokenvase2",
@@ -50893,7 +53324,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "few_scene_characters_translate"
   ],
   "image": "bar_quarrel",
-  "text": "CHARRND_DISCUSTOMER",
+  "text": [
+    {
+      "text": "CHARRND_DISCUSTOMER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "char_rnd_discustomer2",
@@ -52275,7 +54711,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "CHARRND_LETTER",
+  "text": [
+    {
+      "text": "CHARRND_LETTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "char_rnd_letter2",
@@ -52433,7 +54874,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "few_scene_characters_translate"
   ],
   "image": "bar_quarrel2",
-  "text": "CHARRND_LIKECUSTOMER",
+  "text": [
+    {
+      "text": "CHARRND_LIKECUSTOMER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "char_rnd_likecustomer2",
@@ -53192,7 +55638,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "CHARRND_PRAY",
+  "text": [
+    {
+      "text": "CHARRND_PRAY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "char_rnd_pray2",
@@ -54467,7 +56918,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERANDOMBOSSDEFEAT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERANDOMBOSSDEFEAT\")",
+      "reqs": []
+    }
+  ],
   "image": "bosscapturefemale",
   "tags": [
     "scene_character_translate"
@@ -54524,7 +56980,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"CHARFREELOVERS\")",
+  "text": [
+    {
+      "text": "tr(\"CHARFREELOVERS\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene",
     "active_character_translate",
@@ -54561,7 +57022,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"FOUNTAIN_STAMINA\")",
+  "text": [
+    {
+      "text": "tr(\"FOUNTAIN_STAMINA\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate",
     "scene_character_translate"
@@ -54597,7 +57063,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"CHARLOVERS\")",
+  "text": [
+    {
+      "text": "tr(\"CHARLOVERS\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene",
     "active_character_translate",
@@ -54634,7 +57105,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"FOUNTAIN_STAMINA\")",
+  "text": [
+    {
+      "text": "tr(\"FOUNTAIN_STAMINA\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate",
     "scene_character_translate"
@@ -54670,7 +57146,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTMIMICEROTICTRAPPEDLEAVE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTMIMICEROTICTRAPPEDLEAVE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -54699,7 +57180,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTEROTICMIMICTRAPPED",
+  "text": [
+    {
+      "text": "DIALOGUECHESTEROTICMIMICTRAPPED",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate",
     "linked_event"
@@ -54745,7 +57231,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTMIMICDISCOVERED",
+  "text": [
+    {
+      "text": "DIALOGUECHESTMIMICDISCOVERED",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -54784,7 +57275,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTMIMICTRAPPEDLEAVE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTMIMICTRAPPEDLEAVE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -54813,7 +57309,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTMIMICTRAPPED",
+  "text": [
+    {
+      "text": "DIALOGUECHESTMIMICTRAPPED",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate",
     "linked_event"
@@ -55154,7 +57655,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUECHILDBIRTHTEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUECHILDBIRTHTEXT\")",
+      "reqs": []
+    }
+  ],
   "image": "childbirth",
   "tags": [
     "active_character_translate"
@@ -55187,7 +57693,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUECHILDBIRTHTEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUECHILDBIRTHTEXT\")",
+      "reqs": []
+    }
+  ],
   "image": "childbirth",
   "tags": [
     "active_character_translate"
@@ -55482,7 +57993,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `christmas_7`
 
 - **File:** [assets/data/events/christmas_event_.gd:94](assets/data/events/christmas_event_.gd#L94)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `christmas_8`
 - **Soft availability targets:** None.
@@ -55685,7 +58196,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "code": "hide_dialogue"
     }
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -55906,7 +58422,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "COALBASE_ATTACK_GATES",
+  "text": [
+    {
+      "text": "COALBASE_ATTACK_GATES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "coalbase_attack_gates2",
@@ -55937,7 +58458,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "COALBASE_ATTACK_GATES2",
+  "text": [
+    {
+      "text": "COALBASE_ATTACK_GATES2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "coalbase_attack_bring_girl",
@@ -56011,7 +58537,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "COALBASE_ATTACK_INTRO",
+  "text": [
+    {
+      "text": "COALBASE_ATTACK_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "coalbase_attack_gates",
@@ -56312,7 +58843,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [],
   "comic_scene": "rouge_1",
@@ -56333,7 +58869,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [],
   "comic_scene": "test2",
@@ -56354,7 +58895,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUECRYPTBONES\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUECRYPTBONES\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "free_loot"
   ],
@@ -56377,15 +58923,19 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_admirer_first_event_1`
 
-- **File:** [assets/data/events/daisy_questline_.gd:495](assets/data/events/daisy_questline_.gd#L495)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:1884](assets/data/events/daisy_questline.gd#L1884)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:1884](assets/data/events/daisy_questline.gd#L1884), [assets/data/events/daisy_questline_.gd:495](assets/data/events/daisy_questline_.gd#L495)
 - **Hard targets:** `daisy_admirer_first_event_2`, `daisy_admirer_first_event_4`, `daisy_admirer_first_event_5`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = True, reach G1 = False
-- **Variation 2 outcomes:** exit without G1 = True, reach G1 = True
+- **Main Variation 1 outcomes:** exit without G1 = True, reach G1 = False
+- **Main Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 1 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 2 outcomes:** exit without G1 = True, reach G1 = True
 
-#### Variation 1
+#### Main Variation 1
 
 ```json
 {
@@ -56435,7 +58985,108 @@ Qualifying locations: **0**; added scenes: **0**.
 }
 ```
 
-#### Variation 2
+#### Main Variation 2
+
+```json
+{
+  "reqs": [
+    {
+      "type": "unique_character_checks",
+      "name": "daisy",
+      "value": [
+        {
+          "code": "stat",
+          "stat": "affection",
+          "operant": "lt",
+          "value": 50
+        }
+      ]
+    }
+  ],
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "image": "daisyevent",
+  "text": [
+    {
+      "text": "DAISY_ADMIRER_FIRST_EVENT_REPLY_2",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_admirer_first_event_4",
+      "text": "DAISY_ADMIRER_FIRST_EVENT_OPTION_2_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "daisy",
+          "type": "stat",
+          "stat": "affection",
+          "value": 20
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 1
+
+```json
+{
+  "reqs": [
+    {
+      "type": "unique_character_checks",
+      "name": "daisy",
+      "value": [
+        {
+          "code": "stat",
+          "stat": "affection",
+          "operant": "gte",
+          "value": 50
+        }
+      ]
+    }
+  ],
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "image": null,
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "DAISY_ADMIRER_FIRST_EVENT_REPLY_0",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_admirer_first_event_2",
+      "text": "DAISY_ADMIRER_FIRST_EVENT_OPTION_1_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "daisy_admirer_first_event_2",
+      "text": "DAISY_ADMIRER_FIRST_EVENT_OPTION_1_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Variation 2
 
 ```json
 {
@@ -56711,7 +59362,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_admirer_first_event_5`
 
 - **File:** [assets/data/events/daisy_questline_.gd:2069](assets/data/events/daisy_questline_.gd#L2069)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** `daisy_lost_message`
@@ -57074,7 +59725,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_CLAIM_KINSHIPTEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_CLAIM_KINSHIPTEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene"
   ],
@@ -57719,7 +60375,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_2_1",
+  "text": [
+    {
+      "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_2_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_clothes_amelia_new_leader_3_1",
@@ -57761,7 +60422,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_2_2",
+  "text": [
+    {
+      "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_clothes_amelia_new_leader_3_2",
@@ -57803,7 +60469,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_3_150",
+  "text": [
+    {
+      "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_3_150",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -57865,7 +60536,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_3_250",
+  "text": [
+    {
+      "text": "DAISY_CLOTHES_AMELIA_NEW_LEADER_REPLY_3_250",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -57970,7 +60646,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_CONFESS_ACCEPT_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_CONFESS_ACCEPT_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "daisyconfess",
   "common_effects": [
@@ -58019,7 +60700,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_CONFESS_EVENT_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_CONFESS_EVENT_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "master_translate"
@@ -58061,7 +60747,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_CONFESS_REFUSE_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_CONFESS_REFUSE_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "daisyconfess",
   "common_effects": [
@@ -58174,7 +60865,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_consensual_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:2191](assets/data/events/daisy_questline_.gd#L2191)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_consensual_4`
 - **Soft availability targets:** None.
@@ -58233,7 +60924,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_consensual_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:2243](assets/data/events/daisy_questline_.gd#L2243)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_consensual_5`
 - **Soft availability targets:** None.
@@ -58273,7 +60964,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_consensual_5`
 
 - **File:** [assets/data/events/daisy_questline_.gd:2276](assets/data/events/daisy_questline_.gd#L2276)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -58561,14 +61252,134 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_dress_acquired_lewd_1`
 
-- **File:** [assets/data/events/daisy_questline_.gd:127](assets/data/events/daisy_questline_.gd#L127)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:827](assets/data/events/daisy_questline.gd#L827)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:827](assets/data/events/daisy_questline.gd#L827), [assets/data/events/daisy_questline_.gd:127](assets/data/events/daisy_questline_.gd#L127)
 - **Hard targets:** `daisy_dress_acquired_lewd_2`, `daisy_dress_acquired_lewd_3`
 - **Soft availability targets:** `daisy_training_message`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "daisy_theme",
+  "unlocked_char_sprites": {
+    "daisy": [
+      "maid_lewd"
+    ]
+  },
+  "tags": [
+    "dialogue_scene",
+    "blackscreen_transition_common",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_0",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "unique_variation",
+          "operant": "=",
+          "value": "maid"
+        },
+        {
+          "code": "body_image",
+          "operant": "=",
+          "value": "daisy_maid_body"
+        },
+        {
+          "code": "icon_image",
+          "operant": "=",
+          "value": "res://assets/images/portraits/daisy_maid_prt.png"
+        }
+      ]
+    },
+    {
+      "code": "update_prts"
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "create_and_equip",
+          "item": "daisy_dress_lewd",
+          "parts": {}
+        }
+      ]
+    },
+    {
+      "code": "complete_quest",
+      "value": "daisy_clothes"
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "growth_factor",
+          "value": 1,
+          "operant": "+"
+        }
+      ]
+    },
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "remove_trait",
+      "trait": "coward"
+    },
+    {
+      "code": "add_timed_event",
+      "value": "daisy_training_message",
+      "args": [
+        {
+          "type": "add_to_date",
+          "date": [
+            3,
+            4
+          ],
+          "hour": 2
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_dress_acquired_lewd_2",
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_OPTION_1_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "daisy",
+          "type": "stat",
+          "stat": "affection",
+          "value": 10
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -58797,7 +61608,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:990](assets/data/events/daisy_questline_.gd#L990)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_lewd_4_2`
 - **Soft availability targets:** None.
@@ -58815,7 +61626,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_1",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_1",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -58843,7 +61659,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1025](assets/data/events/daisy_questline_.gd#L1025)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_lewd_4_3`
 - **Soft availability targets:** None.
@@ -58862,7 +61678,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_2",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_lewd_4_3",
@@ -58877,7 +61698,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1046](assets/data/events/daisy_questline_.gd#L1046)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_lewd_4_4`
 - **Soft availability targets:** None.
@@ -58894,7 +61715,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_3",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_lewd_4_4",
@@ -58909,7 +61735,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1067](assets/data/events/daisy_questline_.gd#L1067)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_lewd_4_5`
 - **Soft availability targets:** None.
@@ -58925,7 +61751,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_4",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_lewd_4_5",
@@ -58940,7 +61771,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_5`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1087](assets/data/events/daisy_questline_.gd#L1087)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_lewd_4_6`
 - **Soft availability targets:** None.
@@ -58956,7 +61787,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_5",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_lewd_4_6",
@@ -58971,7 +61807,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_lewd_4_6`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1107](assets/data/events/daisy_questline_.gd#L1107)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -58991,7 +61827,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_6",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_LEWD_REPLY_1_2_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -59005,14 +61846,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_dress_acquired_normal_1`
 
-- **File:** [assets/data/events/daisy_questline_.gd:3](assets/data/events/daisy_questline_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:676](assets/data/events/daisy_questline.gd#L676)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:676](assets/data/events/daisy_questline.gd#L676), [assets/data/events/daisy_questline_.gd:3](assets/data/events/daisy_questline_.gd#L3)
 - **Hard targets:** `daisy_dress_acquired_normal_2`, `daisy_dress_acquired_normal_3`
 - **Soft availability targets:** `daisy_training_message`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -59032,7 +61876,129 @@ Qualifying locations: **0**; added scenes: **0**.
   "save_scene_to_gallery": true,
   "reqs": [],
   "character": "daisy_maid",
-  "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_0",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_0",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "unique_variation",
+          "operant": "=",
+          "value": "maid"
+        },
+        {
+          "code": "body_image",
+          "operant": "=",
+          "value": "daisy_maid_body"
+        },
+        {
+          "code": "icon_image",
+          "operant": "=",
+          "value": "res://assets/images/portraits/daisy_maid_prt.png"
+        }
+      ]
+    },
+    {
+      "code": "update_prts"
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "create_and_equip",
+          "item": "daisy_dress",
+          "parts": {}
+        }
+      ]
+    },
+    {
+      "code": "complete_quest",
+      "value": "daisy_clothes"
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "growth_factor",
+          "value": 1,
+          "operant": "+"
+        }
+      ]
+    },
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "remove_trait",
+      "trait": "coward"
+    },
+    {
+      "code": "add_timed_event",
+      "value": "daisy_training_message",
+      "args": [
+        {
+          "type": "add_to_date",
+          "date": [
+            3,
+            4
+          ],
+          "hour": 2
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_dress_acquired_normal_2",
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_OPTION_1_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "daisy_dress_acquired_normal_2",
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_OPTION_1_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "blackscreen_transition_common",
+    "master_translate"
+  ],
+  "music": "daisy_theme",
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "daisy_dress_acquired_normal",
+  "unlocked_char_sprites": {
+    "daisy": [
+      "maid"
+    ]
+  },
+  "save_scene_to_gallery": true,
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_0",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -59288,7 +62254,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_normal_4_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:808](assets/data/events/daisy_questline_.gd#L808)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_normal_4_2`
 - **Soft availability targets:** None.
@@ -59341,7 +62307,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_normal_4_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:852](assets/data/events/daisy_questline_.gd#L852)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_normal_4_3`
 - **Soft availability targets:** None.
@@ -59360,7 +62326,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_2",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_normal_4_3",
@@ -59376,7 +62347,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_normal_4_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:874](assets/data/events/daisy_questline_.gd#L874)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_normal_4_4`
 - **Soft availability targets:** None.
@@ -59392,7 +62363,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_3",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_normal_4_4",
@@ -59408,7 +62384,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_normal_4_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:895](assets/data/events/daisy_questline_.gd#L895)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_dress_acquired_normal_4_5`
 - **Soft availability targets:** None.
@@ -59424,7 +62400,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_4",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_dress_acquired_normal_4_5",
@@ -59440,7 +62421,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_dress_acquired_normal_4_5`
 
 - **File:** [assets/data/events/daisy_questline_.gd:916](assets/data/events/daisy_questline_.gd#L916)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -59460,7 +62441,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_5",
+  "text": [
+    {
+      "text": "DAISY_DRESS_ACQUIRED_NORMAL_REPLY_1_2_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -59474,18 +62460,59 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_first_event`
 
-- **File:** [assets/data/scenedata_.gd:3](assets/data/scenedata_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/scenedata.gd:1338](assets/data/scenedata.gd#L1338)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/scenedata.gd:1338](assets/data/scenedata.gd#L1338), [assets/data/scenedata_.gd:3](assets/data/scenedata_.gd#L3)
 - **Hard targets:** `daisy_first_event_discipline`, `daisy_first_event_reassure`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_FIRST_EVENT_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_FIRST_EVENT_TEXT\")",
+      "reqs": []
+    }
+  ],
+  "tags": [
+    "linked_event"
+  ],
+  "reqs": [
+    {
+      "type": "unique_character_at_mansion",
+      "name": "daisy",
+      "check": true,
+      "negative": "repeat_next_day"
+    }
+  ],
+  "image": "daisyevent",
+  "options": [
+    {
+      "code": "daisy_first_event_reassure",
+      "text": "tr(\"SCENEDAISY_FIRST_EVENT_OPTION1\")",
+      "type": "next_dialogue",
+      "reqs": []
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_FIRST_EVENT_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -59518,7 +62545,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_first_event_discipline`
 
 - **File:** [assets/data/scenedata_.gd:14](assets/data/scenedata_.gd#L14)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -59528,7 +62555,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_FIRST_EVENT_DISCIPLINE\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_FIRST_EVENT_DISCIPLINE\")",
+      "reqs": []
+    }
+  ],
   "custom_background": "daisy_discipline",
   "dialogue_type": 2,
   "scene_type": "ero_scene",
@@ -59582,7 +62614,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_FIRST_EVENT_REASSURE\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_FIRST_EVENT_REASSURE\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "daisyevent",
   "common_effects": [
@@ -59635,7 +62672,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_IGNORE_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_IGNORE_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "daisystart",
   "common_effects": [],
@@ -59733,14 +62775,120 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_lost_11`
 
-- **File:** [assets/data/events/daisy_questline_.gd:598](assets/data/events/daisy_questline_.gd#L598)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:2552](assets/data/events/daisy_questline.gd#L2552)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:2552](assets/data/events/daisy_questline.gd#L2552), [assets/data/events/daisy_questline_.gd:598](assets/data/events/daisy_questline_.gd#L598)
 - **Hard targets:** `daisy_consensual_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "DAISY_LOST_APPROACH_REPLY_FIGHT_4_1and2_good",
+      "reqs": [
+        {
+          "type": "unique_character_checks",
+          "name": "daisy",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "affection",
+              "operant": "gte",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DAISY_LOST_APPROACH_REPLY_FIGHT_4_1and2_bad",
+      "reqs": [
+        {
+          "type": "unique_character_checks",
+          "name": "daisy",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "affection",
+              "operant": "lt",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "set_availability",
+      "value": true
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECONTINUE",
+      "reqs": [
+        {
+          "type": "censor_mode",
+          "check": true
+        }
+      ],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "daisy_lost"
+        },
+        {
+          "code": "decision",
+          "value": "DaisyQuestlineFinished"
+        },
+        {
+          "code": "remove_quest_location",
+          "value": "quest_daisy_admirer_location"
+        },
+        {
+          "code": "make_loot",
+          "pool": [
+            [
+              "ramont_axe_reward",
+              1
+            ]
+          ]
+        },
+        {
+          "code": "open_loot"
+        },
+        {
+          "code": "set_faction_factor",
+          "faction": "obsidian",
+          "value": 0.15
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -59802,7 +62950,7 @@ Qualifying locations: **0**; added scenes: **0**.
       "reqs": [
         {
           "type": "censor_mode",
-          "check": "false"
+          "check": false
         }
       ],
       "dialogue_argument": 1,
@@ -59845,7 +62993,7 @@ Qualifying locations: **0**; added scenes: **0**.
       "reqs": [
         {
           "type": "censor_mode",
-          "check": "true"
+          "check": true
         }
       ],
       "dialogue_argument": 1,
@@ -59888,14 +63036,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_lost_12`
 
-- **File:** [assets/data/events/daisy_questline_.gd:666](assets/data/events/daisy_questline_.gd#L666)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:2605](assets/data/events/daisy_questline.gd#L2605)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:2605](assets/data/events/daisy_questline.gd#L2605), [assets/data/events/daisy_questline_.gd:666](assets/data/events/daisy_questline_.gd#L666)
 - **Hard targets:** `daisy_consensual_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -59905,7 +63056,84 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "daisy_maid",
-  "text": "DAISY_LOST_APPROACH_REPLY_FIGHT_4_3",
+  "text": [
+    {
+      "text": "DAISY_LOST_APPROACH_REPLY_FIGHT_4_3",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "set_availability",
+      "value": true
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECONTINUE",
+      "reqs": [
+        {
+          "type": "censor_mode",
+          "check": true
+        }
+      ],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "daisy_lost"
+        },
+        {
+          "code": "decision",
+          "value": "DaisyQuestlineFinished"
+        },
+        {
+          "code": "remove_quest_location",
+          "value": "quest_daisy_admirer_location"
+        },
+        {
+          "code": "make_loot",
+          "pool": [
+            [
+              "ramont_axe_reward",
+              1
+            ]
+          ]
+        },
+        {
+          "code": "open_loot"
+        },
+        {
+          "code": "set_faction_factor",
+          "faction": "obsidian",
+          "value": 0.15
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "DAISY_LOST_APPROACH_REPLY_FIGHT_4_3",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -59921,7 +63149,7 @@ Qualifying locations: **0**; added scenes: **0**.
       "reqs": [
         {
           "type": "censor_mode",
-          "check": "false"
+          "check": false
         }
       ],
       "dialogue_argument": 1,
@@ -59964,7 +63192,7 @@ Qualifying locations: **0**; added scenes: **0**.
       "reqs": [
         {
           "type": "censor_mode",
-          "check": "true"
+          "check": true
         }
       ],
       "dialogue_argument": 1,
@@ -60685,7 +63913,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "DAISY_LOST_NEW_LEADER_REPLY_0",
+  "text": [
+    {
+      "text": "DAISY_LOST_NEW_LEADER_REPLY_0",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "daisy_lost_new_leader_2",
@@ -60772,7 +64005,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr('SCENEDAISY_MEET_TEXT')",
+  "text": [
+    {
+      "text": "tr('SCENEDAISY_MEET_TEXT')",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -60825,7 +64063,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_PURCHASE_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_PURCHASE_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -60888,7 +64131,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_PURCHASE_CONFIRM_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_PURCHASE_CONFIRM_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene"
   ],
@@ -60929,7 +64177,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_PURCHASE_CONFIRM_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_PURCHASE_CONFIRM_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene"
   ],
@@ -60970,7 +64223,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SCENEDAISY_PURCHASE_LEAVE_TEXT\")",
+  "text": [
+    {
+      "text": "tr(\"SCENEDAISY_PURCHASE_LEAVE_TEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "daisystart",
   "common_effects": [],
@@ -61269,7 +64527,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_1_1`
 
 - **File:** [assets/data/events/character_dialogues_.gd:272](assets/data/events/character_dialogues_.gd#L272)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_1_2`
 - **Soft availability targets:** None.
@@ -61312,7 +64570,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_1_2`
 
 - **File:** [assets/data/events/character_dialogues_.gd:308](assets/data/events/character_dialogues_.gd#L308)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_1_3`
 - **Soft availability targets:** None.
@@ -61352,7 +64610,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_1_3`
 
 - **File:** [assets/data/events/character_dialogues_.gd:341](assets/data/events/character_dialogues_.gd#L341)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_1_4`
 - **Soft availability targets:** None.
@@ -61392,7 +64650,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_1_4`
 
 - **File:** [assets/data/events/character_dialogues_.gd:374](assets/data/events/character_dialogues_.gd#L374)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_1_5`
 - **Soft availability targets:** None.
@@ -61432,7 +64690,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_1_5`
 
 - **File:** [assets/data/events/character_dialogues_.gd:407](assets/data/events/character_dialogues_.gd#L407)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -61475,7 +64733,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_2_1`
 
 - **File:** [assets/data/events/character_dialogues_.gd:443](assets/data/events/character_dialogues_.gd#L443)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_2_2`
 - **Soft availability targets:** None.
@@ -61528,7 +64786,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_2_2`
 
 - **File:** [assets/data/events/character_dialogues_.gd:489](assets/data/events/character_dialogues_.gd#L489)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_serve_2_3`
 - **Soft availability targets:** None.
@@ -61568,7 +64826,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_serve_2_3`
 
 - **File:** [assets/data/events/character_dialogues_.gd:522](assets/data/events/character_dialogues_.gd#L522)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -61607,14 +64865,72 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_serve_start`
 
-- **File:** [assets/data/events/character_dialogues_.gd:189](assets/data/events/character_dialogues_.gd#L189)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/character_dialogues.gd:897](assets/data/events/character_dialogues.gd#L897)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/character_dialogues.gd:897](assets/data/events/character_dialogues.gd#L897), [assets/data/events/character_dialogues_.gd:189](assets/data/events/character_dialogues_.gd#L189)
 - **Hard targets:** `daisy_dialogue_start`, `daisy_serve_1_1`, `daisy_serve_2_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "active_character_translate"
+  ],
+  "reqs": [],
+  "character": "$daisy",
+  "text": [
+    {
+      "text": "DAISY_SERVE_START_1",
+      "reqs": [
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "sextoy",
+              "check": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "DAISY_SERVE_START_2",
+      "reqs": [
+        {
+          "type": "active_character_checks",
+          "value": [
+            {
+              "code": "has_profession",
+              "profession": "sextoy",
+              "check": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_dialogue_start",
+      "text": "DAISY_SERVE_OPTION_1_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -61981,7 +65297,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1129](assets/data/events/daisy_questline_.gd#L1129)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_2`
 - **Soft availability targets:** None.
@@ -62047,7 +65363,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1188](assets/data/events/daisy_questline_.gd#L1188)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_3`
 - **Soft availability targets:** None.
@@ -62087,7 +65403,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1221](assets/data/events/daisy_questline_.gd#L1221)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_4`
 - **Soft availability targets:** None.
@@ -62127,7 +65443,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1254](assets/data/events/daisy_questline_.gd#L1254)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_5`
 - **Soft availability targets:** None.
@@ -62167,7 +65483,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_5`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1287](assets/data/events/daisy_questline_.gd#L1287)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_6`
 - **Soft availability targets:** None.
@@ -62208,7 +65524,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_6`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1321](assets/data/events/daisy_questline_.gd#L1321)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_training_intermission_7`
 - **Soft availability targets:** None.
@@ -62248,7 +65564,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_training_intermission_7`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1354](assets/data/events/daisy_questline_.gd#L1354)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -62583,14 +65899,46 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `daisy_wedding_1`
 
-- **File:** [assets/data/events/wedding_events_.gd:3](assets/data/events/wedding_events_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/wedding_events.gd:3](assets/data/events/wedding_events.gd#L3)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/wedding_events.gd:3](assets/data/events/wedding_events.gd#L3), [assets/data/events/wedding_events_.gd:3](assets/data/events/wedding_events_.gd#L3)
 - **Hard targets:** `daisy_wedding_2_1`, `daisy_wedding_2_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "daisy_wed",
+  "text": [
+    {
+      "text": "DAISY_WEDDING_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "daisy_wedding_2_2",
+      "text": "DAISY_WEDDING_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -62713,7 +66061,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:23](assets/data/events/wedding_events_.gd#L23)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_wedding_4`
 - **Soft availability targets:** None.
@@ -62754,7 +66102,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_wedding_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:36](assets/data/events/wedding_events_.gd#L36)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_wedding_5`
 - **Soft availability targets:** None.
@@ -62793,7 +66141,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:47](assets/data/events/wedding_events_.gd#L47)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `daisy_wedding_6`
 - **Soft availability targets:** None.
@@ -62832,7 +66180,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `daisy_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:58](assets/data/events/wedding_events_.gd#L58)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -65635,7 +68983,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "music": "kuro_theme",
   "reqs": [],
   "custom_background": "kuro_book_0_0",
-  "text": "DKING2TASK_KURO_1",
+  "text": [
+    {
+      "text": "DKING2TASK_KURO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dking2task_kuro_2",
@@ -65725,7 +69078,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "custom_background": "kuro_book_0_0",
-  "text": "DKING2TASK_KURO_3",
+  "text": [
+    {
+      "text": "DKING2TASK_KURO_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_workshop",
@@ -66169,7 +69527,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "visit_dwarfs_quest"
     }
   ],
-  "text": "DKING_START",
+  "text": [
+    {
+      "text": "DKING_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dking_first_start1",
@@ -66200,7 +69563,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DKING_START1",
+  "text": [
+    {
+      "text": "DKING_START1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dking_first_start2",
@@ -66748,7 +70116,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEDUNGEONARMORY\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEDUNGEONARMORY\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "locked_chest"
   ],
@@ -66792,7 +70165,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEDUNGEONARMORY\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEDUNGEONARMORY\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "locked_chest"
   ],
@@ -66836,7 +70214,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEDUNGEONCHEST\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEDUNGEONCHEST\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "locked_chest"
   ],
@@ -66888,7 +70271,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEDUNGEONCHEST\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEDUNGEONCHEST\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "locked_chest"
   ],
@@ -66940,7 +70328,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DUNGEON_INTIMIDATE\")",
+  "text": [
+    {
+      "text": "tr(\"DUNGEON_INTIMIDATE\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": null,
   "bonus_effects": [],
@@ -66973,7 +70366,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "character": "dwarf_king",
-  "text": "DWARF_AFTERMATCH_JEAN_RETURN",
+  "text": [
+    {
+      "text": "DWARF_AFTERMATCH_JEAN_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_aftermatch_reply_pay",
@@ -67052,7 +70450,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_AFTERMATCH_REPLY_C_KURO",
+  "text": [
+    {
+      "text": "DWARF_AFTERMATCH_REPLY_C_KURO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_aftermatch_reply_take",
@@ -67378,7 +70781,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_AFTERMATCH_REPLY_TAKE",
+  "text": [
+    {
+      "text": "DWARF_AFTERMATCH_REPLY_TAKE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_aftermatch_start",
@@ -68962,7 +72370,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_ATTACK1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_ATTACK1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_attack1_1",
@@ -68993,7 +72406,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_ATTACK1_1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_ATTACK1_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_attack1_2",
@@ -69024,7 +72442,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_ATTACK1_2",
+  "text": [
+    {
+      "text": "DWARF_PRISON_ATTACK1_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_attack2",
@@ -69056,7 +72479,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "DWARF_PRISON_ATTACK2",
+  "text": [
+    {
+      "text": "DWARF_PRISON_ATTACK2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -69096,7 +72524,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_INTERROGATE1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_INTERROGATE1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_interrogate1_1",
@@ -69127,7 +72560,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_INTERROGATE1_1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_INTERROGATE1_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_interrogate2",
@@ -69158,7 +72596,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_PRISON_INTERROGATE2",
+  "text": [
+    {
+      "text": "DWARF_PRISON_INTERROGATE2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_physics",
@@ -69361,7 +72804,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "DWARF_PRISON_SLAVE1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_SLAVE1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_slave2",
@@ -69393,7 +72841,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "DWARF_PRISON_SLAVE2",
+  "text": [
+    {
+      "text": "DWARF_PRISON_SLAVE2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_slave2_1",
@@ -69425,7 +72878,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "DWARF_PRISON_SLAVE2_1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_SLAVE2_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_slave3",
@@ -69457,7 +72915,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "DWARF_PRISON_SLAVE3",
+  "text": [
+    {
+      "text": "DWARF_PRISON_SLAVE3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_slave3_1",
@@ -69489,7 +72952,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "active_character_translate"
   ],
-  "text": "DWARF_PRISON_SLAVE3_1",
+  "text": [
+    {
+      "text": "DWARF_PRISON_SLAVE3_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_attack",
@@ -69520,7 +72988,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_prison_slave",
@@ -69800,7 +73273,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_AFTER_FIGHT",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_AFTER_FIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_bark_after_fight2",
@@ -69887,7 +73365,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_REPLY_EASY",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_REPLY_EASY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_bark_conflict2",
@@ -69918,7 +73401,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_GROUP",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_GROUP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_bark_conflict3",
@@ -70017,7 +73505,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_REPLY_LEAVE",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_REPLY_LEAVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_jean_outside",
@@ -70156,7 +73649,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_REPLY_NOTROUBLE",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_REPLY_NOTROUBLE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_bark_leave",
@@ -70497,7 +73995,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_BARK_REPLY_THATSALL",
+  "text": [
+    {
+      "text": "DTAVERN_BARK_REPLY_THATSALL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern",
@@ -71047,7 +74550,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_PATRONS2",
+  "text": [
+    {
+      "text": "DTAVERN_PATRONS2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern",
@@ -71078,7 +74586,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_PATRONS_REPLY_ENJOY",
+  "text": [
+    {
+      "text": "DTAVERN_PATRONS_REPLY_ENJOY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern",
@@ -71109,7 +74622,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_REBEL",
+  "text": [
+    {
+      "text": "DTAVERN_REBEL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dwarf_tavern_rebel2",
@@ -71139,7 +74657,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DTAVERN_REBEL2",
+  "text": [
+    {
+      "text": "DTAVERN_REBEL2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "bolthar_return",
@@ -71326,7 +74849,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "DWARF_WORKSHOP_CLOSED2",
+  "text": [
+    {
+      "text": "DWARF_WORKSHOP_CLOSED2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -71804,7 +75332,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "EMP_ARENA_11",
+  "text": [
+    {
+      "text": "EMP_ARENA_11",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -72179,7 +75712,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_AFTER_FIGHT",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_AFTER_FIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_deeper_1_intro",
@@ -72210,7 +75748,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_DEEPER_1B",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_DEEPER_1B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_doors_heleviel_intro",
@@ -72269,7 +75812,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_DEEPER_1",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_DEEPER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_deeper_1",
@@ -72384,7 +75932,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_DOORS_HELEVIEL_0",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_DOORS_HELEVIEL_0",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_doors_heleviel",
@@ -72415,7 +75968,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_DOORS_MYR",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_DOORS_MYR",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -72457,7 +76015,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_ENTRY_1",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_ENTRY_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_entry_2",
@@ -72489,7 +76052,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_ENTRY_2",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_ENTRY_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_entry_2b",
@@ -72521,7 +76089,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_ENTRY_2B",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_ENTRY_2B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_entry_3",
@@ -72687,7 +76260,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_CATACOMB_INTIMIDATED_1",
+  "text": [
+    {
+      "text": "ACT4_CATACOMB_INTIMIDATED_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_catacomb_deeper_1_intro",
@@ -73171,7 +76749,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "EMP_CEREMONY_9",
+  "text": [
+    {
+      "text": "EMP_CEREMONY_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -73431,7 +77014,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "EMP_CITY_ENTER_3",
+  "text": [
+    {
+      "text": "EMP_CITY_ENTER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -73541,7 +77129,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FOLLOWUP_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FOLLOWUP_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_erdyna_hideout_1",
@@ -73578,7 +77171,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_FOLLOWUP_LATER",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_FOLLOWUP_LATER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -73615,7 +77213,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_HIDEOUT_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_HIDEOUT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_erdyna_hideout_2",
@@ -73647,7 +77250,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_HIDEOUT_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_HIDEOUT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_erdyna_hideout_3",
@@ -73887,7 +77495,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "EMP_ERDYNA_INTRO_12",
+  "text": [
+    {
+      "text": "EMP_ERDYNA_INTRO_12",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -74346,7 +77959,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_PAUL_1",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_PAUL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_erdyna_paul_2",
@@ -74377,7 +77995,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_PAUL_2",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_PAUL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_erdyna_paul_3",
@@ -74409,7 +78032,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "ACT4_ERDYNA_PAUL_3",
+  "text": [
+    {
+      "text": "ACT4_ERDYNA_PAUL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -74798,7 +78426,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_ARTIFACT_LEAD",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_ARTIFACT_LEAD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -75043,7 +78676,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_HOME_1",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_HOME_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_home_2",
@@ -75075,7 +78713,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_HOME_2",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_HOME_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_home_3",
@@ -75113,7 +78756,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_HOME_3",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_HOME_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_home_4",
@@ -75145,7 +78793,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_HOME_4",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_HOME_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_long_1",
@@ -75287,7 +78940,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_LONG_1",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_LONG_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_long_2",
@@ -75318,7 +78976,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_LONG_2",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_LONG_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_hub",
@@ -75350,7 +79013,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_REPEAT_1",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_REPEAT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_hub",
@@ -75381,7 +79049,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_SHORT_1",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_SHORT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_short_2",
@@ -75412,7 +79085,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ACT4_SENERUS_SHORT_2",
+  "text": [
+    {
+      "text": "ACT4_SENERUS_SHORT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "emp_senerus_hub",
@@ -75438,7 +79116,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEENSLAVETEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEENSLAVETEXT\")",
+      "reqs": []
+    }
+  ],
   "image": "warn",
   "tags": [
     "active_character_translate"
@@ -75471,7 +79154,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ENTER_CITY_BODY_CHECK",
+  "text": [
+    {
+      "text": "ENTER_CITY_BODY_CHECK",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -75794,7 +79482,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "unlocked_gallery_seq": "erdyna_campfire",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_1",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_2",
@@ -75809,7 +79502,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_campfire_2`
 
 - **File:** [assets/data/events/erdyna_bonus_.gd:17](assets/data/events/erdyna_bonus_.gd#L17)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_campfire_3`
 - **Soft availability targets:** None.
@@ -75827,7 +79520,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "erdyna_campfire1",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_2",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_3",
@@ -75842,7 +79540,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_campfire_3`
 
 - **File:** [assets/data/events/erdyna_bonus_.gd:30](assets/data/events/erdyna_bonus_.gd#L30)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_campfire_4`
 - **Soft availability targets:** None.
@@ -75860,7 +79558,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "erdyna_campfire2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_3",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_4",
@@ -75875,7 +79578,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_campfire_4`
 
 - **File:** [assets/data/events/erdyna_bonus_.gd:43](assets/data/events/erdyna_bonus_.gd#L43)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_campfire_5`
 - **Soft availability targets:** None.
@@ -75893,7 +79596,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "erdyna_campfire3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_4",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_5",
@@ -75908,7 +79616,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_campfire_5`
 
 - **File:** [assets/data/events/erdyna_bonus_.gd:56](assets/data/events/erdyna_bonus_.gd#L56)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_campfire_6`
 - **Soft availability targets:** None.
@@ -75926,7 +79634,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "erdyna_campfire3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_5",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_6",
@@ -75941,7 +79654,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_campfire_6`
 
 - **File:** [assets/data/events/erdyna_bonus_.gd:69](assets/data/events/erdyna_bonus_.gd#L69)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_campfire_epilogue`
 - **Soft availability targets:** None.
@@ -75959,7 +79672,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "erdyna_campfire4",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ERDYNA_CAMPFIRE_6",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_campfire_epilogue",
@@ -75991,7 +79709,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ERDYNA_CAMPFIRE_EPILOGUE",
+  "text": [
+    {
+      "text": "ERDYNA_CAMPFIRE_EPILOGUE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -76048,7 +79771,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_1",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_capital_return_2",
@@ -76081,7 +79809,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_2",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_capital_return_3",
@@ -76114,7 +79847,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_3",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_capital_return_help",
@@ -76160,7 +79898,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_HELP",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_HELP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -76203,7 +79946,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_LEAVE",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_CAPITAL_RETURN_LEAVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -76476,7 +80224,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_1",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_old_hideout_2",
@@ -76509,7 +80262,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_2",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_old_hideout_move",
@@ -76554,7 +80312,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_MOVE",
+  "text": [
+    {
+      "text": "ACT4_3_ERDYNA_OLD_HIDEOUT_MOVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -76616,7 +80379,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "check": true
     }
   ],
-  "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_1",
+  "text": [
+    {
+      "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_rouge_after_campfire_2",
@@ -76648,7 +80416,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_2",
+  "text": [
+    {
+      "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "erdyna_rouge_after_campfire_3",
@@ -76680,7 +80453,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_3",
+  "text": [
+    {
+      "text": "ERDYNA_ROUGE_AFTER_CAMPFIRE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -76734,7 +80512,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_10`
 
 - **File:** [assets/data/events/wedding_events_.gd:819](assets/data/events/wedding_events_.gd#L819)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_11`
 - **Soft availability targets:** None.
@@ -76773,7 +80551,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_11`
 
 - **File:** [assets/data/events/wedding_events_.gd:828](assets/data/events/wedding_events_.gd#L828)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -76822,7 +80600,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:745](assets/data/events/wedding_events_.gd#L745)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_3`
 - **Soft availability targets:** None.
@@ -76863,7 +80641,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:756](assets/data/events/wedding_events_.gd#L756)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_4`
 - **Soft availability targets:** None.
@@ -76902,7 +80680,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:765](assets/data/events/wedding_events_.gd#L765)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_5`
 - **Soft availability targets:** None.
@@ -76941,7 +80719,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:774](assets/data/events/wedding_events_.gd#L774)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_6`
 - **Soft availability targets:** None.
@@ -76980,7 +80758,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:783](assets/data/events/wedding_events_.gd#L783)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_7`
 - **Soft availability targets:** None.
@@ -77019,7 +80797,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_7`
 
 - **File:** [assets/data/events/wedding_events_.gd:792](assets/data/events/wedding_events_.gd#L792)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_8`
 - **Soft availability targets:** None.
@@ -77058,7 +80836,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_8`
 
 - **File:** [assets/data/events/wedding_events_.gd:801](assets/data/events/wedding_events_.gd#L801)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_9`
 - **Soft availability targets:** None.
@@ -77097,7 +80875,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `erdyna_wedding_9`
 
 - **File:** [assets/data/events/wedding_events_.gd:810](assets/data/events/wedding_events_.gd#L810)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `erdyna_wedding_10`
 - **Soft availability targets:** None.
@@ -77146,7 +80924,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEEREBUS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEEREBUS\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine",
     "active_character_translate"
@@ -77182,7 +80965,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEEREBUS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEEREBUS\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "erebus_shrine",
   "options": [
@@ -78190,7 +81978,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEANCIENTLOCK",
+  "text": [
+    {
+      "text": "DIALOGUEANCIENTLOCK",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -78408,7 +82201,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOCCOON_1",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOCCOON_1",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -78483,7 +82281,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOCCOON_2",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOCCOON_2",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_cocoon",
   "tags": [],
   "options": [
@@ -78518,7 +82321,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOCCOON_3",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOCCOON_3",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -78555,7 +82363,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOCCOON_4",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOCCOON_4",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_cocoon",
   "tags": [],
   "options": [
@@ -78586,7 +82399,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOFFIN_1",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOFFIN_1",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -78625,7 +82443,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOFFIN_2",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOFFIN_2",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_tomb",
   "tags": [],
   "common_effects": [
@@ -78672,7 +82495,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONCOFFIN_3",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONCOFFIN_3",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_tomb",
   "tags": [
     "linked_event"
@@ -78710,7 +82538,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "good",
     "locked_chest"
@@ -78752,7 +82585,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "good",
     "locked_chest"
@@ -78794,7 +82632,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONLOOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "good",
     "locked_chest"
@@ -78836,7 +82679,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONLIBRARY_1",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONLIBRARY_1",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -78887,7 +82735,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONLIBRARY_2",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONLIBRARY_2",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_library",
   "tags": [],
   "common_effects": [
@@ -78934,7 +82787,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONLIBRARY_3",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONLIBRARY_3",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -78983,7 +82841,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTDUNGEONLIBRARY_4",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTDUNGEONLIBRARY_4",
+      "reqs": []
+    }
+  ],
   "image": "dungeon_library",
   "tags": [],
   "options": [
@@ -79014,7 +82877,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONPRISONER\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONPRISONER\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -79079,7 +82947,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONPRISONERSENSLAVE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONPRISONERSENSLAVE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -79222,7 +83095,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTDUNGEONRESOURCE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTDUNGEONRESOURCE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "location_resource_info"
   ],
@@ -79252,7 +83130,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYCHARMAVOID",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYCHARMAVOID",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -79319,7 +83202,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYCHARMDAMAGE",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYCHARMDAMAGE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -79386,7 +83274,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYDEXSNEAK",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYDEXSNEAK",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -79453,7 +83346,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTENEMYDISTRACT",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTENEMYDISTRACT",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -79525,7 +83423,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYSTRSCARE",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYSTRSCARE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -79592,7 +83495,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTFAIRYCAPTUREREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTFAIRYCAPTUREREPLY",
+      "reqs": []
+    }
+  ],
   "image": "fairy_encounter",
   "common_effects": [],
   "tags": [
@@ -79634,7 +83542,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTFAIRYFRIENDLY\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTFAIRYFRIENDLY\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -79707,7 +83620,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTFAIRYASKHEALREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTFAIRYASKHEALREPLY",
+      "reqs": []
+    }
+  ],
   "image": "fairy_encounter",
   "tags": [
     "active_character_translate"
@@ -79748,7 +83666,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEVENTFAIRYLEAVEREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEVENTFAIRYLEAVEREPLY",
+      "reqs": []
+    }
+  ],
   "image": "fairy_encounter",
   "tags": [
     "active_character_translate"
@@ -79783,7 +83706,12 @@ Qualifying locations: **0**; added scenes: **0**.
 ```json
 {
   "reqs": [],
-  "text": "DIALOGUEEVENTFAIRYRECRUITSUCCESS",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTFAIRYRECRUITSUCCESS",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "tags": [
     "active_character_translate",
@@ -79975,7 +83903,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTGOBLINCAPTUREREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOBLINCAPTUREREPLY",
+      "reqs": []
+    }
+  ],
   "image": "goblin_encounter",
   "common_effects": [],
   "tags": [
@@ -80016,7 +83949,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTGOBLINFRIENDLY\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTGOBLINFRIENDLY\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -80091,7 +84029,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTGOBLINKILLREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOBLINKILLREPLY",
+      "reqs": []
+    }
+  ],
   "image": "goblin_encounter",
   "tags": [
     "active_character_translate"
@@ -80125,7 +84068,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTGOBLINLEAVEREPLY",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOBLINLEAVEREPLY",
+      "reqs": []
+    }
+  ],
   "image": "goblin_encounter",
   "tags": [
     "active_character_translate"
@@ -80160,7 +84108,12 @@ Qualifying locations: **0**; added scenes: **0**.
 ```json
 {
   "reqs": [],
-  "text": "DIALOGUEEVENTGOBLINRECRUITSUCCESS",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOBLINRECRUITSUCCESS",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "tags": [
     "scene_character_translate",
@@ -80207,7 +84160,12 @@ Qualifying locations: **0**; added scenes: **0**.
 ```json
 {
   "reqs": [],
-  "text": "DIALOGUEEVENTGOBLINBRINGTOLEADERSUCCESS",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOBLINBRINGTOLEADERSUCCESS",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "tags": [],
   "image": "goblin_encounter",
@@ -80234,7 +84192,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTGOODLOOT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTGOODLOOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "good",
     "locked_chest"
@@ -80288,7 +84251,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTGOODREBELSBEAST\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTGOODREBELSBEAST\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "good",
@@ -80359,7 +84327,12 @@ Qualifying locations: **0**; added scenes: **0**.
 ```json
 {
   "reqs": [],
-  "text": "DIALOGUEEVENTREBELSBEASTINTIMIDATESUCCES",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTREBELSBEASTINTIMIDATESUCCES",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_active_character",
@@ -80396,7 +84369,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTGOODRECRUIT",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTGOODRECRUIT",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "good",
@@ -80542,7 +84520,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTGOODSLAVERS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTGOODSLAVERS\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "good",
@@ -80795,7 +84778,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEMAGICBARRIER",
+  "text": [
+    {
+      "text": "DIALOGUEMAGICBARRIER",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -80857,7 +84845,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTNOTHING",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTNOTHING",
+      "reqs": []
+    }
+  ],
   "tags": [
     "good"
   ],
@@ -80886,7 +84879,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTGOODSLAVERSACQUIRED\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTGOODSLAVERSACQUIRED\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "linked_event",
@@ -80930,7 +84928,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTPERSONFREE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTPERSONFREE\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "scene_character_translate"
@@ -80969,7 +84972,12 @@ Qualifying locations: **0**; added scenes: **0**.
 ```json
 {
   "reqs": [],
-  "text": "tr(\"DIALOGUERECRUITSUCCESS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUITSUCCESS\")",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "tags": [
     "active_character_translate",
@@ -81011,7 +85019,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUESMALLCRACK",
+  "text": [
+    {
+      "text": "DIALOGUESMALLCRACK",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -81073,7 +85086,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTTRAP\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTTRAP\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event"
   ],
@@ -81119,7 +85137,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"TRIBALELVES\")",
+  "text": [
+    {
+      "text": "tr(\"TRIBALELVES\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [],
   "image": "tribal_elves",
@@ -81326,7 +85349,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEEVENTEXOTICTRADER\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEEVENTEXOTICTRADER\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     "good"
@@ -83705,7 +87733,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEDUNGEONQUESTCOMPLETE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEDUNGEONQUESTCOMPLETE\")",
+      "reqs": []
+    }
+  ],
   "image": "dungeonclear",
   "tags": [],
   "options": [
@@ -83731,7 +87764,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUELOCATIONQUESTCOMPLETE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUELOCATIONQUESTCOMPLETE\")",
+      "reqs": []
+    }
+  ],
   "image": "dungeonclear",
   "tags": [],
   "options": [
@@ -83747,7 +87785,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_1`
 
 - **File:** [assets/data/events/small_quests_.gd:131](assets/data/events/small_quests_.gd#L131)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `force_cali_2`
 - **Soft availability targets:** None.
@@ -83788,7 +87826,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_2`
 
 - **File:** [assets/data/events/small_quests_.gd:165](assets/data/events/small_quests_.gd#L165)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `force_cali_3`
 - **Soft availability targets:** None.
@@ -83827,7 +87865,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_3`
 
 - **File:** [assets/data/events/small_quests_.gd:197](assets/data/events/small_quests_.gd#L197)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `force_cali_4`
 - **Soft availability targets:** None.
@@ -83867,7 +87905,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_4`
 
 - **File:** [assets/data/events/small_quests_.gd:230](assets/data/events/small_quests_.gd#L230)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `force_cali_5`
 - **Soft availability targets:** None.
@@ -83906,7 +87944,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_5`
 
 - **File:** [assets/data/events/small_quests_.gd:262](assets/data/events/small_quests_.gd#L262)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `force_cali_6`
 - **Soft availability targets:** None.
@@ -83945,7 +87983,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `force_cali_6`
 
 - **File:** [assets/data/events/small_quests_.gd:294](assets/data/events/small_quests_.gd#L294)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** `cali_act1_1`
@@ -84009,7 +88047,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"FOUNTAINTEXT\")",
+  "text": [
+    {
+      "text": "tr(\"FOUNTAINTEXT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "dialogue_scene"
   ],
@@ -84049,7 +88092,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"FOUNTAIN_MANA\")",
+  "text": [
+    {
+      "text": "tr(\"FOUNTAIN_MANA\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "spring",
   "bonus_effects": [
@@ -84087,7 +88135,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"FOUNTAIN_STAMINA\")",
+  "text": [
+    {
+      "text": "tr(\"FOUNTAIN_STAMINA\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "spring",
   "bonus_effects": [
@@ -85880,7 +89933,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEFREYA\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEFREYA\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine",
     "active_character_translate"
@@ -85916,7 +89974,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEFREYA\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEFREYA\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "freya_shrine",
   "options": [
@@ -85984,7 +90047,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGM_COCK_SIZE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGM_COCK_SIZE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -86064,7 +90132,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGM_SELECT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGM_SELECT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -86195,7 +90268,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGM_TESTICLES\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGM_TESTICLES\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -86361,7 +90439,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGM_TESTICLES_ASK\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGM_TESTICLES_ASK\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -86400,7 +90483,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGM_TESTICLES_PICK\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGM_TESTICLES_PICK\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -86964,14 +91052,106 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `goblin_quest_15`
 
-- **File:** [assets/data/events/hara_goblin_quest_.gd:3](assets/data/events/hara_goblin_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/hara_goblin_quest.gd:208](assets/data/events/hara_goblin_quest.gd#L208)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/hara_goblin_quest.gd:208](assets/data/events/hara_goblin_quest.gd#L208), [assets/data/events/hara_goblin_quest_.gd:3](assets/data/events/hara_goblin_quest_.gd#L3)
 - **Hard targets:** `goblin_quest_14`, `goblin_quest_sex_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "white_stag",
+  "text": [
+    {
+      "text": "GOBLIN_QUEST_15_1",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "GOBLIN_QUEST_15_2",
+      "reqs": [],
+      "previous_dialogue_option": 2
+    },
+    {
+      "text": "GOBLIN_QUEST_15_3",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECLOSE",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "previous_dialogue_option": 1,
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "goblin_quest"
+        },
+        {
+          "code": "remove_quest_location",
+          "value": "quest_goblin_location"
+        }
+      ]
+    },
+    {
+      "code": "close",
+      "text": "DIALOGUECLOSE",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "previous_dialogue_option": 2,
+      "bonus_effects": [
+        {
+          "code": "make_loot",
+          "pool": [
+            [
+              "holy_spear_reward",
+              1
+            ]
+          ]
+        },
+        {
+          "code": "open_loot"
+        },
+        {
+          "code": "complete_quest",
+          "value": "goblin_quest"
+        },
+        {
+          "code": "remove_quest_location",
+          "value": "quest_goblin_location"
+        }
+      ]
+    },
+    {
+      "code": "goblin_quest_14",
+      "text": "GOBLIN_QUEST_15_3_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue",
+      "previous_dialogue_option": 3
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -87663,7 +91843,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `goblin_quest_sex_1`
 
 - **File:** [assets/data/events/hara_goblin_quest_.gd:20](assets/data/events/hara_goblin_quest_.gd#L20)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `goblin_quest_sex_2`
 - **Soft availability targets:** None.
@@ -87704,7 +91884,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `goblin_quest_sex_2`
 
 - **File:** [assets/data/events/hara_goblin_quest_.gd:33](assets/data/events/hara_goblin_quest_.gd#L33)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `goblin_quest_sex_3`
 - **Soft availability targets:** None.
@@ -87744,7 +91924,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `goblin_quest_sex_3`
 
 - **File:** [assets/data/events/hara_goblin_quest_.gd:45](assets/data/events/hara_goblin_quest_.gd#L45)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -87863,7 +92043,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGOBLINS_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGOBLINS_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "goblins_skirmish",
   "tags": [],
   "image": "",
@@ -87884,14 +92069,86 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `got_cali_1_1`
 
-- **File:** [assets/data/events/small_quests_.gd:3](assets/data/events/small_quests_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/small_quests.gd:930](assets/data/events/small_quests.gd#L930)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/small_quests.gd:930](assets/data/events/small_quests.gd#L930), [assets/data/events/small_quests_.gd:3](assets/data/events/small_quests_.gd#L3)
 - **Hard targets:** `got_cali_2_1`, `got_cali_2_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "music": "cali_theme",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "GOT_CALI_1_1_WOLF",
+      "reqs": [
+        {
+          "type": "master_check",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "race",
+              "operant": "eq",
+              "value": "HalfkinWolf"
+            },
+            {
+              "code": "stat",
+              "stat": "race",
+              "operant": "eq",
+              "value": "BeastkinWolf",
+              "orflag": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "GOT_CALI_1_1",
+      "reqs": [
+        {
+          "type": "master_check",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "race",
+              "operant": "neq",
+              "value": "HalfkinWolf"
+            },
+            {
+              "code": "stat",
+              "stat": "race",
+              "operant": "neq",
+              "value": "BeastkinWolf"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "got_cali_2_2",
+      "text": "GOT_CALI_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ],
+  "custom_background": "force_cali1"
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -87969,14 +92226,45 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `got_cali_1_2`
 
-- **File:** [assets/data/events/small_quests_.gd:38](assets/data/events/small_quests_.gd#L38)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/small_quests.gd:955](assets/data/events/small_quests.gd#L955)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/small_quests.gd:955](assets/data/events/small_quests.gd#L955), [assets/data/events/small_quests_.gd:38](assets/data/events/small_quests_.gd#L38)
 - **Hard targets:** `got_cali_2_1`, `got_cali_2_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "cali_origin",
+  "text": [
+    {
+      "text": "GOT_CALI_1_2",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "got_cali_2_2",
+      "text": "GOT_CALI_1_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -90667,7 +94955,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGROVELEATHER\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGROVELEATHER\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "free_loot"
   ],
@@ -90701,7 +94994,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEGROVEWOOD\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEGROVEWOOD\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "free_loot"
   ],
@@ -92375,14 +96673,46 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `guilds_meeting_5`
 
-- **File:** [assets/data/events/act1_caprute_wrapup_.gd:3](assets/data/events/act1_caprute_wrapup_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act1_caprute_wrapup.gd:119](assets/data/events/act1_caprute_wrapup.gd#L119)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act1_caprute_wrapup.gd:119](assets/data/events/act1_caprute_wrapup.gd#L119), [assets/data/events/act1_caprute_wrapup_.gd:3](assets/data/events/act1_caprute_wrapup_.gd#L3)
 - **Hard targets:** `guilds_meeting_15`, `guilds_meeting_6`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "duncan",
+  "character2": "$amelia",
+  "text": [
+    {
+      "text": "PRE_ANASTASIA_EXECUTION_16",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "guilds_meeting_6",
+      "text": "PRE_ANASTASIA_EXECUTION_OPTION_9",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -92721,7 +97051,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `halloween_10`
 
 - **File:** [assets/data/events/halloween_event_.gd:115](assets/data/events/halloween_event_.gd#L115)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `halloween_11`
 - **Soft availability targets:** None.
@@ -93413,7 +97743,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_1`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:237](assets/data/events/heleviel_questline_.gd#L237)
+- **File:** [assets/data/events/heleviel_questline_.gd:142](assets/data/events/heleviel_questline_.gd#L142)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `heleviel_bar_sex_2`
@@ -93432,7 +97762,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_BAR_SEX_1",
+  "text": [
+    {
+      "text": "HELEVIEL_BAR_SEX_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_bar_sex_2",
@@ -93448,7 +97783,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_2`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:263](assets/data/events/heleviel_questline_.gd#L263)
+- **File:** [assets/data/events/heleviel_questline_.gd:168](assets/data/events/heleviel_questline_.gd#L168)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `heleviel_bar_sex_3`
@@ -93465,7 +97800,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_BAR_SEX_2",
+  "text": [
+    {
+      "text": "HELEVIEL_BAR_SEX_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_bar_sex_3",
@@ -93488,8 +97828,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_3`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:296](assets/data/events/heleviel_questline_.gd#L296)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:201](assets/data/events/heleviel_questline_.gd#L201)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_bar_sex_4`
 - **Soft availability targets:** None.
@@ -93528,8 +97868,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_4`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:329](assets/data/events/heleviel_questline_.gd#L329)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:234](assets/data/events/heleviel_questline_.gd#L234)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_bar_sex_5`
 - **Soft availability targets:** None.
@@ -93568,8 +97908,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_5`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:362](assets/data/events/heleviel_questline_.gd#L362)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:267](assets/data/events/heleviel_questline_.gd#L267)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_bar_sex_6`
 - **Soft availability targets:** None.
@@ -93587,7 +97927,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "heleviel_bar_3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "HELEVIEL_BAR_SEX_5",
+  "text": [
+    {
+      "text": "HELEVIEL_BAR_SEX_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_bar_sex_6",
@@ -93602,8 +97947,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_6`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:387](assets/data/events/heleviel_questline_.gd#L387)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:292](assets/data/events/heleviel_questline_.gd#L292)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_bar_sex_7`
 - **Soft availability targets:** None.
@@ -93642,8 +97987,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_7`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:420](assets/data/events/heleviel_questline_.gd#L420)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:325](assets/data/events/heleviel_questline_.gd#L325)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_bar_sex_8`
 - **Soft availability targets:** None.
@@ -93682,7 +98027,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_bar_sex_8`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:453](assets/data/events/heleviel_questline_.gd#L453)
+- **File:** [assets/data/events/heleviel_questline_.gd:358](assets/data/events/heleviel_questline_.gd#L358)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** None.
@@ -93705,7 +98050,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_BAR_SEX_8",
+  "text": [
+    {
+      "text": "HELEVIEL_BAR_SEX_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -93732,8 +98082,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_forest_sex_1`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:490](assets/data/events/heleviel_questline_.gd#L490)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:395](assets/data/events/heleviel_questline_.gd#L395)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_forest_sex_2`
 - **Soft availability targets:** None.
@@ -93753,7 +98103,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "heleviel_forest_1",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "HELEVIEL_FOREST_SEX_1",
+  "text": [
+    {
+      "text": "HELEVIEL_FOREST_SEX_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_forest_sex_2",
@@ -93768,8 +98123,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_forest_sex_2`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:517](assets/data/events/heleviel_questline_.gd#L517)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:422](assets/data/events/heleviel_questline_.gd#L422)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_forest_sex_3`
 - **Soft availability targets:** None.
@@ -93808,8 +98163,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_forest_sex_3`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:550](assets/data/events/heleviel_questline_.gd#L550)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:455](assets/data/events/heleviel_questline_.gd#L455)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_forest_sex_4`
 - **Soft availability targets:** None.
@@ -93848,8 +98203,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_forest_sex_4`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:583](assets/data/events/heleviel_questline_.gd#L583)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:488](assets/data/events/heleviel_questline_.gd#L488)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_slave_ritual_end`
 - **Soft availability targets:** None.
@@ -93888,14 +98243,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_mansion_1`
 
-- **File:** [assets/data/events/heleviel_mansion_.gd:3](assets/data/events/heleviel_mansion_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/heleviel_mansion.gd:3](assets/data/events/heleviel_mansion.gd#L3)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/heleviel_mansion.gd:3](assets/data/events/heleviel_mansion.gd#L3), [assets/data/events/heleviel_mansion_.gd:3](assets/data/events/heleviel_mansion_.gd#L3)
 - **Hard targets:** `heleviel_mansion_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -93907,7 +98265,41 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_MANSION_1",
+  "text": [
+    {
+      "text": "HELEVIEL_MANSION_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "HELEVIEL_MANSION_1_O_0",
+      "reqs": []
+    }
+  ],
+  "character": "$heleviel"
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "reqs": [],
+  "unlocked_gallery_seq": "heleviel_mansion",
+  "music": "heleviel_theme",
+  "save_scene_to_gallery": true,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "text": [
+    {
+      "text": "HELEVIEL_MANSION_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_mansion_2",
@@ -93944,7 +98336,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_MANSION_2",
+  "text": [
+    {
+      "text": "HELEVIEL_MANSION_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_mansion_3",
@@ -93976,7 +98373,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_MANSION_3",
+  "text": [
+    {
+      "text": "HELEVIEL_MANSION_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_mansion_4",
@@ -93994,7 +98396,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `heleviel_mansion_4`
 
 - **File:** [assets/data/events/heleviel_mansion_.gd:83](assets/data/events/heleviel_mansion_.gd#L83)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_mansion_5`
 - **Soft availability targets:** None.
@@ -94047,7 +98449,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `heleviel_mansion_5`
 
 - **File:** [assets/data/events/heleviel_mansion_.gd:129](assets/data/events/heleviel_mansion_.gd#L129)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_mansion_6`
 - **Soft availability targets:** None.
@@ -94088,7 +98490,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `heleviel_mansion_6`
 
 - **File:** [assets/data/events/heleviel_mansion_.gd:163](assets/data/events/heleviel_mansion_.gd#L163)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_mansion_7`
 - **Soft availability targets:** None.
@@ -94127,7 +98529,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `heleviel_mansion_7`
 
 - **File:** [assets/data/events/heleviel_mansion_.gd:195](assets/data/events/heleviel_mansion_.gd#L195)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_mansion_8`
 - **Soft availability targets:** None.
@@ -94183,7 +98585,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_MANSION_8",
+  "text": [
+    {
+      "text": "HELEVIEL_MANSION_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -94217,7 +98624,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$heleviel",
   "music": "heleviel_theme",
-  "text": "HELEVIEL_QUEST_1",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_2",
@@ -94299,7 +98711,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_11",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_11",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_12",
@@ -94315,14 +98732,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_quest_12`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:3](assets/data/events/heleviel_questline_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/heleviel_questline.gd:438](assets/data/events/heleviel_questline.gd#L438)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/heleviel_questline.gd:438](assets/data/events/heleviel_questline.gd#L438), [assets/data/events/heleviel_questline_.gd:3](assets/data/events/heleviel_questline_.gd#L3)
 - **Hard targets:** `heleviel_bar_sex_1`, `heleviel_quest_13`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -94331,7 +98751,40 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_12",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_12",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "heleviel_quest_13",
+      "text": "HELEVIEL_QUEST_12_OPTION_2",
+      "type": "next_dialogue",
+      "reqs": [],
+      "dialogue_argument": 1
+    }
+  ],
+  "image": "heleviel_bar"
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "reqs": [],
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_12",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_bar_sex_1",
@@ -94378,7 +98831,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_13",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_13",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -94539,7 +98997,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "character": "heleviel_waitress",
-  "text": "HELEVIEL_QUEST_3",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_4",
@@ -94620,7 +99083,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_5",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -94676,7 +99144,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "character": "heleviel_waitress",
-  "text": "HELEVIEL_QUEST_6",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_7",
@@ -94708,7 +99181,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate",
     "blackscreen_transition_common"
   ],
-  "text": "HELEVIEL_QUEST_7",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_8",
@@ -94741,7 +99219,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_8",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_8_1",
@@ -94780,7 +99263,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_8_1",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_8_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_9",
@@ -94812,7 +99300,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_8_2",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_8_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_9",
@@ -94844,7 +99337,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_QUEST_9",
+  "text": [
+    {
+      "text": "HELEVIEL_QUEST_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_quest_10",
@@ -94956,7 +99454,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_BEASTKIN_CHILD_TEXT_3",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_BEASTKIN_CHILD_TEXT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_beastkin_child_4",
@@ -94988,7 +99491,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_BEASTKIN_CHILD_TEXT_4",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_BEASTKIN_CHILD_TEXT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_beastkin_savra",
@@ -95310,7 +99818,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_argument_2",
@@ -95342,7 +99855,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT2",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_argument_3",
@@ -95374,7 +99892,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT3",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_ARGUMENT_TEXT3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_foot_choice",
@@ -95406,7 +99929,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_FOOT_TEXT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_FOOT_TEXT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_foot_response_1",
@@ -95445,7 +99973,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_FOOT_REPLY_1",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_FOOT_REPLY_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_foot_response_3",
@@ -95477,7 +100010,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_FOOT_REPLY_2",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_FOOT_REPLY_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_poison_question",
@@ -95510,7 +100048,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_AFTER_FOOT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_AFTER_FOOT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_poison_question",
@@ -95543,7 +100086,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_CHURCH_HEALING_TEXT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_HEALING_TEXT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_church_argument",
@@ -95577,7 +100125,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_SLAVE_CHURCH_INIT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_CHURCH_INIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -95859,7 +100412,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_CONCLUSION",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_CONCLUSION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_interlude",
@@ -95891,7 +100449,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_freya_2",
@@ -95924,7 +100487,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_2",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_freya_3",
@@ -95957,7 +100525,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_3",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_freya_4",
@@ -95990,7 +100563,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_4",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_FREYA_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_order",
@@ -96023,7 +100601,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "heleviel_theme",
   "reqs": [],
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_INTRO",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_mid",
@@ -96094,7 +100677,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_order_2",
@@ -96127,7 +100715,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER_2",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_order_3",
@@ -96160,7 +100753,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER_3",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_CEREMONY_ORDER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_ceremony_conclusion",
@@ -96363,14 +100961,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_slave_ritual_interlude`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:131](assets/data/events/heleviel_questline_.gd#L131)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/heleviel_questline.gd:1784](assets/data/events/heleviel_questline.gd#L1784)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/heleviel_questline.gd:1784](assets/data/events/heleviel_questline.gd#L1784), [assets/data/events/heleviel_questline_.gd:36](assets/data/events/heleviel_questline_.gd#L36)
 - **Hard targets:** `heleviel_slave_ritual_end`, `heleviel_slave_ritual_sex_attempt`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -96380,7 +100981,40 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$heleviel",
-  "text": "HELEVIEL_SLAVE_RITUAL_INTERLUDE",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_INTERLUDE",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "heleviel_slave_ritual_end",
+      "text": "HELEVIEL_SLAVE_RITUAL_INTERLUDE_OPTION_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$heleviel",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_INTERLUDE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_end",
@@ -96420,7 +101054,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "HELEVIEL_SLAVE_RITUAL_LIRA_TEXT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_LIRA_TEXT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_lira_2",
@@ -96453,7 +101092,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "HELEVIEL_SLAVE_RITUAL_LIRA_TEXT_2",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_LIRA_TEXT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_slave_ritual_pay",
@@ -96541,7 +101185,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "HELEVIEL_SLAVE_RITUAL_PAY",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_PAY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -96573,7 +101222,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "HELEVIEL_SLAVE_RITUAL_PAY_TEXT",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_PAY_TEXT",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -96643,7 +101297,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "HELEVIEL_SLAVE_RITUAL_POSTPONE",
+  "text": [
+    {
+      "text": "HELEVIEL_SLAVE_RITUAL_POSTPONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -96658,12 +101317,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_slave_ritual_request`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:36](assets/data/events/heleviel_questline_.gd#L36)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/heleviel_questline.gd:1890](assets/data/events/heleviel_questline.gd#L1890)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `heleviel_slave_ritual_request`, `heleviel_slave_ritual_request_response`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -96717,12 +101376,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_slave_ritual_request_response`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:94](assets/data/events/heleviel_questline_.gd#L94)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/heleviel_questline.gd:1948](assets/data/events/heleviel_questline.gd#L1948)
+- **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -96761,7 +101420,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_slave_ritual_sex_attempt`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:163](assets/data/events/heleviel_questline_.gd#L163)
+- **File:** [assets/data/events/heleviel_questline_.gd:68](assets/data/events/heleviel_questline_.gd#L68)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `heleviel_forest_sex_1`, `heleviel_slave_ritual_end`
@@ -97112,7 +101771,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_1`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:616](assets/data/events/heleviel_questline_.gd#L616)
+- **File:** [assets/data/events/heleviel_questline_.gd:521](assets/data/events/heleviel_questline_.gd#L521)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `heleviel_wedding_2`
@@ -97131,7 +101790,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "HELEVIEL_WEDDING_1",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_wedding_2",
@@ -97148,8 +101812,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_2`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:643](assets/data/events/heleviel_questline_.gd#L643)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:548](assets/data/events/heleviel_questline_.gd#L548)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_wedding_3`
 - **Soft availability targets:** None.
@@ -97167,7 +101831,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "scene_type": "ero_scene",
   "custom_background": "heleviel_wed_1",
-  "text": "HELEVIEL_WEDDING_2",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_wedding_3",
@@ -97182,8 +101851,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_3`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:668](assets/data/events/heleviel_questline_.gd#L668)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:573](assets/data/events/heleviel_questline_.gd#L573)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_wedding_4`
 - **Soft availability targets:** None.
@@ -97201,7 +101870,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "scene_type": "ero_scene",
   "custom_background": "heleviel_wed_2",
-  "text": "HELEVIEL_WEDDING_3",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_wedding_4",
@@ -97216,8 +101890,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_4`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:693](assets/data/events/heleviel_questline_.gd#L693)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:598](assets/data/events/heleviel_questline_.gd#L598)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_wedding_5`
 - **Soft availability targets:** None.
@@ -97235,7 +101909,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "scene_type": "ero_scene",
   "custom_background": "heleviel_wed_3",
-  "text": "HELEVIEL_WEDDING_4",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_wedding_5",
@@ -97250,8 +101929,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_5`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:718](assets/data/events/heleviel_questline_.gd#L718)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:623](assets/data/events/heleviel_questline_.gd#L623)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `heleviel_wedding_6`
 - **Soft availability targets:** None.
@@ -97269,7 +101948,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "scene_type": "ero_scene",
   "custom_background": "heleviel_wed_4",
-  "text": "HELEVIEL_WEDDING_5",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "heleviel_wedding_6",
@@ -97284,8 +101968,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `heleviel_wedding_6`
 
-- **File:** [assets/data/events/heleviel_questline_.gd:743](assets/data/events/heleviel_questline_.gd#L743)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/heleviel_questline_.gd:648](assets/data/events/heleviel_questline_.gd#L648)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -97304,7 +101988,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "scene_type": "ero_scene",
   "custom_background": "heleviel_wed_4",
-  "text": "HELEVIEL_WEDDING_6",
+  "text": [
+    {
+      "text": "HELEVIEL_WEDDING_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -97618,7 +102307,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEHIRETEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEHIRETEXT\")",
+      "reqs": []
+    }
+  ],
   "image": "praise",
   "tags": [
     "active_character_translate"
@@ -97650,7 +102344,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_BOLTHAR",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_BOLTHAR",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_bolthar_reply",
@@ -97879,7 +102578,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_ESCORT2",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_ESCORT2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_escort2_1",
@@ -97910,7 +102614,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_ESCORT2_1",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_ESCORT2_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_escort3",
@@ -97942,7 +102651,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "HOLLOW_PASS_ESCORT3",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_ESCORT3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_bolthar",
@@ -97973,7 +102687,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_KINGBIZ",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_KINGBIZ",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_temple",
@@ -98018,7 +102737,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_KOBOLDS",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_KOBOLDS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_kobolds2",
@@ -98049,7 +102773,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_KOBOLDS2",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_KOBOLDS2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_escort",
@@ -98130,7 +102859,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_TEMPLE",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_TEMPLE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_temple2",
@@ -98161,7 +102895,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "HOLLOW_PASS_TEMPLE2",
+  "text": [
+    {
+      "text": "HOLLOW_PASS_TEMPLE2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "hollow_pass_temple_reply",
@@ -98261,7 +103000,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"HYBRIS_ALTAR_CHAR_RESULT1\")",
+  "text": [
+    {
+      "text": "tr(\"HYBRIS_ALTAR_CHAR_RESULT1\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -98303,7 +103047,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEHYBRIS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEHYBRIS\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine",
     "active_character_translate"
@@ -98339,7 +103088,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESHRINEHYBRIS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESHRINEHYBRIS\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "hybris_shrine",
   "options": [
@@ -99173,7 +103927,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "INTRODIALOGUE",
+  "text": [
+    {
+      "text": "INTRODIALOGUE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "starting_dialogue",
@@ -99291,7 +104050,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "unlocked_gallery_seq": "jean_dream",
   "save_scene_to_gallery": true,
   "reqs": [],
-  "text": "JEAN_DREAM_1",
+  "text": [
+    {
+      "text": "JEAN_DREAM_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_2",
@@ -99308,7 +104072,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_dream_2`
 
 - **File:** [assets/data/events/jean_quest3_.gd:176](assets/data/events/jean_quest3_.gd#L176)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_dream_3`
 - **Soft availability targets:** None.
@@ -99326,7 +104090,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "jean_dream_1",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "JEAN_DREAM_2",
+  "text": [
+    {
+      "text": "JEAN_DREAM_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_3",
@@ -99342,7 +104111,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_dream_3`
 
 - **File:** [assets/data/events/jean_quest3_.gd:189](assets/data/events/jean_quest3_.gd#L189)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_dream_4`
 - **Soft availability targets:** None.
@@ -99360,7 +104129,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "jean_dream_2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "JEAN_DREAM_3",
+  "text": [
+    {
+      "text": "JEAN_DREAM_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_4",
@@ -99376,7 +104150,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_dream_4`
 
 - **File:** [assets/data/events/jean_quest3_.gd:202](assets/data/events/jean_quest3_.gd#L202)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_dream_5`
 - **Soft availability targets:** None.
@@ -99394,7 +104168,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "jean_dream_3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "JEAN_DREAM_4",
+  "text": [
+    {
+      "text": "JEAN_DREAM_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_5",
@@ -99410,7 +104189,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_dream_5`
 
 - **File:** [assets/data/events/jean_quest3_.gd:215](assets/data/events/jean_quest3_.gd#L215)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_dream_6`
 - **Soft availability targets:** None.
@@ -99428,7 +104207,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "jean_dream_3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "JEAN_DREAM_5",
+  "text": [
+    {
+      "text": "JEAN_DREAM_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_6",
@@ -99444,7 +104228,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_dream_6`
 
 - **File:** [assets/data/events/jean_quest3_.gd:228](assets/data/events/jean_quest3_.gd#L228)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_sylas_client_after`
 - **Soft availability targets:** None.
@@ -99462,7 +104246,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "jean_dream_4",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "JEAN_DREAM_6",
+  "text": [
+    {
+      "text": "JEAN_DREAM_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_after",
@@ -99493,7 +104282,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_DUNGEON_END",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_END",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dungeon_end1",
@@ -99523,7 +104317,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_DUNGEON_END1",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_END1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dungeon_end2",
@@ -99554,7 +104353,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_DUNGEON_END2",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_END2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dking_first_start",
@@ -99666,7 +104470,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "quest_mountain_pass"
     }
   ],
-  "text": "JEAN_DUNGEON_INTRO",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dungeon_guard",
@@ -99732,7 +104541,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_DUNGEON_REPLY_UNTIL",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_REPLY_UNTIL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dungeon_reply_until2",
@@ -99763,7 +104577,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_DUNGEON_REPLY_UNTIL2",
+  "text": [
+    {
+      "text": "JEAN_DUNGEON_REPLY_UNTIL2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dungeon_obey",
@@ -100278,7 +105097,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_MOUNTAIN_JUMP",
+  "text": [
+    {
+      "text": "JEAN_MOUNTAIN_JUMP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_mountain_jump_altar",
@@ -100308,7 +105132,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_MOUNTAIN_ALTAR",
+  "text": [
+    {
+      "text": "JEAN_MOUNTAIN_ALTAR",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_mountain_jump_search",
@@ -100752,7 +105581,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_RUINS_SQ_2",
+  "text": [
+    {
+      "text": "JEAN_RUINS_SQ_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_2",
@@ -100784,7 +105618,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_RUINS_SQ_21",
+  "text": [
+    {
+      "text": "JEAN_RUINS_SQ_21",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_4",
@@ -100823,7 +105662,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_RUINS_SQ_22",
+  "text": [
+    {
+      "text": "JEAN_RUINS_SQ_22",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_5",
@@ -101018,7 +105862,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_BOSS_FIGHT_INTRO_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_BOSS_FIGHT_INTRO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -101051,7 +105900,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_LAB_FINISH",
+  "text": [
+    {
+      "text": "JEAN_Q2_LAB_FINISH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_burn_lab_2",
@@ -101156,7 +106010,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTURE_FIGURE_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTURE_FIGURE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_capture_figure_2",
@@ -101188,7 +106047,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTURE_FIGURE_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTURE_FIGURE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_interrogate",
@@ -101221,7 +106085,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CENTRAL_HALL",
+  "text": [
+    {
+      "text": "JEAN_Q2_CENTRAL_HALL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_central_hall_2",
@@ -101252,7 +106121,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_HALL_FIGURE",
+  "text": [
+    {
+      "text": "JEAN_Q2_HALL_FIGURE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -101286,7 +106160,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "ginny",
   "character2": "$jean",
-  "text": "JEAN_Q2_CHURCH_ENTER",
+  "text": [
+    {
+      "text": "JEAN_Q2_CHURCH_ENTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_church_2",
@@ -101319,7 +106198,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "ginny",
   "character2": "$jean",
-  "text": "JEAN_Q2_CHURCH_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CHURCH_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_church_3",
@@ -101417,7 +106301,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "music": "jean_theme",
   "character": "$jean",
-  "text": "JEAN_RUINS_SQ_5",
+  "text": [
+    {
+      "text": "JEAN_RUINS_SQ_5",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "progress_quest",
@@ -101458,7 +106347,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "$jean",
   "character2": "ginny",
-  "text": "JEAN_Q2_CHURCH_RYNN_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CHURCH_RYNN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -101518,7 +106412,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "$jean",
   "character2": "ginny",
-  "text": "JEAN_Q2_CHURCH_RYNN_ARRIVE",
+  "text": [
+    {
+      "text": "JEAN_Q2_CHURCH_RYNN_ARRIVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_church_rynn_2",
@@ -101558,7 +106457,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "ginny",
   "character2": "$jean",
-  "text": "JEAN_Q2_CROSSREF_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CROSSREF_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_crossref_2",
@@ -101591,7 +106495,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "ginny",
   "character2": "$jean",
-  "text": "JEAN_Q2_CROSSREF_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CROSSREF_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_library",
@@ -101622,7 +106531,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CURSE_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CURSE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_3",
@@ -101653,7 +106567,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CURSE_3",
+  "text": [
+    {
+      "text": "JEAN_Q2_CURSE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_4",
@@ -101684,7 +106603,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CURSE_4",
+  "text": [
+    {
+      "text": "JEAN_Q2_CURSE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_5",
@@ -101763,7 +106687,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CURSE_REVEAL_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CURSE_REVEAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_reveal_2",
@@ -101794,7 +106723,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CURSE_REVEAL_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CURSE_REVEAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_2",
@@ -101888,7 +106822,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_INTERROGATE_FULL_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_INTERROGATE_FULL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_lab_2",
@@ -102051,7 +106990,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_LAB_REACT_PRESS_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_LAB_REACT_PRESS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_lab_press_2",
@@ -102083,7 +107027,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_LAB_REACT_PRESS_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_LAB_REACT_PRESS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_lab_react",
@@ -102168,7 +107117,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "jean_q2_abandoned_rynn"
     }
   ],
-  "text": "JEAN_Q2_LEAVE_RYNN_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_LEAVE_RYNN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_leave_rynn_2",
@@ -102201,7 +107155,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_LEAVE_RYNN_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_LEAVE_RYNN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102257,7 +107216,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "ginny",
   "character2": "$jean",
-  "text": "JEAN_Q2_LIBRARY",
+  "text": [
+    {
+      "text": "JEAN_Q2_LIBRARY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102314,7 +107278,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_FREE_RYNN_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_FREE_RYNN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_1",
@@ -102353,7 +107322,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_PURSUE_PAST_RYNN",
+  "text": [
+    {
+      "text": "JEAN_Q2_PURSUE_PAST_RYNN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_path_b_2",
@@ -102385,7 +107359,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_PURSUE_JEAN_DOUBTS",
+  "text": [
+    {
+      "text": "JEAN_Q2_PURSUE_JEAN_DOUBTS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102416,7 +107395,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_RESEARCH_DONE",
+  "text": [
+    {
+      "text": "JEAN_Q2_RESEARCH_DONE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102457,7 +107441,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_RUINS_APPROACH",
+  "text": [
+    {
+      "text": "JEAN_Q2_RUINS_APPROACH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102531,7 +107520,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_RYNN_HOW_FOUND",
+  "text": [
+    {
+      "text": "JEAN_Q2_RYNN_HOW_FOUND",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_3",
@@ -102563,7 +107557,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_RYNN_HOW_FOUND_3",
+  "text": [
+    {
+      "text": "JEAN_Q2_RYNN_HOW_FOUND_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_4",
@@ -102595,7 +107594,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_RYNN_CAMP_SETUP",
+  "text": [
+    {
+      "text": "JEAN_Q2_RYNN_CAMP_SETUP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -102626,7 +107630,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_RYNN_CAMP_RETURN",
+  "text": [
+    {
+      "text": "JEAN_Q2_RYNN_CAMP_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_fever_1",
@@ -102664,7 +107673,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_2",
@@ -102695,7 +107709,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_3",
@@ -102726,7 +107745,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_3",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_4",
@@ -102757,7 +107781,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_4",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_5",
@@ -102788,7 +107817,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_5",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_6",
@@ -102819,7 +107853,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_CAPTIVE_OUTSIDE_6",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_OUTSIDE_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_free_1",
@@ -102864,7 +107903,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_FINAL",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_FINAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_curse_5",
@@ -102895,7 +107939,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_FREE_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_FREE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_free_2",
@@ -102933,7 +107982,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_FREE_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_FREE_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "decision",
@@ -102970,7 +108024,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_JAIL",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_JAIL",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "decision",
@@ -103007,7 +108066,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_KILL_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_KILL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_camp_return_captive_kill_2",
@@ -103045,7 +108109,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_CAPTIVE_KILL_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_CAPTIVE_KILL_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "decision",
@@ -103177,7 +108246,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_Q2_RYNN_FEVER_3",
+  "text": [
+    {
+      "text": "JEAN_Q2_RYNN_FEVER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_rynn_voice_push",
@@ -103267,7 +108341,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "jean_q2_saved_rynn"
     }
   ],
-  "text": "JEAN_Q2_SAVE_RYNN_1",
+  "text": [
+    {
+      "text": "JEAN_Q2_SAVE_RYNN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_save_rynn_2",
@@ -103298,7 +108377,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_Q2_SAVE_RYNN_2",
+  "text": [
+    {
+      "text": "JEAN_Q2_SAVE_RYNN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_church_rynn_arrive",
@@ -103331,7 +108415,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "music": "jean_theme",
   "reqs": [],
   "character": "$jean",
-  "text": "JEAN_RUINS_SQ_1",
+  "text": [
+    {
+      "text": "JEAN_RUINS_SQ_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_q2_1",
@@ -103362,7 +108451,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "character": "$jean",
-  "text": "JEAN_RECRUIT_GO",
+  "text": [
+    {
+      "text": "JEAN_RECRUIT_GO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_recruit_reply_asap",
@@ -103731,7 +108825,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "quest_mountain_pass"
     }
   ],
-  "text": "JEAN_REPORT",
+  "text": [
+    {
+      "text": "JEAN_REPORT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_report2",
@@ -103762,7 +108861,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "JEAN_REPORT2",
+  "text": [
+    {
+      "text": "JEAN_REPORT2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "dking_first_start",
@@ -103975,7 +109079,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_CAPITAL_LIBRARY",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_CAPITAL_LIBRARY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_guard",
@@ -104007,7 +109116,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_GUARD_REFUSE_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_GUARD_REFUSE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_refuse_2",
@@ -104039,7 +109153,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_GUARD_REFUSE_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_GUARD_REFUSE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_refuse_3",
@@ -104071,7 +109190,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_GUARD_REFUSE_3",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_GUARD_REFUSE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_refuse_4",
@@ -104103,7 +109227,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_GUARD_REFUSE_4",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_GUARD_REFUSE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_guard",
@@ -104136,7 +109265,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_CAPITAL_START",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_CAPITAL_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_capital_library",
@@ -104167,7 +109301,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_LIBRARY_ADDRESS_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_LIBRARY_ADDRESS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_library_address_2",
@@ -104198,7 +109337,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_LIBRARY_ADDRESS_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_LIBRARY_ADDRESS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_library_note",
@@ -104242,7 +109386,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_LIBRARY_INSIDE_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_LIBRARY_INSIDE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_library_inside_2",
@@ -104273,7 +109422,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_LIBRARY_INSIDE_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_LIBRARY_INSIDE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_library_address_1",
@@ -104402,7 +109556,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_ENTER_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_ENTER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_enter_2",
@@ -104434,7 +109593,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_ENTER_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_ENTER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_golems_start",
@@ -104484,7 +109648,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_FRONT",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_FRONT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_enter_1",
@@ -104522,7 +109691,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_15",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_15",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -104555,7 +109729,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -104589,7 +109768,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_GOLEMS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_golems_15",
@@ -104620,7 +109804,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_LOCK",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_LOCK",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_front",
@@ -104658,7 +109847,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RYNN_BROTHER_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RYNN_BROTHER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_rynn_chat_3",
@@ -104689,7 +109883,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RYNN_CHAT_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RYNN_CHAT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_rynn_chat_2",
@@ -104836,7 +110035,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RYNN_INTRO_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RYNN_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_rynn_intro_2",
@@ -104867,7 +110071,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RYNN_INTRO_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RYNN_INTRO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_rynn_chat_1",
@@ -104898,7 +110107,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RYNN_JOIN",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RYNN_JOIN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_start",
@@ -104930,7 +110144,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_START_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_START_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_start_2",
@@ -105139,7 +110358,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_WINDOW",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_WINDOW",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_enter_1",
@@ -105177,7 +110401,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_WINDOW_NOISE_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_WINDOW_NOISE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_mansion_window_noise_2",
@@ -105209,7 +110438,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_MANSION_WINDOW_NOISE_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_MANSION_WINDOW_NOISE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -105261,7 +110495,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_QUESTION",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_QUESTION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_response",
@@ -105447,7 +110686,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RETURN_LIBRARIAN",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RETURN_LIBRARIAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_return_pass",
@@ -105653,7 +110897,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "jean_theme",
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_RETURN_START",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_RETURN_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_return_librarian",
@@ -105791,7 +111040,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "jean_theme",
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_START_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_START_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_start_2",
@@ -105823,7 +111077,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_START_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_START_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_start_3",
@@ -105855,7 +111114,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_START_3",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_START_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_response",
@@ -105900,7 +111164,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_BOOK_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_BOOK_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_book_2",
@@ -105931,7 +111200,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_BOOK_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_BOOK_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_shelf",
@@ -105962,7 +111236,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_CAGES",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_CAGES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_circle_1",
@@ -105993,7 +111272,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_CIRCLE_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_CIRCLE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_circle_2",
@@ -106024,7 +111308,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_CIRCLE_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_CIRCLE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_react",
@@ -106104,7 +111393,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_DESCEND_COMMON",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_DESCEND_COMMON",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_cages",
@@ -106173,7 +111467,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_LEAVE_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_LEAVE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -106404,7 +111703,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_SHELF_JEAN_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_SHELF_JEAN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_shelf_success",
@@ -106484,7 +111788,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_START",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_descend_1",
@@ -106522,7 +111831,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_1",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_tunnel_2",
@@ -106554,7 +111868,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_2",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -106587,7 +111906,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_3",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_tunnel_4",
@@ -106619,7 +111943,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_4",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_tunnel_5",
@@ -106651,7 +111980,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_5",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -106691,7 +112025,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_CHOICE",
+  "text": [
+    {
+      "text": "JEAN_SIDEQUEST_UNDERGROUND_TUNNEL_CHOICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sidequest_underground_tunnel_1",
@@ -106806,7 +112145,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_AMBUSH_WAIT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_AMBUSH_WAIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sylas_confront",
@@ -106837,7 +112181,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ARENA_MYR_ARM_LOSE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_MYR_ARM_LOSE",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -106952,7 +112301,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ARENA_MYR_ARM_WIN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_MYR_ARM_WIN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_arena_fighter_start",
@@ -107020,7 +112374,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ARENA_FIGHTER_END",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_FIGHTER_END",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -107063,7 +112422,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "JEAN_SYLAS_ARENA_MYR_FIND",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_MYR_FIND",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_arena_bribe",
@@ -107113,7 +112477,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ARENA_FIGHTER_INFO_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_FIGHTER_INFO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_arena_fighter_info_2",
@@ -107144,7 +112513,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ARENA_FIGHTER_INFO_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ARENA_FIGHTER_INFO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_arena_fighter_end",
@@ -107448,7 +112822,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$amelia",
-  "text": "JEAN_SYLAS_BROTHEL_AMELIA_DAREN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_AMELIA_DAREN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_plan_intro",
@@ -107480,7 +112859,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$amelia",
-  "text": "JEAN_SYLAS_BROTHEL_AMELIA_DETAILS",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_AMELIA_DETAILS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_amelia_daren",
@@ -107512,7 +112896,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$amelia",
-  "text": "JEAN_SYLAS_BROTHEL_AMELIA_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_AMELIA_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_amelia_details",
@@ -107544,7 +112933,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_CRYING",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_CRYING",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_girl_bad",
@@ -107646,7 +113040,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_GIRL_DAREN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_GIRL_DAREN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_plan_intro",
@@ -107727,7 +113126,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_girls",
@@ -107758,7 +113162,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_MADAM_DISMISS_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_MADAM_DISMISS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_madam_dismiss_2",
@@ -107790,7 +113199,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_MADAM_DISMISS_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_MADAM_DISMISS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_crying",
@@ -107821,7 +113235,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_MADAM_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_MADAM_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_brothel_madam_dismiss_1",
@@ -107860,7 +113279,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_BROTHEL_PLAN_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_BROTHEL_PLAN_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_plan",
@@ -107993,7 +113417,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CAPITAL_MEET",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CAPITAL_MEET",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_capital_reply",
@@ -108121,7 +113550,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_APPROACH",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_APPROACH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_erdyna_1",
@@ -108265,7 +113699,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_ERDYNA_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_ERDYNA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_erdyna_2",
@@ -108296,7 +113735,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_ERDYNA_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_ERDYNA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_after_fight",
@@ -108328,7 +113772,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_FIGHT_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_FIGHT_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -108361,7 +113810,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_SUCCESS",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_SUCCESS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_intimidate_2",
@@ -108393,7 +113847,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_RETURN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_fight_intro",
@@ -108425,7 +113884,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$jean",
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_FAIL",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_INTIMIDATE_FAIL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_fight_intro",
@@ -108458,7 +113922,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_RETURN_MERCHANT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_RETURN_MERCHANT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_routes",
@@ -108490,7 +113959,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_ROUTES",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_ROUTES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -108533,7 +114007,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CARRIAGE_SEARCH",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CARRIAGE_SEARCH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_carriage_approach",
@@ -108565,7 +114044,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_church_event_2",
@@ -108597,7 +114081,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_church_event_3",
@@ -108629,7 +114118,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_3",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_church_event_4",
@@ -108660,7 +114154,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_4",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_church_event_5",
@@ -108691,7 +114190,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_5",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_church_event_6",
@@ -108722,7 +114226,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CHURCH_EVENT_6",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CHURCH_EVENT_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -108759,7 +114268,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_ACCEPT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_accept_2",
@@ -108790,7 +114304,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_ACCEPT_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_ACCEPT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_dream_1",
@@ -108823,7 +114342,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_AFTER",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_after_info",
@@ -108909,7 +114433,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_AFTER_INFO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_AFTER_INFO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_after_followup",
@@ -108947,7 +114476,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_DECLINE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_DECLINE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_decline_2",
@@ -108978,7 +114512,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_DECLINE_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_DECLINE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_after",
@@ -108993,14 +114532,76 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `jean_sylas_client_offer`
 
-- **File:** [assets/data/events/jean_quest3_.gd:3](assets/data/events/jean_quest3_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/jean_quest3.gd:2141](assets/data/events/jean_quest3.gd#L2141)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/jean_quest3.gd:2141](assets/data/events/jean_quest3.gd#L2141), [assets/data/events/jean_quest3_.gd:3](assets/data/events/jean_quest3_.gd#L3)
 - **Hard targets:** `jean_sylas_client_accept`, `jean_sylas_client_decline`, `jean_sylas_client_offer`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_OFFER",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "JEAN_SYLAS_CLIENT_TELL_MORE",
+      "reqs": [],
+      "previous_dialogue_option": 2
+    },
+    {
+      "text": "JEAN_SYLAS_CLIENT_COST",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    }
+  ],
+  "options": [
+    {
+      "code": "jean_sylas_client_offer",
+      "text": "JEAN_SYLAS_CLIENT_OPTION_TELL_MORE",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue",
+      "remove_after_first_use": true
+    },
+    {
+      "code": "jean_sylas_client_offer",
+      "text": "JEAN_SYLAS_CLIENT_OPTION_COST",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue",
+      "remove_after_first_use": true,
+      "bonus_effects": [
+        {
+          "code": "decision",
+          "value": "JeanSylasBrothelBargain"
+        }
+      ]
+    },
+    {
+      "code": "jean_sylas_client_decline",
+      "text": "JEAN_SYLAS_CLIENT_OPTION_DECLINE",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -109126,7 +114727,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_PLAN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_PLAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_return",
@@ -109157,7 +114763,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_CLIENT_RETURN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_CLIENT_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_client_offer",
@@ -109203,7 +114814,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DEMON_FIGHT_RESULT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DEMON_FIGHT_RESULT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sphere_choice",
@@ -109234,7 +114850,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DEMON_MONOLOGUE_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DEMON_MONOLOGUE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -109267,7 +114888,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DEMON_REVEAL",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DEMON_REVEAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -109346,7 +114972,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DESTROY_EPILOGUE_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DESTROY_EPILOGUE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_destroy_epilogue_2",
@@ -109378,7 +115009,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DESTROY_EPILOGUE_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DESTROY_EPILOGUE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_destroy_epilogue_3",
@@ -109410,7 +115046,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DESTROY_EPILOGUE_3",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DESTROY_EPILOGUE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_destroy_epilogue_4",
@@ -109442,7 +115083,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DESTROY_EPILOGUE_4",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DESTROY_EPILOGUE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -109480,7 +115126,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DREAM_BREAK_RESPONSE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DREAM_BREAK_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_wake_reality",
@@ -109513,7 +115164,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DREAM_PRAISE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DREAM_PRAISE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_dream_reply",
@@ -109606,7 +115262,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DREAM_START",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DREAM_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_dream_praise",
@@ -109639,7 +115300,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_DUNCAN_HELP_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_DUNCAN_HELP_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_duncan_help_2",
@@ -109708,7 +115374,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_FIGHT_JEAN_RESULT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_FIGHT_JEAN_RESULT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_dream_start",
@@ -109741,7 +115412,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_AFTER",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_after_response",
@@ -109780,7 +115456,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_AFTER_RESPONSE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_AFTER_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_ambush_wait",
@@ -109813,7 +115494,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_DISGUISE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_DISGUISE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_disguise_response",
@@ -109900,7 +115586,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_GOLD",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_GOLD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_gold_reply",
@@ -109939,7 +115630,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_GOLD_REPLY",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_GOLD_REPLY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_disguise",
@@ -110046,7 +115742,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_NO_CLOTHES",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_NO_CLOTHES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_gold",
@@ -110108,7 +115809,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_OBJECTION",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_OBJECTION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_no_clothes",
@@ -110210,7 +115916,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_RETURN",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_gold",
@@ -110262,7 +115973,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_SHOCK",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_SHOCK",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_objection",
@@ -110300,7 +116016,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GIRL_PLAN_TABLE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GIRL_PLAN_TABLE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_girl_plan_after",
@@ -110382,7 +116103,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_GUILD_OPTIONS_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_GUILD_OPTIONS_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_guild_choice_response",
@@ -110433,7 +116159,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_HELP_PROMPT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_HELP_PROMPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_help_response",
@@ -110520,7 +116251,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_2",
@@ -110553,7 +116289,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_3",
@@ -110586,7 +116327,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_3",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_31",
@@ -110619,7 +116365,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_31",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_31",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_4",
@@ -110651,7 +116402,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_4",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_5",
@@ -110683,7 +116439,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_5",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_51",
@@ -110715,7 +116476,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_51",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_51",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_keep_sphere_52",
@@ -110747,7 +116513,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_KEEP_SPHERE_52",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_KEEP_SPHERE_52",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -110784,7 +116555,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_LIBRARY_COMPLETE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_LIBRARY_COMPLETE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -110874,7 +116650,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_MERCHANTS_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MERCHANTS_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_merchants_talk_1",
@@ -110906,7 +116687,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_MERCHANTS_TALK_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MERCHANTS_TALK_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_merchants_talk_2",
@@ -110938,7 +116724,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_MERCHANTS_TALK_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MERCHANTS_TALK_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_merchants_talk_21",
@@ -110970,7 +116761,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_MERCHANTS_TALK_21",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MERCHANTS_TALK_21",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_merchants_talk_3",
@@ -111065,7 +116861,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "myr",
   "character2": "$jean",
-  "text": "JEAN_SYLAS_MYR_HELP_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_HELP_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_help_2",
@@ -111098,7 +116899,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "myr",
   "character2": "$jean",
-  "text": "JEAN_SYLAS_MYR_HELP_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_HELP_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_help_device",
@@ -111131,7 +116937,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "character": "myr",
   "character2": "$jean",
-  "text": "JEAN_SYLAS_MYR_HELP_DEVICE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_HELP_DEVICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_help_reply",
@@ -111214,7 +117025,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "myr",
-  "text": "JEAN_SYLAS_MYR_ISSUE_ARCHIVES",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_ISSUE_ARCHIVES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -111272,7 +117088,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "myr",
-  "text": "JEAN_SYLAS_MYR_ISSUE_INTRO",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_ISSUE_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_issue_library",
@@ -111353,7 +117174,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "myr",
-  "text": "JEAN_SYLAS_MYR_RECORDS_ARTIFACT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_RECORDS_ARTIFACT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -111409,7 +117235,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "myr",
-  "text": "JEAN_SYLAS_MYR_RECORDS_INTRO_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_RECORDS_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_records_intro_2",
@@ -111441,7 +117272,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "myr",
-  "text": "JEAN_SYLAS_MYR_RECORDS_INTRO_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_MYR_RECORDS_INTRO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_myr_records_plan",
@@ -111537,7 +117373,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_NEXT_DAY_FOLLOWUP",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_NEXT_DAY_FOLLOWUP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_origin_full_1",
@@ -111584,7 +117425,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_NEXT_DAY_START",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_NEXT_DAY_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_next_day_followup",
@@ -111623,7 +117469,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ORIGIN_FULL_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ORIGIN_FULL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_origin_full_2",
@@ -111655,7 +117506,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ORIGIN_FULL_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ORIGIN_FULL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_help_prompt",
@@ -111687,7 +117543,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ORIGIN_REPEAT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ORIGIN_REPEAT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_help_prompt",
@@ -111719,7 +117580,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_ORIGIN_SHORT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_ORIGIN_SHORT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_help_prompt",
@@ -111752,7 +117618,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_RETURN_ALIRON",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_RETURN_ALIRON",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -111799,7 +117670,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SEARCH_JEAN_INTRO_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SEARCH_JEAN_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_search_jean_intro_2",
@@ -111830,7 +117706,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SEARCH_JEAN_INTRO_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SEARCH_JEAN_INTRO_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_demon_time",
@@ -111876,7 +117757,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SPHERE_CHOICE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SPHERE_CHOICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sphere_church",
@@ -112026,7 +117912,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SPHERE_DESTROY_DEAD",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SPHERE_DESTROY_DEAD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -112132,7 +118023,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SPHERE_RESEARCH_ALIVE",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SPHERE_RESEARCH_ALIVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sphere_church",
@@ -112170,7 +118066,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SYLAS_CONFRONT",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SYLAS_CONFRONT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sylas_reply",
@@ -112309,7 +118210,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SYLAS_WIN_1",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SYLAS_WIN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sylas_win_2",
@@ -112341,7 +118247,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SYLAS_WIN_2",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SYLAS_WIN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sylas_win_3",
@@ -112374,7 +118285,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SYLAS_WIN_3",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SYLAS_WIN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_sylas_win_4",
@@ -112406,7 +118322,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_SYLAS_WIN_4",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_SYLAS_WIN_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "jean_sylas_return_aliron",
@@ -112438,7 +118359,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "JEAN_SYLAS_WAKE_REALITY",
+  "text": [
+    {
+      "text": "JEAN_SYLAS_WAKE_REALITY",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -112462,7 +118388,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_wed_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:686](assets/data/events/wedding_events_.gd#L686)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_wed_3`
 - **Soft availability targets:** None.
@@ -112501,7 +118427,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_wed_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:696](assets/data/events/wedding_events_.gd#L696)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_wed_4`
 - **Soft availability targets:** None.
@@ -112540,7 +118466,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_wed_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:706](assets/data/events/wedding_events_.gd#L706)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_wed_5`
 - **Soft availability targets:** None.
@@ -112579,7 +118505,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_wed_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:716](assets/data/events/wedding_events_.gd#L716)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `jean_wed_6`
 - **Soft availability targets:** None.
@@ -112618,7 +118544,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `jean_wed_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:726](assets/data/events/wedding_events_.gd#L726)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -112722,7 +118648,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "KURO3_BAD_1",
+  "text": [
+    {
+      "text": "KURO3_BAD_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_bad_2",
@@ -112754,7 +118685,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_BAD_2",
+  "text": [
+    {
+      "text": "KURO3_BAD_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_bad_3",
@@ -112817,7 +118753,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_BAD_3",
+  "text": [
+    {
+      "text": "KURO3_BAD_3",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "material_change",
@@ -112882,7 +118823,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_BAD_4",
+  "text": [
+    {
+      "text": "KURO3_BAD_4",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "material_change",
@@ -112953,7 +118899,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_BAD_5",
+  "text": [
+    {
+      "text": "KURO3_BAD_5",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "material_change",
@@ -113124,7 +119075,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_DEPTHS_11",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_11",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -113166,7 +119122,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DEPTHS_2",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_3",
@@ -113197,7 +119158,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DEPTHS_3",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_4",
@@ -113228,7 +119194,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DEPTHS_4",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_5",
@@ -113282,7 +119253,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DEPTHS_5",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_10",
@@ -113360,7 +119336,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "groan"
     }
   ],
-  "text": "KURO3_DEPTHS_7",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_8",
@@ -113402,7 +119383,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "groan"
     }
   ],
-  "text": "KURO3_DEPTHS_8",
+  "text": [
+    {
+      "text": "KURO3_DEPTHS_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_depths_9",
@@ -113469,7 +119455,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DIALOGUE_1",
+  "text": [
+    {
+      "text": "KURO3_DIALOGUE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dialogue2_2",
@@ -113550,7 +119541,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DIALOGUE_1",
+  "text": [
+    {
+      "text": "KURO3_DIALOGUE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dialogue_2",
@@ -113824,7 +119820,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_DIALOGUE_5",
+  "text": [
+    {
+      "text": "KURO3_DIALOGUE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -113855,7 +119856,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_DIALOGUE_6",
+  "text": [
+    {
+      "text": "KURO3_DIALOGUE_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -113997,7 +120003,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DUNGEON_3",
+  "text": [
+    {
+      "text": "KURO3_DUNGEON_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dungeon_4",
@@ -114028,7 +120039,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DUNGEON_4",
+  "text": [
+    {
+      "text": "KURO3_DUNGEON_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dungeon_5",
@@ -114059,7 +120075,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_DUNGEON_5",
+  "text": [
+    {
+      "text": "KURO3_DUNGEON_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dungeon_6",
@@ -114091,7 +120112,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "KURO3_DUNGEON_6",
+  "text": [
+    {
+      "text": "KURO3_DUNGEON_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_dungeon_7",
@@ -114267,7 +120293,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "KURO3_GOOD_1",
+  "text": [
+    {
+      "text": "KURO3_GOOD_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_good_2",
@@ -114298,7 +120329,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_GOOD_2",
+  "text": [
+    {
+      "text": "KURO3_GOOD_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_good_3",
@@ -114548,7 +120584,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_INIT_2",
+  "text": [
+    {
+      "text": "KURO3_INIT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -114586,7 +120627,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "KURO3_INIT_3",
+  "text": [
+    {
+      "text": "KURO3_INIT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -114625,7 +120671,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "KURO3_WIN",
+  "text": [
+    {
+      "text": "KURO3_WIN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro3_good_1",
@@ -114820,7 +120871,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_back_end`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:729](assets/data/events/kuro_quest2_.gd#L729)
+- **File:** [assets/data/events/kuro_quest2_.gd:685](assets/data/events/kuro_quest2_.gd#L685)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** None.
@@ -114882,7 +120933,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_back_start`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:496](assets/data/events/kuro_quest2_.gd#L496)
+- **File:** [assets/data/events/kuro_quest2_.gd:452](assets/data/events/kuro_quest2_.gd#L452)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_start2`
@@ -114969,7 +121020,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_back_start2`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:573](assets/data/events/kuro_quest2_.gd#L573)
+- **File:** [assets/data/events/kuro_quest2_.gd:529](assets/data/events/kuro_quest2_.gd#L529)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_start3`
@@ -115005,7 +121056,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_back_start3`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:602](assets/data/events/kuro_quest2_.gd#L602)
+- **File:** [assets/data/events/kuro_quest2_.gd:558](assets/data/events/kuro_quest2_.gd#L558)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_start4`
@@ -115041,7 +121092,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_back_start4`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:631](assets/data/events/kuro_quest2_.gd#L631)
+- **File:** [assets/data/events/kuro_quest2_.gd:587](assets/data/events/kuro_quest2_.gd#L587)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_end`, `kuro_back_start4`
@@ -115265,9 +121316,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_church_start`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:3](assets/data/events/kuro_quest2_.gd#L3)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/kuro_quest2.gd:699](assets/data/events/kuro_quest2.gd#L699)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -115504,7 +121555,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_medium`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:47](assets/data/events/kuro_quest2_.gd#L47)
+- **File:** [assets/data/events/kuro_quest2_.gd:3](assets/data/events/kuro_quest2_.gd#L3)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_hideout_medium2`
@@ -115548,7 +121599,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_medium2`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:84](assets/data/events/kuro_quest2_.gd#L84)
+- **File:** [assets/data/events/kuro_quest2_.gd:40](assets/data/events/kuro_quest2_.gd#L40)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_hideout_medium3`
@@ -115585,7 +121636,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_medium3`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:114](assets/data/events/kuro_quest2_.gd#L114)
+- **File:** [assets/data/events/kuro_quest2_.gd:70](assets/data/events/kuro_quest2_.gd#L70)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_hideout_medium4`
@@ -115621,7 +121672,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_medium4`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:143](assets/data/events/kuro_quest2_.gd#L143)
+- **File:** [assets/data/events/kuro_quest2_.gd:99](assets/data/events/kuro_quest2_.gd#L99)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_hideout_sex`
@@ -115658,7 +121709,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_refuse`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:281](assets/data/events/kuro_quest2_.gd#L281)
+- **File:** [assets/data/events/kuro_quest2_.gd:237](assets/data/events/kuro_quest2_.gd#L237)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_start`
@@ -115821,7 +121872,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_reply_strug`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:240](assets/data/events/kuro_quest2_.gd#L240)
+- **File:** [assets/data/events/kuro_quest2_.gd:196](assets/data/events/kuro_quest2_.gd#L196)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_hideout_refuse`, `kuro_hideout_sex2`
@@ -115919,8 +121970,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:173](assets/data/events/kuro_quest2_.gd#L173)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_quest2_.gd:129](assets/data/events/kuro_quest2_.gd#L129)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_hideout_reply_strug`, `kuro_hideout_sex2`
 - **Soft availability targets:** None.
@@ -116003,7 +122054,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex2`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:311](assets/data/events/kuro_quest2_.gd#L311)
+- **File:** [assets/data/events/kuro_quest2_.gd:267](assets/data/events/kuro_quest2_.gd#L267)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_hideout_sex3`
@@ -116042,8 +122093,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex3`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:343](assets/data/events/kuro_quest2_.gd#L343)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_quest2_.gd:299](assets/data/events/kuro_quest2_.gd#L299)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_hideout_sex4`
 - **Soft availability targets:** None.
@@ -116080,8 +122131,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex4`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:374](assets/data/events/kuro_quest2_.gd#L374)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_quest2_.gd:330](assets/data/events/kuro_quest2_.gd#L330)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_hideout_sex5`
 - **Soft availability targets:** None.
@@ -116118,8 +122169,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex5`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:405](assets/data/events/kuro_quest2_.gd#L405)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_quest2_.gd:361](assets/data/events/kuro_quest2_.gd#L361)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_hideout_sex6`
 - **Soft availability targets:** None.
@@ -116156,8 +122207,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex6`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:436](assets/data/events/kuro_quest2_.gd#L436)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_quest2_.gd:392](assets/data/events/kuro_quest2_.gd#L392)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_hideout_sex7`
 - **Soft availability targets:** None.
@@ -116194,7 +122245,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_hideout_sex7`
 
-- **File:** [assets/data/events/kuro_quest2_.gd:467](assets/data/events/kuro_quest2_.gd#L467)
+- **File:** [assets/data/events/kuro_quest2_.gd:423](assets/data/events/kuro_quest2_.gd#L423)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `kuro_back_start`
@@ -116521,7 +122572,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "KURO_LIB_ACCESS",
+  "text": [
+    {
+      "text": "KURO_LIB_ACCESS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_access2",
@@ -116553,7 +122609,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "KURO_LIB_ACCESS2",
+  "text": [
+    {
+      "text": "KURO_LIB_ACCESS2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_access3",
@@ -116797,7 +122858,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "MAGESINTRODUCTION3_2",
+  "text": [
+    {
+      "text": "MAGESINTRODUCTION3_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_access",
@@ -116850,7 +122916,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "MAGESINTRODUCTION3_2",
+  "text": [
+    {
+      "text": "MAGESINTRODUCTION3_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_start2",
@@ -116882,7 +122953,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "KURO_LIB_START",
+  "text": [
+    {
+      "text": "KURO_LIB_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_myaran",
@@ -116929,7 +123005,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "MAGESINTRODUCTION3_2",
+  "text": [
+    {
+      "text": "MAGESINTRODUCTION3_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_whiskey2",
@@ -116961,7 +123042,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "KURO_LIB_WHISKEY2",
+  "text": [
+    {
+      "text": "KURO_LIB_WHISKEY2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_whiskey3",
@@ -116993,7 +123079,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "myr",
-  "text": "KURO_LIB_WHISKEY3",
+  "text": [
+    {
+      "text": "KURO_LIB_WHISKEY3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_lib_whiskey4",
@@ -117693,7 +123784,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "character": "$kuro",
-  "text": "KURO_RECRUIT_END",
+  "text": [
+    {
+      "text": "KURO_RECRUIT_END",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -117754,7 +123850,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$kuro",
   "character2": "$zephyra",
-  "text": "KURO_RECRUIT_JOIN_ZEPH6",
+  "text": [
+    {
+      "text": "KURO_RECRUIT_JOIN_ZEPH6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -118108,7 +124209,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "custom_background": "blackscreen",
   "character": "$kuro",
-  "text": "KURO_RECRUIT_Q_KILL",
+  "text": [
+    {
+      "text": "KURO_RECRUIT_Q_KILL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_recruit_right",
@@ -119622,14 +125728,144 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_tome_sex`
 
-- **File:** [assets/data/events/kuro_quest_.gd:3](assets/data/events/kuro_quest_.gd#L3)
-- **Group:** 1 — Ero scenes
-- **Baseline group:** 1
+- **File:** [assets/data/events/kuro_quest.gd:1396](assets/data/events/kuro_quest.gd#L1396)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
+- **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/kuro_quest.gd:1396](assets/data/events/kuro_quest.gd#L1396), [assets/data/events/kuro_quest_.gd:3](assets/data/events/kuro_quest_.gd#L3)
 - **Hard targets:** `kuro_tome_sex`, `kuro_tome_sex2`
 - **Soft availability targets:** `kuro_church_start`, `kuro_zeph_start`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "reqs": [],
+  "music": "intimate_dark",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "custom_background": "kuro_book_0_0",
+  "start_dialogue_option": 9,
+  "text": [
+    {
+      "text": "KURO_TOME_SEX",
+      "reqs": [],
+      "previous_dialogue_option": 9
+    },
+    {
+      "text": "KURO_TOME_REPLY_MEANING",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    }
+  ],
+  "options": [
+    {
+      "code": "kuro_tome_sex",
+      "text": "KURO_TOME_OPT_MEANING",
+      "dialogue_argument": 1,
+      "reqs": []
+    },
+    {
+      "code": "close",
+      "text": "KURO_TOME_OPT_DO",
+      "dialogue_argument": 9,
+      "type": "next_dialogue",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "kuro_tome_quest"
+        },
+        {
+          "code": "add_timed_event",
+          "value": "kuro_church_start",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                6,
+                6
+              ],
+              "hour": 1
+            }
+          ]
+        },
+        {
+          "code": "add_timed_event",
+          "value": "kuro_zeph_start",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                3,
+                4
+              ],
+              "hour": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "close",
+      "text": "KURO_TOME_OPT_LEAVE",
+      "dialogue_argument": 9,
+      "type": "next_dialogue",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "kuro",
+          "type": "stat",
+          "stat": "respect",
+          "value": 20
+        },
+        {
+          "code": "decision",
+          "value": "KuroSkippedSex"
+        },
+        {
+          "code": "complete_quest",
+          "value": "kuro_tome_quest"
+        },
+        {
+          "code": "add_timed_event",
+          "value": "kuro_church_start",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                6,
+                6
+              ],
+              "hour": 1
+            }
+          ]
+        },
+        {
+          "code": "add_timed_event",
+          "value": "kuro_zeph_start",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                3,
+                4
+              ],
+              "hour": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -119745,7 +125981,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "kuro_book_0_1",
   "save_scene_to_gallery": true,
   "unlocked_gallery_seq": "kuro_tome",
-  "text": "KURO_TOME_SEX2",
+  "text": [
+    {
+      "text": "KURO_TOME_SEX2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_tome_sex3",
@@ -119761,7 +126002,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_tome_sex3`
 
 - **File:** [assets/data/events/kuro_quest_.gd:125](assets/data/events/kuro_quest_.gd#L125)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_tome_sex4`
 - **Soft availability targets:** None.
@@ -119778,7 +126019,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "kuro_book_0_2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "KURO_TOME_SEX3",
+  "text": [
+    {
+      "text": "KURO_TOME_SEX3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_tome_sex4",
@@ -119794,7 +126040,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_tome_sex4`
 
 - **File:** [assets/data/events/kuro_quest_.gd:149](assets/data/events/kuro_quest_.gd#L149)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_tome_sex5`
 - **Soft availability targets:** None.
@@ -119832,7 +126078,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_tome_sex5`
 
 - **File:** [assets/data/events/kuro_quest_.gd:180](assets/data/events/kuro_quest_.gd#L180)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_tome_sex6`
 - **Soft availability targets:** None.
@@ -119870,7 +126116,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_tome_sex6`
 
 - **File:** [assets/data/events/kuro_quest_.gd:211](assets/data/events/kuro_quest_.gd#L211)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_tome_sex7`
 - **Soft availability targets:** None.
@@ -119908,7 +126154,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_tome_sex7`
 
 - **File:** [assets/data/events/kuro_quest_.gd:242](assets/data/events/kuro_quest_.gd#L242)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** `kuro_church_start`, `kuro_zeph_start`
@@ -119925,7 +126171,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "kuro_book_0_5",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "KURO_TOME_SEX7",
+  "text": [
+    {
+      "text": "KURO_TOME_SEX7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -120090,7 +126341,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_1`
 
 - **File:** [assets/data/events/wedding_events_.gd:375](assets/data/events/wedding_events_.gd#L375)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_wedding_2`
 - **Soft availability targets:** None.
@@ -120132,7 +126383,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:389](assets/data/events/wedding_events_.gd#L389)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_wedding_ass`, `kuro_wedding_pussy`
 - **Soft availability targets:** None.
@@ -120177,7 +126428,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_ass`
 
 - **File:** [assets/data/events/wedding_events_.gd:430](assets/data/events/wedding_events_.gd#L430)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_wedding_ass2`
 - **Soft availability targets:** None.
@@ -120215,7 +126466,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_ass2`
 
 - **File:** [assets/data/events/wedding_events_.gd:443](assets/data/events/wedding_events_.gd#L443)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -120266,7 +126517,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_pussy`
 
 - **File:** [assets/data/events/wedding_events_.gd:401](assets/data/events/wedding_events_.gd#L401)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_wedding_pussy2`
 - **Soft availability targets:** None.
@@ -120304,7 +126555,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `kuro_wedding_pussy2`
 
 - **File:** [assets/data/events/wedding_events_.gd:414](assets/data/events/wedding_events_.gd#L414)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -120948,7 +127199,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "character": "$kuro",
-  "text": "KURO_WHISKEY_REPLY_HAND",
+  "text": [
+    {
+      "text": "KURO_WHISKEY_REPLY_HAND",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "kuro_whiskey_reply_hand",
@@ -121077,9 +127333,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_start`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:3](assets/data/events/kuro_zeph_.gd#L3)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/kuro_zeph.gd:3](assets/data/events/kuro_zeph.gd#L3)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `kuro_zeph_start2`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -121116,9 +127372,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_start2`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:35](assets/data/events/kuro_zeph_.gd#L35)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/kuro_zeph.gd:34](assets/data/events/kuro_zeph.gd#L34)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `kuro_zeph_start3`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -121154,9 +127410,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_start3`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:66](assets/data/events/kuro_zeph_.gd#L66)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/kuro_zeph.gd:64](assets/data/events/kuro_zeph.gd#L64)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -121192,7 +127448,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:97](assets/data/events/kuro_zeph_.gd#L97)
+- **File:** [assets/data/events/kuro_zeph_.gd:3](assets/data/events/kuro_zeph_.gd#L3)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_zeph_tailjob2`
@@ -121261,7 +127517,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob2`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:157](assets/data/events/kuro_zeph_.gd#L157)
+- **File:** [assets/data/events/kuro_zeph_.gd:63](assets/data/events/kuro_zeph_.gd#L63)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_zeph_tailjob3`
@@ -121299,7 +127555,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob3`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:188](assets/data/events/kuro_zeph_.gd#L188)
+- **File:** [assets/data/events/kuro_zeph_.gd:94](assets/data/events/kuro_zeph_.gd#L94)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `kuro_zeph_tailjob4`
@@ -121340,8 +127596,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob4`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:222](assets/data/events/kuro_zeph_.gd#L222)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_zeph_.gd:128](assets/data/events/kuro_zeph_.gd#L128)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_zeph_tailjob5`
 - **Soft availability targets:** None.
@@ -121379,8 +127635,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob5`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:254](assets/data/events/kuro_zeph_.gd#L254)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_zeph_.gd:160](assets/data/events/kuro_zeph_.gd#L160)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_zeph_tailjob6`
 - **Soft availability targets:** None.
@@ -121417,8 +127673,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob6`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:285](assets/data/events/kuro_zeph_.gd#L285)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_zeph_.gd:191](assets/data/events/kuro_zeph_.gd#L191)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_zeph_tailjob7`
 - **Soft availability targets:** None.
@@ -121456,8 +127712,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob7`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:317](assets/data/events/kuro_zeph_.gd#L317)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_zeph_.gd:223](assets/data/events/kuro_zeph_.gd#L223)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `kuro_zeph_tailjob8`
 - **Soft availability targets:** None.
@@ -121495,8 +127751,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `kuro_zeph_tailjob8`
 
-- **File:** [assets/data/events/kuro_zeph_.gd:349](assets/data/events/kuro_zeph_.gd#L349)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/kuro_zeph_.gd:255](assets/data/events/kuro_zeph_.gd#L255)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -122075,7 +128331,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUELACTATION_REVERSE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUELACTATION_REVERSE\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -122364,7 +128625,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_fight_1`
 
-- **File:** [assets/data/events/act2_ritual.gd:145](assets/data/events/act2_ritual.gd#L145)
+- **File:** [assets/data/events/act2_ritual.gd:195](assets/data/events/act2_ritual.gd#L195)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `leon_fight_2`
@@ -122409,7 +128670,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_fight_2`
 
-- **File:** [assets/data/events/act2_ritual.gd:184](assets/data/events/act2_ritual.gd#L184)
+- **File:** [assets/data/events/act2_ritual.gd:234](assets/data/events/act2_ritual.gd#L234)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `leon_fight_3`
@@ -122453,7 +128714,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_fight_3`
 
-- **File:** [assets/data/events/act2_ritual.gd:222](assets/data/events/act2_ritual.gd#L222)
+- **File:** [assets/data/events/act2_ritual.gd:272](assets/data/events/act2_ritual.gd#L272)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `demon_priestess_1`
@@ -122501,7 +128762,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_visit_1_1`
 
-- **File:** [assets/data/events/act2_ritual.gd:32](assets/data/events/act2_ritual.gd#L32)
+- **File:** [assets/data/events/act2_ritual.gd:82](assets/data/events/act2_ritual.gd#L82)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -122550,7 +128811,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_visit_1_2`
 
-- **File:** [assets/data/events/act2_ritual.gd:73](assets/data/events/act2_ritual.gd#L73)
+- **File:** [assets/data/events/act2_ritual.gd:123](assets/data/events/act2_ritual.gd#L123)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -122587,7 +128848,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `leon_visit_start`
 
-- **File:** [assets/data/events/act2_ritual.gd:3](assets/data/events/act2_ritual.gd#L3)
+- **File:** [assets/data/events/act2_ritual.gd:53](assets/data/events/act2_ritual.gd#L53)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `leon_visit_1_1`
@@ -122666,14 +128927,74 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lich_aire_talk1`
 
-- **File:** [assets/data/events/export_fighters_quest_.gd:3](assets/data/events/export_fighters_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/export_fighters_quest.gd:318](assets/data/events/export_fighters_quest.gd#L318)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/export_fighters_quest.gd:318](assets/data/events/export_fighters_quest.gd#L318), [assets/data/events/export_fighters_quest_.gd:3](assets/data/events/export_fighters_quest_.gd#L3)
 - **Hard targets:** `lich_aire_leave`, `lich_aire_talk2`, `lich_aire_talk3`, `lich_aire_talk6_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "character": "$aire",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "LICHAIRETALK1",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "deal_with_lich",
+          "check": false
+        }
+      ]
+    },
+    {
+      "text": "LICHAIRETALK1_DEAL_WITH_LICH",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "deal_with_lich",
+          "check": true
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "lich_aire_talk2",
+      "text": "LICHAIRETALK1REPLY1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "lich_aire_leave",
+      "text": "LICHAIRETALK1REPLY2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "lich_aire_talk3",
+      "text": "LICHAIRETALK1REPLY3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -122789,14 +129110,46 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lich_aire_talk3`
 
-- **File:** [assets/data/events/export_fighters_quest_.gd:19](assets/data/events/export_fighters_quest_.gd#L19)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/export_fighters_quest.gd:348](assets/data/events/export_fighters_quest.gd#L348)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/export_fighters_quest.gd:348](assets/data/events/export_fighters_quest.gd#L348), [assets/data/events/export_fighters_quest_.gd:19](assets/data/events/export_fighters_quest_.gd#L19)
 - **Hard targets:** `lich_aire_leave`, `lich_aire_talk4`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "unlocked_gallery_seq": "lich_aire_talkk",
+  "save_scene_to_gallery": true,
+  "character": "$aire",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "LICHAIRETALK3",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "lich_aire_leave",
+      "text": "LICHAIRETALK3REPLY2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -122993,7 +129346,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk4_3`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:97](assets/data/events/export_fighters_quest_.gd#L97)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_talk4_4`
 - **Soft availability targets:** None.
@@ -123031,7 +129384,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk4_4`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:111](assets/data/events/export_fighters_quest_.gd#L111)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -123079,14 +129432,53 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lich_aire_talk5`
 
-- **File:** [assets/data/events/export_fighters_quest_.gd:128](assets/data/events/export_fighters_quest_.gd#L128)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/export_fighters_quest.gd:362](assets/data/events/export_fighters_quest.gd#L362)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/export_fighters_quest.gd:362](assets/data/events/export_fighters_quest.gd#L362), [assets/data/events/export_fighters_quest_.gd:128](assets/data/events/export_fighters_quest_.gd#L128)
 - **Hard targets:** `lich_aire_leave`, `lich_aire_talk3`, `lich_aire_talk6_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "unlocked_gallery_seq": "lich_aire_talk",
+  "save_scene_to_gallery": true,
+  "character": "$aire",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "LICHAIRETALK5",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "lich_aire_talk3",
+      "text": "LICHAIRETALK5REPLY1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "lich_aire_leave",
+      "text": "LICHAIRETALK5REPLY2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -123169,7 +129561,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk6_2`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:156](assets/data/events/export_fighters_quest_.gd#L156)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_talk6_3`
 - **Soft availability targets:** None.
@@ -123207,7 +129599,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk6_3`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:170](assets/data/events/export_fighters_quest_.gd#L170)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_talk6_4`
 - **Soft availability targets:** None.
@@ -123245,7 +129637,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk6_4`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:184](assets/data/events/export_fighters_quest_.gd#L184)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_talk6_5`
 - **Soft availability targets:** None.
@@ -123283,7 +129675,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk6_5`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:198](assets/data/events/export_fighters_quest_.gd#L198)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_talk6_6`
 - **Soft availability targets:** None.
@@ -123321,7 +129713,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lich_aire_talk6_6`
 
 - **File:** [assets/data/events/export_fighters_quest_.gd:212](assets/data/events/export_fighters_quest_.gd#L212)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lich_aire_leave`, `lich_aire_talk7`
 - **Soft availability targets:** None.
@@ -123631,7 +130023,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LICHENCTALK1",
+  "text": [
+    {
+      "text": "LICHENCTALK1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -123676,7 +130073,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LICHENCTALK2",
+  "text": [
+    {
+      "text": "LICHENCTALK2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -123722,7 +130124,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LICHENCTALK3",
+  "text": [
+    {
+      "text": "LICHENCTALK3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -123773,7 +130180,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LICHENCTALK4",
+  "text": [
+    {
+      "text": "LICHENCTALK4",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "decision",
@@ -123835,7 +130247,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LICHENCTALK5",
+  "text": [
+    {
+      "text": "LICHENCTALK5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -124152,9 +130569,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:3](assets/data/events/lilia_finale_.gd#L3)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/lilia_finale.gd:4](assets/data/events/lilia_finale.gd#L4)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -124213,7 +130630,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:4](assets/data/events/lilia_finale.gd#L4)
+- **File:** [assets/data/events/lilia_finale.gd:38](assets/data/events/lilia_finale.gd#L38)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -124264,7 +130681,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:47](assets/data/events/lilia_finale.gd#L47)
+- **File:** [assets/data/events/lilia_finale.gd:81](assets/data/events/lilia_finale.gd#L81)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -124311,7 +130728,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_4`
 
-- **File:** [assets/data/events/lilia_finale.gd:90](assets/data/events/lilia_finale.gd#L90)
+- **File:** [assets/data/events/lilia_finale.gd:124](assets/data/events/lilia_finale.gd#L124)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilia_finale_5`
@@ -124353,7 +130770,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_5`
 
-- **File:** [assets/data/events/lilia_finale.gd:124](assets/data/events/lilia_finale.gd#L124)
+- **File:** [assets/data/events/lilia_finale.gd:158](assets/data/events/lilia_finale.gd#L158)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilia_finale_6`, `lilia_finale_7`
@@ -124371,7 +130788,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "lilia_theme",
   "reqs": [],
-  "text": "LILIA_FINALE_1",
+  "text": [
+    {
+      "text": "LILIA_FINALE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilia_finale_6",
@@ -124394,7 +130816,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_6`
 
-- **File:** [assets/data/events/lilia_finale.gd:157](assets/data/events/lilia_finale.gd#L157)
+- **File:** [assets/data/events/lilia_finale.gd:191](assets/data/events/lilia_finale.gd#L191)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilia_finale_8`, `lilia_finale_9`
@@ -124445,7 +130867,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_7`
 
-- **File:** [assets/data/events/lilia_finale.gd:204](assets/data/events/lilia_finale.gd#L204)
+- **File:** [assets/data/events/lilia_finale.gd:238](assets/data/events/lilia_finale.gd#L238)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilia_finale_8`, `lilia_finale_9`
@@ -124497,7 +130919,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_8`
 
-- **File:** [assets/data/events/lilia_finale.gd:252](assets/data/events/lilia_finale.gd#L252)
+- **File:** [assets/data/events/lilia_finale.gd:286](assets/data/events/lilia_finale.gd#L286)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -124556,7 +130978,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_finale_9`
 
-- **File:** [assets/data/events/lilia_finale.gd:303](assets/data/events/lilia_finale.gd#L303)
+- **File:** [assets/data/events/lilia_finale.gd:337](assets/data/events/lilia_finale.gd#L337)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -124614,14 +131036,142 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_mansion_1`
 
-- **File:** [assets/data/events/lilia_starting_.gd:130](assets/data/events/lilia_starting_.gd#L130)
-- **Group:** 2 — At least one effective body cannot finish without G1
-- **Baseline group:** 2
+- **File:** [assets/data/events/lilia_starting.gd:368](assets/data/events/lilia_starting.gd#L368)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
+- **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lilia_starting.gd:368](assets/data/events/lilia_starting.gd#L368), [assets/data/events/lilia_starting_.gd:130](assets/data/events/lilia_starting_.gd#L130)
 - **Hard targets:** `lilia_mansion_2`
-- **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = True
+- **Soft availability targets:** `lilia_finale_1`
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = False, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "lilia_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate",
+    "blackscreen_transition_common"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "LILIA_MANSION_PLACEHOLDER",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "lilia",
+          "type": "set_availability",
+          "value": true
+        }
+      ]
+    },
+    {
+      "text": "",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "potion_tame",
+          "check": true
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "lilia",
+          "type": "stat",
+          "stat": "tame_factor",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "text": "",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "potion_sex",
+          "check": true
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "lilia",
+          "type": "stat",
+          "stat": "sexuals_factor",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "text": "",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "potion_wit_magic",
+          "check": true
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "lilia",
+          "type": "stat",
+          "stat": "wits_factor",
+          "value": 1
+        },
+        {
+          "code": "affect_unique_character",
+          "name": "lilia",
+          "type": "stat",
+          "stat": "magic_factor",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECLOSE",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "sick_lilia_quest"
+        },
+        {
+          "code": "update_mansion"
+        },
+        {
+          "code": "add_timed_event",
+          "value": "lilia_finale_1",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                5,
+                5
+              ],
+              "hour": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -124766,7 +131316,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_mansion_3`
 
 - **File:** [assets/data/events/lilia_starting_.gd:154](assets/data/events/lilia_starting_.gd#L154)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_mansion_4`
 - **Soft availability targets:** None.
@@ -124808,7 +131358,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_mansion_4`
 
 - **File:** [assets/data/events/lilia_starting_.gd:168](assets/data/events/lilia_starting_.gd#L168)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_mansion_5`
 - **Soft availability targets:** None.
@@ -125223,14 +131773,53 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_seduction_2_4`
 
-- **File:** [assets/data/events/lilia_starting_.gd:52](assets/data/events/lilia_starting_.gd#L52)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/lilia_starting.gd:59](assets/data/events/lilia_starting.gd#L59)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lilia_starting.gd:59](assets/data/events/lilia_starting.gd#L59), [assets/data/events/lilia_starting_.gd:52](assets/data/events/lilia_starting_.gd#L52)
 - **Hard targets:** `lilia_sex_scene_1`, `lilia_starting_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "$lilia",
+  "text": [
+    {
+      "text": "LILIA_SEDUCTION_2_4",
+      "reqs": [],
+      "previous_dialogue_option": 4
+    }
+  ],
+  "options": [
+    {
+      "code": "lilia_starting_2",
+      "text": "LILIA_SEDUCTION_2_4_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 8,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "lilia_starting_2",
+      "text": "LILIA_SEDUCTION_2_4_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 8,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -125439,7 +132028,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_sex_scene_1_1`
 
 - **File:** [assets/data/events/lilia_starting_.gd:80](assets/data/events/lilia_starting_.gd#L80)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_sex_scene_1_2`
 - **Soft availability targets:** None.
@@ -125479,7 +132068,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_sex_scene_1_2`
 
 - **File:** [assets/data/events/lilia_starting_.gd:92](assets/data/events/lilia_starting_.gd#L92)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_sex_scene_2`
 - **Soft availability targets:** None.
@@ -125520,7 +132109,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_sex_scene_2`
 
 - **File:** [assets/data/events/lilia_starting_.gd:105](assets/data/events/lilia_starting_.gd#L105)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_sex_scene_3`
 - **Soft availability targets:** None.
@@ -125560,7 +132149,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_sex_scene_3`
 
 - **File:** [assets/data/events/lilia_starting_.gd:117](assets/data/events/lilia_starting_.gd#L117)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_starting_2`
 - **Soft availability targets:** None.
@@ -125600,14 +132189,97 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_starting_2`
 
-- **File:** [assets/data/events/lilia_starting_.gd:3](assets/data/events/lilia_starting_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/lilia_starting.gd:39](assets/data/events/lilia_starting.gd#L39)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lilia_starting.gd:39](assets/data/events/lilia_starting.gd#L39), [assets/data/events/lilia_starting_.gd:3](assets/data/events/lilia_starting_.gd#L3)
 - **Hard targets:** `lilia_recruit_1`, `lilia_sex_scene_0`, `lilia_starting_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene"
+  ],
+  "reqs": [],
+  "character": "$lilia",
+  "text": [
+    {
+      "text": "LILIA_STARTING_2_1",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "LILIA_STARTING_2_2",
+      "reqs": [],
+      "previous_dialogue_option": [
+        0,
+        12
+      ]
+    },
+    {
+      "text": "LILIA_RECRUIT_NO",
+      "reqs": [],
+      "previous_dialogue_option": 6
+    },
+    {
+      "text": "LILIA_RECRUIT_NO_RED",
+      "reqs": [],
+      "previous_dialogue_option": 66
+    },
+    {
+      "text": "LILIA_STARTING_2_3",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    },
+    {
+      "text": "LILIA_SEDUCTION_2_2AND3",
+      "reqs": [],
+      "previous_dialogue_option": 7
+    },
+    {
+      "text": "LILIA_SEDUCTION_2_4_2AND3",
+      "reqs": [],
+      "previous_dialogue_option": 8
+    }
+  ],
+  "options": [
+    {
+      "code": "lilia_recruit_1",
+      "text": "LILIA_STARTING_2_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 8,
+      "type": "next_dialogue",
+      "repeat_next_day": true
+    },
+    {
+      "code": "lilia_starting_2",
+      "text": "LILIA_STARTING_2_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 3
+    },
+    {
+      "code": "close",
+      "text": "LILIA_STARTING_2_OPTION_4",
+      "reqs": [],
+      "dialogue_argument": 4,
+      "bonus_effects": [
+        {
+          "code": "update_location"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -125822,8 +132494,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:543](assets/data/events/lilia_finale_.gd#L543)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:508](assets/data/events/lilia_finale_.gd#L508)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_2`, `lilia_transform_5`
 - **Soft availability targets:** None.
@@ -125882,8 +132554,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_2`
 
-- **File:** [assets/data/events/lilia_finale_.gd:585](assets/data/events/lilia_finale_.gd#L585)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:550](assets/data/events/lilia_finale_.gd#L550)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_3`
 - **Soft availability targets:** None.
@@ -125923,8 +132595,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_3`
 
-- **File:** [assets/data/events/lilia_finale_.gd:619](assets/data/events/lilia_finale_.gd#L619)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:584](assets/data/events/lilia_finale_.gd#L584)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_4`
 - **Soft availability targets:** None.
@@ -125963,8 +132635,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_4`
 
-- **File:** [assets/data/events/lilia_finale_.gd:652](assets/data/events/lilia_finale_.gd#L652)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:617](assets/data/events/lilia_finale_.gd#L617)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_9`
 - **Soft availability targets:** None.
@@ -126004,8 +132676,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_5`
 
-- **File:** [assets/data/events/lilia_finale_.gd:686](assets/data/events/lilia_finale_.gd#L686)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:651](assets/data/events/lilia_finale_.gd#L651)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_6`
 - **Soft availability targets:** None.
@@ -126045,8 +132717,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_6`
 
-- **File:** [assets/data/events/lilia_finale_.gd:720](assets/data/events/lilia_finale_.gd#L720)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:685](assets/data/events/lilia_finale_.gd#L685)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_7`
 - **Soft availability targets:** None.
@@ -126064,7 +132736,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_TRANSFORM_6_MC",
+  "text": [
+    {
+      "text": "LILIA_TRANSFORM_6_MC",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilia_transform_7",
@@ -126079,8 +132756,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_7`
 
-- **File:** [assets/data/events/lilia_finale_.gd:745](assets/data/events/lilia_finale_.gd#L745)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:710](assets/data/events/lilia_finale_.gd#L710)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_8`
 - **Soft availability targets:** None.
@@ -126098,7 +132775,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_TRANSFORM_7_MC",
+  "text": [
+    {
+      "text": "LILIA_TRANSFORM_7_MC",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilia_transform_8",
@@ -126113,8 +132795,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_8`
 
-- **File:** [assets/data/events/lilia_finale_.gd:770](assets/data/events/lilia_finale_.gd#L770)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:735](assets/data/events/lilia_finale_.gd#L735)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_transform_9`
 - **Soft availability targets:** None.
@@ -126132,7 +132814,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_TRANSFORM_8_MC",
+  "text": [
+    {
+      "text": "LILIA_TRANSFORM_8_MC",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilia_transform_9",
@@ -126148,7 +132835,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilia_transform_9`
 
-- **File:** [assets/data/events/lilia_finale_.gd:796](assets/data/events/lilia_finale_.gd#L796)
+- **File:** [assets/data/events/lilia_finale_.gd:761](assets/data/events/lilia_finale_.gd#L761)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `lilith_finish_dungeon_after_scene`
@@ -126227,7 +132914,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:240](assets/data/events/wedding_events_.gd#L240)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_wedding_3`
 - **Soft availability targets:** None.
@@ -126268,7 +132955,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:252](assets/data/events/wedding_events_.gd#L252)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_wedding_4`
 - **Soft availability targets:** None.
@@ -126308,7 +132995,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:263](assets/data/events/wedding_events_.gd#L263)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_wedding_5`
 - **Soft availability targets:** None.
@@ -126348,7 +133035,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:274](assets/data/events/wedding_events_.gd#L274)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_wedding_6`
 - **Soft availability targets:** None.
@@ -126388,7 +133075,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:285](assets/data/events/wedding_events_.gd#L285)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilia_wedding_7`
 - **Soft availability targets:** None.
@@ -126428,7 +133115,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilia_wedding_7`
 
 - **File:** [assets/data/events/wedding_events_.gd:296](assets/data/events/wedding_events_.gd#L296)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -126476,7 +133163,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_after_demon_defeat`
 
-- **File:** [assets/data/events/lilia_finale.gd:2541](assets/data/events/lilia_finale.gd#L2541)
+- **File:** [assets/data/events/lilia_finale.gd:2575](assets/data/events/lilia_finale.gd#L2575)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -126525,7 +133212,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_after_sex_scene`
 
-- **File:** [assets/data/events/lilia_finale_.gd:506](assets/data/events/lilia_finale_.gd#L506)
+- **File:** [assets/data/events/lilia_finale_.gd:471](assets/data/events/lilia_finale_.gd#L471)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** None.
@@ -126569,12 +133256,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:328](assets/data/events/lilia_finale_.gd#L328)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/lilia_finale_.gd:293](assets/data/events/lilia_finale_.gd#L293)
+- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
 - **Baseline group:** 3
 - **Hard targets:** `lilith_bad_route_1`, `lilith_bad_route_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = True
+- **Base outcomes:** exit without G1 = True, reach G1 = True
 
 #### Base
 
@@ -126628,12 +133315,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_2`
 
-- **File:** [assets/data/events/lilia_finale_.gd:386](assets/data/events/lilia_finale_.gd#L386)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/lilia_finale_.gd:351](assets/data/events/lilia_finale_.gd#L351)
+- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
 - **Baseline group:** 3
 - **Hard targets:** `lilith_bad_route_3`, `lilith_blow_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = True
+- **Base outcomes:** exit without G1 = True, reach G1 = True
 
 #### Base
 
@@ -126678,12 +133365,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_3`
 
-- **File:** [assets/data/events/lilia_finale_.gd:433](assets/data/events/lilia_finale_.gd#L433)
-- **Group:** 2 — At least one effective body cannot finish without G1
+- **File:** [assets/data/events/lilia_finale_.gd:398](assets/data/events/lilia_finale_.gd#L398)
+- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
 - **Baseline group:** 3
 - **Hard targets:** None.
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = False
+- **Base outcomes:** exit without G1 = True, reach G1 = False
 
 #### Base
 
@@ -126722,7 +133409,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_4`
 
-- **File:** [assets/data/events/lilia_finale_.gd:470](assets/data/events/lilia_finale_.gd#L470)
+- **File:** [assets/data/events/lilia_finale_.gd:435](assets/data/events/lilia_finale_.gd#L435)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** None.
@@ -126765,7 +133452,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_village`
 
-- **File:** [assets/data/events/lilia_finale.gd:1705](assets/data/events/lilia_finale.gd#L1705)
+- **File:** [assets/data/events/lilia_finale.gd:1739](assets/data/events/lilia_finale.gd#L1739)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_bad_route_village_1`
@@ -126804,7 +133491,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_village_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:1736](assets/data/events/lilia_finale.gd#L1736)
+- **File:** [assets/data/events/lilia_finale.gd:1770](assets/data/events/lilia_finale.gd#L1770)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_bad_route_village_2`
@@ -126841,7 +133528,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_village_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:1765](assets/data/events/lilia_finale.gd#L1765)
+- **File:** [assets/data/events/lilia_finale.gd:1799](assets/data/events/lilia_finale.gd#L1799)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_bad_route_village_3`
@@ -126858,7 +133545,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "intimate_dark",
   "reqs": [],
-  "text": "LILITH_BAD_ROUTE_2_CONTINUE_2",
+  "text": [
+    {
+      "text": "LILITH_BAD_ROUTE_2_CONTINUE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_bad_route_village_3",
@@ -126874,7 +133566,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_village_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:1788](assets/data/events/lilia_finale.gd#L1788)
+- **File:** [assets/data/events/lilia_finale.gd:1822](assets/data/events/lilia_finale.gd#L1822)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_bad_route_village_4`
@@ -126889,7 +133581,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LILITH_BAD_ROUTE_2_CONTINUE_3",
+  "text": [
+    {
+      "text": "LILITH_BAD_ROUTE_2_CONTINUE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_bad_route_village_4",
@@ -126912,7 +133609,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_bad_route_village_4`
 
-- **File:** [assets/data/events/lilia_finale.gd:1818](assets/data/events/lilia_finale.gd#L1818)
+- **File:** [assets/data/events/lilia_finale.gd:1852](assets/data/events/lilia_finale.gd#L1852)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_proposal_1`, `lilith_proposal_2`
@@ -126980,7 +133677,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_beat_demon`
 
-- **File:** [assets/data/events/lilia_finale.gd:2481](assets/data/events/lilia_finale.gd#L2481)
+- **File:** [assets/data/events/lilia_finale.gd:2515](assets/data/events/lilia_finale.gd#L2515)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_after_demon_defeat`
@@ -127018,8 +133715,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_blow_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:827](assets/data/events/lilia_finale_.gd#L827)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:792](assets/data/events/lilia_finale_.gd#L792)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_blow_2`
 - **Soft availability targets:** None.
@@ -127060,8 +133757,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_blow_2`
 
-- **File:** [assets/data/events/lilia_finale_.gd:862](assets/data/events/lilia_finale_.gd#L862)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:827](assets/data/events/lilia_finale_.gd#L827)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_blow_3`
 - **Soft availability targets:** None.
@@ -127100,8 +133797,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_blow_3`
 
-- **File:** [assets/data/events/lilia_finale_.gd:895](assets/data/events/lilia_finale_.gd#L895)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:860](assets/data/events/lilia_finale_.gd#L860)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_blow_4`
 - **Soft availability targets:** None.
@@ -127140,8 +133837,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_blow_4`
 
-- **File:** [assets/data/events/lilia_finale_.gd:928](assets/data/events/lilia_finale_.gd#L928)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:893](assets/data/events/lilia_finale_.gd#L893)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_blow_5`
 - **Soft availability targets:** None.
@@ -127181,8 +133878,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_blow_5`
 
-- **File:** [assets/data/events/lilia_finale_.gd:962](assets/data/events/lilia_finale_.gd#L962)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:927](assets/data/events/lilia_finale_.gd#L927)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_bad_route_4`
 - **Soft availability targets:** None.
@@ -127222,7 +133919,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_deal_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:2383](assets/data/events/lilia_finale.gd#L2383)
+- **File:** [assets/data/events/lilia_finale.gd:2417](assets/data/events/lilia_finale.gd#L2417)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_demon_voice`
@@ -127266,7 +133963,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_demon_submission`
 
-- **File:** [assets/data/events/lilia_finale.gd:2511](assets/data/events/lilia_finale.gd#L2511)
+- **File:** [assets/data/events/lilia_finale.gd:2545](assets/data/events/lilia_finale.gd#L2545)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_after_demon_defeat`
@@ -127304,7 +134001,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_demon_voice`
 
-- **File:** [assets/data/events/lilia_finale.gd:2421](assets/data/events/lilia_finale.gd#L2421)
+- **File:** [assets/data/events/lilia_finale.gd:2455](assets/data/events/lilia_finale.gd#L2455)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_beat_demon`, `lilith_demon_submission`
@@ -127421,7 +134118,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:520](assets/data/events/lilia_finale.gd#L520)
+- **File:** [assets/data/events/lilia_finale.gd:554](assets/data/events/lilia_finale.gd#L554)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_finish_dungeon_1`, `lilith_finish_dungeon_2`
@@ -127496,14 +134193,87 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_2`
 
-- **File:** [assets/data/events/lilia_finale_.gd:38](assets/data/events/lilia_finale_.gd#L38)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/lilia_finale.gd:633](assets/data/events/lilia_finale.gd#L633)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lilia_finale.gd:633](assets/data/events/lilia_finale.gd#L633), [assets/data/events/lilia_finale_.gd:3](assets/data/events/lilia_finale_.gd#L3)
 - **Hard targets:** `lilith_finish_dungeon_2`, `lilith_finish_dungeon_3`, `lilith_finish_dungeon_fight`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "LILIA_FINISH_DUNGEON_2_4",
+      "reqs": [],
+      "previous_dialogue_option": 4
+    },
+    {
+      "text": "LILIA_FINISH_DUNGEON_3_1_GOOD",
+      "reqs": [
+        {
+          "type": "master_check",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "charm_factor",
+              "operant": "gte",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "LILIA_FINISH_DUNGEON_3_1_BAD",
+      "reqs": [
+        {
+          "type": "master_check",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "charm_factor",
+              "operant": "lt",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "previous_dialogue_option": 1
+    }
+  ],
+  "options": [
+    {
+      "code": "lilith_finish_dungeon_2",
+      "text": "LILIA_FINISH_DUNGEON_2_4_OPTION_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "lilith_finish_dungeon_fight",
+      "text": "LILIA_FINISH_DUNGEON_2_4_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ],
+  "character": "$lilia"
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -127595,7 +134365,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_3`
 
-- **File:** [assets/data/events/lilia_finale_.gd:131](assets/data/events/lilia_finale_.gd#L131)
+- **File:** [assets/data/events/lilia_finale_.gd:96](assets/data/events/lilia_finale_.gd#L96)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `lilith_finish_dungeon_4`
@@ -127637,7 +134407,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_4`
 
-- **File:** [assets/data/events/lilia_finale_.gd:168](assets/data/events/lilia_finale_.gd#L168)
+- **File:** [assets/data/events/lilia_finale_.gd:133](assets/data/events/lilia_finale_.gd#L133)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 2
 - **Hard targets:** `lilia_transform_1`
@@ -127652,7 +134422,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LILIA_FINISH_DUNGEON_4",
+  "text": [
+    {
+      "text": "LILIA_FINISH_DUNGEON_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilia_transform_1",
@@ -127669,7 +134444,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_after_scene`
 
-- **File:** [assets/data/events/lilia_finale_.gd:191](assets/data/events/lilia_finale_.gd#L191)
+- **File:** [assets/data/events/lilia_finale_.gd:156](assets/data/events/lilia_finale_.gd#L156)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** `lilith_finish_dungeon_after_scene_1`
@@ -127722,7 +134497,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_after_scene_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:241](assets/data/events/lilia_finale_.gd#L241)
+- **File:** [assets/data/events/lilia_finale_.gd:206](assets/data/events/lilia_finale_.gd#L206)
 - **Group:** 2 — At least one effective body cannot finish without G1
 - **Baseline group:** 3
 - **Hard targets:** None.
@@ -127802,7 +134577,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_dungeon_fight`
 
-- **File:** [assets/data/events/lilia_finale.gd:673](assets/data/events/lilia_finale.gd#L673)
+- **File:** [assets/data/events/lilia_finale.gd:707](assets/data/events/lilia_finale.gd#L707)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_1`
@@ -127839,7 +134614,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_finish_new_dungeon`
 
-- **File:** [assets/data/events/lilia_finale.gd:2345](assets/data/events/lilia_finale.gd#L2345)
+- **File:** [assets/data/events/lilia_finale.gd:2379](assets/data/events/lilia_finale.gd#L2379)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_deal_1`
@@ -127883,7 +134658,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_flirting_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:353](assets/data/events/lilia_finale.gd#L353)
+- **File:** [assets/data/events/lilia_finale.gd:387](assets/data/events/lilia_finale.gd#L387)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_flirting_2`
@@ -127936,7 +134711,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_flirting_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:402](assets/data/events/lilia_finale.gd#L402)
+- **File:** [assets/data/events/lilia_finale.gd:436](assets/data/events/lilia_finale.gd#L436)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_flirting_3`
@@ -127980,7 +134755,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_flirting_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:478](assets/data/events/lilia_finale.gd#L478)
+- **File:** [assets/data/events/lilia_finale.gd:512](assets/data/events/lilia_finale.gd#L512)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128030,7 +134805,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:702](assets/data/events/lilia_finale.gd#L702)
+- **File:** [assets/data/events/lilia_finale.gd:736](assets/data/events/lilia_finale.gd#L736)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_2`
@@ -128076,7 +134851,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:742](assets/data/events/lilia_finale.gd#L742)
+- **File:** [assets/data/events/lilia_finale.gd:776](assets/data/events/lilia_finale.gd#L776)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128137,7 +134912,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:799](assets/data/events/lilia_finale.gd#L799)
+- **File:** [assets/data/events/lilia_finale.gd:833](assets/data/events/lilia_finale.gd#L833)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_4`
@@ -128182,7 +134957,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_4`
 
-- **File:** [assets/data/events/lilia_finale.gd:838](assets/data/events/lilia_finale.gd#L838)
+- **File:** [assets/data/events/lilia_finale.gd:872](assets/data/events/lilia_finale.gd#L872)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_5`
@@ -128234,7 +135009,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_5`
 
-- **File:** [assets/data/events/lilia_finale.gd:888](assets/data/events/lilia_finale.gd#L888)
+- **File:** [assets/data/events/lilia_finale.gd:922](assets/data/events/lilia_finale.gd#L922)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128279,7 +135054,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village`
 
-- **File:** [assets/data/events/lilia_finale.gd:925](assets/data/events/lilia_finale.gd#L925)
+- **File:** [assets/data/events/lilia_finale.gd:959](assets/data/events/lilia_finale.gd#L959)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_1`
@@ -128318,7 +135093,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:956](assets/data/events/lilia_finale.gd#L956)
+- **File:** [assets/data/events/lilia_finale.gd:990](assets/data/events/lilia_finale.gd#L990)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_2`
@@ -128355,7 +135130,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_11`
 
-- **File:** [assets/data/events/lilia_finale.gd:1489](assets/data/events/lilia_finale.gd#L1489)
+- **File:** [assets/data/events/lilia_finale.gd:1523](assets/data/events/lilia_finale.gd#L1523)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_win`
@@ -128452,7 +135227,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:985](assets/data/events/lilia_finale.gd#L985)
+- **File:** [assets/data/events/lilia_finale.gd:1019](assets/data/events/lilia_finale.gd#L1019)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_3`
@@ -128468,7 +135243,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "LILIA_GOOD_ROUTE_3_CONTINUE_2",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CONTINUE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_good_route_village_3",
@@ -128484,7 +135264,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:1007](assets/data/events/lilia_finale.gd#L1007)
+- **File:** [assets/data/events/lilia_finale.gd:1041](assets/data/events/lilia_finale.gd#L1041)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_4`
@@ -128500,7 +135280,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_GOOD_ROUTE_3_CONTINUE_3",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CONTINUE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_good_route_village_4",
@@ -128516,7 +135301,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_4`
 
-- **File:** [assets/data/events/lilia_finale.gd:1029](assets/data/events/lilia_finale.gd#L1029)
+- **File:** [assets/data/events/lilia_finale.gd:1063](assets/data/events/lilia_finale.gd#L1063)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_5`
@@ -128532,7 +135317,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "bandits",
-  "text": "LILIA_GOOD_ROUTE_3_BANDIT",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_BANDIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_good_route_village_5",
@@ -128547,7 +135337,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_5`
 
-- **File:** [assets/data/events/lilia_finale.gd:1050](assets/data/events/lilia_finale.gd#L1050)
+- **File:** [assets/data/events/lilia_finale.gd:1084](assets/data/events/lilia_finale.gd#L1084)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_6`
@@ -128586,7 +135376,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_6`
 
-- **File:** [assets/data/events/lilia_finale.gd:1081](assets/data/events/lilia_finale.gd#L1081)
+- **File:** [assets/data/events/lilia_finale.gd:1115](assets/data/events/lilia_finale.gd#L1115)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_7`
@@ -128603,7 +135393,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "bandits",
-  "text": "LILIA_GOOD_ROUTE_3_CONTINUE_5",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CONTINUE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_good_route_village_7",
@@ -128619,7 +135414,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_7`
 
-- **File:** [assets/data/events/lilia_finale.gd:1104](assets/data/events/lilia_finale.gd#L1104)
+- **File:** [assets/data/events/lilia_finale.gd:1138](assets/data/events/lilia_finale.gd#L1138)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_11`, `lilith_good_route_village_8`, `lilith_good_route_village_win`
@@ -128636,7 +135431,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "bandits",
-  "text": "LILIA_GOOD_ROUTE_3_CONTINUE_6",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CONTINUE_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lilith_good_route_village_8",
@@ -128693,7 +135493,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_8`
 
-- **File:** [assets/data/events/lilia_finale.gd:1162](assets/data/events/lilia_finale.gd#L1162)
+- **File:** [assets/data/events/lilia_finale.gd:1196](assets/data/events/lilia_finale.gd#L1196)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_8_1`, `lilith_good_route_village_8_2`
@@ -128776,7 +135576,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_8_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:1237](assets/data/events/lilia_finale.gd#L1237)
+- **File:** [assets/data/events/lilia_finale.gd:1271](assets/data/events/lilia_finale.gd#L1271)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128852,7 +135652,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_8_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:1302](assets/data/events/lilia_finale.gd#L1302)
+- **File:** [assets/data/events/lilia_finale.gd:1336](assets/data/events/lilia_finale.gd#L1336)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128868,7 +135668,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_GOOD_ROUTE_3_CHOICE_1_2",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CHOICE_1_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -128903,7 +135708,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_9_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:1424](assets/data/events/lilia_finale.gd#L1424)
+- **File:** [assets/data/events/lilia_finale.gd:1458](assets/data/events/lilia_finale.gd#L1458)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -128919,7 +135724,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LILIA_GOOD_ROUTE_3_CHOICE_2_2",
+  "text": [
+    {
+      "text": "LILIA_GOOD_ROUTE_3_CHOICE_2_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -128981,7 +135791,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_good_route_village_win`
 
-- **File:** [assets/data/events/lilia_finale.gd:1343](assets/data/events/lilia_finale.gd#L1343)
+- **File:** [assets/data/events/lilia_finale.gd:1377](assets/data/events/lilia_finale.gd#L1377)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_good_route_village_8_1`, `lilith_good_route_village_9_2`, `lilith_set_fairies_free`
@@ -129080,7 +135890,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_mage_guild_option`
 
-- **File:** [assets/data/events/lilia_finale.gd:2133](assets/data/events/lilia_finale.gd#L2133)
+- **File:** [assets/data/events/lilia_finale.gd:2167](assets/data/events/lilia_finale.gd#L2167)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129131,7 +135941,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_patron_meeting`
 
-- **File:** [assets/data/events/lilia_finale.gd:2246](assets/data/events/lilia_finale.gd#L2246)
+- **File:** [assets/data/events/lilia_finale.gd:2280](assets/data/events/lilia_finale.gd#L2280)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129242,7 +136052,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_proposal_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:1870](assets/data/events/lilia_finale.gd#L1870)
+- **File:** [assets/data/events/lilia_finale.gd:1904](assets/data/events/lilia_finale.gd#L1904)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129330,7 +136140,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_proposal_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:1947](assets/data/events/lilia_finale.gd#L1947)
+- **File:** [assets/data/events/lilia_finale.gd:1981](assets/data/events/lilia_finale.gd#L1981)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_proposal_3`, `lilith_proposal_4`
@@ -129391,7 +136201,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_proposal_3`
 
-- **File:** [assets/data/events/lilia_finale.gd:1998](assets/data/events/lilia_finale.gd#L1998)
+- **File:** [assets/data/events/lilia_finale.gd:2032](assets/data/events/lilia_finale.gd#L2032)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129449,7 +136259,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_proposal_4`
 
-- **File:** [assets/data/events/lilia_finale.gd:2048](assets/data/events/lilia_finale.gd#L2048)
+- **File:** [assets/data/events/lilia_finale.gd:2082](assets/data/events/lilia_finale.gd#L2082)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129540,8 +136350,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_ride_1`
 
-- **File:** [assets/data/events/lilia_finale_.gd:996](assets/data/events/lilia_finale_.gd#L996)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:961](assets/data/events/lilia_finale_.gd#L961)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_ride_2`
 - **Soft availability targets:** None.
@@ -129583,8 +136393,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_ride_2`
 
-- **File:** [assets/data/events/lilia_finale_.gd:1032](assets/data/events/lilia_finale_.gd#L1032)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:997](assets/data/events/lilia_finale_.gd#L997)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_ride_3`
 - **Soft availability targets:** None.
@@ -129623,8 +136433,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_ride_3`
 
-- **File:** [assets/data/events/lilia_finale_.gd:1065](assets/data/events/lilia_finale_.gd#L1065)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:1030](assets/data/events/lilia_finale_.gd#L1030)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_ride_4`
 - **Soft availability targets:** None.
@@ -129663,8 +136473,8 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_ride_4`
 
-- **File:** [assets/data/events/lilia_finale_.gd:1098](assets/data/events/lilia_finale_.gd#L1098)
-- **Group:** 1 — Ero scenes
+- **File:** [assets/data/events/lilia_finale_.gd:1063](assets/data/events/lilia_finale_.gd#L1063)
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_after_sex_scene`
 - **Soft availability targets:** None.
@@ -129704,7 +136514,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_set_fairies_free`
 
-- **File:** [assets/data/events/lilia_finale.gd:1574](assets/data/events/lilia_finale.gd#L1574)
+- **File:** [assets/data/events/lilia_finale.gd:1608](assets/data/events/lilia_finale.gd#L1608)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_set_fairies_free_1`
@@ -129757,7 +136567,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_set_fairies_free_1`
 
-- **File:** [assets/data/events/lilia_finale.gd:1623](assets/data/events/lilia_finale.gd#L1623)
+- **File:** [assets/data/events/lilia_finale.gd:1657](assets/data/events/lilia_finale.gd#L1657)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_set_fairies_free_2`
@@ -129804,7 +136614,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_set_fairies_free_2`
 
-- **File:** [assets/data/events/lilia_finale.gd:1666](assets/data/events/lilia_finale.gd#L1666)
+- **File:** [assets/data/events/lilia_finale.gd:1700](assets/data/events/lilia_finale.gd#L1700)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129851,7 +136661,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_thank_xari`
 
-- **File:** [assets/data/events/lilia_finale.gd:2206](assets/data/events/lilia_finale.gd#L2206)
+- **File:** [assets/data/events/lilia_finale.gd:2240](assets/data/events/lilia_finale.gd#L2240)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -129940,7 +136750,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilith_wedding_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:318](assets/data/events/wedding_events_.gd#L318)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_wedding_3`
 - **Soft availability targets:** None.
@@ -129981,7 +136791,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilith_wedding_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:330](assets/data/events/wedding_events_.gd#L330)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_wedding_4`
 - **Soft availability targets:** None.
@@ -130021,7 +136831,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilith_wedding_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:341](assets/data/events/wedding_events_.gd#L341)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_wedding_5`
 - **Soft availability targets:** None.
@@ -130061,7 +136871,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilith_wedding_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:352](assets/data/events/wedding_events_.gd#L352)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lilith_wedding_6`
 - **Soft availability targets:** None.
@@ -130101,7 +136911,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lilith_wedding_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:363](assets/data/events/wedding_events_.gd#L363)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -130149,7 +136959,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lilith_xari_location`
 
-- **File:** [assets/data/events/lilia_finale.gd:2176](assets/data/events/lilia_finale.gd#L2176)
+- **File:** [assets/data/events/lilia_finale.gd:2210](assets/data/events/lilia_finale.gd#L2210)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `lilith_thank_xari`
@@ -130315,7 +137125,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIORA_3",
+  "text": [
+    {
+      "text": "LIORA_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "liora_4",
@@ -130360,7 +137175,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIORA_4",
+  "text": [
+    {
+      "text": "LIORA_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -130560,7 +137380,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS1_1",
+  "text": [
+    {
+      "text": "LIRA_BONUS1_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus1_2",
@@ -130575,7 +137400,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus1_2`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:15](assets/data/events/lira_bonus2_.gd#L15)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus1_3`
 - **Soft availability targets:** None.
@@ -130595,7 +137420,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS1_2",
+  "text": [
+    {
+      "text": "LIRA_BONUS1_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus1_3",
@@ -130610,7 +137440,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus1_3`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:29](assets/data/events/lira_bonus2_.gd#L29)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus1_4`
 - **Soft availability targets:** None.
@@ -130628,7 +137458,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS1_3",
+  "text": [
+    {
+      "text": "LIRA_BONUS1_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus1_4",
@@ -130643,7 +137478,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus1_4`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:42](assets/data/events/lira_bonus2_.gd#L42)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus1_5`
 - **Soft availability targets:** None.
@@ -130662,7 +137497,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS1_4",
+  "text": [
+    {
+      "text": "LIRA_BONUS1_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus1_5",
@@ -130677,7 +137517,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus1_5`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:55](assets/data/events/lira_bonus2_.gd#L55)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -130695,7 +137535,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS1_5",
+  "text": [
+    {
+      "text": "LIRA_BONUS1_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -130710,7 +137555,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_1`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:68](assets/data/events/lira_bonus2_.gd#L68)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus2_2`
 - **Soft availability targets:** None.
@@ -130731,7 +137576,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "reqs": [],
   "unlocked_gallery_seq": "lira_bonus_scene2",
   "save_scene_to_gallery": true,
-  "text": "LIRA_BONUS2_1",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus2_2",
@@ -130746,7 +137596,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_2`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:83](assets/data/events/lira_bonus2_.gd#L83)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus2_3`
 - **Soft availability targets:** None.
@@ -130764,7 +137614,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS2_2",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus2_3",
@@ -130779,7 +137634,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_3`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:96](assets/data/events/lira_bonus2_.gd#L96)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus2_4`
 - **Soft availability targets:** None.
@@ -130797,7 +137652,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS2_3",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus2_4",
@@ -130812,7 +137672,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_4`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:109](assets/data/events/lira_bonus2_.gd#L109)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus2_5`
 - **Soft availability targets:** None.
@@ -130830,7 +137690,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS2_4",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus2_5",
@@ -130845,7 +137710,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_5`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:122](assets/data/events/lira_bonus2_.gd#L122)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_bonus2_6`
 - **Soft availability targets:** None.
@@ -130863,7 +137728,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS2_5",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_bonus2_6",
@@ -130878,7 +137748,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_bonus2_6`
 
 - **File:** [assets/data/events/lira_bonus2_.gd:135](assets/data/events/lira_bonus2_.gd#L135)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -130897,7 +137767,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_BONUS2_6",
+  "text": [
+    {
+      "text": "LIRA_BONUS2_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -131730,7 +138605,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_MANSION_1",
+  "text": [
+    {
+      "text": "LIRA_MANSION_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_2",
@@ -131762,7 +138642,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_MANSION_2",
+  "text": [
+    {
+      "text": "LIRA_MANSION_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_3",
@@ -131793,7 +138678,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_MANSION_3",
+  "text": [
+    {
+      "text": "LIRA_MANSION_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_4",
@@ -131818,7 +138708,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_mansion_4`
 
 - **File:** [assets/data/events/lira_mansion_.gd:61](assets/data/events/lira_mansion_.gd#L61)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_mansion_5`
 - **Soft availability targets:** None.
@@ -131881,7 +138771,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_mansion_5`
 
 - **File:** [assets/data/events/lira_mansion_.gd:87](assets/data/events/lira_mansion_.gd#L87)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_mansion_6`
 - **Soft availability targets:** None.
@@ -131900,7 +138790,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "lira_sex_1",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "LIRA_MANSION_5",
+  "text": [
+    {
+      "text": "LIRA_MANSION_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_6",
@@ -131916,7 +138811,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_mansion_6`
 
 - **File:** [assets/data/events/lira_mansion_.gd:107](assets/data/events/lira_mansion_.gd#L107)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_mansion_7`
 - **Soft availability targets:** None.
@@ -131934,7 +138829,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "lira_sex_2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "LIRA_MANSION_6",
+  "text": [
+    {
+      "text": "LIRA_MANSION_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_7",
@@ -131950,7 +138850,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_mansion_7`
 
 - **File:** [assets/data/events/lira_mansion_.gd:126](assets/data/events/lira_mansion_.gd#L126)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_mansion_8`
 - **Soft availability targets:** None.
@@ -131969,7 +138869,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "lira_sex_2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "LIRA_MANSION_7",
+  "text": [
+    {
+      "text": "LIRA_MANSION_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_8",
@@ -131985,7 +138890,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `lira_mansion_8`
 
 - **File:** [assets/data/events/lira_mansion_.gd:145](assets/data/events/lira_mansion_.gd#L145)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `lira_mansion_9`
 - **Soft availability targets:** None.
@@ -132003,7 +138908,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "lira_sex_3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "LIRA_MANSION_8",
+  "text": [
+    {
+      "text": "LIRA_MANSION_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_mansion_9",
@@ -132037,7 +138947,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_MANSION_9",
+  "text": [
+    {
+      "text": "LIRA_MANSION_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -132112,7 +139027,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FAIR_ACCESSORIES_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FAIR_ACCESSORIES_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_acc_2",
@@ -132216,7 +139136,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_TURN_POINT_PIN_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_TURN_POINT_PIN_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -132269,7 +139194,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FAIR_ACCESSORIES_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FAIR_ACCESSORIES_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_acc_1",
@@ -132324,7 +139254,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_WALK_STALL_TAKE_PLACE_SMALL",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_WALK_STALL_TAKE_PLACE_SMALL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_acc",
@@ -132426,7 +139361,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_DRUNK_MAN_MAYOR_REALIZE_SCRAMBLES",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_DRUNK_MAN_MAYOR_REALIZE_SCRAMBLES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_owner_scene",
@@ -132458,7 +139398,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_NEAR_ONE_TAVERNS_TWO_MEN",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_NEAR_ONE_TAVERNS_TWO_MEN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_free_intro",
@@ -132513,7 +139458,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_BRAWL_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_BRAWL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_free_intro",
@@ -132566,7 +139516,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_BRAWL_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_BRAWL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_struggle",
@@ -132598,7 +139553,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FAIR_REST",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FAIR_REST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_branch",
@@ -132841,7 +139801,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "value": "lira_handled_drunk"
     }
   ],
-  "text": "LIRA_QUEST2_TRIES_SWING_LIRA_GRABS_ARM",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_TRIES_SWING_LIRA_GRABS_ARM",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_brawler_mayor_recognition",
@@ -132893,7 +139858,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_COSTUME_CONSISTING_HEADDRESS_CROWNED_LONG",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_COSTUME_CONSISTING_HEADDRESS_CROWNED_LONG",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_show",
@@ -132926,7 +139896,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_CATCHES_REFLECTION_NEARBY_LANTERN_PAUSES",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_CATCHES_REFLECTION_NEARBY_LANTERN_PAUSES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_compliment",
@@ -132966,7 +139941,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SMILE_WIDENS_WORDS_NOTICE_EYES",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SMILE_WIDENS_WORDS_NOTICE_EYES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_walk",
@@ -132997,7 +139977,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_OUTFIT_1_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_OUTFIT_1_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_dep_speech2",
@@ -133029,7 +140014,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_OUTFIT_2_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_OUTFIT_2_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_purchase",
@@ -133062,7 +140052,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_WALK_BACK_MANSION_QUIET_HAND",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_WALK_BACK_MANSION_QUIET_HAND",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_epilogue1",
@@ -133100,7 +140095,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_OUTFIT_1_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_OUTFIT_1_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_free_speech2",
@@ -133132,7 +140132,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_OUTFIT_2_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_OUTFIT_2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_purchase",
@@ -133164,7 +140169,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_HUH_WANT_WEAR_EYES",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_HUH_WANT_WEAR_EYES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_dep_speech1",
@@ -133257,7 +140267,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_TOSS_BAG_COINS_SMILING_VENDOR",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_TOSS_BAG_COINS_SMILING_VENDOR",
+      "reqs": []
+    }
+  ],
   "unlocked_char_sprites": {
     "lira": [
       "tribal"
@@ -133320,7 +140335,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_FAIR_FINISH",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_FAIR_FINISH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_2",
@@ -133351,7 +140371,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_FEATHERS_SEEM_QUITE_NICE",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_FEATHERS_SEEM_QUITE_NICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_costume_lira_react",
@@ -133432,7 +140457,12 @@ Qualifying locations: **0**; added scenes: **0**.
       "check": true
     }
   ],
-  "text": "LIRA_QUEST2_DAY_USUAL_STEP_OUTSIDE_MANSION",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_DAY_USUAL_STEP_OUTSIDE_MANSION",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -133520,7 +140550,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_LOOKS_CONFUSION_FLICKERING_ACROSS",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_LOOKS_CONFUSION_FLICKERING_ACROSS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_ask",
@@ -133602,7 +140637,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_TWO_WALK_SILENCE_WHILE_LEAVING",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_TWO_WALK_SILENCE_WHILE_LEAVING",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_dancing_invite",
@@ -133634,7 +140674,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_WATCHES_PAIR_SPIN_PAST_WOMAN",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_WATCHES_PAIR_SPIN_PAST_WOMAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_dancing",
@@ -133688,7 +140733,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_LOOK_ONE_PRETTY_REACHES",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_LOOK_ONE_PRETTY_REACHES",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_confusion",
@@ -133721,7 +140771,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_LOOKS_AROUND_DESPERATELY_SEARCHING",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_LOOKS_AROUND_DESPERATELY_SEARCHING",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_lira_reaction",
@@ -133753,7 +140808,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_OBSIDIAN_FIGURINES_KNEW_CRAFTSMAN",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_OBSIDIAN_FIGURINES_KNEW_CRAFTSMAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_doll_stall",
@@ -133785,7 +140845,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_HEY_KNOW_HEAR_LEAST",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_HEY_KNOW_HEAR_LEAST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_exile_reveal",
@@ -133817,7 +140882,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FAIR_ELVEN",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FAIR_ELVEN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_figurines",
@@ -133850,7 +140920,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_APOLOGIES_LEAVE_ABRUPTLY_MOMENT",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_APOLOGIES_LEAVE_ABRUPTLY_MOMENT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_response",
@@ -133967,7 +141042,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_ELVEN_VENDOR_SEEMS_IGNORE_QUESTIONS",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_ELVEN_VENDOR_SEEMS_IGNORE_QUESTIONS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_elven_herbs_stall",
@@ -133999,7 +141079,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_ONE_EVER_TAKEN_SUCH",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_ONE_EVER_TAKEN_SUCH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_epilogue2",
@@ -134014,14 +141099,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lira_quest2_epilogue2`
 
-- **File:** [assets/data/events/lira_quest_2_.gd:3](assets/data/events/lira_quest_2_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/lira_quest_2.gd:918](assets/data/events/lira_quest_2.gd#L918)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lira_quest_2.gd:918](assets/data/events/lira_quest_2.gd#L918), [assets/data/events/lira_quest_2_.gd:3](assets/data/events/lira_quest_2_.gd#L3)
 - **Hard targets:** `lira_bonus2_1`
 - **Soft availability targets:** `lira_quest3_intro_1`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -134032,7 +141120,63 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_THOUGHT_HAPPY_LIVING_TEMPLE",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_THOUGHT_HAPPY_LIVING_TEMPLE",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "complete_quest",
+      "value": "lira_quest_2"
+    },
+    {
+      "code": "add_timed_event",
+      "value": "lira_quest3_intro_1",
+      "args": [
+        {
+          "type": "add_to_date",
+          "date": [
+            1,
+            1
+          ],
+          "hour": 1
+        }
+      ]
+    },
+    {
+      "code": "update_city"
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECLOSE",
+      "reqs": [],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "image": null,
+  "character": "lira_tribal",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_THOUGHT_HAPPY_LIVING_TEMPLE",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "complete_quest",
@@ -134293,7 +141437,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FIND_LIRA_FRONT_GARDEN_TENDS",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FIND_LIRA_FRONT_GARDEN_TENDS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_know_special_occasion_today",
@@ -134326,7 +141475,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_POINT_BUY",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_POINT_BUY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -134389,7 +141543,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_TURN_FOOD_STALLS_AREA_APPROACH",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_TURN_FOOD_STALLS_AREA_APPROACH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -134514,7 +141673,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FINALLY_RUSH_PEOPLE_SUBSIDES_LIRA",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FINALLY_RUSH_PEOPLE_SUBSIDES_LIRA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_shooting_vendor_insult",
@@ -134546,7 +141710,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_VENDOR_PUNISH_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_VENDOR_PUNISH_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -134577,7 +141746,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SHOOTING_LIRA_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SHOOTING_LIRA_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_shooting_wins",
@@ -134608,7 +141782,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SHOOTING_LIRA_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SHOOTING_LIRA_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_shooting_progress",
@@ -134640,7 +141819,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_VENDOR_IGNORE_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_VENDOR_IGNORE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -134672,7 +141856,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_LIRA_HUH_DID_VENDOR_FINALLY",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_LIRA_HUH_DID_VENDOR_FINALLY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_shooting_sore1",
@@ -134711,7 +141900,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SHOOTING_LIRA_6",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SHOOTING_LIRA_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_lira_shooting_booth",
@@ -134808,7 +142002,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SHOOTING_SELF",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SHOOTING_SELF",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_shooting_lira_intro",
@@ -134902,7 +142101,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_SHOOTING_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_SHOOTING_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_fair_arrival",
@@ -134934,7 +142138,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST2_FAIR_SHOOTING",
+  "text": [
+    {
+      "text": "LIRA_QUEST2_FAIR_SHOOTING",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest2_player_setup",
@@ -135039,7 +142248,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_2",
@@ -135071,7 +142285,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_11",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_11",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_11",
@@ -135104,7 +142323,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_12",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_12",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -135161,7 +142385,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_13",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_13",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -135217,7 +142446,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_3",
@@ -135257,7 +142491,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_4",
@@ -135312,7 +142551,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_5",
@@ -135344,7 +142588,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_6",
@@ -135451,7 +142700,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_8",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_8",
@@ -135483,7 +142737,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_9",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_9",
@@ -135515,7 +142774,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_AFTERMATH_10",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_AFTERMATH_10",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_aftermath_10",
@@ -135562,7 +142826,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_2",
@@ -135601,7 +142870,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_3",
@@ -135633,7 +142907,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_4",
@@ -135665,7 +142944,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_5",
@@ -135697,7 +142981,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_6",
@@ -135729,7 +143018,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_BANDIT_LEADER_6",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_BANDIT_LEADER_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_bandit_leader_7",
@@ -135902,7 +143196,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_CARAVAN_AMBUSH_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_CARAVAN_AMBUSH_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -135996,7 +143295,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_CARAVAN_PREPARE_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_CARAVAN_PREPARE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_caravan_prepare_2",
@@ -136107,7 +143411,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_DEN_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_DEN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_den_2",
@@ -136158,7 +143467,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_DEN_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_DEN_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_den_3",
@@ -136239,7 +143553,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_DEN_INTRO_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_DEN_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -136272,7 +143591,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_2",
@@ -136374,7 +143698,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_13",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_13",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_10",
@@ -136413,7 +143742,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_3",
@@ -136445,7 +143779,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_4",
@@ -136477,7 +143816,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_5",
@@ -136509,7 +143853,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_6",
@@ -136549,7 +143898,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_6",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_7",
@@ -136690,7 +144044,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_9",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -136741,7 +144100,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_EMPIRE_10",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_EMPIRE_10",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_empire_7",
@@ -136780,7 +144144,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_FOLLOW_LEADER_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_FOLLOW_LEADER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_follow_leader_2",
@@ -136812,7 +144181,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_FOLLOW_LEADER_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_FOLLOW_LEADER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -136857,7 +144231,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_INTRO_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -136895,7 +144274,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_2",
@@ -136933,7 +144317,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_10",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_10",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_11",
@@ -137011,7 +144400,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_3",
@@ -137042,7 +144436,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_4",
@@ -137080,7 +144479,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_5",
@@ -137111,7 +144515,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_6",
@@ -137142,7 +144551,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_6",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_7",
@@ -137173,7 +144587,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_7",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_8",
@@ -137204,7 +144623,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_8",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_9",
@@ -137235,7 +144659,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_MERCHANT_9",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_MERCHANT_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_merchant_10",
@@ -137275,7 +144704,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_REPORT_LIRA_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_REPORT_LIRA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_report_lira_2",
@@ -137328,7 +144762,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_REPORT_LIRA_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_REPORT_LIRA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_report_lira_3",
@@ -137361,7 +144800,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_REPORT_LIRA_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_REPORT_LIRA_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_report_lira_4",
@@ -137451,7 +144895,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_RETURN",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_RETURN",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "complete_quest",
@@ -137489,7 +144938,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_ROAD_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_ROAD_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_road_2",
@@ -137521,7 +144975,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_ROAD_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_ROAD_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -137554,7 +145013,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_ROAD_POSTFIGHT_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_ROAD_POSTFIGHT_1",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -137702,7 +145166,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_ROAD_POSTFIGHT_7",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_ROAD_POSTFIGHT_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -137749,7 +145218,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_START_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_START_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_start_2",
@@ -137788,7 +145262,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_START_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_START_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_start_3",
@@ -137821,7 +145300,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_START_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_START_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_start_4",
@@ -137922,7 +145406,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_START_7",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_START_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_start_6",
@@ -138093,7 +145582,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TEMPLE_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TEMPLE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_temple_3",
@@ -138124,7 +145618,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TEMPLE_4",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TEMPLE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_temple_4",
@@ -138155,7 +145654,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TEMPLE_5",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TEMPLE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -138196,7 +145700,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TEMPLE_INTRO_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TEMPLE_INTRO_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -138237,7 +145746,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_2",
@@ -138277,7 +145791,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "LIRA_QUEST3_TRADER_14",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_14",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -138324,7 +145843,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_3",
@@ -138356,7 +145880,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_3",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_4",
@@ -138450,7 +145979,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_7",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_6",
@@ -138482,7 +146016,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_8",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_7",
@@ -138514,7 +146053,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_9",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_8",
@@ -138546,7 +146090,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "LIRA_QUEST3_TRADER_10",
+  "text": [
+    {
+      "text": "LIRA_QUEST3_TRADER_10",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest3_trader_9",
@@ -138654,7 +146203,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_HIDDEN_BELONGINGS_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_HIDDEN_BELONGINGS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_belongings_root",
@@ -138816,7 +146370,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_DIARY_PART_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_DIARY_PART_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_belongings_root",
@@ -139009,7 +146568,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_FEEL_BETTER_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_FEEL_BETTER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_belongings_root",
@@ -139203,7 +146767,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_FIGHT_READY",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_FIGHT_READY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -139256,14 +146825,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `lira_quest_1_head_back`
 
-- **File:** [assets/data/events/lira_quest_1_.gd:3](assets/data/events/lira_quest_1_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/lira_quest_1.gd:255](assets/data/events/lira_quest_1.gd#L255)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/lira_quest_1.gd:255](assets/data/events/lira_quest_1.gd#L255), [assets/data/events/lira_quest_1_.gd:3](assets/data/events/lira_quest_1_.gd#L3)
 - **Hard targets:** `lira_bonus1_1`
 - **Soft availability targets:** `lira_quest2_day_usual_step_outside_mansion`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -139274,7 +146846,73 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_HEAD_BACK",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_HEAD_BACK",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "complete_quest",
+      "value": "lira_quest_1"
+    },
+    {
+      "code": "remove_quest_location",
+      "value": "quest_lira_grove_location"
+    },
+    {
+      "code": "plan_loc_event",
+      "loc": "aliron",
+      "event": "lira_quest2_day_usual_step_outside_mansion"
+    },
+    {
+      "code": "add_timed_event",
+      "value": "canVisitFair",
+      "args": [
+        {
+          "type": "action_to_date",
+          "date": [
+            1,
+            1
+          ],
+          "hour": 1,
+          "action": "decision"
+        }
+      ]
+    },
+    {
+      "code": "update_location"
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUECLOSE",
+      "reqs": [],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "image": null,
+  "character": "$lira",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_HEAD_BACK",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "complete_quest",
@@ -139344,7 +146982,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_INTRO",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -139643,7 +147286,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_WATCH_REASON_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_WATCH_REASON_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_watch_reason_2",
@@ -139675,7 +147323,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_WATCH_REASON_2",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_WATCH_REASON_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_watch_reason_followup_1",
@@ -139714,7 +147367,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "LIRA_QUEST_1_WATCH_REASON_FOLLOWUP_1",
+  "text": [
+    {
+      "text": "LIRA_QUEST_1_WATCH_REASON_FOLLOWUP_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "lira_quest_1_watch_reason_followup_2",
@@ -140186,7 +147844,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUELOCKPICKALARMFAILURE",
+  "text": [
+    {
+      "text": "DIALOGUELOCKPICKALARMFAILURE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -140215,7 +147878,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTLOCKPICKBOMBFAILURE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTLOCKPICKBOMBFAILURE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -140250,7 +147918,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTLOCKPICKFAILURE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTLOCKPICKFAILURE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -140278,7 +147951,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTLOCKPICKFREE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTLOCKPICKFREE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -140306,7 +147984,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTLOCKPICKGASFAILURE",
+  "text": [
+    {
+      "text": "DIALOGUECHESTLOCKPICKGASFAILURE",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -140346,7 +148029,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUECHESTLOCKPICKSUCCESS",
+  "text": [
+    {
+      "text": "DIALOGUECHESTLOCKPICKSUCCESS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -142550,7 +150238,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_ANCIENT_JUNGLE_START",
+  "text": [
+    {
+      "text": "MAE_ANCIENT_JUNGLE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_choice",
@@ -142566,7 +150259,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_1`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:141](assets/data/events/mae_quest_ritual_.gd#L141)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_2`
 - **Soft availability targets:** None.
@@ -142585,7 +150278,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_1",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_2",
@@ -142601,7 +150299,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_2`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:167](assets/data/events/mae_quest_ritual_.gd#L167)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_3`
 - **Soft availability targets:** None.
@@ -142619,7 +150317,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_2",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_3",
@@ -142635,7 +150338,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_3`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:192](assets/data/events/mae_quest_ritual_.gd#L192)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_4`, `mae_ancient_jungle_ritual_finish`
 - **Soft availability targets:** None.
@@ -142653,7 +150356,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_3",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_4",
@@ -142689,7 +150397,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_4`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:235](assets/data/events/mae_quest_ritual_.gd#L235)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_5`
 - **Soft availability targets:** None.
@@ -142707,7 +150415,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_4",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_5",
@@ -142723,7 +150436,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_5`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:260](assets/data/events/mae_quest_ritual_.gd#L260)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_6`
 - **Soft availability targets:** None.
@@ -142741,7 +150454,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_5",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_6",
@@ -142757,7 +150475,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_6`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:285](assets/data/events/mae_quest_ritual_.gd#L285)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_7`
 - **Soft availability targets:** None.
@@ -142775,7 +150493,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_6",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_7",
@@ -142791,7 +150514,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_ancient_jungle_ritual_7`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:310](assets/data/events/mae_quest_ritual_.gd#L310)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_ancient_jungle_ritual_finish`
 - **Soft availability targets:** None.
@@ -142810,7 +150533,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "MAE_SEX_RITUAL_7",
+  "text": [
+    {
+      "text": "MAE_SEX_RITUAL_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_finish",
@@ -142826,14 +150554,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_ancient_jungle_ritual_choice`
 
-- **File:** [assets/data/events/mae_quest_ritual_.gd:3](assets/data/events/mae_quest_ritual_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/mae_quest_ritual.gd:858](assets/data/events/mae_quest_ritual.gd#L858)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/mae_quest_ritual.gd:858](assets/data/events/mae_quest_ritual.gd#L858), [assets/data/events/mae_quest_ritual_.gd:3](assets/data/events/mae_quest_ritual_.gd#L3)
 - **Hard targets:** `mae_ancient_jungle_ritual_finish`, `mae_ancient_jungle_ritual_lewd`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -142844,7 +150575,41 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_ANCIENT_JUNGLE_RITUAL_CHOICE",
+  "text": [
+    {
+      "text": "MAE_ANCIENT_JUNGLE_RITUAL_CHOICE",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "mae_ancient_jungle_ritual_finish",
+      "text": "MAE_ANCIENT_JUNGLE_RITUAL_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$mae",
+  "text": [
+    {
+      "text": "MAE_ANCIENT_JUNGLE_RITUAL_CHOICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_lewd",
@@ -142995,7 +150760,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_ANCIENT_JUNGLE_RITUAL_LEWD",
+  "text": [
+    {
+      "text": "MAE_ANCIENT_JUNGLE_RITUAL_LEWD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_lewd_response",
@@ -143077,7 +150847,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_ANCIENT_JUNGLE_RITUAL_SCENE",
+  "text": [
+    {
+      "text": "MAE_ANCIENT_JUNGLE_RITUAL_SCENE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_ancient_jungle_ritual_1",
@@ -143178,7 +150953,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_DRUID_EVENT_FOLLOWUP",
+  "text": [
+    {
+      "text": "MAE_DRUID_EVENT_FOLLOWUP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -143250,7 +151030,12 @@ Qualifying locations: **0**; added scenes: **0**.
     }
   ],
   "character": "$mae",
-  "text": "MAE_DRUID_EVENT_START",
+  "text": [
+    {
+      "text": "MAE_DRUID_EVENT_START",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "decision",
@@ -143295,7 +151080,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_DRUID_LORIEN_INTRO",
+  "text": [
+    {
+      "text": "MAE_DRUID_LORIEN_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_druid_lorien_time",
@@ -143480,7 +151270,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_DRUID_LORIEN_PAID",
+  "text": [
+    {
+      "text": "MAE_DRUID_LORIEN_PAID",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -143548,7 +151343,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_DRUID_LORIEN_REINITIATE",
+  "text": [
+    {
+      "text": "MAE_DRUID_LORIEN_REINITIATE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_druid_lorien_paid",
@@ -143652,7 +151452,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "MAE_DRUID_LORIEN_TIME",
+  "text": [
+    {
+      "text": "MAE_DRUID_LORIEN_TIME",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_druid_lorien_offer",
@@ -143667,14 +151472,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_druid_return_1`
 
-- **File:** [assets/data/events/mae_quest_druid_.gd:3](assets/data/events/mae_quest_druid_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/mae_quest_druid.gd:185](assets/data/events/mae_quest_druid.gd#L185)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/mae_quest_druid.gd:185](assets/data/events/mae_quest_druid.gd#L185), [assets/data/events/mae_quest_druid_.gd:3](assets/data/events/mae_quest_druid_.gd#L3)
 - **Hard targets:** `mae_druid_return_2`, `mae_sex_behind_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -143686,7 +151494,85 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_DRUID_RETURN",
+  "text": [
+    {
+      "text": "MAE_DRUID_RETURN",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "affect_unique_character",
+      "name": "mae",
+      "type": "set_availability",
+      "value": true
+    },
+    {
+      "code": "affect_unique_character",
+      "name": "mae",
+      "type": "add_class",
+      "class": "druid"
+    },
+    {
+      "code": "decision",
+      "value": "mae_druid_training_done"
+    }
+  ],
+  "options": [
+    {
+      "code": "mae_druid_return_2",
+      "text": "MAE_DRUID_RETURN_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "mae",
+          "type": "stat",
+          "stat": "affection",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "code": "mae_druid_return_2",
+      "text": "MAE_DRUID_RETURN_OPTION_3",
+      "reqs": [],
+      "dialogue_argument": 3,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "mae",
+          "type": "stat",
+          "stat": "affection",
+          "value": -15
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "image": null,
+  "music": "mae_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$mae",
+  "text": [
+    {
+      "text": "MAE_DRUID_RETURN",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -143795,7 +151681,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_1`
 
-- **File:** [assets/data/events/mae_quest_market.gd:163](assets/data/events/mae_quest_market.gd#L163)
+- **File:** [assets/data/events/mae_quest_market.gd:258](assets/data/events/mae_quest_market.gd#L258)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_friend_visit_1_after`
@@ -143814,7 +151700,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_FRIEND_VISIT_1",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_friend_visit_1_after",
@@ -143836,7 +151727,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_1_after`
 
-- **File:** [assets/data/events/mae_quest_market.gd:175](assets/data/events/mae_quest_market.gd#L175)
+- **File:** [assets/data/events/mae_quest_market.gd:270](assets/data/events/mae_quest_market.gd#L270)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -143853,7 +151744,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_FRIEND_VISIT_1_AFTER",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_1_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -143878,7 +151774,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_2_crash`
 
-- **File:** [assets/data/events/mae_quest_market.gd:247](assets/data/events/mae_quest_market.gd#L247)
+- **File:** [assets/data/events/mae_quest_market.gd:342](assets/data/events/mae_quest_market.gd#L342)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_friend_visit_2_track_success`
@@ -143894,7 +151790,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_FRIEND_VISIT_2_CRASH",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_2_CRASH",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -143961,7 +151862,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_2_start`
 
-- **File:** [assets/data/events/mae_quest_market.gd:227](assets/data/events/mae_quest_market.gd#L227)
+- **File:** [assets/data/events/mae_quest_market.gd:322](assets/data/events/mae_quest_market.gd#L322)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_friend_visit_2_wait`
@@ -143979,7 +151880,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_FRIEND_VISIT_2_START",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_2_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_friend_visit_2_wait",
@@ -143994,7 +151900,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_2_track_success`
 
-- **File:** [assets/data/events/mae_quest_market.gd:302](assets/data/events/mae_quest_market.gd#L302)
+- **File:** [assets/data/events/mae_quest_market.gd:397](assets/data/events/mae_quest_market.gd#L397)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -144010,7 +151916,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_FRIEND_VISIT_2_TRACK_SUCCESS",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_2_TRACK_SUCCESS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -144052,7 +151963,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_friend_visit_2_wait`
 
-- **File:** [assets/data/events/mae_quest_market.gd:238](assets/data/events/mae_quest_market.gd#L238)
+- **File:** [assets/data/events/mae_quest_market.gd:333](assets/data/events/mae_quest_market.gd#L333)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_friend_visit_2_crash`
@@ -144068,7 +151979,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_FRIEND_VISIT_2_WAIT",
+  "text": [
+    {
+      "text": "MAE_FRIEND_VISIT_2_WAIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_friend_visit_2_crash",
@@ -144083,9 +151999,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_initiate_close`
 
-- **File:** [assets/data/events/mae_quest_market_.gd:81](assets/data/events/mae_quest_market_.gd#L81)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/mae_quest_market.gd:81](assets/data/events/mae_quest_market.gd#L81)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** None.
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -144100,7 +152016,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_QUEST_INITIATE_CLOSE",
+  "text": [
+    {
+      "text": "MAE_QUEST_INITIATE_CLOSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -144122,9 +152043,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_initiate_request`
 
-- **File:** [assets/data/events/mae_quest_market_.gd:57](assets/data/events/mae_quest_market_.gd#L57)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/mae_quest_market.gd:57](assets/data/events/mae_quest_market.gd#L57)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `mae_initiate_close`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -144139,7 +152060,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_QUEST_INITIATE_REQUEST",
+  "text": [
+    {
+      "text": "MAE_QUEST_INITIATE_REQUEST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_initiate_close",
@@ -144161,9 +152087,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_initiate_start`
 
-- **File:** [assets/data/events/mae_quest_market_.gd:3](assets/data/events/mae_quest_market_.gd#L3)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/mae_quest_market.gd:3](assets/data/events/mae_quest_market.gd#L3)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `mae_initiate_start_followup`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -144179,7 +152105,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "music": "mae_theme",
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_QUEST_INITIATE_START",
+  "text": [
+    {
+      "text": "MAE_QUEST_INITIATE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_initiate_start_followup",
@@ -144201,9 +152132,9 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_initiate_start_followup`
 
-- **File:** [assets/data/events/mae_quest_market_.gd:28](assets/data/events/mae_quest_market_.gd#L28)
-- **Group:** 3 — No effective body can be entered without G1, or bound to a G1-G3-only created location
-- **Baseline group:** 3
+- **File:** [assets/data/events/mae_quest_market.gd:28](assets/data/events/mae_quest_market.gd#L28)
+- **Group:** 5 — Fully sex-independent
+- **Baseline group:** 5
 - **Hard targets:** `mae_initiate_request`, `mae_initiate_start_followup`
 - **Soft availability targets:** None.
 - **Base outcomes:** exit without G1 = True, reach G1 = False
@@ -144264,7 +152195,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_fruit_after`
 
-- **File:** [assets/data/events/mae_quest_market.gd:72](assets/data/events/mae_quest_market.gd#L72)
+- **File:** [assets/data/events/mae_quest_market.gd:167](assets/data/events/mae_quest_market.gd#L167)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_intro`
@@ -144280,7 +152211,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_FRUIT_AFTER",
+  "text": [
+    {
+      "text": "MAE_MARKET_FRUIT_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_intro",
@@ -144295,7 +152231,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_fruit_buy`
 
-- **File:** [assets/data/events/mae_quest_market.gd:54](assets/data/events/mae_quest_market.gd#L54)
+- **File:** [assets/data/events/mae_quest_market.gd:149](assets/data/events/mae_quest_market.gd#L149)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_fruit_after`
@@ -144311,7 +152247,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_FRUIT_BUY",
+  "text": [
+    {
+      "text": "MAE_MARKET_FRUIT_BUY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_fruit_after",
@@ -144335,7 +152276,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_fruit_intro`
 
-- **File:** [assets/data/events/mae_quest_market.gd:19](assets/data/events/mae_quest_market.gd#L19)
+- **File:** [assets/data/events/mae_quest_market.gd:114](assets/data/events/mae_quest_market.gd#L114)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_fruit_buy`, `mae_market_fruit_move_on`, `mae_market_fruit_steal`
@@ -144351,7 +152292,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_FRUIT_INTRO",
+  "text": [
+    {
+      "text": "MAE_MARKET_FRUIT_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_fruit_buy",
@@ -144403,7 +152349,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_fruit_move_on`
 
-- **File:** [assets/data/events/mae_quest_market.gd:81](assets/data/events/mae_quest_market.gd#L81)
+- **File:** [assets/data/events/mae_quest_market.gd:176](assets/data/events/mae_quest_market.gd#L176)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_intro`
@@ -144419,7 +152365,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_FRUIT_MOVE_ON",
+  "text": [
+    {
+      "text": "MAE_MARKET_FRUIT_MOVE_ON",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_intro",
@@ -144443,7 +152394,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_fruit_steal`
 
-- **File:** [assets/data/events/mae_quest_market.gd:63](assets/data/events/mae_quest_market.gd#L63)
+- **File:** [assets/data/events/mae_quest_market.gd:158](assets/data/events/mae_quest_market.gd#L158)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_fruit_after`
@@ -144459,7 +152410,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_FRUIT_STEAL",
+  "text": [
+    {
+      "text": "MAE_MARKET_FRUIT_STEAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_fruit_after",
@@ -144483,7 +152439,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_shelia_intro`
 
-- **File:** [assets/data/events/mae_quest_market.gd:90](assets/data/events/mae_quest_market.gd#L90)
+- **File:** [assets/data/events/mae_quest_market.gd:185](assets/data/events/mae_quest_market.gd#L185)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_talk`
@@ -144498,7 +152454,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MAE_MARKET_SHELIA_INTRO",
+  "text": [
+    {
+      "text": "MAE_MARKET_SHELIA_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_talk",
@@ -144513,7 +152474,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_shelia_request`
 
-- **File:** [assets/data/events/mae_quest_market.gd:108](assets/data/events/mae_quest_market.gd#L108)
+- **File:** [assets/data/events/mae_quest_market.gd:203](assets/data/events/mae_quest_market.gd#L203)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_wait`
@@ -144529,7 +152490,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_SHELIA_REQUEST",
+  "text": [
+    {
+      "text": "MAE_MARKET_SHELIA_REQUEST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_wait",
@@ -144544,7 +152510,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_shelia_response`
 
-- **File:** [assets/data/events/mae_quest_market.gd:139](assets/data/events/mae_quest_market.gd#L139)
+- **File:** [assets/data/events/mae_quest_market.gd:234](assets/data/events/mae_quest_market.gd#L234)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -144597,7 +152563,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_shelia_talk`
 
-- **File:** [assets/data/events/mae_quest_market.gd:98](assets/data/events/mae_quest_market.gd#L98)
+- **File:** [assets/data/events/mae_quest_market.gd:193](assets/data/events/mae_quest_market.gd#L193)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_request`
@@ -144613,7 +152579,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_SHELIA_TALK",
+  "text": [
+    {
+      "text": "MAE_MARKET_SHELIA_TALK",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_request",
@@ -144635,7 +152606,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_shelia_wait`
 
-- **File:** [assets/data/events/mae_quest_market.gd:117](assets/data/events/mae_quest_market.gd#L117)
+- **File:** [assets/data/events/mae_quest_market.gd:212](assets/data/events/mae_quest_market.gd#L212)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_shelia_response`
@@ -144651,7 +152622,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_MARKET_SHELIA_WAIT",
+  "text": [
+    {
+      "text": "MAE_MARKET_SHELIA_WAIT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_shelia_response",
@@ -144673,7 +152649,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_market_start`
 
-- **File:** [assets/data/events/mae_quest_market.gd:3](assets/data/events/mae_quest_market.gd#L3)
+- **File:** [assets/data/events/mae_quest_market.gd:98](assets/data/events/mae_quest_market.gd#L98)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_market_fruit_intro`
@@ -144690,7 +152666,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "mae_theme",
   "reqs": [],
-  "text": "MAE_MARKET_START",
+  "text": [
+    {
+      "text": "MAE_MARKET_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_market_fruit_intro",
@@ -145060,17 +153041,7 @@ Qualifying locations: **0**; added scenes: **0**.
       "text": "MAE_MEETING_3_1_OPTION_5",
       "reqs": [],
       "dialogue_argument": 5,
-      "type": "next_dialogue",
-      "bonus_effects": [
-        {
-          "code": "progress_quest",
-          "value": "sword_artifact_quest",
-          "stage": "stage5"
-        },
-        {
-          "code": "update_city"
-        }
-      ]
+      "type": "next_dialogue"
     }
   ]
 }
@@ -145078,7 +153049,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_meeting_4_5`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2060](assets/data/events/act2_pre_ritual.gd#L2060)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2050](assets/data/events/act2_pre_ritual.gd#L2050)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -145126,7 +153097,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_potion_ready`
 
-- **File:** [assets/data/events/mae_quest_market.gd:210](assets/data/events/mae_quest_market.gd#L210)
+- **File:** [assets/data/events/mae_quest_market.gd:305](assets/data/events/mae_quest_market.gd#L305)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -145143,7 +153114,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_POTION_READY",
+  "text": [
+    {
+      "text": "MAE_POTION_READY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -145165,7 +153141,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_final`
 
-- **File:** [assets/data/events/mae_quest_market.gd:451](assets/data/events/mae_quest_market.gd#L451)
+- **File:** [assets/data/events/mae_quest_market.gd:546](assets/data/events/mae_quest_market.gd#L546)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -145248,7 +153224,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_home`
 
-- **File:** [assets/data/events/mae_quest_market.gd:412](assets/data/events/mae_quest_market.gd#L412)
+- **File:** [assets/data/events/mae_quest_market.gd:507](assets/data/events/mae_quest_market.gd#L507)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_response_1`
@@ -145265,7 +153241,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_SEARCH_COMPLETE_HOME",
+  "text": [
+    {
+      "text": "MAE_SEARCH_COMPLETE_HOME",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_search_complete_response_1",
@@ -145321,7 +153302,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_response_1`
 
-- **File:** [assets/data/events/mae_quest_market.gd:424](assets/data/events/mae_quest_market.gd#L424)
+- **File:** [assets/data/events/mae_quest_market.gd:519](assets/data/events/mae_quest_market.gd#L519)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_final`
@@ -145398,7 +153379,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_start`
 
-- **File:** [assets/data/events/mae_quest_market.gd:338](assets/data/events/mae_quest_market.gd#L338)
+- **File:** [assets/data/events/mae_quest_market.gd:433](assets/data/events/mae_quest_market.gd#L433)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_voice_1`
@@ -145416,7 +153397,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "music": "intimate_dark",
-  "text": "MAE_SEARCH_COMPLETE_START",
+  "text": [
+    {
+      "text": "MAE_SEARCH_COMPLETE_START",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "affect_unique_character",
@@ -145446,7 +153432,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_voice_1`
 
-- **File:** [assets/data/events/mae_quest_market.gd:357](assets/data/events/mae_quest_market.gd#L357)
+- **File:** [assets/data/events/mae_quest_market.gd:452](assets/data/events/mae_quest_market.gd#L452)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_voice_2`
@@ -145462,7 +153448,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEARCH_COMPLETE_VOICE_1",
+  "text": [
+    {
+      "text": "MAE_SEARCH_COMPLETE_VOICE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_search_complete_voice_2",
@@ -145477,7 +153468,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_voice_2`
 
-- **File:** [assets/data/events/mae_quest_market.gd:366](assets/data/events/mae_quest_market.gd#L366)
+- **File:** [assets/data/events/mae_quest_market.gd:461](assets/data/events/mae_quest_market.gd#L461)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_voice_3`
@@ -145493,7 +153484,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEARCH_COMPLETE_VOICE_2",
+  "text": [
+    {
+      "text": "MAE_SEARCH_COMPLETE_VOICE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_search_complete_voice_3",
@@ -145508,7 +153504,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_voice_3`
 
-- **File:** [assets/data/events/mae_quest_market.gd:375](assets/data/events/mae_quest_market.gd#L375)
+- **File:** [assets/data/events/mae_quest_market.gd:470](assets/data/events/mae_quest_market.gd#L470)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_voice_4`
@@ -145524,7 +153520,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEARCH_COMPLETE_VOICE_3",
+  "text": [
+    {
+      "text": "MAE_SEARCH_COMPLETE_VOICE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_search_complete_voice_4",
@@ -145539,7 +153540,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_voice_4`
 
-- **File:** [assets/data/events/mae_quest_market.gd:384](assets/data/events/mae_quest_market.gd#L384)
+- **File:** [assets/data/events/mae_quest_market.gd:479](assets/data/events/mae_quest_market.gd#L479)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_voice_5`
@@ -145603,7 +153604,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_search_complete_voice_5`
 
-- **File:** [assets/data/events/mae_quest_market.gd:399](assets/data/events/mae_quest_market.gd#L399)
+- **File:** [assets/data/events/mae_quest_market.gd:494](assets/data/events/mae_quest_market.gd#L494)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `mae_search_complete_home`
@@ -145647,7 +153648,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_sex_behind_1`
 
 - **File:** [assets/data/events/mae_quest_druid_.gd:22](assets/data/events/mae_quest_druid_.gd#L22)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_sex_behind_2`
 - **Soft availability targets:** None.
@@ -145667,7 +153668,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_BEHIND_1",
+  "text": [
+    {
+      "text": "MAE_SEX_BEHIND_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_sex_behind_2",
@@ -145683,7 +153689,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_sex_behind_2`
 
 - **File:** [assets/data/events/mae_quest_druid_.gd:37](assets/data/events/mae_quest_druid_.gd#L37)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_sex_behind_3`
 - **Soft availability targets:** None.
@@ -145701,7 +153707,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_BEHIND_2",
+  "text": [
+    {
+      "text": "MAE_SEX_BEHIND_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_sex_behind_3",
@@ -145717,7 +153728,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_sex_behind_3`
 
 - **File:** [assets/data/events/mae_quest_druid_.gd:50](assets/data/events/mae_quest_druid_.gd#L50)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_sex_behind_4`
 - **Soft availability targets:** None.
@@ -145735,7 +153746,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_BEHIND_3",
+  "text": [
+    {
+      "text": "MAE_SEX_BEHIND_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_sex_behind_4",
@@ -145751,7 +153767,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_sex_behind_4`
 
 - **File:** [assets/data/events/mae_quest_druid_.gd:63](assets/data/events/mae_quest_druid_.gd#L63)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -145769,7 +153785,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_BEHIND_4",
+  "text": [
+    {
+      "text": "MAE_SEX_BEHIND_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -145818,7 +153839,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$mae",
   "reqs": [],
-  "text": "MAE_SPIRIT_AFTER_CHOICE",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_AFTER_CHOICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_after_choice_response",
@@ -145932,7 +153958,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SPIRIT_CHOICE_RESULT",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_CHOICE_RESULT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_after_choice",
@@ -145965,7 +153996,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_SPIRIT_FOLLOW_MIDNIGHT",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_FOLLOW_MIDNIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_follow_response",
@@ -146075,7 +154111,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "savra",
   "reqs": [],
-  "text": "MAE_SPIRIT_FOLLOW_SAVRA",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_FOLLOW_SAVRA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_follow_savra_2",
@@ -146108,7 +154149,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "savra",
   "reqs": [],
-  "text": "MAE_SPIRIT_FOLLOW_SAVRA_2",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_FOLLOW_SAVRA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_follow_midnight",
@@ -146140,7 +154186,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "MAE_SPIRIT_FOLLOW_START",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_FOLLOW_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_follow_savra",
@@ -146173,7 +154224,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "white_stag",
   "reqs": [],
-  "text": "MAE_SPIRIT_HIDE_RETURN",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_HIDE_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_white_stag_continuation",
@@ -146212,7 +154268,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "music": "mae_theme",
   "reqs": [],
-  "text": "MAE_NORTHERN_TRIBE_START",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_directions",
@@ -146243,7 +154304,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_DECLINE",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_DECLINE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_decline_2",
@@ -146275,7 +154341,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_DECLINE_2",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_DECLINE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_decline_fade",
@@ -146307,7 +154378,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_DECLINE_GIFT",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_DECLINE_GIFT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_gift",
@@ -146341,7 +154417,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_DECLINE_FESTIVAL",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_DECLINE_FESTIVAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_decline_after",
@@ -146371,7 +154452,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_TRIBE_DIRECTIONS",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_DIRECTIONS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_shaman",
@@ -146402,7 +154488,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_MISSED",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_MISSED",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_missed_fade",
@@ -146435,7 +154526,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "MAE_NORTHERN_MISSED_AFTER",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_MISSED_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_gift",
@@ -146468,7 +154564,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_OFFER",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_OFFER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_offer_2",
@@ -146484,14 +154585,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `mae_spirit_northern_offer_2`
 
-- **File:** [assets/data/events/mae_quest_ritual_.gd:337](assets/data/events/mae_quest_ritual_.gd#L337)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/mae_quest_ritual.gd:1209](assets/data/events/mae_quest_ritual.gd#L1209)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/mae_quest_ritual.gd:1209](assets/data/events/mae_quest_ritual.gd#L1209), [assets/data/events/mae_quest_ritual_.gd:337](assets/data/events/mae_quest_ritual_.gd#L337)
 - **Hard targets:** `mae_spirit_northern_decline`, `mae_spirit_northern_missed`, `mae_spirit_northern_ritual_consent`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -146501,7 +154605,54 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_OFFER_2",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_OFFER_2",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "mae_spirit_northern_decline",
+      "text": "MAE_NORTHERN_TRIBE_OFFER_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "mae_spirit_northern_missed",
+      "text": "MAE_NORTHERN_TRIBE_OFFER_OPTION_3",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "mae_druid_training_done",
+          "check": true
+        }
+      ],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ],
+  "character2": "rakar"
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$mae",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_OFFER_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_consent",
@@ -146553,7 +154704,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_REQUEST",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_REQUEST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_request_2",
@@ -146585,7 +154741,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_REQUEST_2",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_REQUEST_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_request_3",
@@ -146617,7 +154778,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_REQUEST_3",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_REQUEST_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_offer",
@@ -146657,7 +154823,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$mae",
   "reqs": [],
-  "text": "MAE_NORTHERN_RITUAL_AFTER",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_RITUAL_AFTER",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_gift",
@@ -146780,7 +154951,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$mae",
   "reqs": [],
-  "text": "MAE_NORTHERN_RITUAL_GIFT",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_RITUAL_GIFT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -146819,7 +154995,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_spirit_northern_ritual_scene_1`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:454](assets/data/events/mae_quest_ritual_.gd#L454)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_spirit_northern_ritual_scene_2`
 - **Soft availability targets:** None.
@@ -146840,7 +155016,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "MAE_SEX_TRIBE_1",
+  "text": [
+    {
+      "text": "MAE_SEX_TRIBE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_scene_2",
@@ -146856,7 +155037,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_spirit_northern_ritual_scene_2`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:482](assets/data/events/mae_quest_ritual_.gd#L482)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_spirit_northern_ritual_scene_3`
 - **Soft availability targets:** None.
@@ -146874,7 +155055,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_TRIBE_2",
+  "text": [
+    {
+      "text": "MAE_SEX_TRIBE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_scene_3",
@@ -146890,7 +155076,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_spirit_northern_ritual_scene_3`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:507](assets/data/events/mae_quest_ritual_.gd#L507)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_spirit_northern_ritual_scene_4`
 - **Soft availability targets:** None.
@@ -146908,7 +155094,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_TRIBE_3",
+  "text": [
+    {
+      "text": "MAE_SEX_TRIBE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_scene_4",
@@ -146924,7 +155115,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_spirit_northern_ritual_scene_4`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:532](assets/data/events/mae_quest_ritual_.gd#L532)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_spirit_northern_ritual_scene_5`
 - **Soft availability targets:** None.
@@ -146941,7 +155132,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_TRIBE_4",
+  "text": [
+    {
+      "text": "MAE_SEX_TRIBE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_scene_5",
@@ -146957,7 +155153,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_spirit_northern_ritual_scene_5`
 
 - **File:** [assets/data/events/mae_quest_ritual_.gd:556](assets/data/events/mae_quest_ritual_.gd#L556)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_spirit_northern_ritual_after`
 - **Soft availability targets:** None.
@@ -146975,7 +155171,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SEX_TRIBE_5",
+  "text": [
+    {
+      "text": "MAE_SEX_TRIBE_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_ritual_after",
@@ -147024,7 +155225,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_NORTHERN_TRIBE_SHAMAN",
+  "text": [
+    {
+      "text": "MAE_NORTHERN_TRIBE_SHAMAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_northern_request",
@@ -147071,7 +155277,12 @@ Qualifying locations: **0**; added scenes: **0**.
     }
   ],
   "character": "$mae",
-  "text": "MAE_SPIRIT_QUEST_INITIATE",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_QUEST_INITIATE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_quest_response",
@@ -147178,7 +155389,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "white_stag",
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_STAG_ACCEPT",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_STAG_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_white_stag_continuation",
@@ -147210,7 +155426,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "white_stag",
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_STAG_CHALLENGE",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_STAG_CHALLENGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_ritual_stag_accept",
@@ -147274,7 +155495,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "white_stag",
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_STAG_HIDE",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_STAG_HIDE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_ritual_stag_hide_2",
@@ -147306,7 +155532,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "character": "$mae",
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_STAG_HIDE_2",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_STAG_HIDE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -147353,7 +155584,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "character": "$mae",
   "character2": "white_stag",
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_STAG_INTRO",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_STAG_INTRO",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_ritual_stag_challenge",
@@ -147386,7 +155622,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "blackscreen_transition_common"
   ],
   "reqs": [],
-  "text": "MAE_SPIRIT_RITUAL_START",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_RITUAL_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_ritual_stag_intro",
@@ -147420,7 +155661,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "MAE_SPIRIT_VISIT_SAVRA",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_VISIT_SAVRA",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "mae_spirit_visit_savra_response",
@@ -147459,7 +155705,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "$mae",
-  "text": "MAE_SPIRIT_VISIT_SAVRA_RESPONSE",
+  "text": [
+    {
+      "text": "MAE_SPIRIT_VISIT_SAVRA_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -147714,7 +155965,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_wed_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:633](assets/data/events/wedding_events_.gd#L633)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_wed_3`
 - **Soft availability targets:** None.
@@ -147754,7 +156005,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_wed_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:643](assets/data/events/wedding_events_.gd#L643)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_wed_4`
 - **Soft availability targets:** None.
@@ -147794,7 +156045,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_wed_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:653](assets/data/events/wedding_events_.gd#L653)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_wed_5`
 - **Soft availability targets:** None.
@@ -147834,7 +156085,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_wed_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:663](assets/data/events/wedding_events_.gd#L663)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -147883,7 +156134,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `mae_wedding_1`
 
 - **File:** [assets/data/events/wedding_events_.gd:619](assets/data/events/wedding_events_.gd#L619)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `mae_wed_2`
 - **Soft availability targets:** None.
@@ -149171,7 +157422,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMAJORUSPOTASS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMAJORUSPOTASS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -149199,7 +157455,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMAJORUSPOTBALLS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMAJORUSPOTBALLS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -149227,7 +157488,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMAJORUSPOTPENIS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMAJORUSPOTPENIS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -149255,7 +157521,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTMAJORUSSELECT",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTMAJORUSSELECT",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -149323,7 +157594,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMAJORUSPOTTITS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMAJORUSPOTTITS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -149355,7 +157631,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MANSIONFIND_GOGGLES",
+  "text": [
+    {
+      "text": "MANSIONFIND_GOGGLES",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "options": [
     {
@@ -149400,7 +157681,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MANSIONFIND_GOLD",
+  "text": [
+    {
+      "text": "MANSIONFIND_GOLD",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "options": [
     {
@@ -149445,7 +157731,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MANSIONFIND_MATERIALS",
+  "text": [
+    {
+      "text": "MANSIONFIND_MATERIALS",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "options": [
     {
@@ -149490,7 +157781,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MANSIONFIND_SWORD",
+  "text": [
+    {
+      "text": "MANSIONFIND_SWORD",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "options": [
     {
@@ -150021,7 +158317,7 @@ Qualifying locations: **0**; added scenes: **0**.
     },
     {
       "type": "censor_mode",
-      "check": "false"
+      "check": false
     }
   ],
   "image": null,
@@ -150190,7 +158486,7 @@ Qualifying locations: **0**; added scenes: **0**.
     },
     {
       "type": "censor_mode",
-      "check": "false"
+      "check": false
     }
   ],
   "image": null,
@@ -151228,7 +159524,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_2",
+  "text": [
+    {
+      "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "marriage_servants_new_leader_completed_3",
@@ -151258,7 +159559,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_3",
+  "text": [
+    {
+      "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "marriage_servants_new_leader_completed_4",
@@ -151302,7 +159608,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_4",
+  "text": [
+    {
+      "text": "MARRIAGE_SERVANTS_NEW_LEADER_COMPLETE_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -151495,7 +159806,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"MEDITATION_CONVERTED\")",
+  "text": [
+    {
+      "text": "tr(\"MEDITATION_CONVERTED\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -151528,7 +159844,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"MEDITATION_DEEPEN\")",
+  "text": [
+    {
+      "text": "tr(\"MEDITATION_DEEPEN\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -151561,7 +159882,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"MEDITATION_ACCEPTED\")",
+  "text": [
+    {
+      "text": "tr(\"MEDITATION_ACCEPTED\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -151594,7 +159920,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"MEDITATION_DECLINED\")",
+  "text": [
+    {
+      "text": "tr(\"MEDITATION_DECLINED\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -151627,7 +159958,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"MEDITATION_SPOT_PERSON\")",
+  "text": [
+    {
+      "text": "tr(\"MEDITATION_SPOT_PERSON\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine",
     "active_character_translate"
@@ -151663,7 +159999,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"STRANGE_SPOT\")",
+  "text": [
+    {
+      "text": "tr(\"STRANGE_SPOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "spring",
   "options": [
@@ -151846,7 +160187,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_DURIM_START",
+  "text": [
+    {
+      "text": "METEOR_DURIM_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "meteor_durim_start2",
@@ -151876,7 +160222,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_DURIM_START2",
+  "text": [
+    {
+      "text": "METEOR_DURIM_START2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -151951,7 +160302,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_LOUNGE_BRIEF",
+  "text": [
+    {
+      "text": "METEOR_LOUNGE_BRIEF",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "meteor_lounge_response",
@@ -151989,7 +160345,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_LOUNGE_RESPONSE",
+  "text": [
+    {
+      "text": "METEOR_LOUNGE_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -152034,7 +160395,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_LOUNGE_RETURN",
+  "text": [
+    {
+      "text": "METEOR_LOUNGE_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "meteor_lounge_return2",
@@ -152065,7 +160431,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_LOUNGE_RETURN2",
+  "text": [
+    {
+      "text": "METEOR_LOUNGE_RETURN2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -152174,7 +160545,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "METEOR_OGRES_CAMP",
+  "text": [
+    {
+      "text": "METEOR_OGRES_CAMP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "meteor_ogres_fight",
@@ -152221,7 +160597,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_OGRES_FIGHT",
+  "text": [
+    {
+      "text": "METEOR_OGRES_FIGHT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -152253,7 +160634,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "METEOR_OGRES_START",
+  "text": [
+    {
+      "text": "METEOR_OGRES_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "meteor_ogres_camp",
@@ -153080,7 +161466,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMINORUSPOTASS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMINORUSPOTASS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -153108,7 +161499,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMINORUSPOTBALLS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMINORUSPOTBALLS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -153136,7 +161532,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMINORUSPOTPENIS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMINORUSPOTPENIS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -153164,7 +161565,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTMINORUSSELECT",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTMINORUSSELECT",
+      "reqs": []
+    }
+  ],
   "tags": [
     "custom_effect",
     "active_character_translate"
@@ -153232,7 +161638,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMINORUSPOTTITS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMINORUSPOTTITS\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -153296,7 +161707,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "image": "slaveescape",
   "tags": [
     "dialogue_scene"
@@ -153325,7 +161741,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEOBLIVIONPOTUSE",
+  "text": [
+    {
+      "text": "DIALOGUEOBLIVIONPOTUSE",
+      "reqs": []
+    }
+  ],
   "image": "potused",
   "tags": [
     "active_character_translate"
@@ -153353,7 +161774,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEOGRE_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEOGRE_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "ogre_skirmish",
   "tags": [],
   "image": "",
@@ -153389,7 +161815,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "OLD_TEMPLE_REPLY_FINE",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_REPLY_FINE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -153419,7 +161850,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "OLD_TEMPLE_FINISH",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_FINISH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "old_temple_finish2",
@@ -153450,7 +161886,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "OLD_TEMPLE_FINISH2",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_FINISH2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "old_temple_finish3",
@@ -153481,7 +161922,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "OLD_TEMPLE_FINISH3",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_FINISH3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "old_temple_finish3_1",
@@ -153512,7 +161958,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "OLD_TEMPLE_FINISH3_1",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_FINISH3_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -153683,7 +162134,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "OLD_TEMPLE_START",
+  "text": [
+    {
+      "text": "OLD_TEMPLE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "old_temple_kobold",
@@ -153729,7 +162185,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEANCIENTLOCKPASS",
+  "text": [
+    {
+      "text": "DIALOGUEANCIENTLOCKPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153768,7 +162229,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEBLOCKEDPATHPASS",
+  "text": [
+    {
+      "text": "DIALOGUEBLOCKEDPATHPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153807,7 +162273,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYCHARMAVOIDPASS",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYCHARMAVOIDPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153851,7 +162322,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYCHARMDAMAGEPASS",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYCHARMDAMAGEPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153895,7 +162371,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYDEXSNEAKPASS",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYDEXSNEAKPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153939,7 +162420,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEEVENTENEMYDISTRACTPASS",
+  "text": [
+    {
+      "text": "DIALOGUEEVENTENEMYDISTRACTPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -153983,7 +162469,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEENEMYSTRSCAREPASS",
+  "text": [
+    {
+      "text": "DIALOGUEENEMYSTRSCAREPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154027,7 +162518,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEFALLENBRIDGEPASS",
+  "text": [
+    {
+      "text": "DIALOGUEFALLENBRIDGEPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154066,7 +162562,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEFALLENBRIDGEPASS2",
+  "text": [
+    {
+      "text": "DIALOGUEFALLENBRIDGEPASS2",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154105,7 +162606,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOUELOCKEDDOORPASS",
+  "text": [
+    {
+      "text": "DIALOUELOCKEDDOORPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154144,7 +162650,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUEMAGICBARRIERPASS",
+  "text": [
+    {
+      "text": "DIALOGUEMAGICBARRIERPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154183,7 +162694,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "DIALOGUESMALLCRACKPASS",
+  "text": [
+    {
+      "text": "DIALOGUESMALLCRACKPASS",
+      "reqs": []
+    }
+  ],
   "tags": [
     "linked_event",
     "active_character_translate"
@@ -154359,7 +162875,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEPOTIONNOEFFECT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEPOTIONNOEFFECT\")",
+      "reqs": []
+    }
+  ],
   "image": "potmaj",
   "tags": [
     "active_character_translate"
@@ -154387,7 +162908,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"POWER_PLACE_PURGED\")",
+  "text": [
+    {
+      "text": "tr(\"POWER_PLACE_PURGED\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -154423,7 +162949,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"STRANGE_SPOT\")",
+  "text": [
+    {
+      "text": "tr(\"STRANGE_SPOT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "shrine"
   ],
@@ -155342,7 +163873,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_1`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2274](assets/data/events/act2_pre_ritual.gd#L2274)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2264](assets/data/events/act2_pre_ritual.gd#L2264)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_2_1`
@@ -155380,7 +163911,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_10`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2885](assets/data/events/act2_pre_ritual.gd#L2885)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2875](assets/data/events/act2_pre_ritual.gd#L2875)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -155443,7 +163974,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_2_1`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2304](assets/data/events/act2_pre_ritual.gd#L2304)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2294](assets/data/events/act2_pre_ritual.gd#L2294)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_2_2`
@@ -155480,7 +164011,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_2_2`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2333](assets/data/events/act2_pre_ritual.gd#L2333)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2323](assets/data/events/act2_pre_ritual.gd#L2323)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_3`
@@ -155517,7 +164048,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_3`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2362](assets/data/events/act2_pre_ritual.gd#L2362)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2352](assets/data/events/act2_pre_ritual.gd#L2352)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_4_1`, `pre_ritual_4_2`, `pre_ritual_4_3`
@@ -155568,7 +164099,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_4_1`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2409](assets/data/events/act2_pre_ritual.gd#L2409)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2399](assets/data/events/act2_pre_ritual.gd#L2399)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_4_1_2`, `pre_ritual_5`
@@ -155641,7 +164172,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_4_1_2`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2474](assets/data/events/act2_pre_ritual.gd#L2474)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2464](assets/data/events/act2_pre_ritual.gd#L2464)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_6`
@@ -155745,7 +164276,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_4_2`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2570](assets/data/events/act2_pre_ritual.gd#L2570)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2560](assets/data/events/act2_pre_ritual.gd#L2560)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_5`, `pre_ritual_6`
@@ -155836,7 +164367,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_4_3`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2653](assets/data/events/act2_pre_ritual.gd#L2653)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2643](assets/data/events/act2_pre_ritual.gd#L2643)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_5`
@@ -155874,7 +164405,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_5`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2683](assets/data/events/act2_pre_ritual.gd#L2683)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2673](assets/data/events/act2_pre_ritual.gd#L2673)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_6`
@@ -155911,14 +164442,81 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_6`
 
-- **File:** [assets/data/events/act2_pre_ritual_.gd:3](assets/data/events/act2_pre_ritual_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act2_pre_ritual.gd:2702](assets/data/events/act2_pre_ritual.gd#L2702)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act2_pre_ritual.gd:2702](assets/data/events/act2_pre_ritual.gd#L2702), [assets/data/events/act2_pre_ritual_.gd:3](assets/data/events/act2_pre_ritual_.gd#L3)
 - **Hard targets:** `pre_ritual_7_1and2and4`, `pre_ritual_7_3_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "mae_theme",
+  "tags": [
+    "dialogue_scene",
+    "master_translate",
+    "blackscreen_transition_common"
+  ],
+  "reqs": [],
+  "character": "$mae",
+  "text": [
+    {
+      "text": "PRE_RITUAL_6",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "pre_ritual_7_1and2and4",
+      "text": "PRE_RITUAL_6_OPTION_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "pre_ritual_7_1and2and4",
+      "text": "PRE_RITUAL_6_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "pre_ritual_7_1and2and4",
+      "text": "PRE_RITUAL_6_OPTION_3",
+      "reqs": [
+        {
+          "type": "master_check",
+          "value": [
+            {
+              "code": "stat",
+              "stat": "sexuals_factor",
+              "operant": "lt",
+              "value": 4
+            }
+          ]
+        }
+      ],
+      "dialogue_argument": 3,
+      "type": "next_dialogue"
+    },
+    {
+      "code": "pre_ritual_7_1and2and4",
+      "text": "PRE_RITUAL_6_OPTION_4",
+      "reqs": [],
+      "dialogue_argument": 4,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -156003,7 +164601,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_7_1and2and4`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2781](assets/data/events/act2_pre_ritual.gd#L2781)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2771](assets/data/events/act2_pre_ritual.gd#L2771)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_8`
@@ -156135,7 +164733,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `pre_ritual_8`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2823](assets/data/events/act2_pre_ritual.gd#L2823)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2813](assets/data/events/act2_pre_ritual.gd#L2813)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `pre_ritual_10`, `pre_ritual_8`
@@ -156241,7 +164839,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `pre_ritual_blow_2`
 
 - **File:** [assets/data/events/act2_pre_ritual_.gd:168](assets/data/events/act2_pre_ritual_.gd#L168)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `pre_ritual_blow_3`
 - **Soft availability targets:** None.
@@ -156280,7 +164878,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `pre_ritual_blow_3`
 
 - **File:** [assets/data/events/act2_pre_ritual_.gd:200](assets/data/events/act2_pre_ritual_.gd#L200)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `pre_ritual_blow_4`
 - **Soft availability targets:** None.
@@ -156319,7 +164917,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `pre_ritual_blow_4`
 
 - **File:** [assets/data/events/act2_pre_ritual_.gd:232](assets/data/events/act2_pre_ritual_.gd#L232)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `pre_ritual_7_3_3`
 - **Soft availability targets:** None.
@@ -157056,14 +165654,49 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `princess_cutscene_bad_1`
 
-- **File:** [assets/data/events/act1_princess_declaration_.gd:815](assets/data/events/act1_princess_declaration_.gd#L815)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act1_princess_declaration.gd:706](assets/data/events/act1_princess_declaration.gd#L706)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act1_princess_declaration.gd:706](assets/data/events/act1_princess_declaration.gd#L706), [assets/data/events/act1_princess_declaration_.gd:815](assets/data/events/act1_princess_declaration_.gd#L815)
 - **Hard targets:** `princess_cutscene_bad_pre_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "character": "$anastasia",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "AFTER_ELECTION_PRINCESS_13",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_7",
+      "type": "next_dialogue",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "bonus_effects": [
+        {
+          "code": "rewrite_save"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -157268,14 +165901,52 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `princess_cutscene_good_1`
 
-- **File:** [assets/data/events/act1_princess_declaration_.gd:433](assets/data/events/act1_princess_declaration_.gd#L433)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act1_princess_declaration.gd:602](assets/data/events/act1_princess_declaration.gd#L602)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act1_princess_declaration.gd:602](assets/data/events/act1_princess_declaration.gd#L602), [assets/data/events/act1_princess_declaration_.gd:433](assets/data/events/act1_princess_declaration_.gd#L433)
 - **Hard targets:** `princess_cutscene_good_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "anastasia_sex",
+  "save_scene_to_gallery": true,
+  "character": "$anastasia",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "AFTER_ELECTION_PRINCESS_4",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "AFTER_ELECTION_PRINCESS_6",
+      "type": "next_dialogue",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "rewrite_save"
+        }
+      ],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -157356,15 +166027,19 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `princess_cutscene_init`
 
-- **File:** [assets/data/events/act1_princess_declaration_.gd:3](assets/data/events/act1_princess_declaration_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/act1_princess_declaration.gd:451](assets/data/events/act1_princess_declaration.gd#L451)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act1_princess_declaration.gd:451](assets/data/events/act1_princess_declaration.gd#L451), [assets/data/events/act1_princess_declaration_.gd:3](assets/data/events/act1_princess_declaration_.gd#L3)
 - **Hard targets:** `princess_cutscene_bad_1`, `princess_cutscene_exit_1`, `princess_cutscene_exit_2`, `princess_cutscene_good_1`, `princess_cutscene_mindbreak_1`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = True, reach G1 = True
-- **Variation 2 outcomes:** exit without G1 = True, reach G1 = True
+- **Main Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Main Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Variation 2 outcomes:** exit without G1 = True, reach G1 = True
 
-#### Variation 1
+#### Main Variation 1
 
 ```json
 {
@@ -157472,7 +166147,156 @@ Qualifying locations: **0**; added scenes: **0**.
 }
 ```
 
-#### Variation 2
+#### Main Variation 2
+
+```json
+{
+  "reqs": [
+    {
+      "type": "decision",
+      "value": "mindbreak_completed",
+      "check": true
+    }
+  ],
+  "image": null,
+  "music": "intimate_dark",
+  "character": "$anastasia",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "text": [
+    {
+      "text": "AFTER_ELECTION_PRINCESS_MINDBREAK_0",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_9",
+      "type": "next_dialogue",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "rewrite_save"
+        }
+      ],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Variation 1
+
+```json
+{
+  "reqs": [
+    {
+      "type": "decision",
+      "value": "persuade_2_completed",
+      "check": true
+    }
+  ],
+  "music": "intimate",
+  "image": null,
+  "character": "$anastasia",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "text": [
+    {
+      "text": "AFTER_ELECTION_PRINCESS_1",
+      "reqs": []
+    },
+    {
+      "text": "AFTER_ELECTION_PRINCESS_2",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "marry_option",
+          "check": true
+        }
+      ]
+    },
+    {
+      "text": "AFTER_ELECTION_PRINCESS_3",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "enslave_option",
+          "check": true
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "princess_cutscene_good_1",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_1",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "marry_option",
+          "check": true
+        }
+      ],
+      "type": "next_dialogue",
+      "dialogue_argument": 1
+    },
+    {
+      "code": "princess_cutscene_exit_1",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_2",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "enslave_option",
+          "check": true
+        }
+      ],
+      "type": "next_dialogue",
+      "dialogue_argument": 1
+    },
+    {
+      "code": "princess_cutscene_bad_1",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_3",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "marry_option",
+          "check": true
+        }
+      ],
+      "type": "next_dialogue",
+      "dialogue_argument": 1
+    },
+    {
+      "code": "princess_cutscene_bad_1",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_4",
+      "reqs": [
+        {
+          "type": "decision",
+          "value": "enslave_option",
+          "check": true
+        }
+      ],
+      "type": "next_dialogue",
+      "dialogue_argument": 1
+    },
+    {
+      "code": "princess_cutscene_exit_2",
+      "text": "AFTER_ELECTION_PRINCESS_OPTION_5",
+      "type": "next_dialogue",
+      "reqs": [],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Variation 2
 
 ```json
 {
@@ -157601,7 +166425,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_3`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:224](assets/data/events/act1_princess_declaration_.gd#L224)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_cutscene_mindbreak_4`
 - **Soft availability targets:** None.
@@ -157641,7 +166465,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_4`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:255](assets/data/events/act1_princess_declaration_.gd#L255)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_cutscene_mindbreak_5`
 - **Soft availability targets:** None.
@@ -157680,7 +166504,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_5`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:285](assets/data/events/act1_princess_declaration_.gd#L285)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_cutscene_mindbreak_6`
 - **Soft availability targets:** None.
@@ -157719,7 +166543,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_6`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:315](assets/data/events/act1_princess_declaration_.gd#L315)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_cutscene_mindbreak_7`
 - **Soft availability targets:** None.
@@ -157758,7 +166582,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_7`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:345](assets/data/events/act1_princess_declaration_.gd#L345)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_cutscene_mindbreak_8`
 - **Soft availability targets:** None.
@@ -157797,7 +166621,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_cutscene_mindbreak_8`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:375](assets/data/events/act1_princess_declaration_.gd#L375)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -162963,7 +171787,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_bad_3`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:970](assets/data/events/act1_princess_declaration_.gd#L970)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_bad_4`
 - **Soft availability targets:** None.
@@ -163002,7 +171826,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_bad_4`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1000](assets/data/events/act1_princess_declaration_.gd#L1000)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_bad_5`
 - **Soft availability targets:** None.
@@ -163040,7 +171864,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_bad_5`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1029](assets/data/events/act1_princess_declaration_.gd#L1029)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_bad_6`
 - **Soft availability targets:** None.
@@ -163078,7 +171902,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_bad_6`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:1058](assets/data/events/act1_princess_declaration_.gd#L1058)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -163284,7 +172108,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_good_5`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:642](assets/data/events/act1_princess_declaration_.gd#L642)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_good_6`
 - **Soft availability targets:** None.
@@ -163323,7 +172147,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_good_6`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:672](assets/data/events/act1_princess_declaration_.gd#L672)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_good_7`
 - **Soft availability targets:** None.
@@ -163361,7 +172185,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_good_7`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:701](assets/data/events/act1_princess_declaration_.gd#L701)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `princess_sex_good_8`
 - **Soft availability targets:** None.
@@ -163413,7 +172237,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `princess_sex_good_8`
 
 - **File:** [assets/data/events/act1_princess_declaration_.gd:748](assets/data/events/act1_princess_declaration_.gd#L748)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -163495,7 +172319,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEPURCHASEDUNGEONLOCATION\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEPURCHASEDUNGEONLOCATION\")",
+      "reqs": []
+    }
+  ],
   "image": "locationpurchase",
   "tags": [],
   "options": [
@@ -163525,7 +172354,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene"
   ],
   "reqs": [],
-  "text": "CALI_INTRO_4_3",
+  "text": [
+    {
+      "text": "CALI_INTRO_4_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "got_cali_1_1",
@@ -163551,7 +172385,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEQUESTACCEPT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEQUESTACCEPT\")",
+      "reqs": []
+    }
+  ],
   "image": "",
   "tags": [],
   "options": [
@@ -163653,7 +172492,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEREBELS_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEREBELS_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "rebels_skirmish",
   "tags": [],
   "image": "",
@@ -163685,7 +172529,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERECRUIT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUIT\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "recruit",
     "scene_character_translate"
@@ -163720,7 +172569,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERECRUITENSLAVE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUITENSLAVE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163749,7 +172603,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERECRUITBAD\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUITBAD\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163778,7 +172637,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERECRUITGOOD\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUITGOOD\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163814,7 +172678,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUERECRUITGOODSEDUCE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUERECRUITGOODSEDUCE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163850,7 +172719,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMEET\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMEET\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "recruit",
     "scene_character_translate"
@@ -163885,7 +172759,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMEETBAD\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMEETBAD\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163914,7 +172793,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMEETGOOD\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMEETGOOD\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163950,7 +172834,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEMEETGOODSEDUCE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEMEETGOODSEDUCE\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "scene_character_translate"
   ],
@@ -163995,7 +172884,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_BETRAYAL_ENTRY",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_BETRAYAL_ENTRY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -164030,7 +172924,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_BETRAYAL_WIN",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_BETRAYAL_WIN",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -164116,7 +173015,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_REFUSE",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_REFUSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -164151,7 +173055,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_LEADER_WIN_1",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_LEADER_WIN_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "red_rooks_leader_win_2",
@@ -164200,7 +173109,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_LEADER_WIN_2",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_LEADER_WIN_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -164331,7 +173245,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_COMPLETE_1",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_COMPLETE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "red_rooks_old_fort_complete_1b",
@@ -164365,7 +173284,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_COMPLETE_1B",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_COMPLETE_1B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "red_rooks_old_fort_complete_2",
@@ -164398,7 +173322,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_COMPLETE_2",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_COMPLETE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "red_rooks_old_fort_complete_2b",
@@ -164431,7 +173360,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "act4_erdyna"
   ],
   "reqs": [],
-  "text": "ACT4_3_RED_ROOKS_COMPLETE_2B",
+  "text": [
+    {
+      "text": "ACT4_3_RED_ROOKS_COMPLETE_2B",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "red_rooks_betrayal_entry",
@@ -164738,7 +173672,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"\")",
+  "text": [
+    {
+      "text": "tr(\"\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "location_resource_info"
   ],
@@ -164766,7 +173705,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"REVEAL_MAP\")",
+  "text": [
+    {
+      "text": "tr(\"REVEAL_MAP\")",
+      "reqs": []
+    }
+  ],
   "tags": [
     "active_character_translate"
   ],
@@ -164902,7 +173846,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_2`
 
 - **File:** [assets/data/events/act2_ritual_.gd:143](assets/data/events/act2_ritual_.gd#L143)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ritual_3`
 - **Soft availability targets:** None.
@@ -164920,7 +173864,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "RITUAL_2",
+  "text": [
+    {
+      "text": "RITUAL_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "ritual_3",
@@ -164936,7 +173885,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_3`
 
 - **File:** [assets/data/events/act2_ritual_.gd:168](assets/data/events/act2_ritual_.gd#L168)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ritual_4`
 - **Soft availability targets:** None.
@@ -164976,7 +173925,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_4`
 
 - **File:** [assets/data/events/act2_ritual_.gd:201](assets/data/events/act2_ritual_.gd#L201)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ritual_5`
 - **Soft availability targets:** None.
@@ -165016,7 +173965,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_5`
 
 - **File:** [assets/data/events/act2_ritual_.gd:234](assets/data/events/act2_ritual_.gd#L234)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ritual_6_1_1`, `ritual_6_2`
 - **Soft availability targets:** None.
@@ -165064,7 +174013,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_6_1_1`
 
 - **File:** [assets/data/events/act2_ritual_.gd:277](assets/data/events/act2_ritual_.gd#L277)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `ritual_6_1_2`
 - **Soft availability targets:** None.
@@ -165115,7 +174064,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `ritual_6_1_2`
 
 - **File:** [assets/data/events/act2_ritual_.gd:317](assets/data/events/act2_ritual_.gd#L317)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `after_ritual_start`
 - **Soft availability targets:** None.
@@ -165193,7 +174142,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ritual_ask_around`
 
-- **File:** [assets/data/events/act2_ritual.gd:102](assets/data/events/act2_ritual.gd#L102)
+- **File:** [assets/data/events/act2_ritual.gd:152](assets/data/events/act2_ritual.gd#L152)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -165244,14 +174193,90 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `ritual_start`
 
-- **File:** [assets/data/events/act2_ritual_.gd:3](assets/data/events/act2_ritual_.gd#L3)
-- **Group:** 2 — At least one effective body cannot finish without G1
-- **Baseline group:** 2
+- **File:** [assets/data/events/act2_ritual.gd:3](assets/data/events/act2_ritual.gd#L3)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
+- **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/act2_ritual.gd:3](assets/data/events/act2_ritual.gd#L3), [assets/data/events/act2_ritual_.gd:3](assets/data/events/act2_ritual_.gd#L3)
 - **Hard targets:** `ritual_1_1`, `ritual_1_2`
-- **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = False, reach G1 = True
+- **Soft availability targets:** `mae_initiate_start`
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = False, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "intimate_dark",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "text": [
+    {
+      "text": "RITUAL_PLACEHOLDER",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "DIALOGUELEAVE",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "make_story_character",
+          "value": "Mae",
+          "recruit_from_location": true
+        },
+        {
+          "code": "progress_quest",
+          "value": "sword_artifact_quest",
+          "stage": "stage8"
+        },
+        {
+          "code": "update_city"
+        },
+        {
+          "code": "add_timed_event",
+          "value": "canVisitLeon",
+          "args": [
+            {
+              "type": "action_to_date",
+              "date": [
+                1,
+                1
+              ],
+              "hour": 1,
+              "action": "decision"
+            }
+          ]
+        },
+        {
+          "code": "add_timed_event",
+          "value": "mae_initiate_start",
+          "args": [
+            {
+              "type": "add_to_date",
+              "date": [
+                3,
+                3
+              ],
+              "hour": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -165391,7 +174416,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_CHAT_MELCHOR",
+  "text": [
+    {
+      "text": "ROUGE_CHAT_MELCHOR",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_dialogue_start",
@@ -165423,7 +174453,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_DEMONESS_INTERMISSION_GROTUS_1",
+  "text": [
+    {
+      "text": "ROUGE_DEMONESS_INTERMISSION_GROTUS_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_demoness_intermission_grotus_2",
@@ -165455,7 +174490,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_DEMONESS_INTERMISSION_GROTUS_2",
+  "text": [
+    {
+      "text": "ROUGE_DEMONESS_INTERMISSION_GROTUS_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -165488,7 +174528,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_DEMONESS_INTERMISSION_MHYRANA_1",
+  "text": [
+    {
+      "text": "ROUGE_DEMONESS_INTERMISSION_MHYRANA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_demoness_intermission_mhyrana_2",
@@ -165520,7 +174565,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_DEMONESS_INTERMISSION_MHYRANA_2",
+  "text": [
+    {
+      "text": "ROUGE_DEMONESS_INTERMISSION_MHYRANA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_demoness_intermission_grotus_1",
@@ -165553,7 +174603,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_DEMONESS_INTERMISSION_START",
+  "text": [
+    {
+      "text": "ROUGE_DEMONESS_INTERMISSION_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_demoness_intermission_mhyrana_1",
@@ -165649,14 +174704,17 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `rouge_furniture_reward`
 
-- **File:** [assets/data/events/rouge_quest_.gd:3](assets/data/events/rouge_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/rouge_quest.gd:1218](assets/data/events/rouge_quest.gd#L1218)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/rouge_quest.gd:1218](assets/data/events/rouge_quest.gd#L1218), [assets/data/events/rouge_quest_.gd:3](assets/data/events/rouge_quest_.gd#L3)
 - **Hard targets:** `rouge_furniture_reward_refuse`, `rouge_sex_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
 
 ```json
 {
@@ -165673,7 +174731,47 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_FURNITURE_REWARD",
+  "text": [
+    {
+      "text": "ROUGE_FURNITURE_REWARD",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "rouge_furniture_reward_refuse",
+      "text": "ROUGE_FURNITURE_REWARD_OPTION_REFUSE",
+      "type": "next_dialogue",
+      "reqs": [],
+      "dialogue_argument": 1
+    }
+  ]
+}
+```
+
+#### Companion Base
+
+```json
+{
+  "image": null,
+  "reqs": [
+    {
+      "type": "unique_character_at_mansion",
+      "name": "rouge",
+      "check": true
+    }
+  ],
+  "character": "$rouge",
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "text": [
+    {
+      "text": "ROUGE_FURNITURE_REWARD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_1",
@@ -165713,7 +174811,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_FURNITURE_REWARD_REFUSE",
+  "text": [
+    {
+      "text": "ROUGE_FURNITURE_REWARD_REFUSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -165745,7 +174848,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_GROTUS_RESCUE",
+  "text": [
+    {
+      "text": "ROUGE_GROTUS_RESCUE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_warehouse_escape_1",
@@ -165775,7 +174883,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_HENCHMAN_QUESTION_1",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_HENCHMAN_QUESTION_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_interrogation_henchman_question_2",
@@ -165811,7 +174924,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_HENCHMAN_QUESTION_2",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_HENCHMAN_QUESTION_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "play_sound",
@@ -165853,7 +174971,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_INTERROGATION_HENCHMAN_START",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_HENCHMAN_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_interrogation_henchman_question_1",
@@ -165884,7 +175007,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_KETCH_BITCH",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_KETCH_BITCH",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "play_sound",
@@ -165931,7 +175059,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_KETCH_ROUGE",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_KETCH_ROUGE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_interrogation_over_ketch",
@@ -165963,7 +175096,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_slow"
   ],
-  "text": "ROUGE_INTERROGATION_KETCH_START",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_KETCH_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_interrogation_ketch_tough",
@@ -166012,7 +175150,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_KETCH_TOUGH",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_KETCH_TOUGH",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "play_sound",
@@ -166065,7 +175208,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_OVER_HENCHMAN",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_OVER_HENCHMAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_grotus_rescue",
@@ -166096,7 +175244,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_INTERROGATION_OVER_KETCH",
+  "text": [
+    {
+      "text": "ROUGE_INTERROGATION_OVER_KETCH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_grotus_rescue",
@@ -166128,7 +175281,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_LETTER_REQUEST",
+  "text": [
+    {
+      "text": "ROUGE_LETTER_REQUEST",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_letter_request_details",
@@ -166167,7 +175325,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_LETTER_REQUEST_ACCEPT",
+  "text": [
+    {
+      "text": "ROUGE_LETTER_REQUEST_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -166289,7 +175452,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MANSION_ARRIVAL",
+  "text": [
+    {
+      "text": "ROUGE_MANSION_ARRIVAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_mansion_arrival_2",
@@ -166395,7 +175563,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MANSION_LEAD",
+  "text": [
+    {
+      "text": "ROUGE_MANSION_LEAD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_mansion_show_quarters",
@@ -166427,7 +175600,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ROUGE_MANSION_SHOW_QUARTERS",
+  "text": [
+    {
+      "text": "ROUGE_MANSION_SHOW_QUARTERS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -166474,7 +175652,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ROUGE_MANSION_SLAVE_CONFIRM",
+  "text": [
+    {
+      "text": "ROUGE_MANSION_SLAVE_CONFIRM",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_mansion_show_quarters",
@@ -166523,7 +175706,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MANSION_SLAVE_STATUS",
+  "text": [
+    {
+      "text": "ROUGE_MANSION_SLAVE_STATUS",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_mansion_slave_confirm",
@@ -166670,7 +175858,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MEET_MELCHOR_PLAN",
+  "text": [
+    {
+      "text": "ROUGE_MEET_MELCHOR_PLAN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_meet_melchor_finish",
@@ -166709,7 +175902,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MEET_MELCHOR_REASON",
+  "text": [
+    {
+      "text": "ROUGE_MEET_MELCHOR_REASON",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_meet_melchor_letter",
@@ -166750,7 +175948,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MEET_MELCHOR_START",
+  "text": [
+    {
+      "text": "ROUGE_MEET_MELCHOR_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_meet_melchor_reason",
@@ -166788,7 +175991,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_ACCEPT",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -166844,7 +176052,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_REFUSE_1",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_REFUSE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_confrontation_refuse_2",
@@ -166876,7 +176089,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_REFUSE_2",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_REFUSE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -166926,7 +176144,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_1",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_confrontation_response_2",
@@ -166959,7 +176182,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_2",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_confrontation_response_3",
@@ -166991,7 +176219,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_3",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_RESPONSE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_confrontation_accept",
@@ -167044,7 +176277,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_CONFRONTATION_START",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_CONFRONTATION_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_confrontation_response_1",
@@ -167087,7 +176325,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_TAX_REFUSAL",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_REFUSAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_task_1",
@@ -167126,7 +176369,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_TAX_INTRO_START",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_INTRO_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_intro_2",
@@ -167170,7 +176418,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_TAX_INTRO_RESPONSE",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_INTRO_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_artifact_2",
@@ -167214,7 +176467,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_TAX_RETURN",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -167270,7 +176528,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_TAX_ASSIGNED",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_ASSIGNED",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_task_complaint",
@@ -167313,7 +176576,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_TAX_CLOSED",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_CLOSED",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -167358,7 +176626,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_MELCHOR_TAX_COMPLAINT_RESPONSE",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_TAX_COMPLAINT_RESPONSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_task_close",
@@ -167390,7 +176663,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_MELCHOR_VISIT_OFFICE",
+  "text": [
+    {
+      "text": "ROUGE_MELCHOR_VISIT_OFFICE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_melchor_tax_intro_1",
@@ -167629,7 +176907,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_HENCHMAN_BASEMENT_4",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_HENCHMAN_BASEMENT_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -167757,7 +177040,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_KETCH_BASEMENT_1",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_KETCH_BASEMENT_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_ketch_basement_2",
@@ -167788,7 +177076,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_KETCH_BASEMENT_2",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_KETCH_BASEMENT_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_ketch_basement_3",
@@ -168050,7 +177343,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_KETCH_DEAD",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_KETCH_DEAD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_ketch_basement_intro",
@@ -168095,7 +177393,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate",
     "blackscreen_transition_common"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_KETCH_ESCAPE_1",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_KETCH_ESCAPE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_melchor_ketch_escape_2",
@@ -168128,7 +177431,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "",
+  "text": [
+    {
+      "text": "",
+      "reqs": []
+    }
+  ],
   "options": []
 }
 ```
@@ -168155,7 +177463,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate",
     "blackscreen_transition_common"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_1",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_melchor_ketch_warned_escape_2",
@@ -168188,7 +177501,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_2",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_melchor_ketch_warned_escape_3",
@@ -168219,7 +177537,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_3",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_KETCH_WARNED_ESCAPE_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_report_ketch_basement_intro",
@@ -168495,7 +177818,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_REPORT_MELCHOR_RETURN_2",
+  "text": [
+    {
+      "text": "ROUGE_REPORT_MELCHOR_RETURN_2",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -168843,7 +178171,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_ROOM_COMPLAINT_ACCEPT",
+  "text": [
+    {
+      "text": "ROUGE_ROOM_COMPLAINT_ACCEPT",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -168946,7 +178279,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_ROOM_COMPLAINT_START",
+  "text": [
+    {
+      "text": "ROUGE_ROOM_COMPLAINT_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_room_complaint_demands",
@@ -168976,7 +178314,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_1`
 
 - **File:** [assets/data/events/rouge_quest_.gd:15](assets/data/events/rouge_quest_.gd#L15)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_2`
 - **Soft availability targets:** None.
@@ -168996,7 +178334,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
   "unlocked_gallery_seq": "rouge_sex",
-  "text": "ROUGE_SEX_1",
+  "text": [
+    {
+      "text": "ROUGE_SEX_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_2",
@@ -169012,7 +178355,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_2`
 
 - **File:** [assets/data/events/rouge_quest_.gd:28](assets/data/events/rouge_quest_.gd#L28)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_3`
 - **Soft availability targets:** None.
@@ -169030,7 +178373,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_2",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_2",
+  "text": [
+    {
+      "text": "ROUGE_SEX_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_3",
@@ -169046,7 +178394,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_3`
 
 - **File:** [assets/data/events/rouge_quest_.gd:39](assets/data/events/rouge_quest_.gd#L39)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_4`
 - **Soft availability targets:** None.
@@ -169064,7 +178412,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_3",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_3",
+  "text": [
+    {
+      "text": "ROUGE_SEX_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_4",
@@ -169080,7 +178433,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_4`
 
 - **File:** [assets/data/events/rouge_quest_.gd:50](assets/data/events/rouge_quest_.gd#L50)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_5`
 - **Soft availability targets:** None.
@@ -169098,7 +178451,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_4",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_4",
+  "text": [
+    {
+      "text": "ROUGE_SEX_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_5",
@@ -169114,7 +178472,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_5`
 
 - **File:** [assets/data/events/rouge_quest_.gd:61](assets/data/events/rouge_quest_.gd#L61)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_6`
 - **Soft availability targets:** None.
@@ -169132,7 +178490,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_5",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_5",
+  "text": [
+    {
+      "text": "ROUGE_SEX_5",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_6",
@@ -169148,7 +178511,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_6`
 
 - **File:** [assets/data/events/rouge_quest_.gd:72](assets/data/events/rouge_quest_.gd#L72)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_7`
 - **Soft availability targets:** None.
@@ -169166,7 +178529,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_6",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_6",
+  "text": [
+    {
+      "text": "ROUGE_SEX_6",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_7",
@@ -169182,7 +178550,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_7`
 
 - **File:** [assets/data/events/rouge_quest_.gd:83](assets/data/events/rouge_quest_.gd#L83)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `rouge_sex_8`
 - **Soft availability targets:** None.
@@ -169200,7 +178568,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_7",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_7",
+  "text": [
+    {
+      "text": "ROUGE_SEX_7",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_sex_8",
@@ -169216,7 +178589,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `rouge_sex_8`
 
 - **File:** [assets/data/events/rouge_quest_.gd:94](assets/data/events/rouge_quest_.gd#L94)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -169235,7 +178608,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "custom_background": "rouge_sex_8",
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
-  "text": "ROUGE_SEX_8",
+  "text": [
+    {
+      "text": "ROUGE_SEX_8",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169267,7 +178645,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_CAPITAL_ACCEPT",
+  "text": [
+    {
+      "text": "ROUGE_TAX_CAPITAL_ACCEPT",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -169361,7 +178744,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_CAPITAL_MEET_1",
+  "text": [
+    {
+      "text": "ROUGE_TAX_CAPITAL_MEET_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_capital_meet_2",
@@ -169399,7 +178787,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_CAPITAL_MEET_2",
+  "text": [
+    {
+      "text": "ROUGE_TAX_CAPITAL_MEET_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_capital_accept",
@@ -169444,7 +178837,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_CAPITAL_REFUSE",
+  "text": [
+    {
+      "text": "ROUGE_TAX_CAPITAL_REFUSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169488,7 +178886,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_DRUKAR_APPROACH",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_APPROACH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_drukar_meeting",
@@ -169519,7 +178922,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_DRUKAR_COMBAT_START",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_COMBAT_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight",
@@ -169552,7 +178960,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_DRUKAR_REFUSE",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_REFUSE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_drukar_combat_start",
@@ -169714,7 +179127,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_DRUKAR_SPEECH",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_SPEECH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_drukar_meet",
@@ -169746,7 +179164,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_DRUKAR_PAY",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_PAY",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "money_change",
@@ -169799,7 +179222,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_DRUKAR_PERSUADE_COVERUP",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_PERSUADE_COVERUP",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169845,7 +179273,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_DRUKAR_PERSUADE_PAY",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_PERSUADE_PAY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169889,7 +179322,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_DRUKAR_VICTORY",
+  "text": [
+    {
+      "text": "ROUGE_TAX_DRUKAR_VICTORY",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169933,7 +179371,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_LETTER_ARRIVE",
+  "text": [
+    {
+      "text": "ROUGE_TAX_LETTER_ARRIVE",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -169970,7 +179413,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_TAX_MELCHOR_LETTER_1",
+  "text": [
+    {
+      "text": "ROUGE_TAX_MELCHOR_LETTER_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_meet_melchor_letter",
@@ -170009,7 +179457,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_REGION_OFFICIALS_BRIEF",
+  "text": [
+    {
+      "text": "ROUGE_TAX_REGION_OFFICIALS_BRIEF",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_drukar_approach",
@@ -170047,7 +179500,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_REGION_RETURN",
+  "text": [
+    {
+      "text": "ROUGE_TAX_REGION_RETURN",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_drukar_hub",
@@ -170078,7 +179536,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_TAX_REGION_ARRIVAL",
+  "text": [
+    {
+      "text": "ROUGE_TAX_REGION_ARRIVAL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_tax_region_officials",
@@ -170230,7 +179693,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_WAREHOUSE_ESCAPE_1",
+  "text": [
+    {
+      "text": "ROUGE_WAREHOUSE_ESCAPE_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_warehouse_escape_2",
@@ -170260,7 +179728,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_WAREHOUSE_ESCAPE_2",
+  "text": [
+    {
+      "text": "ROUGE_WAREHOUSE_ESCAPE_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "quest_fight_duel",
@@ -170343,7 +179816,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_WAREHOUSE_GROTUS_WHAT_NOW",
+  "text": [
+    {
+      "text": "ROUGE_WAREHOUSE_GROTUS_WHAT_NOW",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -170455,7 +179933,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_WAREHOUSE_SEARCH",
+  "text": [
+    {
+      "text": "ROUGE_WAREHOUSE_SEARCH",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_warehouse_approach",
@@ -170486,7 +179969,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "ROUGE_WORKERS_FURNITURE_CANNOT_AFFORD",
+  "text": [
+    {
+      "text": "ROUGE_WORKERS_FURNITURE_CANNOT_AFFORD",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_workers_furniture_terms",
@@ -170555,7 +180043,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_WORKERS_FURNITURE_CHARM_FAIL",
+  "text": [
+    {
+      "text": "ROUGE_WORKERS_FURNITURE_CHARM_FAIL",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -170604,7 +180097,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_WORKERS_FURNITURE_CHARM_SUCCESS",
+  "text": [
+    {
+      "text": "ROUGE_WORKERS_FURNITURE_CHARM_SUCCESS",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -170850,7 +180348,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "ROUGE_WORKERS_FURNITURE_START",
+  "text": [
+    {
+      "text": "ROUGE_WORKERS_FURNITURE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "rouge_workers_furniture_terms",
@@ -171791,7 +181294,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "music": "frostford",
   "reqs": [],
   "character": "lira_priestess",
-  "text": "SACRED_SAP_LIRA_1",
+  "text": [
+    {
+      "text": "SACRED_SAP_LIRA_1",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "sacred_sap_lira_2",
@@ -171821,7 +181329,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "SACRED_SAP_LIRA_2",
+  "text": [
+    {
+      "text": "SACRED_SAP_LIRA_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -171880,7 +181393,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "SACRED_SAP_LIRA_3",
+  "text": [
+    {
+      "text": "SACRED_SAP_LIRA_3",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "sacred_sap_lira_4",
@@ -171944,7 +181462,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "lira_priestess",
-  "text": "SACRED_SAP_LIRA_4",
+  "text": [
+    {
+      "text": "SACRED_SAP_LIRA_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -171968,7 +181491,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_ritual_start`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2209](assets/data/events/act2_pre_ritual.gd#L2209)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2199](assets/data/events/act2_pre_ritual.gd#L2199)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -172039,7 +181562,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_supplies_1`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2150](assets/data/events/act2_pre_ritual.gd#L2150)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2140](assets/data/events/act2_pre_ritual.gd#L2140)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -172116,7 +181639,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_supplies_start`
 
-- **File:** [assets/data/events/act2_pre_ritual.gd:2100](assets/data/events/act2_pre_ritual.gd#L2100)
+- **File:** [assets/data/events/act2_pre_ritual.gd:2090](assets/data/events/act2_pre_ritual.gd#L2090)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_supplies_1`
@@ -172174,7 +181697,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_1`
 
-- **File:** [assets/data/events/act2_ritual.gd:465](assets/data/events/act2_ritual.gd#L465)
+- **File:** [assets/data/events/act2_ritual.gd:515](assets/data/events/act2_ritual.gd#L515)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_1`, `savra_talk_2`
@@ -172225,7 +181748,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_2`
 
-- **File:** [assets/data/events/act2_ritual.gd:512](assets/data/events/act2_ritual.gd#L512)
+- **File:** [assets/data/events/act2_ritual.gd:562](assets/data/events/act2_ritual.gd#L562)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_3`
@@ -172277,7 +181800,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_3`
 
-- **File:** [assets/data/events/act2_ritual.gd:560](assets/data/events/act2_ritual.gd#L560)
+- **File:** [assets/data/events/act2_ritual.gd:610](assets/data/events/act2_ritual.gd#L610)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -172325,7 +181848,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_4`
 
-- **File:** [assets/data/events/act2_ritual.gd:600](assets/data/events/act2_ritual.gd#L600)
+- **File:** [assets/data/events/act2_ritual.gd:650](assets/data/events/act2_ritual.gd#L650)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -172393,7 +181916,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_5`
 
-- **File:** [assets/data/events/act2_ritual.gd:660](assets/data/events/act2_ritual.gd#L660)
+- **File:** [assets/data/events/act2_ritual.gd:710](assets/data/events/act2_ritual.gd#L710)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_6`
@@ -172431,7 +181954,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_6`
 
-- **File:** [assets/data/events/act2_ritual.gd:690](assets/data/events/act2_ritual.gd#L690)
+- **File:** [assets/data/events/act2_ritual.gd:740](assets/data/events/act2_ritual.gd#L740)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_6_1`, `savra_talk_6_2`
@@ -172507,7 +182030,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_6_1`
 
-- **File:** [assets/data/events/act2_ritual.gd:766](assets/data/events/act2_ritual.gd#L766)
+- **File:** [assets/data/events/act2_ritual.gd:816](assets/data/events/act2_ritual.gd#L816)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_6_1`
@@ -172571,7 +182094,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_6_2`
 
-- **File:** [assets/data/events/act2_ritual.gd:826](assets/data/events/act2_ritual.gd#L826)
+- **File:** [assets/data/events/act2_ritual.gd:876](assets/data/events/act2_ritual.gd#L876)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_6_2`
@@ -172635,7 +182158,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_start`
 
-- **File:** [assets/data/events/act2_ritual.gd:262](assets/data/events/act2_ritual.gd#L262)
+- **File:** [assets/data/events/act2_ritual.gd:312](assets/data/events/act2_ritual.gd#L312)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `savra_talk_1`, `savra_talk_4`, `savra_talk_5`, `savra_talk_white_stag`
@@ -172844,7 +182367,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `savra_talk_white_stag`
 
-- **File:** [assets/data/events/act2_ritual.gd:886](assets/data/events/act2_ritual.gd#L886)
+- **File:** [assets/data/events/act2_ritual.gd:936](assets/data/events/act2_ritual.gd#L936)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** None.
@@ -172898,7 +182421,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUETUTELAGETEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUETUTELAGETEXT\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -173671,7 +183199,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "SERVANTSELECTIONFINISH9",
+  "text": [
+    {
+      "text": "SERVANTSELECTIONFINISH9",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "after_election_line1",
@@ -174452,7 +183985,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "SERVANTSCLOSE2",
+  "text": [
+    {
+      "text": "SERVANTSCLOSE2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -174590,7 +184128,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESEXSWAP_FEMALE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESEXSWAP_FEMALE\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -174618,7 +184161,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUESEXSWAP_MALE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUESEXSWAP_MALE\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -175194,7 +184742,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEESCAPETEXT\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEESCAPETEXT\")",
+      "reqs": []
+    }
+  ],
   "image": "slaveescape",
   "tags": [
     "active_character_translate"
@@ -175398,7 +184951,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SPRING_HEAL\")",
+  "text": [
+    {
+      "text": "tr(\"SPRING_HEAL\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "spring",
   "bonus_effects": [
@@ -175521,7 +185079,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"SPRING_STAMINA\")",
+  "text": [
+    {
+      "text": "tr(\"SPRING_STAMINA\")",
+      "reqs": []
+    }
+  ],
   "tags": [],
   "image": "spring",
   "bonus_effects": [
@@ -175602,7 +185165,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "blackscreen_transition_common"
   ],
-  "text": "STARTUPGRADEBONUS",
+  "text": [
+    {
+      "text": "STARTUPGRADEBONUS",
+      "reqs": []
+    }
+  ],
   "common_effects": [],
   "options": [
     {
@@ -175700,7 +185268,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "dialogue_scene",
     "master_translate"
   ],
-  "text": "STARTINGDIALOGUE0",
+  "text": [
+    {
+      "text": "STARTINGDIALOGUE0",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "starting_dialogue1",
@@ -175942,7 +185515,12 @@ Qualifying locations: **0**; added scenes: **0**.
   "tags": [
     "dialogue_scene"
   ],
-  "text": "STARTINGDIALOGUE4_1",
+  "text": [
+    {
+      "text": "STARTINGDIALOGUE4_1",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "plan_loan_event",
@@ -176852,7 +186430,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "TEMPLE_START",
+  "text": [
+    {
+      "text": "TEMPLE_START",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "temple_1",
@@ -176893,14 +186476,142 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `training_complete_fucktoy_1`
 
-- **File:** [assets/data/events/daisy_questline_.gd:373](assets/data/events/daisy_questline_.gd#L373)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:1533](assets/data/events/daisy_questline.gd#L1533)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:1533](assets/data/events/daisy_questline.gd#L1533), [assets/data/events/daisy_questline_.gd:373](assets/data/events/daisy_questline_.gd#L373)
 - **Hard targets:** `training_complete_fucktoy_2`
 - **Soft availability targets:** `daisy_admirer_message`
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene",
+    "blackscreen_transition_common",
+    "master_translate"
+  ],
+  "scene_type": "unlocked_gallery_seq",
+  "unlocked_gallery_seq": "daisy_public",
+  "save_scene_to_gallery": true,
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "TRAINING_COMPLETE_FUCKTOY_REPLY_0",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "add_timed_event",
+      "value": "daisy_admirer_message",
+      "args": [
+        {
+          "type": "add_to_date",
+          "date": [
+            2,
+            3
+          ],
+          "hour": 2
+        }
+      ]
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "add_profession",
+          "profession": "sextoy"
+        }
+      ]
+    },
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "set_availability",
+      "value": true
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "sex_stamina",
+          "operant": "+",
+          "value": 3
+        },
+        {
+          "code": "sex_training_oral",
+          "operant": "=",
+          "value": "skilled",
+          "reqs": [
+            {
+              "code": "stat",
+              "stat": "sex_training_oral",
+              "operant": "neq",
+              "value": "mastered"
+            }
+          ]
+        },
+        {
+          "code": "sex_training_pussy",
+          "operant": "=",
+          "value": "skilled",
+          "reqs": [
+            {
+              "code": "stat",
+              "stat": "sex_training_pussy",
+              "operant": "neq",
+              "value": "mastered"
+            }
+          ]
+        },
+        {
+          "code": "sex_training_anal",
+          "operant": "=",
+          "value": "skilled",
+          "reqs": [
+            {
+              "code": "stat",
+              "stat": "sex_training_anal",
+              "operant": "neq",
+              "value": "mastered"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "TRAINING_COMPLETE_FUCKTOY_OPTION_1_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "daisy_training"
+        },
+        {
+          "code": "decision",
+          "value": "DaisyTrainingFinished"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -177036,7 +186747,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1513](assets/data/events/daisy_questline_.gd#L1513)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_1_1`, `training_complete_fucktoy_3_2_1`, `training_complete_fucktoy_3_3_1`, `training_complete_fucktoy_4`
 - **Soft availability targets:** None.
@@ -177147,7 +186858,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_1_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1599](assets/data/events/daisy_questline_.gd#L1599)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_1_2`
 - **Soft availability targets:** None.
@@ -177187,7 +186898,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_1_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1632](assets/data/events/daisy_questline_.gd#L1632)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_1_3`
 - **Soft availability targets:** None.
@@ -177227,7 +186938,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_1_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1665](assets/data/events/daisy_questline_.gd#L1665)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_1_4`
 - **Soft availability targets:** None.
@@ -177267,7 +186978,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_1_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1698](assets/data/events/daisy_questline_.gd#L1698)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -177317,7 +187028,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_2_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1741](assets/data/events/daisy_questline_.gd#L1741)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_2_2`
 - **Soft availability targets:** None.
@@ -177357,7 +187068,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_2_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1774](assets/data/events/daisy_questline_.gd#L1774)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_2_3`
 - **Soft availability targets:** None.
@@ -177397,7 +187108,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_2_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1807](assets/data/events/daisy_questline_.gd#L1807)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_2_4`
 - **Soft availability targets:** None.
@@ -177437,7 +187148,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_2_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1840](assets/data/events/daisy_questline_.gd#L1840)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -177487,7 +187198,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_3_1`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1883](assets/data/events/daisy_questline_.gd#L1883)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_3_2`
 - **Soft availability targets:** None.
@@ -177528,7 +187239,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_3_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1919](assets/data/events/daisy_questline_.gd#L1919)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_3_3`
 - **Soft availability targets:** None.
@@ -177569,7 +187280,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_3_3`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1955](assets/data/events/daisy_questline_.gd#L1955)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_fucktoy_3_3_4`
 - **Soft availability targets:** None.
@@ -177610,7 +187321,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_fucktoy_3_3_4`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1991](assets/data/events/daisy_questline_.gd#L1991)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -177677,7 +187388,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "daisy_maid",
-  "text": "TRAINING_COMPLETE_FUCKTOY_REPLY_1_1_4",
+  "text": [
+    {
+      "text": "TRAINING_COMPLETE_FUCKTOY_REPLY_1_1_4",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -177843,14 +187559,98 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `training_complete_sex_1`
 
-- **File:** [assets/data/events/daisy_questline_.gd:250](assets/data/events/daisy_questline_.gd#L250)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:1387](assets/data/events/daisy_questline.gd#L1387)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:1387](assets/data/events/daisy_questline.gd#L1387), [assets/data/events/daisy_questline_.gd:250](assets/data/events/daisy_questline_.gd#L250)
 - **Hard targets:** `training_complete_sex_2`, `training_complete_sex_4`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "music": "daisy_theme",
+  "tags": [
+    "dialogue_scene",
+    "blackscreen_transition_common",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "TRAINING_COMPLETE_SEX_REPLY_0",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "affect_unique_character",
+      "name": "daisy",
+      "type": "set_availability",
+      "value": true
+    },
+    {
+      "code": "unique_character_changes",
+      "value": "daisy",
+      "args": [
+        {
+          "code": "charm_factor",
+          "operant": "+",
+          "value": 1
+        },
+        {
+          "code": "sex_stamina",
+          "operant": "+",
+          "value": 1
+        },
+        {
+          "code": "sex_training_oral",
+          "operant": "=",
+          "value": "skilled",
+          "reqs": [
+            {
+              "code": "stat",
+              "stat": "sex_training_oral",
+              "operant": "neq",
+              "value": "mastered"
+            }
+          ]
+        },
+        {
+          "code": "sex_training_petting",
+          "operant": "=",
+          "value": "skilled",
+          "reqs": [
+            {
+              "code": "stat",
+              "stat": "sex_training_petting",
+              "operant": "neq",
+              "value": "mastered"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "training_complete_sex_4",
+      "text": "TRAINING_COMPLETE_SEX_OPTION_1_2",
+      "reqs": [],
+      "dialogue_argument": 2,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -177942,7 +187742,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `training_complete_sex_2`
 
 - **File:** [assets/data/events/daisy_questline_.gd:1387](assets/data/events/daisy_questline_.gd#L1387)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `training_complete_sex_3`
 - **Soft availability targets:** None.
@@ -178073,14 +187873,45 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `training_complete_sex_4`
 
-- **File:** [assets/data/events/daisy_questline_.gd:333](assets/data/events/daisy_questline_.gd#L333)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/daisy_questline.gd:1459](assets/data/events/daisy_questline.gd#L1459)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/daisy_questline.gd:1459](assets/data/events/daisy_questline.gd#L1459), [assets/data/events/daisy_questline_.gd:333](assets/data/events/daisy_questline_.gd#L333)
 - **Hard targets:** `training_complete_sex_2`, `training_complete_sex_5`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "daisy_maid",
+  "text": [
+    {
+      "text": "TRAINING_COMPLETE_SEX_REPLY_1_2_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "training_complete_sex_5",
+      "text": "TRAINING_COMPLETE_SEX_OPTION_1_2_2",
+      "reqs": [],
+      "dialogue_argument": 2
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -178135,7 +187966,12 @@ Qualifying locations: **0**; added scenes: **0**.
   ],
   "reqs": [],
   "character": "daisy_maid",
-  "text": "TRAINING_COMPLETE_SEX_REPLY_1_2_2",
+  "text": [
+    {
+      "text": "TRAINING_COMPLETE_SEX_REPLY_1_2_2",
+      "reqs": []
+    }
+  ],
   "options": [
     {
       "code": "close",
@@ -178184,7 +188020,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"TRIBALELVES_WIN\")",
+  "text": [
+    {
+      "text": "tr(\"TRIBALELVES_WIN\")",
+      "reqs": []
+    }
+  ],
   "args": {},
   "tags": [
     ""
@@ -178445,7 +188286,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUETROLL_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUETROLL_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "troll_skirmish",
   "tags": [],
   "image": "",
@@ -178477,7 +188323,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEWOLVES_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEWOLVES_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "tutorial_skirmish",
   "tags": [],
   "image": "wolves_skirmish",
@@ -178545,7 +188396,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON\")",
+      "reqs": []
+    }
+  ],
   "save_scene_to_gallery": true,
   "image": null,
   "tags": [
@@ -178580,7 +188436,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON1\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON1\")",
+      "reqs": []
+    }
+  ],
   "custom_background": "tower",
   "scene_type": "story_scene",
   "save_scene_to_gallery": true,
@@ -178619,7 +188480,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON2\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEUNLOCKINFINITEDUNGEON2\")",
+      "reqs": []
+    }
+  ],
   "custom_background": "tower",
   "scene_type": "story_scene",
   "image": null,
@@ -179527,7 +189393,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEWOLVES_SKIRMISH_START\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEWOLVES_SKIRMISH_START\")",
+      "reqs": []
+    }
+  ],
   "set_enemy": "wolves_skirmish",
   "tags": [],
   "image": "wolves_skirmish",
@@ -180476,7 +190347,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEWRIT_CONFIRM\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEWRIT_CONFIRM\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "custom_effect",
@@ -180510,7 +190386,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEWRIT_FAILURE\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEWRIT_FAILURE\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -180538,7 +190419,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEWRIT_SUCCESS\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEWRIT_SUCCESS\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "active_character_translate"
@@ -181388,7 +191274,7 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter5`
 
-- **File:** [assets/data/events/export_mages_quest.gd:244](assets/data/events/export_mages_quest_.gd#L244)
+- **File:** [assets/data/events/export_mages_quest.gd:244](assets/data/events/export_mages_quest.gd#L244)
 - **Group:** 5 — Fully sex-independent
 - **Baseline group:** 5
 - **Hard targets:** `xari_ecnounter_apprentice`, `xari_encounter5`, `xari_encounter6`, `xari_encounter7`
@@ -181588,159 +191474,21 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `xari_encounter7`
 
-- **File:** [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/export_mages_quest.gd:278](assets/data/events/export_mages_quest.gd#L278)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/export_mages_quest.gd:278](assets/data/events/export_mages_quest.gd#L278), [assets/data/events/export_mages_quest_.gd:3](assets/data/events/export_mages_quest_.gd#L3)
 - **Hard targets:** `xari_encounter8`
 - **Soft availability targets:** None.
-- **Variation 1 outcomes:** exit without G1 = True, reach G1 = True
-- **Variation 2 outcomes:** exit without G1 = True, reach G1 = True
-- **Variation 3 outcomes:** exit without G1 = True, reach G1 = False
-- **Variation 4 outcomes:** exit without G1 = True, reach G1 = False
-- **Manual edit:** Actually variation outcomes are wrong for v1-2, safe options are incompartible with variation conditions, but were added for classification sake.
+- **Main Variation 1 outcomes:** exit without G1 = True, reach G1 = False
+- **Main Variation 2 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 1 outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Variation 2 outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Variation 3 outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Variation 4 outcomes:** exit without G1 = True, reach G1 = False
 
-#### Variation 1
-
-```json
-{
-  "image": null,
-  "character": "xari",
-  "tags": [
-    "dialogue_scene"
-  ],
-  "text": [
-    {
-      "text": "XARIENCOUNTER7_1",
-      "reqs": []
-    }
-  ],
-  "reqs": [
-    {
-      "type": "master_check",
-      "value": [
-        {
-          "code": "one_of_races",
-          "value": [
-            "Elf",
-            "TribalElf",
-            "DarkElf"
-          ]
-        },
-        {
-          "code": "sex",
-          "operant": "neq",
-          "value": "female"
-        }
-      ]
-    },
-	{
-		"type": "censor_mode",
-		"check": false
-	}
-  ],
-  "options": [
-    {
-      "code": "xari_encounter8",
-      "text": "tr(\"DIALOGUECONTINUE\")",
-      "reqs": [],
-      "type": "next_dialogue",
-      "dialogue_argument": 1,
-      "change_dialogue_type": 2
-    },
-	{
-      "code": "close",
-      "text": "tr(\"DIALOGUECLOSE\")",
-      "reqs": [
-		{
-			"type": "censor_mode",
-			"check": true
-		}
-	  ],
-      "bonus_effects": [
-        {
-          "code": "progress_quest",
-          "value": "mages_election_quest",
-          "stage": "stage1"
-        },
-        {
-          "code": "update_location"
-        }
-      ]
-    }
-  ]
-}
-```
-
-#### Variation 2
-
-```json
-{
-  "image": null,
-  "character": "xari",
-  "tags": [
-    "dialogue_scene"
-  ],
-  "text": [
-    {
-      "text": "XARIENCOUNTER7_2",
-      "reqs": []
-    }
-  ],
-  "reqs": [
-    {
-      "type": "master_check",
-      "value": [
-        {
-          "code": "sexuals_factor",
-          "operant": "gte",
-          "value": 4
-        },
-        {
-          "code": "sex",
-          "operant": "neq",
-          "value": "female"
-        }
-      ]
-    },
-	{
-		"type": "censor_mode",
-		"check": false
-	}
-  ],
-  "options": [
-    {
-      "code": "xari_encounter8",
-      "text": "tr(\"DIALOGUECONTINUE\")",
-      "reqs": [],
-      "type": "next_dialogue",
-      "dialogue_argument": 1,
-      "change_dialogue_type": 2
-    },
-	{
-      "code": "close",
-      "text": "tr(\"DIALOGUECLOSE\")",
-      "reqs": [
-		{
-			"type": "censor_mode",
-			"check": true
-		}
-	  ],
-      "bonus_effects": [
-        {
-          "code": "progress_quest",
-          "value": "mages_election_quest",
-          "stage": "stage1"
-        },
-        {
-          "code": "update_location"
-        }
-      ]
-    }
-  ]
-}
-```
-
-#### Variation 3
+#### Main Variation 1
 
 ```json
 {
@@ -181785,7 +191533,235 @@ Qualifying locations: **0**; added scenes: **0**.
 }
 ```
 
-#### Variation 4
+#### Main Variation 2
+
+```json
+{
+  "image": null,
+  "character": "xari",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "XARIENCOUNTER7_4",
+      "reqs": []
+    }
+  ],
+  "reqs": [
+    {
+      "type": "master_check",
+      "value": [
+        {
+          "code": "sexuals_factor",
+          "operant": "lt",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "update_location"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 1
+
+```json
+{
+  "image": null,
+  "character": "xari",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "XARIENCOUNTER7_1",
+      "reqs": []
+    }
+  ],
+  "reqs": [
+    {
+      "type": "master_check",
+      "value": [
+        {
+          "code": "one_of_races",
+          "value": [
+            "Elf",
+            "TribalElf",
+            "DarkElf"
+          ]
+        },
+        {
+          "code": "sex",
+          "operant": "neq",
+          "value": "female"
+        }
+      ]
+    },
+    {
+      "type": "censor_mode",
+      "check": false
+    }
+  ],
+  "options": [
+    {
+      "code": "xari_encounter8",
+      "text": "tr(\"DIALOGUECONTINUE\")",
+      "reqs": [],
+      "type": "next_dialogue",
+      "dialogue_argument": 1,
+      "change_dialogue_type": 2
+    },
+    {
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [
+        {
+          "type": "censor_mode",
+          "check": true
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "progress_quest",
+          "value": "mages_election_quest",
+          "stage": "stage1"
+        },
+        {
+          "code": "update_location"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 2
+
+```json
+{
+  "image": null,
+  "character": "xari",
+  "tags": [
+    "dialogue_scene"
+  ],
+  "text": [
+    {
+      "text": "XARIENCOUNTER7_2",
+      "reqs": []
+    }
+  ],
+  "reqs": [
+    {
+      "type": "master_check",
+      "value": [
+        {
+          "code": "sexuals_factor",
+          "operant": "gte",
+          "value": 4
+        },
+        {
+          "code": "sex",
+          "operant": "neq",
+          "value": "female"
+        }
+      ]
+    },
+    {
+      "type": "censor_mode",
+      "check": false
+    }
+  ],
+  "options": [
+    {
+      "code": "xari_encounter8",
+      "text": "tr(\"DIALOGUECONTINUE\")",
+      "reqs": [],
+      "type": "next_dialogue",
+      "dialogue_argument": 1,
+      "change_dialogue_type": 2
+    },
+    {
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [
+        {
+          "type": "censor_mode",
+          "check": true
+        }
+      ],
+      "bonus_effects": [
+        {
+          "code": "progress_quest",
+          "value": "mages_election_quest",
+          "stage": "stage1"
+        },
+        {
+          "code": "update_location"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 3
+
+```json
+{
+  "image": null,
+  "character": "xari",
+  "tags": [],
+  "text": [
+    {
+      "text": "XARIENCOUNTER7_3",
+      "reqs": []
+    }
+  ],
+  "reqs": [
+    {
+      "type": "master_check",
+      "value": [
+        {
+          "code": "sex",
+          "operant": "eq",
+          "value": "female"
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "tr(\"DIALOGUECLOSE\")",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "progress_quest",
+          "value": "mages_election_quest",
+          "stage": "stage1"
+        },
+        {
+          "code": "update_location"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Variation 4
 
 ```json
 {
@@ -181830,7 +191806,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `xari_encounter8`
 
 - **File:** [assets/data/events/export_mages_quest_.gd:52](assets/data/events/export_mages_quest_.gd#L52)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -181973,14 +191949,80 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `zephyra_bath_1`
 
-- **File:** [assets/data/events/zephyra_quest_.gd:3](assets/data/events/zephyra_quest_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/zephyra_quest.gd:1020](assets/data/events/zephyra_quest.gd#L1020)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/zephyra_quest.gd:1020](assets/data/events/zephyra_quest.gd#L1020), [assets/data/events/zephyra_quest_.gd:3](assets/data/events/zephyra_quest_.gd#L3)
 - **Hard targets:** `zephyra_bath_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "music": "intimate_funny",
+  "reqs": [
+    {
+      "type": "has_bath",
+      "check": true,
+      "negative": "repeat_next_day"
+    },
+    {
+      "type": "unique_character_checks",
+      "name": "zephyra",
+      "value": [
+        {
+          "code": "is_free",
+          "check": true
+        }
+      ],
+      "negative": "repeat_next_day"
+    }
+  ],
+  "character": "zephyra",
+  "text": [
+    {
+      "text": "ZEPHYRA_BATH_1",
+      "reqs": []
+    }
+  ],
+  "common_effects": [
+    {
+      "code": "unique_character_changes",
+      "value": "zephyra",
+      "args": [
+        {
+          "code": "tag",
+          "operant": "remove",
+          "value": "no_sex"
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "close",
+      "text": "ZEPHYRA_BATH_1_O_0",
+      "reqs": [],
+      "bonus_effects": [
+        {
+          "code": "complete_quest",
+          "value": "zephyra_bath_quest"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -182008,7 +192050,12 @@ Qualifying locations: **0**; added scenes: **0**.
     }
   ],
   "character": "zephyra_nude",
-  "text": "ZEPHYRA_BATH_1",
+  "text": [
+    {
+      "text": "ZEPHYRA_BATH_1",
+      "reqs": []
+    }
+  ],
   "common_effects": [
     {
       "code": "unique_character_changes",
@@ -182099,7 +192146,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_bath_3`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:116](assets/data/events/zephyra_quest_.gd#L116)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_bath_4`
 - **Soft availability targets:** None.
@@ -182139,7 +192186,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_bath_4`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:149](assets/data/events/zephyra_quest_.gd#L149)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_bath_5`
 - **Soft availability targets:** None.
@@ -182154,7 +192201,12 @@ Qualifying locations: **0**; added scenes: **0**.
     "master_translate"
   ],
   "reqs": [],
-  "text": "ZEPHYRA_BATH_4",
+  "text": [
+    {
+      "text": "ZEPHYRA_BATH_4",
+      "reqs": []
+    }
+  ],
   "scene_type": "ero_scene",
   "save_scene_to_gallery": true,
   "custom_background": "zephyra_bath_2",
@@ -182173,7 +192225,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_bath_5`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:174](assets/data/events/zephyra_quest_.gd#L174)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_bath_6`
 - **Soft availability targets:** None.
@@ -185821,7 +195873,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_guards_1`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:162](assets/data/events/zephyra_disappearance_.gd#L162)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_guards_2`
 - **Soft availability targets:** None.
@@ -185876,7 +195928,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_guards_2`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:179](assets/data/events/zephyra_disappearance_.gd#L179)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_guards_3`
 - **Soft availability targets:** None.
@@ -185916,7 +195968,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_guards_3`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:192](assets/data/events/zephyra_disappearance_.gd#L192)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_guards_4`
 - **Soft availability targets:** None.
@@ -185956,7 +196008,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_guards_4`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:205](assets/data/events/zephyra_disappearance_.gd#L205)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_guards_5`
 - **Soft availability targets:** None.
@@ -185996,7 +196048,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_guards_5`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:218](assets/data/events/zephyra_disappearance_.gd#L218)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_ketch_13`
 - **Soft availability targets:** None.
@@ -186703,14 +196755,57 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `zephyra_disappearance_ketch_6`
 
-- **File:** [assets/data/events/zephyra_disappearance_.gd:3](assets/data/events/zephyra_disappearance_.gd#L3)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/zephyra_disappearance.gd:553](assets/data/events/zephyra_disappearance.gd#L553)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/zephyra_disappearance.gd:553](assets/data/events/zephyra_disappearance.gd#L553), [assets/data/events/zephyra_disappearance_.gd:3](assets/data/events/zephyra_disappearance_.gd#L3)
 - **Hard targets:** `zephyra_disappearance_ketch_7_1`, `zephyra_disappearance_ketch_7_2`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = True
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$zephyra",
+  "text": [
+    {
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_6_1b",
+      "reqs": [],
+      "previous_dialogue_option": 1
+    },
+    {
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_6_2",
+      "reqs": [],
+      "previous_dialogue_option": 2
+    },
+    {
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_6_3",
+      "reqs": [],
+      "previous_dialogue_option": 3
+    }
+  ],
+  "options": [
+    {
+      "code": "zephyra_disappearance_ketch_7_1",
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_6_OPTION_1",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue"
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -186815,14 +196910,55 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ### `zephyra_disappearance_ketch_7_1`
 
-- **File:** [assets/data/events/zephyra_disappearance_.gd:17](assets/data/events/zephyra_disappearance_.gd#L17)
-- **Group:** 4 — Sex-free entry/exit exists, but a direct hard target leads to G1-G3
+- **File:** [assets/data/events/zephyra_disappearance.gd:565](assets/data/events/zephyra_disappearance.gd#L565)
+- **Group:** 4 — Main+companion duplicate forced to G4, or sex-free entry/exit exists with a direct hard target into G1-G3
 - **Baseline group:** 4
+- **Main+companion duplicate:** yes — both versions contribute edges; forced to G4.
+- **Versions:** [assets/data/events/zephyra_disappearance.gd:565](assets/data/events/zephyra_disappearance.gd#L565), [assets/data/events/zephyra_disappearance_.gd:17](assets/data/events/zephyra_disappearance_.gd#L17)
 - **Hard targets:** `zephyra_disappearance_ketch_9_2`, `zephyra_disappearance_sex_1`
 - **Soft availability targets:** None.
-- **Base outcomes:** exit without G1 = True, reach G1 = True
+- **Main Base outcomes:** exit without G1 = True, reach G1 = False
+- **Companion Base outcomes:** exit without G1 = True, reach G1 = True
 
-#### Base
+#### Main Base
+
+```json
+{
+  "image": null,
+  "tags": [
+    "dialogue_scene",
+    "master_translate"
+  ],
+  "reqs": [],
+  "character": "$zephyra",
+  "text": [
+    {
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_7_1",
+      "reqs": []
+    }
+  ],
+  "options": [
+    {
+      "code": "zephyra_disappearance_ketch_9_2",
+      "text": "ZEPHYRA_DISAPPEARANCE_KETCH_8_OPTION_2",
+      "reqs": [],
+      "dialogue_argument": 1,
+      "type": "next_dialogue",
+      "bonus_effects": [
+        {
+          "code": "affect_unique_character",
+          "name": "zephyra",
+          "type": "stat",
+          "stat": "affection",
+          "value": -10
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Companion Base
 
 ```json
 {
@@ -187381,7 +197517,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_sex_1`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:31](assets/data/events/zephyra_disappearance_.gd#L31)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_sex_2`
 - **Soft availability targets:** None.
@@ -187436,7 +197572,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_sex_2`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:48](assets/data/events/zephyra_disappearance_.gd#L48)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_sex_3`
 - **Soft availability targets:** None.
@@ -187476,7 +197612,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_sex_3`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:61](assets/data/events/zephyra_disappearance_.gd#L61)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_sex_4`
 - **Soft availability targets:** `kuro_zeph_tailjob`
@@ -187550,7 +197686,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_sex_4`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:80](assets/data/events/zephyra_disappearance_.gd#L80)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_disappearance_sex_5`
 - **Soft availability targets:** None.
@@ -187601,7 +197737,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_disappearance_sex_5`
 
 - **File:** [assets/data/events/zephyra_disappearance_.gd:95](assets/data/events/zephyra_disappearance_.gd#L95)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -188135,7 +198271,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_lilia_7`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:633](assets/data/events/zephyra_quest_.gd#L633)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_lilia_8`
 - **Soft availability targets:** None.
@@ -188176,7 +198312,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_lilia_8`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:667](assets/data/events/zephyra_quest_.gd#L667)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_lilia_9`
 - **Soft availability targets:** None.
@@ -188216,7 +198352,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_lilia_9`
 
 - **File:** [assets/data/events/zephyra_quest_.gd:700](assets/data/events/zephyra_quest_.gd#L700)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -190635,7 +200771,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEZEPHYRA_UNDERWEAR\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEZEPHYRA_UNDERWEAR\")",
+      "reqs": []
+    }
+  ],
   "image": null,
   "tags": [
     "custom_effect",
@@ -190669,7 +200810,12 @@ Qualifying locations: **0**; added scenes: **0**.
 
 ```json
 {
-  "text": "tr(\"DIALOGUEZEPHYRA_UNDERWEAR2\")",
+  "text": [
+    {
+      "text": "tr(\"DIALOGUEZEPHYRA_UNDERWEAR2\")",
+      "reqs": []
+    }
+  ],
   "character": "zephyra_mad",
   "image": null,
   "tags": [
@@ -190825,7 +200971,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_2`
 
 - **File:** [assets/data/events/wedding_events_.gd:559](assets/data/events/wedding_events_.gd#L559)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_wed_3`
 - **Soft availability targets:** None.
@@ -190865,7 +201011,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_3`
 
 - **File:** [assets/data/events/wedding_events_.gd:569](assets/data/events/wedding_events_.gd#L569)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_wed_4`
 - **Soft availability targets:** None.
@@ -190905,7 +201051,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_4`
 
 - **File:** [assets/data/events/wedding_events_.gd:579](assets/data/events/wedding_events_.gd#L579)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -190954,7 +201100,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_5`
 
 - **File:** [assets/data/events/wedding_events_.gd:589](assets/data/events/wedding_events_.gd#L589)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_wed_6`
 - **Soft availability targets:** None.
@@ -190994,7 +201140,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_6`
 
 - **File:** [assets/data/events/wedding_events_.gd:599](assets/data/events/wedding_events_.gd#L599)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_wed_7`
 - **Soft availability targets:** None.
@@ -191034,7 +201180,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wed_7`
 
 - **File:** [assets/data/events/wedding_events_.gd:609](assets/data/events/wedding_events_.gd#L609)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** None.
 - **Soft availability targets:** None.
@@ -191083,7 +201229,7 @@ Qualifying locations: **0**; added scenes: **0**.
 ### `zephyra_wedding_1`
 
 - **File:** [assets/data/events/wedding_events_.gd:544](assets/data/events/wedding_events_.gd#L544)
-- **Group:** 1 — Ero scenes
+- **Group:** 1 — Ero scenes (non-duplicate)
 - **Baseline group:** 1
 - **Hard targets:** `zephyra_wed_2`, `zephyra_wed_5`
 - **Soft availability targets:** None.
