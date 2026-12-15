@@ -15545,6 +15545,7 @@ Cali hesitates to look you directly in the eye, but you can still glean her inte
 	CALI_WEDDING_BAD_2_2 = """{color=yellow|— Of course, Master...}
 
 Cali walks away with her tail between her legs, slinking away from the festivities.""",
+	LILIA_FINALE_LETTER = "In the morning you receive a new letter from the Workers Guild who requests your presence for some unspecified task.",
 	LILIA_FINALE_WORKERS_1 = """{color=yellow|— Heya, Mayor. I have a small mission for ya. Thera was a site fo' our workers at da woods you were at. But it seems it was taken by some cult. We need it cleared so we can get the rare metals there. Hope for yar help.}
 
 Sigmund adds a small mark on your map.""",
@@ -17561,6 +17562,13 @@ Myr scoops an extremely ancient looking book from under the desk and passes it t
 	KURO_LIB_OPT_WORK = "How did you know it would work?",
 	KURO_LIB_OPT_HOME = "It's time for us to go home.",
 	KURO_LIB_REPLY_WORK = "{color=yellow|Kuro: — Dwarven brews are so strong you can't taste much of it. Besides, drunkards don't really care about the taste.}",
+	KURO_TOME_SEX = """You go to Kuro's room to find her already at the freshly obtained book completely focused on it.
+
+{color=yellow|— You've come for your part of the deal, haven't you? Well, serve yourself.}""",
+	KURO_TOME_OPT_MEANING = "What is the meaning of this?",
+	KURO_TOME_OPT_DO = "*Do as told*",
+	KURO_TOME_OPT_LEAVE = "*Leave quietly*",
+	KURO_TOME_REPLY_MEANING = "{color=yellow|— I promised you my body in reward, haven't I? I never said I'm going to do anything beyond that. As you can see I'm conducting important research so it will be appreciated if you make it quick and not overly rough.}",
 	KURO_AFTER_TOME = """You find Kuro in a secluded side of your mansion, it seems she prefers to stay away from more crowded areas.
 
 {color=yellow|— It's you. Do you have some business with me?}""",
@@ -17599,6 +17607,7 @@ In the next moment she's gone in her usual manner.""",
 {color=yellow|Lira: — I'm Freya's acolyte, please, this [man] has helped me when I was lost in the woods.}
 
 Despite Lira's looks, the guards have relaxed upon hearing her. As you moved inside she thanked you and parted on her way to one of the more prestigious structures.""",
+	KURO_CHURCH_START = "In the morning you receive a letter from the church. Ginny requests you to visit her at her temple. Judging from how it's written it seems to be urgent.",
 	KURO_CHURCH_NOTE = """As you enter the church and find Ginny, she looks genuinely worried as she leads you to the more isolated part of the building.
 
 {color=yellow|— Mayor [name], I've received a very worrying message which I believe you need to see.}
@@ -17668,6 +17677,27 @@ Demonstrating that she is not willing to give you any more information, Kuro lea
 
 Demonstrating that she is not willing to give you any more information, Kuro leaves to the direction of the bath.""",
 	KURO_MANSION_QUIET = "As you stay quiet, Kuro simply moves to the direction of the bath leaving you alone for today.",
+	KURO_ZEPH_START = """{color=yellow|Zephyra: — I've heard you've finally got intimate with our dear [Master].}
+
+Kuro's face showed a rare smirk on it.
+
+{color=yellow|Kuro: — Feeling jealous, sis? }
+
+{color=yellow|Zephyra: — Of course not, as long as it was [Master]'s will. I'm happy you grew out of your reclusive lifestyle.}""",
+	KURO_ZEPH_START2 = """{color=yellow|Kuro: — Is that so? And if I said [he] has forced [him]self on me?}
+
+{color=yellow|Zephyra: — Surely it's not a big deal then, you seem alive and well.}
+
+Kuro took a long pause clearly puzzled by her sister's apparently sincere response.""",
+	KURO_ZEPH_START3 = """{color=yellow|Kuro: — You aren't making a fool of me? I have noticed it before but you don't seem quite sane when it's related to [name]. }
+
+{color=yellow|Zephyra: — That sounds like you are being jealous instead. [name] is my chosen person and I don't mind to appear unreasonable at times if it's in [his] favor.}
+
+{color=yellow|Kuro: — Huh, is there any limit to that though? What if [he] would ask you to be [his] personal restroom? }
+
+{color=yellow|Zephyra: — Please, Kuro. If I had to answer such a question that would make me appear quite unladylike. }
+
+Kuro took a long look after Zephyra's response after which decided to stay silent.""",
 	MAIN_QUEST_LOAN_NAME = "The Loan",
 	MAIN_QUEST_LOAN_SUMMARY = "Your mansion comes with a loan. You must find enough money to pay off the bank or you'll be thrown out of your newly acquired home. Or, perhaps find some other way to deal with it...",
 	MAIN_QUEST_LOAN_STAGE0 = "You must have over {custom_text_function=GetLoanSum#0|} gold by {custom_text_function=GetLoanDayDetailed#0|}.",
@@ -19900,6 +19930,31 @@ The air smells faintly of dust and polish, the broken vase glinting under the ch
 	CHARRND_LAYING_REPLY_TIME = "You tell [name] to take the morning and not to think about [his] duties until [he] feels right. [He] nods, grateful and trying not to show how much. [He] is back before the afternoon, moving easier, saying nothing about it. [He] works the rest of the day with a focused, quiet steadiness, like someone who has been given something they did not expect to receive without cost.",
 	CHARRND_LAYING_REPLY_STAY = "You do not leave. You stay close and keep the room quiet and do what is useful without making it strange: water, a folded cloth, your presence without commentary. [name] does not thank you in words. [He] doesn't have the composure for it at the time. But [he] watches you in the hours afterward with an attention that is different from before, and when [he] looks at you across a room [he] does it the way people look at things they have decided to keep.",
 	CHARRND_LAYING_REPLY_WORK = "You hear [name] out and tell [him] you need [him] on [his] feet. [He] straightens, says nothing further, and goes. [He] manages it, and you can see the effort it costs [him], a tightness in the way [he] moves that is gone by midday. [He] does not ask again.",
+	ANA_LETTER_1_1 = """Anastasia approaches you with a hesitant step, her hands clutching a crumpled letter. Her wide eyes shimmer with a mix of determination and uncertainty as she speaks.
+	
+{color=yellow|— Master, I received this... a letter from a rebel soldier's wife. She's desperate, begging me to find her husband. He's been lost since the fighting ended. Please, I know I'm in no position to ask favors, but will you take it? Help her look for him? I... I can't bear to ignore her plea. She included her name, Liora, and I'm sure she'd speak to you if you sought her out.}""",
+	ANA_LETTER_1_2 = """Anastasia blinks, caught off guard, then steadies herself, her voice trembling but resolute.
+	
+{color=yellow|— I... I'll do anything you ask of me, Master. Anything at all. Just please, help her. She's lost everything already.}""",
+	ANA_LETTER_1_OPTION_1_1 = "I can't reject your plea when asked with such a sad face. I'll take care of it.",
+	ANA_LETTER_1_OPTION_1 = "You're still clinging to your old causes? Fine, hand over the letter, I'll see what I can do.",
+	ANA_LETTER_1_OPTION_2 = "Focus on your duties here, not some sob story. You're my slave now, not a rebel savior, keep that letter to yourself.",
+	ANA_LETTER_1_OPTION_3 = "A missing husband, huh? What's in it for me if I waste my time on this?",
+	ANA_LETTER_1_OPTION_4 = "Anything, you say? Alright, give me the letter, but you'll owe me something big later.",
+	ANA_LETTER_END = """Anastasia flinches at your words, her shoulders slumping slightly, though a flicker of defiance lingers in her gaze.
+	
+{color=yellow|— I... I know my place now, Master. I just thought... the common folk still suffer. I'll keep it, as you wish.}""",
+	ANA_LETTER_2_1 = """Anastasia's face lights up with tentative relief as she presses the letter into your hands.
+	
+{color=yellow|— Thank you, Master! Please, read it, she'll explain everything. I know you'll find her if you try.}""",
+	ANA_LETTER_2_2 = """Anastasia nods quickly, a flush creeping up her cheeks as she lowers her gaze and hands you the letter.
+	
+{color=yellow|— Yes, Master. Whatever you want, I'll do it. Thank you... truly. Please, read it, she needs you.}""",
+	ANA_LETTER_3 = """You unfold the crumpled letter Anastasia gave you, the ink smudged in places from what might have been tears. The handwriting is shaky but legible, and it reads:
+		
+“To Lady Anastasia, I'm Liora, wife of Gavril, one of your Uncle's old rebels. He went to war with your cause and never came back after the battle at Ashen Ridge. I beg you, find him, or just tell me he's gone. I wait every day by the broken fountain in the lower district, praying someone will help. Please, you're my last hope.”
+
+The words carry a raw, quiet desperation, and the name “Liora” is scrawled at the bottom.""",
 	MEET_LIORA = "Find Liora",
 	LIORA_1_1 = """You find the woman exactly where Anastasia said, huddled near the cracked remains of a fountain in the lower district. Her face is gaunt, etched with worry, and her hands twist nervously as she speaks.
 
@@ -20006,6 +20061,23 @@ She hesitates, then steps closer, her voice softening with earnest gratitude.
 She swallows hard, then straightens, voice trembling but obedient.
 
 {color=yellow|— The Artisans' Guild, right? I'll go with you. Just tell me what I need to do.}""",
+	ANASTASIA_PT2_1_1 = """A few days later, Anastasia seeks you out in a secluded corner of your quarters, her steps tentative and her hands clutching a folded letter. Her wide eyes flicker with anxiety, but there's a resolve in her posture as she meets your gaze.
+
+{color=yellow|— Master, I need to tell you something. I got a letter from Greg. He is in hiding, and he wants me to work against you. Uncle Greg is important to me, but I can't turn on you after all of what you've done. Please, take this letter from me, I don't want to endanger our bond and the cause you are working for.}""",
+	ANASTASIA_PT2_1_2 = """Anastasia's fingers tighten around the letter, her voice soft but earnest.
+
+{color=yellow|— I got a letter from a delivery boy, he left faster than I could thank him, I swear, that is all I know.}""",
+	ANASTASIA_PT2_1_3 = """Anastasia has a tone of sorrow in her voice.
+
+{color=yellow|— He was the one who took me away when the coup happened and has been caring for me since that time. He wasn't very kind or anything, but we managed to hide and gather support over these years. I think he still has not given up on this and must be angry.}""",
+	ANASTASIA_PT2_1_OPTION_1 = "I never thought he would show up again. How did you get it?",
+	ANASTASIA_PT2_1_OPTION_2 = "What happened back then? Tell me more about him",
+	ANASTASIA_PT2_1_OPTION_3 = "I'll take it, I appreciate your honesty.",
+	ANASTASIA_PT2_2 = """Anastasia nods and passes you the letter.
+
+{color=yellow|— Thank you. Just, please, don't put yourself in danger. Uncle is very resourceful and can be cunning in his plans.}
+
+As you leave the room, you feel like this issue is better to be brought to Duncan.""",
 	ANA_DUNCAN_INITIATE = "It seems I've found a letter from Greg...",
 	ANA_DUNCAN_1 = """You pass the message obtained from Anastasia to Duncan. He barely frowns upon hearing the news but behaves as stoic as always.
 
@@ -20993,6 +21065,24 @@ Savra cuts in with a rather quick follow-up.
 	HELEVIEL_SLAVE_BEASTKIN_RETURN_TEXT_2 = """You've made it in time for Heleviel to administer the drug and ensure the patient survives. With that, her healer task comes to an end—until next time.
 
 {color=aqua|Your training has improved Heleviel's skills and she no longer has the Crude trait.}""",
+	HELEVIEL_SLAVE_RITUAL_REQUEST_TEXT = """At the end of your workday, Heleviel unexpectedly approaches you, her face even more worried and stressed than usual.
+
+{color=yellow|— [Master]...}
+
+The word comes out almost naturally. Over the last weeks she has grown a lot more compliant.
+
+{color=yellow|— I need your help with something...}
+
+{color=yellow|— I have to confess to you: I can no longer feel any of Freya's presence. It's grown weaker since the day you brought me here, and for the last few days I can't feel anything at all.}
+
+The anxiety in her voice makes it clear she is distressed by losing the connection she has had for most of her life—distressed enough to confess it to you.
+
+{color=yellow|— I know this is a difficult request, but I beg you to allow me to go back to Freya's temple. I need an audience with the new High Priestess.}""",
+	HELEVIEL_SLAVE_RITUAL_OPTION_1 = "It's not a simple task given your exile. What would I get from it?",
+	HELEVIEL_SLAVE_RITUAL_OPTION_2 = "I'll see what I can do",
+	HELEVIEL_SLAVE_RITUAL_OPTION_3 = "It seems like too much work, but I might consider it",
+	HELEVIEL_SLAVE_RITUAL_REPLY_1 = "{color=yellow|— You already control my life to the point that I follow your orders—what else can I possibly offer? My position granted me any property I had, so I've lost that as well.}",
+	HELEVIEL_SLAVE_RITUAL_REPLY_2 = "{color=yellow|— Thank you. I'll be waiting for your progress, then.}",
 	HELEVIEL_SLAVE_RITUAL_ERLEN_TEXT = """You find Erlen not far from the main temple. As you explain your situation, his face brims with poorly disguised disapproval.
 
 {color=yellow|— You say she wants an audience with Lira? Normally, I would never allow it, but if you of all people ask for this... Tell me, what are you actually aiming to achieve?}""",
@@ -21096,6 +21186,25 @@ Heleviel raises a brow, but it's too late to back out.""",
 	HELEVIEL_SNOWSET_EVENT_5B = """Heleviel closes her eyes in meditation, before composing herself to deliver a clear, steady speech.
 
 {color=yellow|Heleviel: — This is a boon. A custom of goodwill. And I want to thank you, not only for the gift, but for the hands and hearts behind it that chose to make it here. Your work and benevolence deserve my sincerest blessing, which I deliver to you. You have my gratitude, and more than anyone, [name], who is the reason that I'm here. Merry Christmas!}""",
+	MAE_QUEST_INITIATE_START = """After a few days of living at your place, Mae, a beastkin shaman who joined you after the obscene ritual, finally approaches you. She rubs her legs together, looking down before she finally speaks up.
+
+{color=yellow|Mae: — H-hi, how's your day?}""",
+	MAE_QUEST_INITIATE_OPTION_1 = "It's nice",
+	MAE_QUEST_INITIATE_OPTION_2 = "Is there something you want to ask?",
+	MAE_QUEST_INITIATE_REPLY_1 = """{color=yellow|Mae: — R-really? That's good to hear.}
+
+Judging by Mae's tone, she still isn't quite used to the luxury of a city mansion after all that happened.""",
+	MAE_QUEST_INITIATE_REPLY_2 = "{color=yellow|Mae: — Y-yeah, sorry, I was not sure how to start...}",
+	MAE_QUEST_INITIATE_FAVOR = "{color=yellow|Mae: — Anyway, there's a favor I want to ask. Well, you see, I... can't get used to the food around here after living in the Ambervale forests... It... doesn't quite taste right to me.}",
+	MAE_QUEST_INITIATE_FAVOR_OPTION_1 = "I remember you eating rather happily with others",
+	MAE_QUEST_INITIATE_FAVOR_OPTION_2 = "So what do you want?",
+	MAE_QUEST_INITIATE_FAVOR_RETURN = """Mae's face blushes slightly and she starts stammering, speaking faster.
+
+{color=yellow|Mae: — Y-yeah, I did, I couldn't show my distaste, could I?}""",
+	MAE_QUEST_INITIATE_REQUEST = "{color=yellow|Mae: — I wanted to go to the local market, it's just... I'm not used to buying stuff over here. Oh, and I could also get some rare herbs for my rituals while I'm at it.}",
+	MAE_QUEST_INITIATE_REQUEST_OPTION_1 = "Alright, I can show you around",
+	MAE_QUEST_INITIATE_REQUEST_OPTION_2 = "Maybe once I have time",
+	MAE_QUEST_INITIATE_CLOSE = "{color=yellow|Mae: — Thank you, I hope it won't take you too long...}",
 	MAE_MARKET_START = """You lead Mae to the market, slowly guiding her through various stalls as she observes her surroundings with wide eyes.
 
 {color=yellow|Mae: — Wow, it's only been a couple of years since I visited last time, but things have changed so much...}""",
