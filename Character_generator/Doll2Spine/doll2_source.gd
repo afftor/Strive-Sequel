@@ -24,6 +24,10 @@ extends Reference
 # loaded - the whole session.
 
 const DOLLS = preload("res://Character_generator/Doll2Spine/doll2_dolls.gd")
+const CHARACTERS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
+const CHARACTER_EXPORT = {"json": DOLLS.BASE + "Doll_characters.json",
+	"atlas": DOLLS.BASE + "Doll_characters.atlas", "pages": {}, "load_pages": true}
+const CHARACTER_FILES = [DOLLS.BASE + "Doll_characters.png", DOLLS.BASE + "Doll_characters_2.png"]
 
 const PLAYBOY_COLLAR = "collar_playboy"
 const COLLAR_SLOT = "equip_collar"
@@ -37,19 +41,23 @@ const LOADED_SIGNATURES = {}
 # that.  An export that cannot be read gives an empty dictionary rather than a
 # half-built one, and is not remembered, so a fixed file is picked up on the
 # next try.
-static func of(doll_id):
+static func of(doll_id, include_characters = false):
 	var key = str(doll_id)
+	var with_characters = key == "female" and include_characters
+	var cache_key = "female_characters" if with_characters else key
 	var source = DOLLS.doll(key)
 	var signature = _source_signature(source)
+	if with_characters:
+		signature = [signature, _source_signature(CHARACTER_EXPORT, CHARACTER_FILES)].hash()
 	if key == "male":
 		signature = [signature, _source_signature(DOLLS.doll("female"))].hash()
-	if LOADED.has(key) and LOADED_SIGNATURES.get(key, -1) == signature:
-		return LOADED[key]
+	if LOADED.has(cache_key) and LOADED_SIGNATURES.get(cache_key, -1) == signature:
+		return LOADED[cache_key]
 	# Spine exports are replaced while the editor stays open. Drop the parsed
 	# source when any JSON, atlas or page changed, otherwise a reloaded preview
 	# keeps displaying the old imported texture for the rest of the session.
-	LOADED.erase(key)
-	LOADED_SIGNATURES.erase(key)
+	LOADED.erase(cache_key)
+	LOADED_SIGNATURES.erase(cache_key)
 	if source == null or source.empty():
 		push_error("Doll2 source: `%s` is not a doll this project ships" % key)
 		return {}
@@ -67,13 +75,61 @@ static func of(doll_id):
 	for skin in skeleton.get("skins", []):
 		built.skin_map[skin.get("name", "")] = skin
 	_read_atlas(source, built)
-	if key == "male":
+	if with_characters:
+		_add_character_export(built)
+	elif key == "male":
 		_share_female_accessories(built)
 	for animation_name in skeleton.get("animations", {}).keys():
 		built.animation_durations[animation_name] = _animation_duration(skeleton, animation_name)
-	LOADED[key] = built
-	LOADED_SIGNATURES[key] = signature
+	LOADED[cache_key] = built
+	LOADED_SIGNATURES[cache_key] = signature
 	return built
+
+
+static func _add_character_export(built):
+	var file = File.new()
+	if !file.file_exists(CHARACTER_EXPORT.json) or !file.file_exists(CHARACTER_EXPORT.atlas):
+		return
+	var donor = _read_skeleton(CHARACTER_EXPORT)
+	if donor.empty() or !built.skin_map.has("default"):
+		return
+	var imported = {"atlas": {}, "pages": {}}
+	_read_atlas(CHARACTER_EXPORT, imported)
+	var target = {}
+	var indices = {}
+	var definitions = {}
+	var source_pose = {}
+	var target_pose = {}
+	var map = {}
+	for index in range(built.skeleton.bones.size()):
+		var bone = built.skeleton.bones[index]
+		target[bone.name] = bone
+		indices[bone.name] = index
+	var donor_bones = donor.get("bones", [])
+	for bone in donor_bones:
+		definitions[bone.name] = bone
+	for index in range(donor_bones.size()):
+		var name = donor_bones[index].name
+		if !indices.has(name) and name in CHARACTERS.ROUGE_BONES:
+			var added = donor_bones[index].duplicate(true)
+			if indices.has(added.get("parent", "")):
+				indices[name] = built.skeleton.bones.size()
+				target[name] = added
+				built.skeleton.bones.append(added)
+				for take in built.skeleton.animations:
+					var tracks = donor.get("animations", {}).get(take, {}).get("bones", {})
+					if tracks.has(name):
+						var animation = built.skeleton.animations[take]
+						if !animation.has("bones"):
+							animation["bones"] = {}
+						animation.bones[name] = tracks[name]
+		if !indices.has(name):
+			continue
+		var source_bind = _setup_transform(name, definitions, source_pose)
+		var target_bind = _setup_transform(name, target, target_pose)
+		var remap = Transform2D.IDENTITY if source_bind == target_bind else target_bind.affine_inverse() * source_bind
+		map[index] = [indices[name], remap]
+	CHARACTERS.install(built, donor, imported, map)
 
 
 static func _share_female_accessories(built):
@@ -182,10 +238,11 @@ static func forget():
 	LOADED_SIGNATURES.clear()
 
 
-static func _source_signature(source):
+static func _source_signature(source, extra_paths = []):
 	if source == null or source.empty():
 		return -1
 	var paths = [str(source.get("json", "")), str(source.get("atlas", ""))]
+	paths.append_array(extra_paths)
 	for texture in source.get("pages", {}).values():
 		if texture is Resource and !texture.resource_path.empty():
 			paths.append(texture.resource_path)
@@ -229,6 +286,17 @@ static func _read_atlas(source, built):
 			if line.ends_with(".png"):
 				current_page = line
 				var texture = source.pages.get(current_page)
+				if texture == null and source.get("load_pages", false):
+					var page_path = source.atlas.get_base_dir().plus_file(current_page.get_file())
+					# The external Spine export may be newer than Godot's .stex.
+					# Use the PNG beside the atlas so their packing always agrees.
+					if File.new().file_exists(page_path):
+						var pixels = Image.new()
+						if pixels.load(page_path) == OK:
+							texture = ImageTexture.new()
+							texture.create_from_image(pixels, Texture.FLAG_FILTER)
+					if texture == null and ResourceLoader.exists(page_path, "Texture"):
+						texture = ResourceLoader.load(page_path, "Texture", true)
 				# `pages` contains preloads so exported builds retain these resources,
 				# but a preload already held by the editor may point at the old .stex.
 				# Reload the same path without the ResourceLoader cache after a source

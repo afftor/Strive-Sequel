@@ -191,6 +191,7 @@ var undress_level = GEAR.DRESSED
 var preview_outfit = null # {part, level} while an interaction outfit is being tested
 
 var model = null
+var _named_appearance_base_sizes = {}
 # The sex-scene pose set for `character` - see set_sex_pose - or null for the idle.
 var sex_pose = null
 var sex_grip_offsets = {}
@@ -1648,6 +1649,10 @@ func _apply(keep_pose = false):
 		_make_model()
 	if model == null or character == null:
 		return
+	for key in _named_appearance_base_sizes:
+		if model.proportions.has(key):
+			model.proportions[key] = _named_appearance_base_sizes[key]
+	_named_appearance_base_sizes.clear()
 	# Read before the rebuild, compared after it: a top coming off is the moment
 	# the chest is worth a swing.
 	var was_covered = _chest_is_covered()
@@ -1708,6 +1713,7 @@ func _apply(keep_pose = false):
 		picked = str(HAIR_PART_ALIASES.get(picked, picked))
 		if picked != "" and picked in CATALOGUE.parts(layer.group):
 			model.selections[layer.group] = picked
+	_apply_named_character_parts(doll_id)
 	# How long each hair layer is worn.  A tier the doll has no factor for lands on
 	# the default, and `bald` is answered below by taking the hair off rather than
 	# by shortening it to nothing.
@@ -1757,8 +1763,9 @@ func _apply(keep_pose = false):
 	# the muscle overlays are drawn or not at all; the rig they are cut for is the female one
 	model.proportions["muscle_alpha"] = 100.0 if bool(stats.get("muscular", false)) else 0.0
 	_apply_colours()
-	model._rebuild_model()
 	_apply_coverage()
+	_apply_saved_named_appearance(doll_id)
+	model._rebuild_model()
 	model._update_animated_pose()
 	if !keep_pose:
 		_stand_on_the_node()
@@ -1824,7 +1831,7 @@ func _apply_colours():
 	for channel_id in CHANNEL_COLOURS.keys():
 		if !model.color_values.has(channel_id):
 			continue
-		if channel_id == "skin" and worn_coat != "":
+		if channel_id == "skin" and worn_coat != "" and worn_coat != "fur_tanuki_belly":
 			model.color_values[channel_id] = Color.white
 			model._apply_channel_colour(channel_id)
 			continue
@@ -1921,9 +1928,76 @@ const COVERAGE_PATTERNS = {
 # says whether it can carry one at all.
 func _coverage_pattern():
 	var wanted = str(COVERAGE_PATTERNS.get(str(_stat("skin_coverage")), ""))
+	if _named_character_id() == "mae" and wanted == "fur_brown":
+		wanted = "fur_tanuki_belly"
 	if wanted != "" and !CATALOGUE.has_tag(str(model.selections.get("body", "")), COVERAGE.REQUIRES_TAG):
 		return ""
 	return wanted
+
+
+func _named_character_id():
+	var id = str(_stat("unique")).to_lower()
+	return "ana" if id == "anastasia" or id == "anastasiabroken" else id
+
+
+func _apply_named_character_parts(doll_id):
+	var id = _named_character_id()
+	var preset = {} if doll_id != "female" or id.empty() else CATALOGUE.character_presets().get(id, {})
+	model.skin_contrast = 20.0 if id == "hara" and !preset.empty() else 0.0
+	if preset.empty():
+		return
+	# Only authored visuals come from the preview catalogue. Equipment, body
+	# proportions and animation state still come from the live game character.
+	for group in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair", "hair_back", "hair_assist"]:
+		if preset.has(group):
+			model.selections[group] = preset[group]
+	for group in ["tails", "wings", "tattoo", "horns", "mask", "race_overlay"]:
+		var part = preset.get(group, "")
+		if part != "":
+			model.selections[group] = part
+
+
+func _apply_saved_named_appearance(doll_id):
+	var id = _named_character_id()
+	model.active_named_preset = ""
+	model.mae_chest_uses_fur = true
+	model.tail_scale = 1.0
+	model.wings_scale = 1.0
+	if doll_id != "female" or !CATALOGUE.character_presets().has(id):
+		return
+	model.active_named_preset = id
+	var config = ConfigFile.new()
+	if config.load("res://Character_generator/Doll2Spine/doll2_character_appearances.cfg") != OK:
+		return
+	var saved = config.get_value(id, "appearance", {})
+	if saved.empty():
+		return
+	# Apply the authored look without replacing the live character's body,
+	# equipment or gameplay-driven size, pregnancy and pose axes.
+	var parts = saved.get("selections", {})
+	for key in parts.keys():
+		if !(key in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair",
+				"hair_back", "hair_assist", "tails", "wings", "tattoo", "horns", "mask",
+				"race_overlay", "face_markings", "freckles", "collar"]):
+			parts.erase(key)
+	if id == "lilith" and parts.get("face", "") == "character_lilith_face":
+		parts.erase("face")
+	saved["axes"] = {}
+	var sizes = saved.get("proportions", {})
+	for key in ["hair_length", "hair_back_length", "hair_assist_length", "butt", "dick", "balls", "muscle_alpha"]:
+		sizes.erase(key)
+	for key in sizes:
+		if model.proportions.has(key):
+			_named_appearance_base_sizes[key] = model.proportions[key]
+	for field in ["colors", "tips", "zones"]:
+		var values = saved.get(field, {})
+		for channel in values.keys():
+			if CATALOGUE.color_channels().get(channel, {}).get("gear", false):
+				if field == "tips" and model.color_values_secondary.has(channel):
+					values[channel] = model.color_values_secondary[channel]
+				else:
+					values.erase(channel)
+	model._restore_character_preset(saved, id)
 
 
 func _apply_coverage():

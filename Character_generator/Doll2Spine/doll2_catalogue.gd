@@ -42,7 +42,8 @@ static func _gen():
 # without knowing they exist.  GDScript 3.5 has no static variables; a const
 # container is the usual stand-in, because `const` freezes the reference rather
 # than the contents.
-const _MERGED = {"ready": false, "parts": {}, "group_parts": {}, "textures": {}, "problems": [], "sources": []}
+const _MERGED = {"ready": false, "parts": {}, "group_parts": {}, "textures": {},
+	"problems": [], "sources": [], "character_presets": {}}
 
 
 static func _merge():
@@ -53,6 +54,7 @@ static func _merge():
 	_MERGED.group_parts = {}
 	for group_id in _gen().GROUPS.keys():
 		_MERGED.group_parts[group_id] = _gen().GROUPS[group_id].parts.duplicate()
+	_MERGED.character_presets = {}
 	_add_shared_collar()
 
 	var collected = MODS.collect()
@@ -149,6 +151,8 @@ static func parts(group_id):
 
 static func part(part_id):
 	_merge()
+	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id == SOURCE.CHARACTERS.ROUGE_TAIL):
+		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
 
@@ -169,6 +173,22 @@ static func axes():
 
 static func presets():
 	return _gen().PRESETS
+
+
+static func character_presets():
+	if _ACTIVE.id != "female":
+		return {}
+	_merge()
+	if _MERGED.character_presets.empty():
+		var built = SOURCE.of("female", true)
+		_MERGED.character_presets = built.get("character_presets", {})
+		var character_parts = built.get("character_parts", {})
+		for part_id in character_parts:
+			var selection_part = character_parts[part_id]
+			if _MERGED.group_parts.has(selection_part.group) and !_MERGED.parts.has(part_id):
+				_MERGED.parts[part_id] = selection_part
+				_MERGED.group_parts[selection_part.group].append(part_id)
+	return _MERGED.character_presets
 
 
 static func color_channels():
