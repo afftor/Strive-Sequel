@@ -18,6 +18,9 @@ const COVERAGE = preload("res://Character_generator/Doll2Spine/universal/doll_co
 const PUSH = preload("res://Character_generator/Doll2Spine/universal/doll_push.gd")
 const GEAR = preload("res://Character_generator/Doll2Spine/universal/doll_gear_map.gd")
 const COLORS = preload("res://Character_generator/Doll2Spine/universal/doll_colors.gd")
+const CHARACTER_PRESET_STATS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
+const CHARACTER_PRESET_FILE = "user://doll2_character_presets.cfg"
+const SKIN_CHANNELS = ["skin", "skin_alternate", "skin_alternate_2"]
 const RECOLOR_SHADER = preload("res://Character_generator/Doll2Spine/doll2_recolor.shader")
 const SKIN_NAME = "default"
 
@@ -448,6 +451,12 @@ var blink_delay = 0.0
 const TAIL_MIN_DELAY = 3.0
 const TAIL_MAX_DELAY = 7.0
 var tail_animation_enabled = false
+var tail_scale = 1.0
+var wings_scale = 1.0
+var skin_contrast = 0.0
+var mae_chest_uses_fur = true
+var mae_chest_color = Color(0.76, 0.63, 0.52)
+var active_named_preset = ""
 var tail_animation_delay = 0.0
 # Bone offsets asked for by the artless parts - the shy glance - kept apart from
 # what the selections want so the eyes can travel between the two.  The pose is
@@ -1580,7 +1589,7 @@ func _load_source():
 	# tenth of a second for a private copy of them.  Everything a doll *does* with
 	# those numbers - the solved pose, the selections, the meshes and their
 	# colours - stays on the instance, which is why the rest can be shared.
-	var shared = SOURCE.of(doll_id)
+	var shared = SOURCE.of(doll_id, true)
 	if shared.empty():
 		return
 	skeleton = shared.skeleton
@@ -1839,6 +1848,7 @@ func _build_bone_transforms(layer_factors = {}, layer_turns = {}):
 	_apply_post_ik_visual_scales()
 	_apply_hand_grip_offsets(authored_grips)
 	_apply_beastkin_mouth_offset()
+	_apply_world_position_modifiers()
 
 
 func _authored_hand_grips():
@@ -1986,7 +1996,6 @@ func _apply_bone_modifiers(layer_factors = {}, layer_turns = {}, resolve = false
 	# modifier can silently discard another one acting on the same bone.
 	var factors = MODIFIERS.bone_factors(proportions, height_tier, contract.CONTRACT_ID)
 	var offsets = MODIFIERS.bone_offsets(proportions, contract.CONTRACT_ID)
-	var world_offsets = MODIFIERS.bone_world_offsets(proportions, contract.CONTRACT_ID)
 	# A part with no art - the shy glance - moves bones instead of drawing, and
 	# adds to the face sliders rather than replacing them.  Read from where the
 	# glide has got to rather than from the selections, so the eyes travel.
@@ -2030,6 +2039,12 @@ func _apply_bone_modifiers(layer_factors = {}, layer_turns = {}, resolve = false
 	# `resolve` is the timelines' re-derive, left to happen here along with this one.
 	if resolve or !touched.empty():
 		_resolve_bone_hierarchy()
+
+
+func _apply_world_position_modifiers():
+	# IK and its descendant updates rebuild from local transforms. Apply the
+	# final world-space height offsets afterwards so those passes cannot erase them.
+	var world_offsets = MODIFIERS.bone_world_offsets(proportions, contract.CONTRACT_ID)
 	if !world_offsets.empty():
 		for bone_name in world_offsets.keys():
 			if !bones.has(bone_name):
@@ -3092,16 +3107,45 @@ func _build_interface():
 	box.add_child(handles_toggle)
 	_add_anatomy_options(box)
 	_add_preset_select(box)
+	_add_character_presets(box)
 	_add_undress_row(box)
 	for group_id in CATALOGUE.group_order():
 		var group = CATALOGUE.group(group_id)
-		if group.parts.empty():
+		var options = CATALOGUE.parts(group_id)
+		if options.empty():
 			continue
 		var channels = CATALOGUE.channels_for_group(group_id).duplicate()
 		for channel in channels.duplicate():
 			if str(channel).begins_with("anatomy_"):
 				channels.erase(channel)
-		_add_select(box, group.label, group_id, group.parts, group.optional, channels)
+		if group_id == "body":
+			var mae_chest = CheckBox.new()
+			mae_chest.text = "Mae: breast color from fur"
+			mae_chest.pressed = mae_chest_uses_fur
+			mae_chest.visible = false
+			mae_chest.connect("toggled", self, "_on_mae_chest_fur_toggled")
+			box.add_child(mae_chest)
+			ui["mae_chest_uses_fur"] = mae_chest
+			var mae_color_row = HBoxContainer.new()
+			var mae_color_label = Label.new()
+			mae_color_label.text = "Mae: breast color"
+			mae_color_row.add_child(mae_color_label)
+			var mae_color = ColorPickerButton.new()
+			mae_color.color = mae_chest_color
+			mae_color.rect_min_size.x = 48
+			mae_color.connect("color_changed", self, "_on_mae_chest_color_changed")
+			mae_color_row.add_child(mae_color)
+			mae_color_row.visible = false
+			box.add_child(mae_color_row)
+			ui["mae_chest_color_row"] = mae_color_row
+			ui["mae_chest_color"] = mae_color
+		_add_select(box, group.label, group_id, options, group.optional, channels)
+		if group_id == "tails":
+			_add_tail_size_slider(box)
+		elif group_id == "wings":
+			_add_character_adjustment(box, "Wings scale", "wings_scale", 0.5, 1.5, 0.01, wings_scale)
+		elif group_id == "body":
+			_add_character_adjustment(box, "Skin contrast", "skin_contrast", -100.0, 100.0, 1.0, skin_contrast)
 	for axis in _sorted_axes():
 		var definition = CATALOGUE.axes()[axis]
 		# an axis the body decides is not the player's to pick
@@ -3768,6 +3812,323 @@ func _add_preset_select(parent):
 	ui["preset"] = select
 
 
+func _add_character_presets(parent):
+	var ids = CATALOGUE.character_presets().keys()
+	if ids.empty():
+		return
+	ids.sort()
+	var select = _make_select(parent, "Characters")
+	select.add_item(_text("DOLL2_PREVIEW_NONE"))
+	select.set_item_metadata(0, "")
+	for id in ids:
+		select.add_item(id.capitalize())
+		select.set_item_metadata(select.get_item_count() - 1, id)
+	select.connect("item_selected", self, "_on_character_selected", [select])
+	ui["character_preset"] = select
+	var save = Button.new()
+	save.text = "Save character preset"
+	save.disabled = true
+	save.hint_tooltip = "Save the current appearance for the selected character on this computer."
+	select.get_parent().add_child(save)
+	save.connect("pressed", self, "_save_character_preset", [select, save])
+	ui["save_character_preset"] = save
+
+
+func _add_tail_size_slider(parent):
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var label = Label.new()
+	label.text = "Tail size"
+	row.add_child(label)
+	var slider = HSlider.new()
+	slider.min_value = 0.5
+	slider.max_value = 1.5
+	slider.step = 0.01
+	slider.value = tail_scale
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.connect("value_changed", self, "_on_tail_size_changed")
+	row.add_child(slider)
+	ui["tail_size_slider"] = row
+	ui["tail_size_value"] = slider
+	_refresh_tail_size_slider()
+
+
+func _refresh_tail_size_slider():
+	if ui.has("tail_size_slider"):
+		ui.tail_size_slider.visible = !str(selections.get("tails", "")).empty()
+
+
+func _on_tail_size_changed(value):
+	tail_scale = float(value)
+	_update_mesh_geometry()
+
+
+func _add_character_adjustment(parent, caption, key, minimum, maximum, step, value):
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var label = Label.new()
+	label.text = caption
+	label.rect_min_size.x = 105
+	row.add_child(label)
+	var slider = HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = value
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+	var readout = Label.new()
+	row.add_child(readout)
+	ui[key] = slider
+	ui[key + "_readout"] = readout
+	_show_character_adjustment(key, value)
+	slider.connect("value_changed", self, "_on_character_adjustment", [key])
+
+
+func _show_character_adjustment(key, value):
+	if ui.has(key + "_readout"):
+		ui[key + "_readout"].text = "%.0f%%" % (value * 100.0 if key == "wings_scale" else value)
+
+
+func _on_character_adjustment(value, key):
+	_show_character_adjustment(key, value)
+	if key == "wings_scale":
+		wings_scale = value
+		_update_mesh_geometry()
+	else:
+		skin_contrast = value
+		for record in mesh_records + xray_records:
+			if record.get("channel", "") in SKIN_CHANNELS and is_instance_valid(record.polygon) and record.polygon.material != null:
+				record.polygon.material.set_shader_param("skin_contrast", skin_contrast / 100.0)
+
+
+func _on_mae_chest_fur_toggled(enabled):
+	mae_chest_uses_fur = enabled
+	_refresh_mae_chest_color()
+	_apply_coverage_to_meshes()
+
+
+func _on_mae_chest_color_changed(value):
+	mae_chest_color = value
+	_apply_coverage_to_meshes()
+
+
+func _refresh_mae_chest_color():
+	if ui.has("mae_chest_color_row"):
+		ui.mae_chest_color_row.visible = ui.mae_chest_uses_fur.visible and !mae_chest_uses_fur
+		ui.mae_chest_color.color = mae_chest_color
+
+
+func _on_character_selected(index, select):
+	var id = select.get_item_metadata(index)
+	active_named_preset = id
+	if ui.has("mae_chest_uses_fur"):
+		ui.mae_chest_uses_fur.visible = id == "mae"
+		_refresh_mae_chest_color()
+	var picked = CATALOGUE.character_presets().get(id, {})
+	var game_appearance = {} if picked.empty() else CHARACTER_PRESET_STATS.game_appearance(id)
+	_lock_character_game_stats(game_appearance)
+	if ui.has("save_character_preset"):
+		ui.save_character_preset.disabled = picked.empty()
+		ui.save_character_preset.text = "Save character preset"
+	if picked.empty():
+		return
+	for group in picked:
+		selections[group] = picked[group]
+		_select_ui_value(group, picked[group])
+	if CHARACTER_PRESET_STATS.SAVED_SKIN.has(id) and color_values.has("skin"):
+		var skin = CHARACTER_PRESET_STATS.SAVED_SKIN[id]
+		_on_channel_colour_changed(skin, "skin")
+		if ui.has("color/skin"):
+			ui["color/skin"].color = skin
+	if axis_values.has("legs"):
+		axis_values["legs"] = "default"
+		_select_ui_value("axis/legs", "default")
+	var config = ConfigFile.new()
+	coverage_id = "fur_tanuki_belly" if id == "mae" else ""
+	mae_chest_uses_fur = true
+	coverage_colors = COVERAGE.default_colors(coverage_id)
+	if id == "mae":
+		mae_chest_color = coverage_colors[0]
+	skin_contrast = 20.0 if id == "hara" else 0.0
+	wings_scale = 1.0
+	_apply_character_appearance({
+		"height": height_tier, "axes": {},
+		"proportions": {"head_size": MODIFIERS.modifier("head_size").range.default},
+	})
+	if config.load(CHARACTER_PRESET_FILE) == OK:
+		_restore_character_preset(config.get_value(id, "appearance", {}), id)
+	if ui.has("mae_chest_uses_fur"):
+		var toggle = ui.mae_chest_uses_fur
+		toggle.set_block_signals(true)
+		toggle.pressed = mae_chest_uses_fur
+		toggle.set_block_signals(false)
+		_refresh_mae_chest_color()
+	for key in ["wings_scale", "skin_contrast"]:
+		var value = wings_scale if key == "wings_scale" else skin_contrast
+		if ui.has(key):
+			_set_character_slider(key, value)
+		_show_character_adjustment(key, value)
+	# Local presets can customize the look, but cannot override game stats.
+	_apply_character_appearance(game_appearance)
+	_select_ui_value("preset", "")
+	_select_ui_value("coverage", coverage_id)
+	_refresh_coverage_pickers()
+	_refresh_all_bindings()
+	_refresh_zone_pickers()
+	_refresh_tail_size_slider()
+	_solve_pose()
+	_rebuild_model()
+
+
+func _lock_character_game_stats(appearance):
+	var locked = !appearance.empty()
+	_lock_character_stat_control("height", locked)
+	var stats = appearance if locked else CHARACTER_PRESET_STATS.game_appearance("ana")
+	for axis in stats.get("axes", {}):
+		_lock_character_stat_control("axis/" + axis, locked)
+	for key in stats.get("proportions", {}):
+		_lock_character_stat_control(key, locked)
+		_lock_character_stat_control("proportion/" + key, locked)
+
+
+func _lock_character_stat_control(key, locked):
+	var control = ui.get(key)
+	if control is BaseButton:
+		control.disabled = locked
+	elif control is Slider:
+		control.editable = !locked
+	else:
+		return
+	control.hint_tooltip = "Set by the character's game stats." if locked else ""
+
+
+func _save_character_preset(select, button):
+	var id = str(select.get_item_metadata(select.selected))
+	if !CATALOGUE.character_presets().has(id):
+		return
+	var config = ConfigFile.new()
+	var result = config.load(CHARACTER_PRESET_FILE)
+	if result == OK or result == ERR_FILE_NOT_FOUND:
+		var game_appearance = CHARACTER_PRESET_STATS.game_appearance(id)
+		var custom_axes = axis_values.duplicate()
+		var custom_proportions = proportions.duplicate()
+		for key in game_appearance.get("axes", {}):
+			custom_axes.erase(key)
+		for key in game_appearance.get("proportions", {}):
+			custom_proportions.erase(key)
+		config.set_value(id, "appearance", {
+			"selections": selections, "axes": custom_axes,
+			"proportions": custom_proportions, "colors": color_values, "tips": color_values_secondary,
+			"zones": zone_values, "coverage": coverage_id, "coverage_colors": coverage_colors,
+			"coverage_configured": true,
+			"mae_chest_uses_fur": mae_chest_uses_fur,
+			"mae_chest_color": mae_chest_color,
+			"named_assets_version": 1,
+			"tail_scale": tail_scale, "nipples_follow": nipples_follow_rule,
+			"lips_follow": lips_follow_rule,
+			"wings_scale": wings_scale, "skin_contrast": skin_contrast,
+		})
+		result = config.save(CHARACTER_PRESET_FILE)
+	button.text = "Saved" if result == OK else "Save failed"
+	if result != OK:
+		push_warning("Could not save character preset: error %s" % result)
+
+
+func _restore_character_preset(saved, id):
+	if typeof(saved) != TYPE_DICTIONARY or saved.empty():
+		return
+	for group in saved.get("selections", {}):
+		var part = saved.selections[group]
+		if id == "kuro" and group == "lips" and part in ["", "lips1"]:
+			continue
+		if !saved.has("named_assets_version"):
+			if group == "tails" and id in ["cali", "kuro", "zephyra", "rouge"] and part in ["tail_wolf", "tail_wolf_rouge", ""]:
+				continue
+			if id == "lilith" and group == "face":
+				continue
+			if id in ["lilith", "rouge"] and group == "tattoo" and part == "":
+				continue
+		if !CATALOGUE.group_order().has(group) or (part != "" and !CATALOGUE.parts(group).has(part)):
+			continue
+		selections[group] = part
+		_select_ui_value(group, part)
+	_apply_character_appearance({
+		"height": height_tier,
+		"axes": saved.get("axes", {}),
+		"proportions": saved.get("proportions", {}),
+	})
+	tail_scale = clamp(float(saved.get("tail_scale", 1.0)), 0.5, 1.5)
+	wings_scale = clamp(float(saved.get("wings_scale", wings_scale)), 0.5, 1.5)
+	skin_contrast = clamp(float(saved.get("skin_contrast", skin_contrast)), -100.0, 100.0)
+	if id == "mae":
+		mae_chest_uses_fur = bool(saved.get("mae_chest_uses_fur", true))
+		mae_chest_color = saved.get("mae_chest_color", mae_chest_color)
+	if ui.has("tail_size_value"):
+		_set_character_slider("tail_size_value", tail_scale)
+	# Older Mae saves recorded an empty row because the belly option did not exist.
+	if id != "mae" or saved.get("coverage_configured", false) or !str(saved.get("coverage", "")).empty():
+		coverage_id = saved.get("coverage", coverage_id)
+		coverage_colors = saved.get("coverage_colors", COVERAGE.default_colors(coverage_id))
+	_select_ui_value("coverage", coverage_id)
+	nipples_follow_rule = saved.get("nipples_follow", true)
+	lips_follow_rule = saved.get("lips_follow", true)
+	color_values_secondary = saved.get("tips", {}).duplicate()
+	for channel in color_values:
+		if saved.get("colors", {}).has(channel):
+			color_values[channel] = saved.colors[channel]
+		if ui.has("color/" + channel):
+			ui["color/" + channel].color = color_values[channel]
+		if ui.has("color/" + channel + "/tips"):
+			ui["color/" + channel + "/tips"].color = color_values_secondary.get(channel, Color.white)
+		_apply_channel_colour(channel, false)
+	if color_values.has("skin"):
+		# Older saves can contain stale paint values for the alternate channels.
+		_apply_channel_colour("skin", false)
+	for channel in zone_values:
+		var colors = saved.get("zones", {}).get(channel, [])
+		if colors.size() != zone_values[channel].size():
+			continue
+		zone_values[channel] = colors
+		for i in range(colors.size()):
+			var key = "color/%s/zone%d" % [channel, i]
+			if ui.has(key):
+				ui[key].color = colors[i]
+		_apply_zone_colours(channel, false)
+
+
+func _apply_character_appearance(appearance):
+	if appearance.empty():
+		return
+	height_tier = appearance.height
+	if ui.has("height"):
+		_set_character_slider("height", MODIFIERS.HEIGHT_ORDER.find(height_tier))
+		ui["height_label"].text = height_tier
+	for axis in appearance.axes:
+		if axis_values.has(axis):
+			axis_values[axis] = appearance.axes[axis]
+			_select_ui_value("axis/" + axis, axis_values[axis])
+	for key in appearance.proportions:
+		if !proportions.has(key):
+			continue
+		proportions[key] = appearance.proportions[key]
+		if ui.has(key):
+			_set_character_slider(key, proportions[key])
+			_update_proportion_label(key)
+		if ui.has("proportion/" + key):
+			var steps = MODIFIERS.modifier(key).steps
+			_select_ui_value("proportion/" + key, _proportion_step(key, steps))
+
+
+func _set_character_slider(key, value):
+	var slider = ui[key]
+	if !(slider is Range):
+		return
+	slider.set_block_signals(true)
+	slider.value = value
+	slider.set_block_signals(false)
+
+
 func _make_select(parent, label_text, channels = []):
 	var label = Label.new()
 	label.text = _text(label_text)
@@ -3933,7 +4294,7 @@ func _on_zone_colour_changed(colour, channel_id, zone_index):
 	_apply_zone_colours(channel_id)
 
 
-func _apply_zone_colours(channel_id):
+func _apply_zone_colours(channel_id, propagate = true):
 	var material = channel_materials.get(channel_id)
 	if material == null:
 		return
@@ -3943,7 +4304,8 @@ func _apply_zone_colours(channel_id):
 		# White means the band keeps the art's own colour and falls through to
 		# the plain colour, the same convention the other pickers use.
 		material.set_shader_param("zone%d_on" % (i + 1), 0.0 if _is_neutral(colour) else 1.0)
-	_propagate_channel(channel_id)
+	if propagate:
+		_propagate_channel(channel_id)
 
 
 # Shows only the zone pickers the worn parts can actually use.
@@ -3961,10 +4323,10 @@ func _refresh_zone_pickers():
 
 
 # skin_alternate channels take the body's colour too: the split is only for fur masks.
-const CHANNEL_MIRRORS = {"skin": "skin_alternate"}
+const CHANNEL_MIRRORS = {"skin": "skin_alternate", "skin_alternate": "skin_alternate_2"}
 
 
-func _apply_channel_colour(channel_id):
+func _apply_channel_colour(channel_id, propagate = true):
 	var material = channel_materials.get(channel_id)
 	if material == null:
 		return
@@ -3981,7 +4343,8 @@ func _apply_channel_colour(channel_id):
 	material.set_shader_param("recolor", primary)
 	material.set_shader_param("recolor2", secondary)
 	material.set_shader_param("strength", 0.0 if !has_primary and !has_secondary else 1.0)
-	_propagate_channel(channel_id)
+	if propagate:
+		_propagate_channel(channel_id)
 	var mirror = str(CHANNEL_MIRRORS.get(channel_id, ""))
 	if mirror != "" and channel_materials.has(mirror):
 		color_values[mirror] = color_values[channel_id]
@@ -3989,7 +4352,7 @@ func _apply_channel_colour(channel_id):
 			color_values_secondary[mirror] = color_values_secondary[channel_id]
 		else:
 			color_values_secondary.erase(mirror)
-		_apply_channel_colour(mirror)
+		_apply_channel_colour(mirror, propagate)
 
 
 # A mesh's own material: the channel's colours plus the map from atlas UV back to
@@ -4043,7 +4406,20 @@ func _apply_coverage(material, channel_id, slot_name = ""):
 	if channel.get("coverage_alternate_2", false):
 		alternate = 2
 	var layers = COVERAGE.layers(coverage_id, alternate)
-	if coverage_id.empty() or layers.empty() or !channel.get("coverage", false) or !_coverage_available():
+	var pattern = COVERAGE.pattern(coverage_id)
+	var pattern_slots = pattern.get("slots", [])
+	var manual_mae_chest = !mae_chest_uses_fur and active_named_preset == "mae" and slot_name in COVERAGE.pattern("fur_tanuki_belly").get("solid_slots", [])
+	if channel.get("coverage", false) and (manual_mae_chest or (mae_chest_uses_fur and slot_name in pattern.get("solid_slots", []) and _coverage_available())):
+		var color = mae_chest_color
+		if !manual_mae_chest:
+			var colors = coverage_colors if !coverage_colors.empty() else COVERAGE.default_colors(coverage_id)
+			color = colors[0]
+		material.set_shader_param("coverage_count", 0)
+		material.set_shader_param("coverage_base_on", 0.0)
+		material.set_shader_param("coverage_solid_color", color)
+		material.set_shader_param("coverage_solid_on", 1.0)
+		return
+	if coverage_id.empty() or layers.empty() or !channel.get("coverage", false) or !_coverage_available() or (!pattern_slots.empty() and !(slot_name in pattern_slots)):
 		material.set_shader_param("coverage_count", 0)
 		return
 	material.set_shader_param("coverage_count", min(layers.size(), COVERAGE.MAX_LAYERS))
@@ -4250,6 +4626,8 @@ func _text(key):
 
 func _on_select_changed(_item_index, group_id, select):
 	selections[group_id] = select.get_item_metadata(select.selected)
+	if group_id == "tails":
+		_refresh_tail_size_slider()
 	if group_id == "body":
 		_follow_body_tag()
 		_refresh_coverage_pickers()
@@ -4399,6 +4777,7 @@ func _on_preset_selected(_item_index, select):
 	if preset_id.empty():
 		return
 	selections = CATALOGUE.apply_preset(selections, preset_id)
+	_select_ui_value("character_preset", "")
 	# Match the race-driven leg selection used by Doll2View in the game.
 	if axis_values.has("legs"):
 		axis_values["legs"] = "orc" if preset_id in ["orc", "goblin"] else "default"
@@ -4406,6 +4785,7 @@ func _on_preset_selected(_item_index, select):
 	_follow_body_tag()
 	for group_id in selections.keys():
 		_select_ui_value(group_id, selections[group_id])
+	_refresh_tail_size_slider()
 	_solve_pose()
 	_rebuild_model()
 
@@ -4795,6 +5175,14 @@ func _current_draw_order():
 		order = _apply_animal_back_draw_order(order)
 	if _hand_up_active():
 		order = _apply_draw_order_fixes(order, HAND_UP_DRAW_ORDER)
+	if selections.get("mask", "") == "character_heleviel_mask":
+		order = _apply_draw_order_fixes(order, [{"slot": "equip_masks", "before": "hairs_fringe"}])
+	for slot_name in CHARACTER_PRESET_STATS.EXTRA_LAYERS:
+		if !composed.has(slot_name):
+			continue
+		if !order.has(slot_name):
+			order.append(slot_name)
+		order = _apply_draw_order_fixes(order, [{"slot": slot_name, "before": CHARACTER_PRESET_STATS.EXTRA_LAYERS[slot_name]}])
 	return order
 
 
@@ -5192,10 +5580,19 @@ func _mask_attachment(slot_name, name):
 
 # The export is a single flattened skin, so there is no skin stack to search:
 # the catalogue already decided which attachment every slot holds.
+func _alternate_hips_active():
+	for hip_slot in slot_data:
+		if hip_slot.name in ["HipL_up", "HipR_up"] and !_resolve_attachment(hip_slot).empty():
+			return true
+	return false
+
+
 func _resolve_attachment(slot):
 	var slot_name = slot.get("name", "")
 	# Enforce visibility before setup, animation or overlay attachments resolve.
 	if part_hidden_slots.has(slot_name):
+		return {}
+	if slot_name in ["tatoo_hipL", "tatoo_hipR"] and _alternate_hips_active():
 		return {}
 	if !mixed_blowjob_clipping.empty() and slot_name in ["minet", BLOWJOB_MOUTH_MASK]:
 		return {}
@@ -5388,6 +5785,8 @@ func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
 	var attachment_type = attachment.get("type", "region")
 	if attachment_type == "clipping" or attachment_type == "path" or attachment_type == "point":
 		return
+	if slot.name in CHARACTER_PRESET_STATS.TAIL_SLOTS:
+		attachment["_tail_pivot"] = _tail_scale_anchor(attachment)
 	# Spine 4.2 writes the atlas region into `name` for most meshes. `path` is
 	# used by some older exports. Falling straight back to the attachment key
 	# made clothes, ears and tails resolve logically but fail before rendering.
@@ -5418,6 +5817,13 @@ func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
 	# shader never runs on it and the art reaches the screen untouched.
 	if composed_unpainted.has(slot.get("name", "")):
 		channel = ""
+	if slot.name in CHARACTER_PRESET_STATS.TAIL_SLOTS and str(path).begins_with(CHARACTER_PRESET_STATS.ATTACHMENT_PREFIX):
+		# Named tail art already contains its final colours. Preserve opacity,
+		# but ignore both saved tail dyes and any RGB tint inherited from the rig.
+		channel = ""
+	if str(path).begins_with(CHARACTER_PRESET_STATS.ATTACHMENT_PREFIX) and slot.name in CHARACTER_PRESET_STATS.SKIN_SLOTS:
+		if slot.name != "ears" or !(selections.get("ears", "") in CHARACTER_PRESET_STATS.AUTHORED_EARS):
+			channel = "skin"
 	if ANATOMY_ALTERNATIVES.has(str(slot.get("name", ""))) or ANATOMY_FURRY_ONLY.has(str(slot.get("name", ""))):
 		var variant = "falos" if str(attachment.get("_attachment_name", "")) == str(ANATOMY_ALTERNATIVES.get(str(slot.name), "")) else "penis"
 		if str(attachment.get("_attachment_name", "")).ends_with("_f"):
@@ -5426,6 +5832,12 @@ func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
 	# Coverage needs the mesh's own place on the art canvas, so those meshes get
 	# their own material instead of sharing the channel's.
 	polygon.material = _mesh_material(channel, region, page.size, slot.get("name", ""))
+	if polygon.material != null and channel in SKIN_CHANNELS:
+		polygon.material.set_shader_param("skin_contrast", skin_contrast / 100.0)
+	if polygon.material != null and slot.name == "ears" and str(path).begins_with("characters/43_hara/"):
+		polygon.material.set_shader_param("hara_earrings", true)
+	if polygon.material != null and str(path).begins_with("characters/35_erdyna/") and slot.name in ["head", "face"]:
+		polygon.material.set_shader_param("erdyna_cheek_scales", true)
 	var points = _apply_mesh_size_modifiers(data.points, slot, attachment)
 	_track_gradient_bounds(channel, points)
 	var displayed = {"points": points, "uvs": data.uvs, "triangles": data.triangles}
@@ -5739,10 +6151,54 @@ func _set_polygon_geometry(polygon, data):
 	polygon.visible = !data.triangles.empty()
 
 
-# Human/beastkin ass attachments and their clothing share the scale. Scale the
-# freshly skinned mesh about its centre, preserving the authored pose and UVs.
-# Legs has asymmetric limits; map each half to -15% / +25% mesh scale.
+func _tail_scale_anchor(attachment):
+	var vertices = attachment.get("vertices", [])
+	if vertices.size() < 5 or vertices.size() == attachment.get("uvs", []).size():
+		return "spine1"
+	var parents = _bone_parents()
+	var name = str(bone_names_by_index[int(vertices[1])])
+	# The chains start at different joints. Use the root of the bound chain,
+	# not the hip centre, so the tail stays attached at each size.
+	while !name.empty() and name != "spine1":
+		var parent = str(parents.get(name, ""))
+		if parent == "spine1":
+			return name
+		name = parent
+	return "spine1"
+
+
 func _apply_mesh_size_modifiers(points, slot, attachment):
+	var named_path = str(attachment.get("path", ""))
+	if slot.name == "hairs_back" and named_path in ["characters/41_lilia/hair_back_lila", "characters/42_lilith/hair_back_lilith"]:
+		var lift = 25.0 * _display_scale()
+		for i in range(points.size()):
+			points[i] = points[i] - Vector2(0.0, lift)
+	if slot.name == "hairs_fringe" and named_path in ["characters/45_mae/fringe_mae", "characters/38_jean/fringe_jean"] and !points.empty():
+		var top = points[0].y
+		var left = points[0].x
+		var right = left
+		for point in points:
+			top = min(top, point.y)
+			left = min(left, point.x)
+			right = max(right, point.x)
+		var pivot = Vector2((left + right) * 0.5, top)
+		for i in range(points.size()):
+			points[i] = pivot + (points[i] - pivot) * 0.95
+	if slot.name == "wings" and !is_equal_approx(wings_scale, 1.0) and bones.has("spine4"):
+		var origin = _world_point(bones["spine4"], Vector2.ZERO)
+		var scaled_wings = PoolVector2Array()
+		for point in points:
+			scaled_wings.append(origin + (point - origin) * wings_scale)
+		return scaled_wings
+	var tail_anchor = str(attachment.get("_tail_pivot", ""))
+	if slot.name in CHARACTER_PRESET_STATS.TAIL_SLOTS and !is_equal_approx(tail_scale, 1.0) and bones.has(tail_anchor):
+		var origin = _world_point(bones[tail_anchor], Vector2.ZERO)
+		var scaled_tail = PoolVector2Array()
+		for point in points:
+			scaled_tail.append(origin + (point - origin) * tail_scale)
+		return scaled_tail
+	# Scale Human/Beastkin ass meshes and their clothing about the mesh centre;
+	# Legs maps the two halves of its range to -15% / +25%.
 	if !(str(slot.get("name", "")) in ["ass", "ass_eq"]):
 		points = _scale_back_hair_mesh(points, slot)
 		return _tuck_animal_back_hem(points, slot, attachment)
@@ -6115,6 +6571,8 @@ func _attachment_colour(slot, attachment, active = null):
 		colour.a *= clamp(float(proportions.get("muscle_alpha", 30.0)) / 100.0, 0.0, 1.0)
 	if slot_name == "freckles":
 		colour.a *= clamp(float(proportions.get("freckles_alpha", 100.0)) / 100.0, 0.0, 1.0)
+	if slot_name in CHARACTER_PRESET_STATS.TAIL_SLOTS and str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.ATTACHMENT_PREFIX):
+		return Color(1.0, 1.0, 1.0, colour.a)
 	return colour
 
 
