@@ -638,6 +638,8 @@ func _init():
 		globalsettings.ActiveLocalization = 'en'
 	activetranslation.set_locale(globalsettings.ActiveLocalization)
 	for path in TranslationData[globalsettings.ActiveLocalization].data:
+		if path.find('_.gd') != -1 and variables.in_censor_mode:
+			continue
 		var translationscript = load(path).new()
 		for i in translationscript.TranslationDict:
 			activetranslation.add_message(i, translationscript.TranslationDict[i])

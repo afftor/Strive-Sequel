@@ -524,6 +524,9 @@ func get_background(id, cash = false):
 		return null
 	var res = backgrounds[id]
 	if res is String:
+		if variables.in_censor_mode:
+			if res.begins_with('res://assets/images/fullscreen scenes/'):
+				return null
 		res = load(res)
 		if cash:
 			backgrounds[id] = res
@@ -1004,6 +1007,9 @@ func get_sprite(id):
 		return null
 	var res = sprites[id]
 	if res is String:
+		if variables.in_censor_mode:
+			if res.find('_nude') != -1:
+				return null
 		res = load(res)
 	return res
 
@@ -1100,6 +1106,9 @@ func get_portrait(id):
 		return null
 	var res = portraits[id]
 	if res is String: #always
+		if variables.in_censor_mode:
+			if res.find('_nude') != -1:
+				return null
 		res = load(res)
 	return res
 

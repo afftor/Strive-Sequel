@@ -99,6 +99,8 @@ func _ready():
 	for i in input_handler.dir_contents("res://assets/data/events"):
 		if i.find('.gd') < 0:
 			continue
+		if i.find('_.gd') != -1 and variables.in_censor_mode:
+			continue
 		var newscript  = load(i).new()
 		for k in newscript.data:
 			if scenedata.scenedict.has(k):

@@ -1,4 +1,7 @@
 extends Node
+var in_censor_mode = false #emulate censored export, initialize at maximum priority
+
+
 var GUISounds = {
 	#<node group>: <sound name>
 	test = 'ding',
