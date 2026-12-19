@@ -30,6 +30,13 @@ const EXTRA_LAYERS = {"tail1_rouge": "tails", "tail2_rouge": "tails",
 	"tatoo_hipL": "equip_leg_left", "tatoo_hipR": "equip_leg_right",
 	"tatoo_shouldl": "equip_shoulder_left", "tatoo_shouldr": "equip_shoulder_right"}
 const TAIL_SLOTS = ["tails", "tail1_rouge", "tail2_rouge"]
+const SANTA_OUTFIT = "outfit_santa"
+const SANTA_PATH = "characters/126_armory_set_santa/"
+const FROZEN_OUTFIT = "outfit_frozen"
+const FROZEN_FOLDER = "127_armory_set_frozen/"
+const FROZEN_PATH = "characters/127_armory_set_frozen/"
+const SANTA_LIMBS = {"equip_hip_left": "HipL_up", "equip_hip_right": "HipR_up",
+	"equip_shin_left": "ShinL", "equip_shin_right": "ShinR"}
 const SLOT_GROUPS = {
 	"head": "head", "face": "face", "eyes": "eyes", "eyebrows": "eyebrows",
 	"ears": "ears", "lips": "lips", "noses": "nose",
@@ -65,11 +72,13 @@ static func game_appearance(id):
 		if tier >= 0:
 			height = MODIFIERS.HEIGHT_ORDER[min(tier + 1, MODIFIERS.HEIGHT_ORDER.size() - 1)]
 	return {
+		"skin_code": str(stats.get("body_color_skin", stats.get("skin", ""))),
 		"height": height if height in MODIFIERS.HEIGHT_ORDER else MODIFIERS.HEIGHT_DEFAULT,
 		"proportions": sizes,
 		"axes": {
 			"tits_size": "small" if id == "cali" else TITS.get(stats.get("tits_size", ""), "normal"),
 			"pregnancy": PREGNANCY.get(stats.get("pregnancy_status", ""), "none"),
+			"legs": "orc" if str(stats.get("race", "")) in ["Orc", "Goblin"] else "default",
 			"many_tits": ["none", "4", "6"][int(clamp(int(stats.get("multiple_tits", 0)), 0, 2))],
 		},
 	}
@@ -85,7 +94,7 @@ static func install(built, donor, imported, bone_map):
 			source_skin = skin.get("attachments", {})
 			break
 	for slot in donor.get("slots", []):
-		if EXTRA_LAYERS.has(slot.name) and source_skin.has(slot.name) and !attachments.has(slot.name):
+		if (EXTRA_LAYERS.has(slot.name) or SANTA_LIMBS.has(slot.name)) and source_skin.has(slot.name) and !attachments.has(slot.name):
 			built.slot_data.append({"name": slot.name, "bone": slot.bone})
 			attachments[slot.name] = {}
 	_install_updated_torsos(built, donor, source_skin, imported, bone_map, attachments)
@@ -93,6 +102,13 @@ static func install(built, donor, imported, bone_map):
 	folder_pattern.compile("^[3-9][0-9]_([a-z0-9]+)$")
 	var names = {}
 	var definitions = {}
+	var santa = _install_santa(built, donor, source_skin, imported, bone_map, attachments)
+	if !santa.empty():
+		definitions[SANTA_OUTFIT] = {"group": "outfit", "display": "Santa", "slots": santa, "unpainted": true}
+	var frozen = _install_santa(built, donor, source_skin, imported, bone_map, attachments, FROZEN_FOLDER)
+	if !frozen.empty():
+		definitions[FROZEN_OUTFIT] = {"group": "outfit", "display": "Frozen", "slots": frozen, "unpainted": true}
+		built.skeleton["frozen_keys"] = _frozen_keys(donor, attachments)
 	for slot in SLOT_GROUPS:
 		if !attachments.has(slot):
 			continue
@@ -155,6 +171,99 @@ static func install(built, donor, imported, bone_map):
 		presets[id] = selection
 	built["character_parts"] = definitions
 	built["character_presets"] = presets
+
+
+static func _install_santa(built, donor, source_skin, imported, bone_map, attachments, folder = "126_armory_set_santa/"):
+	var frozen = folder == FROZEN_FOLDER
+	var part_slots = {}
+	var variants = {
+		"equip_breasts": ["tits_size", {"flat": "tits_santa_0", "small": "tits_santa_small", "normal": "tits_santa_normal",
+			"large": "tits_santa_large", "big": "tits_santa_big"}],
+		"equip_pregnancy_up": ["pregnancy", {"mid": "pregnancy_mid_santa", "big": "pregnancy_big_santa"}],
+		"equip_hand_left": ["hand_pose", {"1": "HandL1_santa", "2": "HandL2_santa", "3": "HandL3_santa"}],
+		"equip_hand_right": ["hand_pose", {"1": "HandR1_santa", "2": "HandR2_santa", "3": "HandR3_santa"}],
+		"equip_leg_left": ["body_fit", {"human": "legl_santa", "beastkin": "legl_santa_beastkin"}],
+		"equip_leg_right": ["body_fit", {"human": "legr_santa", "beastkin": "legr_santa_beastkin"}],
+		"equip_shin_left": ["body_fit", {"human": "shinl_santa", "beastkin": "shinl_santa_beastkin"}],
+		"equip_shin_right": ["body_fit", {"human": "shinr_santa", "beastkin": "shinr_santa_beastkin"}],
+	}
+	for slot in source_skin:
+		if !attachments.has(slot):
+			continue
+		var installed = {}
+		for key in source_skin[slot]:
+			if !str(key).begins_with(folder):
+				continue
+			var source = source_skin[slot][key]
+			var path = source.get("path", source.get("name", key))
+			var region = imported.atlas.get(path, {})
+			var page = imported.pages.get(region.get("page", ""), {})
+			var mesh = _retarget(source, bone_map)
+			if mesh.empty() or page.get("texture") == null:
+				continue
+			var id = ATTACHMENT_PREFIX + key
+			mesh["path"] = ATTACHMENT_PREFIX + path
+			attachments[slot][id] = mesh
+			built.atlas[mesh.path] = region
+			built.pages[region.page] = page
+			installed[str(key).get_file()] = id
+			_copy_character_curves(built.skeleton, donor, slot, key, id, source, bone_map)
+		if installed.empty():
+			continue
+		if variants.has(slot):
+			var spec = variants[slot]
+			var choices = {}
+			for value in spec[1]:
+				var variant = spec[1][value].replace("_santa", "_frozen") if frozen else spec[1][value]
+				if installed.has(variant):
+					choices[value] = installed[variant]
+			part_slots[slot] = {"axis": spec[0], "options": choices}
+		else:
+			for key in installed:
+				if !frozen or !str(key).ends_with("_blowjob"):
+					part_slots[slot] = installed[key]
+					break
+	return part_slots
+
+
+static func _frozen_keys(donor, installed):
+	var takes = {}
+	for name in donor.get("animations", {}):
+		var take = donor.animations[name]
+		var result = {}
+		var split = false
+		for slot in take.get("slots", {}):
+			if !str(slot).begins_with("equip_"):
+				continue
+			var frozen_keys = []
+			var owns_slot = false
+			for key in take.slots[slot].get("attachment", []):
+				var id = str(key.get("name", ""))
+				if id.begins_with(FROZEN_FOLDER) and installed.get(slot, {}).has(ATTACHMENT_PREFIX + id):
+					frozen_keys.append({"time": key.get("time", 0.0), "name": ATTACHMENT_PREFIX + id})
+					owns_slot = true
+				elif !key.has("name"):
+					frozen_keys.append({"time": key.get("time", 0.0), "name": ""})
+			if owns_slot:
+				result[slot] = frozen_keys
+				split = split or str(slot).begins_with("equip_hip_") or str(slot).begins_with("equip_shin_")
+		# Some takes omit their setup attachment keys but still author its deform.
+		var tracks = take.get("attachments", {}).get("default", {})
+		for slot in tracks:
+			if !str(slot).begins_with("equip_hip_") or result.has(slot):
+				continue
+			for key in tracks[slot]:
+				var id = ATTACHMENT_PREFIX + str(key)
+				if id.begins_with(FROZEN_PATH) and installed.get(slot, {}).has(id):
+					result[slot] = [{"time": 0.0, "name": id}]
+					split = true
+					break
+		if split:
+			for side in ["left", "right"]:
+				result["equip_leg_" + side] = [{"time": 0.0, "name": ""}]
+		if !result.empty():
+			takes[name] = result
+	return takes
 
 
 static func _install_updated_torsos(built, donor, source_skin, imported, bone_map, attachments):
