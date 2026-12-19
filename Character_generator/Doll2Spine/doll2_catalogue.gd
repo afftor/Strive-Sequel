@@ -146,12 +146,14 @@ static func group(group_id):
 
 static func parts(group_id):
 	_merge()
+	if group_id == "outfit" and _ACTIVE.id == "female":
+		character_presets()
 	return _MERGED.group_parts.get(group_id, [])
 
 
 static func part(part_id):
 	_merge()
-	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id == SOURCE.CHARACTERS.ROUGE_TAIL):
+	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id in [SOURCE.CHARACTERS.ROUGE_TAIL, SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT]):
 		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
@@ -321,6 +323,8 @@ static func compose(selections, axis_values, hidden_slots = []):
 		if group_id == "outfit_legs":
 			for lower_slot in _gen().GROUPS[group_id].slots:
 				result.erase(lower_slot)
+			for lower_slot in SOURCE.CHARACTERS.SANTA_LIMBS:
+				result.erase(lower_slot)
 			# Maternity outfits also carry the legacy unsplit belly mesh.  It is
 			# harmless while both halves come from one set, but in a mixed outfit it
 			# redraws the upper set across the lower seam.  Keep only the authored
@@ -340,6 +344,9 @@ static func compose(selections, axis_values, hidden_slots = []):
 			if !body_tag.empty():
 				var body_part = str(selections.get("body", ""))
 				axis_value = body_tag if has_tag(body_part, body_tag) else str(definition.get("default", ""))
+			var leg_gear = str(slot_name).begins_with("equip_leg_") or str(slot_name).begins_with("equip_shin_") or str(slot_name).begins_with("equip_hip_")
+			if leg_gear and axis_name == "body_fit" and selections.get("head", "") == "character_grasha_head" and value.options.has("beastkin"):
+				axis_value = "beastkin"
 			if value.options.has(axis_value):
 				result[slot_name] = value.options[axis_value]
 			else:

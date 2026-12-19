@@ -31,6 +31,7 @@ uniform vec4 recolor2 : hint_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float paint_flat = 0.0;
 uniform bool erdyna_cheek_scales = false;
 uniform bool hara_earrings = false;
+uniform int grasha_detail = 0;
 uniform float skin_contrast = 0.0;
 uniform bool rouge_red_tail_tips = false;
 uniform float gradient_top = 0.0;
@@ -245,6 +246,27 @@ void fragment() {
 		float tone = source.z - 0.72;
 		lit.z = clamp(lit.z + tone * skin_contrast, 0.0, 1.0);
 		rgb = hsl_to_rgb(lit);
+	}
+	if (grasha_detail != 0) {
+		// Coordinates on the original 872 x 1514 Grasha sprite, not atlas coordinates.
+		vec2 art = vec2(dot(canvas_row0.xy, UV) + canvas_row0.z,
+			dot(canvas_row1.xy, UV) + canvas_row1.z) * vec2(872.0, 1514.0);
+		float preserve = 0.0;
+		if (grasha_detail == 1) {
+			preserve = 1.0 - smoothstep(0.88, 1.04, min(
+				min(length((art - vec2(368.0, 330.0)) / vec2(10.0, 13.0)),
+					length((art - vec2(384.0, 347.0)) / vec2(7.0, 17.0))),
+				min(length((art - vec2(525.0, 330.0)) / vec2(11.0, 13.0)),
+					length((art - vec2(507.0, 347.0)) / vec2(7.0, 17.0)))));
+		} else if (grasha_detail == 2) {
+			preserve = 1.0 - smoothstep(0.85, 1.05, min(length((art - vec2(427.0, 364.0)) / vec2(5.5, 6.0)),
+				length((art - vec2(458.5, 363.0)) / vec2(5.0, 7.0))));
+		} else if (grasha_detail == 3) {
+			preserve = 1.0 - smoothstep(2.0, 3.0, min(distance(art, vec2(403.0, 300.0)), distance(art, vec2(415.0, 290.5))));
+		} else {
+			preserve = 1.0 - smoothstep(2.0, 3.0, distance(art, vec2(448.5, 340.5)));
+		}
+		rgb = mix(rgb, texel.rgb, preserve);
 	}
 	if (hara_earrings) {
 		// Gold in the original ear sprite has a stronger yellow component

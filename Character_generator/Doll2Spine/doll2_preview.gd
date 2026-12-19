@@ -3941,9 +3941,15 @@ func _on_character_selected(index, select):
 		_on_channel_colour_changed(skin, "skin")
 		if ui.has("color/skin"):
 			ui["color/skin"].color = skin
+	if id == "grasha" and color_values.has("skin"):
+		var orc_skin = COLORS.colour_of("body_color_skin", game_appearance.get("skin_code", "orc1"))
+		_on_channel_colour_changed(orc_skin, "skin")
+		if ui.has("color/skin"):
+			ui["color/skin"].color = orc_skin
 	if axis_values.has("legs"):
-		axis_values["legs"] = "default"
-		_select_ui_value("axis/legs", "default")
+		var leg_fit = game_appearance.get("axes", {}).get("legs", "default")
+		axis_values["legs"] = leg_fit
+		_select_ui_value("axis/legs", leg_fit)
 	var config = ConfigFile.new()
 	coverage_id = "fur_tanuki_belly" if id == "mae" else ""
 	mae_chest_uses_fur = true
@@ -5183,7 +5189,100 @@ func _current_draw_order():
 		if !order.has(slot_name):
 			order.append(slot_name)
 		order = _apply_draw_order_fixes(order, [{"slot": slot_name, "before": CHARACTER_PRESET_STATS.EXTRA_LAYERS[slot_name]}])
+	for cap in ["L", "R"]:
+		if _tattoo_uses_split_hip(cap):
+			var anchor = "Hip" + cap
+			if order.find(anchor + "_muscle") > order.find(anchor):
+				anchor += "_muscle"
+			_apply_draw_order_fixes(order, [{"slot": "tatoo_hip" + cap, "after": anchor}])
+	_keep_santa_gear_over_skin(order)
+	_keep_grasha_idle_right_leg_behind(order)
 	return order
+
+
+func _is_grasha():
+	return active_named_preset == "grasha" or selections.get("head", "") == "character_grasha_head"
+
+
+func _keep_grasha_idle_right_leg_behind(order):
+	if !_is_grasha() or _anatomy_animation_active():
+		return
+	var idle = false
+	for name in _ordered_active_animations():
+		if str(name) in ["idle1", "idle2", "idle3", "idle4"]:
+			idle = true
+	if !idle:
+		return
+	var left = ["leg_left", "legl_muscle", "HipL", "HipL_muscle", "HipL_up", "HipL_muscle_up", "ShinL",
+		"ShinL_muscle", "race_leg_left", "tatoo_hipL", "equip_leg_left", "equip_hip_left", "equip_shin_left"]
+	var right = ["leg_right", "legr_muscle", "HipR", "HipR_muscle", "HipR_up", "HipR_muscle_up", "ShinR",
+		"ShinR_muscle", "race_leg_right", "tatoo_hipR", "equip_leg_right", "equip_hip_right", "equip_shin_right"]
+	var anchor = ""
+	var block = []
+	for name in order:
+		if anchor.empty() and name in left:
+			anchor = name
+		if name in right:
+			block.append(name)
+	for name in block:
+		_apply_draw_order_fixes(order, [{"slot": name, "before": anchor}])
+
+
+func _keep_santa_gear_over_skin(order):
+	var leg_blocks = {}
+	for side in ["left", "right"]:
+		var cap = "L" if side == "left" else "R"
+		var hand = "equip_hand_" + side
+		var anchors = ["hand_" + side, "fing" + cap, "arm_" + side, "equip_arm_" + side]
+		_santa_slot_above(order, hand, anchors)
+		anchors = ["leg_" + side, "leg" + cap.to_lower() + "_muscle", "tatoo_hip" + cap,
+			"Hip" + cap, "Hip" + cap + "_muscle", "Hip" + cap + "_up", "Hip" + cap + "_muscle_up",
+			"Shin" + cap, "Shin" + cap + "_muscle"]
+		for gear in ["equip_hip_", "equip_shin_", "equip_leg_"]:
+			if _santa_slot_above(order, gear + side, anchors):
+				anchors.append(gear + side)
+		if ("equip_leg_" + side) in anchors or ("equip_shin_" + side) in anchors:
+			anchors.append("race_leg_" + side)
+			leg_blocks[side] = anchors
+	# The standing Frozen cut uses the opposite hip bone. Keep its original
+	# Spine stacking: right thigh, right shin, then the left leg layers.
+	if str(animation_attachments.get("frozen:equip_hip_right", "")).ends_with("_blowjob"):
+		_apply_draw_order_fixes(order, [{"slot": "equip_shin_right", "before": "equip_hip_left"}])
+		_apply_draw_order_fixes(order, [{"slot": "equip_hip_right", "before": "equip_shin_right"}])
+		return
+	if leg_blocks.has("left") and leg_blocks.has("right"):
+		var front = -1
+		for slot_name in leg_blocks.left:
+			front = max(front, order.find(slot_name))
+		if front < 0:
+			return
+		var anchor = order[front]
+		var right_block = []
+		for slot_name in order:
+			if slot_name in leg_blocks.right:
+				right_block.append(slot_name)
+		for slot_name in right_block:
+			order.erase(slot_name)
+		var at = order.find(anchor) + 1
+		for slot_name in right_block:
+			order.insert(at, slot_name)
+			at += 1
+
+
+func _santa_slot_above(order, slot_name, anchors):
+	var piece = str(composed.get(slot_name, ""))
+	if !piece.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH) and !piece.begins_with(CHARACTER_PRESET_STATS.FROZEN_PATH):
+		return false
+	var top = -1
+	for anchor in anchors:
+		top = max(top, order.find(anchor))
+	if top < 0:
+		return false
+	var anchor = order[top]
+	if !order.has(slot_name):
+		order.append(slot_name)
+	_apply_draw_order_fixes(order, [{"slot": slot_name, "after": anchor}])
+	return true
 
 
 # Handjob keys can bring the arm forward while leaving its sleeve behind.
@@ -5420,7 +5519,29 @@ func _animation_attachments():
 					continue
 				# A missing/null name is an explicit hide key, not an absent track.
 				result[slot_name] = str(value) if value != null else ""
+		if selections.get("outfit", "") == CHARACTER_PRESET_STATS.FROZEN_OUTFIT:
+			_sample_frozen_keys(result, animation_name, time)
 	return result
+
+
+func _sample_frozen_keys(result, animation_name, time):
+	var takes = skeleton.get("frozen_keys", {})
+	var owners = composed_info.get(animation_name, {}).get("owners", {})
+	for role in ["lower", "arms", "torso"]:
+		var take = owners.get(role, animation_name)
+		var at = time
+		if take != animation_name:
+			var duration = float(animation_durations.get(animation_name, 0.0))
+			if duration > 0.0:
+				at *= float(animation_durations.get(take, duration)) / duration
+		for slot in takes.get(take, {}):
+			var is_lower = str(slot).begins_with("equip_hip_") or str(slot).begins_with("equip_shin_") or str(slot).begins_with("equip_leg_") or slot == "equip_pelvis"
+			var is_arms = str(slot).begins_with("equip_hand_") or str(slot).begins_with("equip_arm_") or str(slot).begins_with("equip_shoulder_")
+			if (is_lower and role != "lower") or (is_arms and role != "arms") or (!is_lower and !is_arms and role != "torso"):
+				continue
+			for key in takes[take][slot]:
+				if float(key.get("time", 0.0)) <= at:
+					result["frozen:" + str(slot)] = key.name
 
 
 # Add the setup open mouth while `say` is running.  `lips_say` is a separate
@@ -5587,6 +5708,13 @@ func _alternate_hips_active():
 	return false
 
 
+func _santa_body_slot_visible(slot_name):
+	for body_slot in slot_data:
+		if body_slot.name == slot_name:
+			return !_resolve_attachment(body_slot).empty()
+	return false
+
+
 func _resolve_attachment(slot):
 	var slot_name = slot.get("name", "")
 	# Enforce visibility before setup, animation or overlay attachments resolve.
@@ -5608,6 +5736,43 @@ func _resolve_attachment(slot):
 	if slot_name in ["XRAY", "xray"]:
 		return {}
 	var attachment_name = str(composed.get(slot_name, ""))
+	var santa = attachment_name.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH)
+	var frozen = attachment_name.begins_with(CHARACTER_PRESET_STATS.FROZEN_PATH)
+	if frozen:
+		attachment_name = _frozen_attachment(slot_name, attachment_name)
+		if attachment_name.empty():
+			return {}
+	if santa:
+		if slot_name in ["equip_hand_left", "equip_hand_right"]:
+			if CATALOGUE.has_tag(selections.get("body", ""), "beastkin"):
+				return {}
+			var palm = "hand_left" if slot_name == "equip_hand_left" else "hand_right"
+			if animation_attachments.has(palm) and str(animation_attachments[palm]).empty():
+				return {}
+			var animated_glove = str(animation_attachments.get(slot_name, ""))
+			if animated_glove.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH):
+				attachment_name = animated_glove
+		if CHARACTER_PRESET_STATS.SANTA_LIMBS.has(slot_name):
+			var whole_slot = "equip_leg_left" if slot_name.ends_with("_left") else "equip_leg_right"
+			if _santa_whole_stockings() or str(animation_attachments.get(whole_slot, "")).begins_with(CHARACTER_PRESET_STATS.SANTA_PATH):
+				return {}
+			if !_santa_body_slot_visible(CHARACTER_PRESET_STATS.SANTA_LIMBS[slot_name]):
+				return {}
+		if slot_name in ["equip_leg_left", "equip_leg_right"]:
+			var leg_name = "leg_left" if slot_name == "equip_leg_left" else "leg_right"
+			var authored_leg = str(animation_attachments.get(slot_name, ""))
+			if authored_leg.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH):
+				var available = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot_name, {})
+				if _is_grasha() or CATALOGUE.has_tag(selections.get("body", ""), "beastkin"):
+					var beast = authored_leg + "_beastkin"
+					if authored_leg.ends_with("_down"):
+						beast = authored_leg.replace("_down", "_beastkin_down")
+					if available.has(beast):
+						authored_leg = beast
+				if available.has(authored_leg):
+					attachment_name = authored_leg
+			elif !_santa_whole_stockings() and !_santa_body_slot_visible(leg_name):
+				return {}
 	if slot_name in PARTNER_HAND_SLOTS:
 		if !_partner_hands_active():
 			return {}
@@ -5640,7 +5805,7 @@ func _resolve_attachment(slot):
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !santa and !frozen and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5658,7 +5823,7 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !santa and !frozen and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	# The waitress piece in the cape slot is the back of the skirt.
 	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _has_animal_lower_body():
@@ -5679,12 +5844,99 @@ func _resolve_attachment(slot):
 	var result = attachments[slot_name][attachment_name].duplicate()
 	result["_attachment_name"] = attachment_name
 	result["_skin_name"] = SKIN_NAME
+	if slot_name in ["tatoo_hipL", "tatoo_hipR"] and _tattoo_uses_split_hip("L" if slot_name.ends_with("L") else "R"):
+		_bind_tattoo_to_split_hip(result, slot_name.ends_with("L"))
 	if slot_name == "semen_vhole" and attachment_name == MISSIONARY_CUM_RESIDUE:
 		_bind_missionary_residue_to_spine(result)
 	if semen_residue.has(slot_name) and semen_residue[slot_name].attachment == attachment_name:
 		result["_semen_residue"] = semen_residue[slot_name]
 		result["_semen_residue_only"] = !retained_semen.empty()
 	return result
+
+
+func _tattoo_uses_split_hip(cap):
+	if !_santa_whole_stockings():
+		return false
+	var side = "left" if cap == "L" else "right"
+	return _santa_body_slot_visible("Hip" + cap) and !_santa_body_slot_visible("leg_" + side)
+
+
+func _bind_tattoo_to_split_hip(attachment, left):
+	var from = "spine46" if left else "bone"
+	var to = "spine135" if left else "spine128"
+	var from_index = bone_names_by_index.find(from)
+	var to_index = bone_names_by_index.find(to)
+	if from_index < 0 or to_index < 0:
+		return
+	var vertices = attachment.get("vertices", [])
+	if vertices.size() == attachment.get("uvs", []).size():
+		return
+	var by_name = {}
+	for bone in skeleton.get("bones", []):
+		by_name[bone.name] = bone
+	var cache = {}
+	var remap = SOURCE._setup_transform(to, by_name, cache).affine_inverse() * SOURCE._setup_transform(from, by_name, cache)
+	var result = vertices.duplicate()
+	var i = 0
+	while i < result.size():
+		var count = int(result[i])
+		i += 1
+		for _influence in range(count):
+			if int(result[i]) == from_index:
+				var position = remap.xform(Vector2(result[i + 1], result[i + 2]))
+				result[i] = to_index
+				result[i + 1] = position.x
+				result[i + 2] = position.y
+			i += 4
+	attachment["vertices"] = result
+
+
+func _santa_whole_stockings():
+	for name in _ordered_active_animations():
+		var lower = str(composed_info.get(name, {}).get("owners", {}).get("lower", name))
+		if lower in ["sex_standing", "blowjob", "handjob1", "handjob2", "simult_handjob",
+				"handjobside1", "handjobside2", "titjob"]:
+			return true
+	return false
+
+
+func _frozen_attachment(slot, setup):
+	var choices = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot, {})
+	var keyed = "frozen:" + slot
+	var selected = str(animation_attachments.get(keyed, setup))
+	if selected.empty():
+		return ""
+	var beast = CATALOGUE.has_tag(selections.get("body", ""), "beastkin")
+	var left = slot.ends_with("_left")
+	var side = "left" if left else "right"
+	var cap = "L" if left else "R"
+	if slot.begins_with("equip_hand_"):
+		for animation_name in _ordered_active_animations():
+			var owner = str(composed_info.get(animation_name, {}).get("owners", {}).get("arms", animation_name))
+			if "handjob" in owner or "handjob" in str(animation_name):
+				return ""
+		var palm = "hand_" + side
+		if animation_attachments.has(palm):
+			var hand = str(animation_attachments[palm])
+			if hand.empty():
+				return ""
+			if !animation_attachments.has(keyed):
+				for pose in ["1", "2", "3"]:
+					if hand.to_lower().ends_with(cap.to_lower() + pose):
+						selected = CHARACTER_PRESET_STATS.FROZEN_PATH + "Hand" + cap + pose + "_frozen"
+						break
+	elif slot.begins_with("equip_hip_") or slot.begins_with("equip_shin_") or slot.begins_with("equip_leg_"):
+		beast = beast or _is_grasha()
+		var split = animation_attachments.has("frozen:equip_leg_" + side)
+		if split == slot.begins_with("equip_leg_"):
+			return ""
+		if slot.begins_with("equip_leg_") and !_santa_body_slot_visible("leg_" + side):
+			return ""
+	var base = selected.substr(0, selected.length() - 9) if selected.ends_with("_beastkin") else selected
+	var fit = base + "_beastkin" if beast else base
+	if choices.has(fit):
+		return fit
+	return selected if choices.has(selected) else setup
 
 
 func _bind_missionary_residue_to_spine(attachment):
@@ -5829,11 +6081,17 @@ func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
 		if str(attachment.get("_attachment_name", "")).ends_with("_f"):
 			variant = "penis_f"
 		channel = _anatomy_colour_channel(str(slot.name), variant)
+	var grasha_detail = str(path).begins_with("characters/48_grasha/")
+	if grasha_detail and slot.name in ["eyebrows", "noses"]:
+		channel = ""
 	# Coverage needs the mesh's own place on the art canvas, so those meshes get
 	# their own material instead of sharing the channel's.
 	polygon.material = _mesh_material(channel, region, page.size, slot.get("name", ""))
 	if polygon.material != null and channel in SKIN_CHANNELS:
 		polygon.material.set_shader_param("skin_contrast", skin_contrast / 100.0)
+	if polygon.material != null and grasha_detail and slot.name in ["ears", "lips", "face", "head"]:
+		var detail_mode = {"ears": 1, "lips": 2, "face": 3, "head": 4}
+		polygon.material.set_shader_param("grasha_detail", detail_mode[slot.name])
 	if polygon.material != null and slot.name == "ears" and str(path).begins_with("characters/43_hara/"):
 		polygon.material.set_shader_param("hara_earrings", true)
 	if polygon.material != null and str(path).begins_with("characters/35_erdyna/") and slot.name in ["head", "face"]:
@@ -6100,12 +6358,20 @@ func _clipping_points(clipping, rows, active = null):
 	var deform = _attachment_deform(slot, attachment, active)
 	var pose = _pose_for(slot)
 	if vertices.size() != coordinate_count:
-		return _mesh_points(vertices, coordinate_count, deform, pose, _skinning_rows(slot, rows))
+		return _offset_named_mouth_clip(_mesh_points(vertices, coordinate_count, deform, pose, _skinning_rows(slot, rows)), slot)
 	# Unlike weighted vertices, plain clipping vertices are local to the slot bone.
 	var points = PoolVector2Array()
 	for i in range(0, coordinate_count, 2):
 		var offset = Vector2(float(deform[i]), float(deform[i + 1])) if i + 1 < deform.size() else Vector2.ZERO
 		points.append(_world_point(pose[slot.get("bone", "root")], Vector2(float(vertices[i]), float(vertices[i + 1])) + offset))
+	return _offset_named_mouth_clip(points, slot)
+
+
+func _offset_named_mouth_clip(points, slot):
+	if str(slot.name) in ["minet", BLOWJOB_MOUTH_MASK] and _named_head_selected():
+		var shift = Vector2(-3, -3) * _display_scale()
+		for i in range(points.size()):
+			points[i] += shift
 	return points
 
 
@@ -6167,8 +6433,44 @@ func _tail_scale_anchor(attachment):
 	return "spine1"
 
 
+func _named_head_selected():
+	return !active_named_preset.empty() or str(composed.get("head", "")).begins_with(CHARACTER_PRESET_STATS.ATTACHMENT_PREFIX)
+
+
 func _apply_mesh_size_modifiers(points, slot, attachment):
 	var named_path = str(attachment.get("path", ""))
+	var slot_name = str(slot.name)
+	var offset = Vector2.ZERO
+	var named_head = _named_head_selected()
+	if named_head and (slot_name in ["head", "head_skull", "face", "ears", "eyebrows", "eyes", "sclera", "noses", "lips", "lips_say", "blush", "freckles", "horns", "equip_head", "equip_masks", "hair_accessory"] or slot_name.begins_with("hairs_") or slot_name.begins_with("eyes_") or slot_name.begins_with("face_")):
+		offset += Vector2(-3, 5)
+	if named_head and slot_name == SAY_LIPS_SLOT:
+		offset += Vector2(0, -9)
+	if named_head and ("shoulder" in slot_name or slot_name in ["tatoo_shouldl", "tatoo_shouldr"]):
+		offset.y -= 3
+	if slot_name == "sclera":
+		offset.y -= 5
+	if named_path.begins_with(CHARACTER_PRESET_STATS.FROZEN_PATH):
+		if slot_name == "equip_pelvis":
+			offset.y += 7
+		elif slot_name.begins_with("equip_shin_") or slot_name.begins_with("equip_hip_"):
+			offset.y += 5
+		elif slot_name.begins_with("equip_hand_") and !points.empty():
+			var lo = points[0].x
+			var hi = lo
+			for p in points:
+				lo = min(lo, p.x)
+				hi = max(hi, p.x)
+			var centre = (lo + hi) * 0.5
+			for i in range(points.size()):
+				points[i].x = lerp(centre, points[i].x, 0.97)
+	if slot_name == "equip_breasts" and named_path.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH):
+		offset.y += 3
+	if slot_name in ["equip_leg_left", "equip_leg_right"] and named_path.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH):
+		offset.y += 4
+	if offset != Vector2.ZERO:
+		for i in range(points.size()):
+			points[i] += offset * _display_scale()
 	if slot.name == "hairs_back" and named_path in ["characters/41_lilia/hair_back_lila", "characters/42_lilith/hair_back_lilith"]:
 		var lift = 25.0 * _display_scale()
 		for i in range(points.size()):
