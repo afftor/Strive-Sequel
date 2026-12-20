@@ -71,6 +71,28 @@ static func character_id(unique):
 	return "ana" if id in ["anastasia", "anastasiabroken"] else id
 
 
+# The salon and the quick picker must agree even when "none" is the
+# same value as the stat that was hidden by the preset. Preview clients
+# without a character's stats component always use the original look.
+static func look_edits(character):
+	var data = character.get("statlist") if character != null else null
+	return data.named_look_edits if data != null and "named_look_edits" in data else {}
+
+
+static func customize(character, stat, value, restore = false):
+	var edits = look_edits(character)
+	if restore:
+		if !edits.has(stat):
+			return
+		value = edits[stat]
+		edits.erase(stat)
+	elif character.get_stat("unique") != null and character.get_stat("sex") != "male" and !edits.has(stat):
+		if CHARACTER_MAP.FEEDS.has(stat) or stat.begins_with("body_color_") \
+				or stat in ["eye_color", "freckles", "skin_coverage", "tattoo_crotch_style", "tattoo_crotch_color"]:
+			edits[stat] = character.get_stat(stat)
+	character.set_stat(stat, value)
+
+
 # Never write the swatch into the character. The original palette keys also
 # drive descriptions and colours borrowed by other body parts in old saves.
 static func original_hair_code(id, stat):

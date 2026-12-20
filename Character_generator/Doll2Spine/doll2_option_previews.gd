@@ -15,6 +15,7 @@ extends Node
 
 signal preview_ready(group_id, part_id, texture)
 
+const PRESETS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
 const DOLL = preload("res://Character_generator/Doll2Spine/Doll2View.tscn")
 const CATALOGUE = preload("res://Character_generator/Doll2Spine/doll2_catalogue.gd")
 const CHARACTER_MAP = preload("res://Character_generator/Doll2Spine/universal/doll_character_map.gd")
@@ -80,13 +81,14 @@ const LOOK_STATS = [
 	"hair_base_color_1", "hair_base_color_2", "hair_back_color_1", "hair_back_color_2",
 	"hair_assist_color_1", "hair_assist_color_2", "hair_facial_color",
 	"chin", "eyeshape", "eye_tex", "eyebrows", "lips", "nose", "ears", "horns", "wings",
-	"hair_base", "hair_back", "hair_assist", "beard",
+	"hair_base", "hair_back", "hair_assist", "beard", "tail", "freckles", "body_color_coat",
 	"hair_base_length", "hair_back_length", "hair_assist_length",
 ]
 
 
 func _look_of(character):
-	var marks = []
+	# Choosing the same raw value can switch from named art to an ordinary part.
+	var marks = [str(PRESETS.look_edits(character).keys())]
 	for stat in LOOK_STATS:
 		marks.append(str(character.get_stat(stat)))
 	return PoolStringArray(marks).join("|")
@@ -107,6 +109,7 @@ func request(character, group_id, parts):
 		_queue.clear()
 		_character = character
 		_look = look
+		_built = ""
 	for part_id in parts:
 		var key = _key(group_id, part_id)
 		if _cache.has(key):
@@ -213,10 +216,14 @@ func _work():
 			_doll.rebuild_cloth(true)
 			_borrowed = []
 			_built = _look
+		var subject = _character
+		var look = _look
 		var job = _queue.pop_front()
 		_shoot(job[0], job[1])
 		yield(get_tree(), "idle_frame")
 		yield(get_tree(), "idle_frame")
+		if subject != _character or look != _look:
+			continue
 		var image = _viewport.get_texture().get_data()
 		image.flip_y() # a render target hands its picture back upside down
 		var texture = ImageTexture.new()
@@ -224,6 +231,13 @@ func _work():
 		_cache[_key(job[0], job[1])] = texture
 		emit_signal("preview_ready", job[0], job[1], texture)
 	_busy = false
+
+
+# An ordinary cut may replace a named layer with its own painted palette.
+func _set_part(group, part):
+	_doll.model.selections[group] = part
+	if group in PRESETS.HAIR_CHANNELS:
+		_doll._apply_hair_colours(group, _doll.CHANNEL_COLOURS[group])
 
 
 # The doll is told to wear one part without the character being changed: this is
@@ -246,14 +260,14 @@ func _shoot(group_id, part_id):
 	# put back what the last shot borrowed: a horn left on from the horn pictures
 	# would still show in the pictures of the eyebrows
 	if !_borrowed.empty():
-		_doll.model.selections[_borrowed[0]] = _borrowed[1]
+		_set_part(_borrowed[0], _borrowed[1])
 	_borrowed = [group_id, str(_doll.model.selections.get(group_id, ""))]
 	if part_id == "" or part_id in CATALOGUE.parts(group_id):
-		_doll.model.selections[group_id] = part_id
+		_set_part(group_id, part_id)
 	else:
 		# a value the art has nothing for is drawn as nothing rather than as
 		# whatever the character happens to be wearing
-		_doll.model.selections[group_id] = ""
+		_set_part(group_id, "")
 	_doll.model._rebuild_model()
 	_doll.model._update_animated_pose()
 	var framing = FRAMING.get(str(group_id), HEAD_FALLBACK)

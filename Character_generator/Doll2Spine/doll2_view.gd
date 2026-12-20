@@ -1080,7 +1080,8 @@ func _on_hair_option_picked(_index, control_id, control):
 			# off it.  The art carries two families - `hair_base_lion` alongside
 			# `hairs_base_lion` - and a cut name cannot be put back together: the
 			# map would rebuild the wrong one, or none at all.
-			character.set_stat(layer.stat, value)
+			var original = value == "character_%s_%s" % [_named_character_id(), layer.group]
+			PRESETS.customize(character, layer.stat, value, original)
 	if control_id == "hair_length":
 		character.set_stat("hair_base_length", value)
 	if control_id == "beard_style":
@@ -1091,7 +1092,7 @@ func _on_hair_option_picked(_index, control_id, control):
 		# taking one out puts the stat back to its own default rather than an empty word
 		character.set_stat(control_id, null if value == "" else value)
 	if control_id == "tattoo_crotch_style":
-		character.set_stat("tattoo_crotch_style", value)
+		PRESETS.customize(character, "tattoo_crotch_style", value)
 	# `_apply` refreshes the open menu itself
 	_apply()
 
@@ -1120,7 +1121,7 @@ func _on_hair_colour_picked(colour, control_id):
 		return
 	for row_data in FACE_COLOUR_ROWS:
 		if control_id == row_data.id:
-			character.set_stat(row_data.stat, hex)
+			PRESETS.customize(character, row_data.stat, hex)
 			_apply()
 			return
 	for row_data in PIERCING_COLOUR_ROWS:
@@ -1129,7 +1130,7 @@ func _on_hair_colour_picked(colour, control_id):
 			_apply()
 			return
 	if control_id == "tattoo_crotch_colour":
-		character.set_stat("tattoo_crotch_color", hex)
+		PRESETS.customize(character, "tattoo_crotch_color", hex)
 		_apply()
 		return
 	for layer in HAIR_LAYERS:
@@ -1769,12 +1770,19 @@ func _apply(keep_pose = false):
 		picked = str(HAIR_PART_ALIASES.get(picked, picked))
 		if picked != "" and picked in CATALOGUE.parts(layer.group):
 			model.selections[layer.group] = picked
-	# The same groups can be supplied by a preset or by an equipped item.
-	# Keep the visible gear authoritative through both appearance passes.
-	var worn_gear = {}
+	# The map has already resolved the live stats and equipped items. Keep
+	# those groups through both preset passes, including explicit removals.
+	var live = {}
 	if doll_id == "female" and !_named_character_id().empty():
-		worn_gear = GEAR.selections_for(stats.equipment, stats.undress, doll_id)
-	_apply_named_character_parts(doll_id, worn_gear)
+		live = GEAR.selections_for(stats.equipment, stats.undress, doll_id)
+		for stat in PRESETS.look_edits(character):
+			var group = CHARACTER_MAP.FEEDS.get(stat, stat)
+			if stat == "skin_coverage":
+				group = "race_overlay"
+			elif stat == "tattoo_crotch_style":
+				group = "tattoo"
+			live[group] = true
+	_apply_named_character_parts(doll_id, live)
 	# How long each hair layer is worn.  A tier the doll has no factor for lands on
 	# the default, and `bald` is answered below by taking the hair off rather than
 	# by shortening it to nothing.
@@ -1785,6 +1793,7 @@ func _apply(keep_pose = false):
 		# no hair at all rather than a very short one; the fringe hangs off the
 		# base style and goes with it
 		model.selections["hair"] = ""
+		live["hair"] = true
 	model.axis_values = CATALOGUE.default_axes()
 	for stat in AXES.keys():
 		var value = _axis_value(stat, stats.get(stat, ""))
@@ -1825,7 +1834,7 @@ func _apply(keep_pose = false):
 	model.proportions["muscle_alpha"] = 100.0 if bool(stats.get("muscular", false)) else 0.0
 	_apply_colours()
 	_apply_coverage()
-	_apply_saved_named_appearance(doll_id, worn_gear)
+	_apply_saved_named_appearance(doll_id, live)
 	# Glasses share equip_masks with the named accessories and equipped masks.
 	if !wanted.has("mask"):
 		if stats.glasses == "none":
@@ -2030,7 +2039,7 @@ func _named_character_id():
 	return PRESETS.character_id(_stat("unique"))
 
 
-func _apply_named_character_parts(doll_id, worn_gear):
+func _apply_named_character_parts(doll_id, live):
 	var id = _named_character_id()
 	var preset = {} if doll_id != "female" or id.empty() else CATALOGUE.character_presets().get(id, {})
 	model.skin_contrast = 20.0 if id == "hara" and !preset.empty() else 0.0
@@ -2039,11 +2048,11 @@ func _apply_named_character_parts(doll_id, worn_gear):
 	# Only authored visuals come from the preview catalogue. Equipment, body
 	# proportions and animation state still come from the live game character.
 	for group in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair", "hair_back", "hair_assist"]:
-		if preset.has(group):
+		if preset.has(group) and !live.has(group):
 			model.selections[group] = preset[group]
 	for group in ["tails", "wings", "tattoo", "horns", "mask", "race_overlay"]:
 		var part = preset.get(group, "")
-		if part != "" and !worn_gear.has(group):
+		if part != "" and !live.has(group):
 			model.selections[group] = part
 
 
@@ -2063,7 +2072,7 @@ func _saved_named_appearance(id):
 	return APPEARANCE_CACHE.config.get_value(id, "appearance", {}).duplicate(true)
 
 
-func _apply_saved_named_appearance(doll_id, worn_gear):
+func _apply_saved_named_appearance(doll_id, live):
 	var id = _named_character_id()
 	model.active_named_preset = ""
 	model.mae_chest_uses_fur = true
@@ -2079,12 +2088,18 @@ func _apply_saved_named_appearance(doll_id, worn_gear):
 	# equipment or gameplay-driven size, pregnancy and pose axes.
 	var parts = saved.get("selections", {})
 	for key in parts.keys():
-		if worn_gear.has(key) or !(key in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair",
+		if live.has(key) or !(key in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair",
 				"hair_back", "hair_assist", "tails", "wings", "tattoo", "horns", "mask",
 				"race_overlay", "face_markings", "freckles"]):
 			parts.erase(key)
-	if worn_gear.has("tails"):
+	if live.has("tails"):
 		saved.erase("tail_scale")
+	if live.has("wings"):
+		saved.erase("wings_scale")
+	if live.has("race_overlay") or _stat("body_color_coat") != "":
+		saved["coverage"] = model.coverage_id
+		saved["coverage_colors"] = model.coverage_colors
+		saved["coverage_configured"] = true
 	if id == "lilith" and parts.get("face", "") == "character_lilith_face":
 		parts.erase("face")
 	saved["axes"] = {}
@@ -2094,15 +2109,22 @@ func _apply_saved_named_appearance(doll_id, worn_gear):
 	for key in sizes:
 		if model.proportions.has(key):
 			_named_appearance_base_sizes[key] = model.proportions[key]
+	# A replacement uses its own dye rules. The tail's channel is singular.
+	var channels = live.duplicate()
+	if live.has("tails"):
+		channels["tail"] = true
+	for channel in CHANNEL_COLOURS:
+		if live.has(CHANNEL_COLOURS[channel][0]):
+			channels[channel] = true
 	for field in ["colors", "tips", "zones"]:
 		var values = saved.get(field, {})
 		for channel in values.keys():
-			if CATALOGUE.color_channels().get(channel, {}).get("gear", false) or (channel == "tail" and worn_gear.has("tails")):
+			if CATALOGUE.color_channels().get(channel, {}).get("gear", false) or channels.has(channel):
 				if field == "tips" and model.color_values_secondary.has(channel):
 					values[channel] = model.color_values_secondary[channel]
 				else:
 					values.erase(channel)
-	# The preset owns the cut. The live character owns both dye stops.
+	# Both hair dye stops follow the currently selected cut.
 	# _restore_character_preset replaces the entire tips dictionary.
 	var tips = saved.get("tips", {})
 	for channel in PRESETS.HAIR_CHANNELS:

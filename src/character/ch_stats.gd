@@ -8,6 +8,10 @@ const DOLL_MAP = preload("res://Character_generator/Doll2Spine/universal/doll_ch
 
 var parent: WeakRef = null
 var named_parts_version = 2
+# Only explicit player edits override a named doll. A generated stat may
+# already say "none" while the artist's preset is wearing a unique part.
+# Keep the original stat per edited row so it can be restored independently.
+var named_look_edits = {}
 
 var statlist = Statlist_init.template_direct.duplicate(true) 
 var exterior = Statlist_init.sex_binded_exterior.duplicate(true) 
@@ -40,6 +44,7 @@ func deserialize(savedict):
 	for stat in statlist:
 		if savedict.statlist.has(stat):
 			statlist[stat] = savedict.statlist[stat]
+	named_look_edits = savedict.get("named_look_edits", {}).duplicate(true)
 	_apply_unique_doll_defaults(savedict.statlist)
 	# Older saves used the same choice for the card and the interaction portrait.
 	if !savedict.statlist.has('use_interaction_paperdoll'):

@@ -209,8 +209,8 @@ func refresh_all():
 	#for them rather than once for everybody
 	build_possible_vals()
 	RebuildStatsContainer()
-	fill_all()
 	refresh_preview(true)
+	fill_all()
 	refresh_description()
 
 
@@ -734,6 +734,9 @@ func build_selectable_node(stat):
 func _hair_owner(stat):
 	if !str(stat).begins_with("hair_") or str(person.get_stat("sex")) == "male":
 		return ""
+	var layer = str(stat).split("_color_")[0]
+	if DOLL_PRESETS.look_edits(person).has(layer):
+		return ""
 	return DOLL_PRESETS.character_id(person.get_stat("unique"))
 
 
@@ -863,6 +866,10 @@ func build_node_for_stat(stat):
 		build_selectable_node(stat)
 		return
 	var val = person.get_stat(stat)
+	if stat == 'freckles' and _uses_doll():
+		var doll = preview.get_node("Paperdoll")
+		if doll.character == person and doll.model != null:
+			val = doll.model.selections.get("freckles", "") != ""
 	var node = visual_stat_nodes.get(str(stat))
 	#With dolls switched off a colour is picked by its name on an arrow row: the description prints the
 	#stored value, and a wheel's "#rrggbb" would read as exactly that in the text.
@@ -929,7 +936,7 @@ func change_slider_value(value, stat):
 
 
 func change_checkbox_value(pressed, stat):
-	if updating_visual_controls or person.get_stat(stat) == pressed:
+	if updating_visual_controls or (stat != "freckles" and person.get_stat(stat) == pressed):
 		return
 	change_value_node_selectable(stat, pressed)
 
@@ -967,8 +974,8 @@ func change_value_node_selectable(stat, newvalue): #for the swatches and the tic
 
 #Everything a change touches: the stat itself, the doll, the rows whose lists it decides, and
 #the pictures in an open submenu, which are of this character's own head.
-func _write_stat(stat, value):
-	person.set_stat(stat, value)
+func _write_stat(stat, value, restore = false):
+	DOLL_PRESETS.customize(person, stat, value, restore)
 	#neither the parts nor the colours carry the update_portrait tag, so the shot on file is
 	#retired by hand and reshot when the window is left
 	person.set_stat('portrait_update', true)
@@ -1050,6 +1057,17 @@ func build_visual_submenu_stat(stat, row):
 	row.visible = visual_option_is_shown(stat)
 	if !row.visible:
 		return
+	# Private parts (for example Daisy's ears) have no public stat value.
+	# Restore just this row without offering the part to other characters.
+	if CHARACTER_MAP.FEEDS.has(stat) and DOLL_PRESETS.look_edits(person).has(stat) and str(person.get_stat("sex")) != "male":
+		var reset = Button.new()
+		reset.name = "Original"
+		reset.text = tr("DOLL2_STYLE_ORIGINAL")
+		reset.rect_min_size.y = 34
+		reset.theme = row.get_node("Options/Tile").theme
+		reset.connect("pressed", self, "select_visual_submenu_value", [stat, null, true])
+		row.add_child(reset)
+		row.move_child(reset, 1)
 	for value in possible_vals[stat]:
 		var tile = input_handler.DuplicateContainerTemplate(row.get_node('Options'), 'Tile')
 		tile.set_meta('stat', stat)
@@ -1066,8 +1084,11 @@ func build_visual_submenu_stat(stat, row):
 	preview_booth.request_for_stat(person, stat, possible_vals[stat])
 
 
-func select_visual_submenu_value(stat, value):
-	change_value_node_selectable(stat, value)
+func select_visual_submenu_value(stat, value, restore = false):
+	if restore and person != null and possible_vals.has(stat):
+		_write_stat(stat, null, true)
+	else:
+		change_value_node_selectable(stat, value)
 	_close_visual_submenu()
 
 
@@ -1079,10 +1100,15 @@ func refresh_visual_tile_selection(stat):
 			continue
 		var value = tile.get_meta('value')
 		var selected = value == person.get_stat(stat)
-		if !selected and _uses_doll() and CHARACTER_MAP.FEEDS.has(stat):
-			#worn under another name that draws the same piece - `beastkin` on a fox is `muzzle1`
+		if _uses_doll() and CHARACTER_MAP.FEEDS.has(stat):
+			# The stored stat may be a short alias, a full picker ID, or
+			# the original roll behind a named piece. Match the visible part.
+			var doll = preview.get_node("Paperdoll")
 			var part = _drawn_part(stat, value)
-			selected = part != null and part == _drawn_part(stat, person.get_stat(stat))
+			if doll.character == person and doll.model != null:
+				selected = part != null and part == doll.model.selections.get(CHARACTER_MAP.FEEDS[stat], "")
+			elif !selected:
+				selected = part != null and part == _drawn_part(stat, person.get_stat(stat))
 		tile.pressed = selected
 		tile.get_node('Frame').visible = selected
 

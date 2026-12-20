@@ -6,10 +6,21 @@ const LININGS = {
 	"torso_armor_latex": Rect2(402, 445, 76, 170),
 }
 
+# These opaque cuts enclose the lower edge of the Small drawing. The
+# high-sided cuts also cover the outer arc and the bridge between cups.
+const PRESETS = preload("../doll2_character_presets.gd")
+const LOWER_RIM = [
+	"tits_gipure1_small", "tits_gipure2_small", "tits_underwear1_small",
+	"tits_cloth2_small", "tits_plate_small", "tits_plate2_small", "tits_smith_small",
+	"tits_playboy_small", "tits_small_latex", "tits_small_tentackle"
+]
+const FULL_RIM = [PRESETS.SANTA_PATH + "tits_santa_small", PRESETS.FROZEN_PATH + "tits_frozen_small"]
+
 var _lining
 var _torso
 var _skin
 var _front
+var _rim = []
 
 
 func bind(model):
@@ -18,14 +29,22 @@ func bind(model):
 	_torso = null
 	_skin = null
 	_front = null
-	if model.doll_id != "female" or !LININGS.has(model.composed.get("equip_torso")):
+	_rim.clear()
+	if model.doll_id != "female":
+		return
+	var fitted = model.composed.get("breasts") == "tits_small" and model.composed.has("equip_breasts")
+	if !fitted and !LININGS.has(model.composed.get("equip_torso")):
 		return
 	for rec in model.mesh_records:
 		match rec.slot.name:
 			"equip_torso": _torso = rec
 			"breasts": _skin = rec
 			"equip_breasts": _front = rec
-	if !_torso or !_skin or !_front or _torso.mod_texture != null or _front.mod_texture != null:
+	if !_skin or !_front or _front.mod_texture != null:
+		return
+	if fitted and _skin.mod_texture == null:
+		_bind_rim(_skin.attachment, _front.attachment._attachment_name)
+	if !_torso or _torso.mod_texture != null:
 		return
 	var mesh = _torso.attachment
 	var window = LININGS.get(mesh._attachment_name)
@@ -57,7 +76,47 @@ func bind(model):
 	model.model_root.add_child(_lining)
 
 
+# The Small skin extends past several opaque cups, even at rest. Tuck only
+# its outer rim under the fabric. Leave the open centre and neckline alone.
+func _bind_rim(mesh, cut):
+	var full = cut in FULL_RIM
+	if !full and !cut in LOWER_RIM:
+		return
+	var count = int(mesh.get("hull", 0))
+	if mesh._attachment_name != "tits_small" or count < 3 or count * 2 > mesh.uvs.size():
+		return
+	for i in range(count):
+		var side = abs(mesh.uvs[2*i] - 0.5) * mesh.width
+		var y = mesh.uvs[2*i+1] * mesh.height
+		var inset = 6.0 * smoothstep(450.0 if full else 510.0, 568.0, y)
+		if !full:
+			inset *= smoothstep(10.0, 28.0, side)
+		if inset > 0.0:
+			_rim.append([i, (i + count - 1) % count, (i + 1) % count, inset])
+
+
+func _fit_rim(model):
+	for rec in [_skin, _front]:
+		if !rec.clipping.empty() or !rec.polygon.visible or rec.polygon.color.a < 0.999:
+			return
+	if _front.polygon.get_index() <= _skin.polygon.get_index():
+		return
+	var original = _skin.polygon.polygon
+	if original.size() != _skin.uvs.size():
+		return
+	# Follow the animated contour, including turns, without moving either
+	# clothing panel or accumulating offsets on the shared source mesh.
+	var points = original
+	var scale = model._display_scale()
+	for entry in _rim:
+		var edge = original[entry[2]] - original[entry[1]]
+		points[entry[0]] -= edge.normalized().tangent() * (entry[3] * scale)
+	_skin.polygon.polygon = model._limit_mesh_folds(points, original, _skin.attachment.triangles)
+
+
 func apply(model):
+	if !_rim.empty() and model.pose_transition_elapsed >= model.POSE_TRANSITION_DURATION:
+		_fit_rim(model)
 	if !is_instance_valid(_lining):
 		return
 	for rec in [_torso, _skin, _front]:
