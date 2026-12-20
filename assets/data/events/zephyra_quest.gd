@@ -847,7 +847,7 @@ var data = {
 				reqs = [
 
 				],
-				dialogue_argument = 2,
+				dialogue_argument = 3,
 				type = "next_dialogue"
 			}
 		]

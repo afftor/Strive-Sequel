@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=2]
+[gd_scene load_steps=64 format=2]
 
 [ext_resource path="res://gui_modules/mansion_view/mansion_view.gd" type="Script" id=1]
 [ext_resource path="res://gui_modules/mansion_view/mansion_floor_grid.gd" type="Script" id=2]
@@ -45,6 +45,7 @@
 [ext_resource path="res://assets/images/iconstraits/bed.png" type="Texture" id=45]
 [ext_resource path="res://gui_modules/mansion_view/backdrop/depth_vignette.gd" type="Script" id=49]
 [ext_resource path="res://gui_modules/mansion_view/garden/garden_vignette.shader" type="Shader" id=50]
+[ext_resource path="res://assets/Fonts_v2/FontThemes/NOTO_SANS_Bold_24px.tres" type="DynamicFont" id=51]
 
 [sub_resource type="StyleBoxFlat" id=1]
 bg_color = Color( 0.0470588, 0.027451, 0.0196078, 0.92 )
@@ -1657,65 +1658,101 @@ clip_text = true
 visible = false
 margin_top = 364.0
 margin_right = 428.0
-margin_bottom = 584.0
-rect_min_size = Vector2( 428, 220 )
-size_flags_vertical = 3
+margin_bottom = 582.0
+rect_min_size = Vector2( 428, 218 )
 scroll_horizontal_enabled = false
 
-[node name="CandidateList" type="VBoxContainer" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll"]
+[node name="Empty" type="Label" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll"]
+visible = false
+rect_min_size = Vector2( 0, 44 )
+size_flags_horizontal = 3
+custom_fonts/font = ExtResource( 9 )
+align = 1
+valign = 1
+
+[node name="CandidateList" type="GridContainer" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll"]
 margin_right = 428.0
 size_flags_horizontal = 3
-custom_constants/separation = 4
+custom_constants/hseparation = 6
+custom_constants/vseparation = 6
+columns = 5
 
 [node name="Button" type="Button" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList"]
 visible = false
-margin_right = 428.0
-margin_bottom = 56.0
-rect_min_size = Vector2( 428, 56 )
+margin_right = 78.0
+margin_bottom = 106.0
+rect_min_size = Vector2( 78, 106 )
 mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
 custom_styles/hover = SubResource( 7 )
 custom_styles/pressed = SubResource( 7 )
 custom_styles/normal = SubResource( 6 )
 
 [node name="Portrait" type="TextureRect" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList/Button"]
-margin_left = 5.0
-margin_top = 5.0
-margin_right = 51.0
-margin_bottom = 51.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 3.0
+margin_top = 3.0
+margin_right = -3.0
+margin_bottom = -31.0
 mouse_filter = 2
 expand = true
 stretch_mode = 6
 
+[node name="Caption" type="ColorRect" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList/Button"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 2.0
+margin_top = -33.0
+margin_right = -2.0
+margin_bottom = -2.0
+mouse_filter = 2
+color = Color( 0.0313726, 0.0196078, 0.0156863, 0.95 )
+
 [node name="Name" type="Label" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList/Button"]
-margin_left = 59.0
-margin_top = 5.0
-margin_right = 330.0
-margin_bottom = 32.0
-custom_fonts/font = ExtResource( 9 )
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 3.0
+margin_top = -33.0
+margin_right = -3.0
+margin_bottom = -2.0
+custom_fonts/font = ExtResource( 27 )
 text = "Person"
+align = 1
 valign = 1
 clip_text = true
 
 [node name="Status" type="Label" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList/Button"]
-margin_left = 59.0
-margin_top = 29.0
-margin_right = 330.0
-margin_bottom = 51.0
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 3.0
+margin_top = -33.0
+margin_right = -3.0
+margin_bottom = -2.0
 custom_colors/font_color = Color( 0.976471, 0.670588, 0.352941, 1 )
 custom_fonts/font = ExtResource( 27 )
 text = "away"
+align = 1
 valign = 1
 clip_text = true
 
 [node name="Yield" type="Label" parent="Overlay/RoomCard/Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList/Button"]
 visible = false
-margin_left = 334.0
-margin_top = 5.0
-margin_right = 420.0
-margin_bottom = 51.0
-custom_colors/font_color = Color( 0.607843, 0.858824, 0.529412, 1 )
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 2.0
+margin_top = -35.0
+margin_right = -2.0
+margin_bottom = -2.0
+custom_colors/font_color = Color( 0.678431, 0.890196, 0.552941, 1 )
+custom_fonts/font = ExtResource( 51 )
 text = "+0.0"
-align = 2
+align = 1
 valign = 1
 clip_text = true
 

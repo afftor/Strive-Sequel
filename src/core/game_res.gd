@@ -1566,6 +1566,8 @@ func _add_upgrade_task(upgrade_id):
 
 
 func add_recipe_task(recipe_id, parts = {}, amount = {fixed = 1}):
+	if !Items.recipe_in_season(recipe_id):
+		return null
 	var id = _get_new_task_id()
 	var rdata = Items.recipes[recipe_id]
 	var tdata = tasks.tasklist[rdata.worktype]
@@ -2140,6 +2142,9 @@ func _active_task_find(list):
 	for id in list:
 		if tasks_progresses.has(id):
 			var pdata = tasks_progresses[id]
+			# Leave paid materials and progress intact until the next season.
+			if !Items.recipe_in_season(pdata.id):
+				continue
 			if pdata.status == 'active' and pdata.has('cap_up'):
 				if crafted_amount(pdata) >= pdata.cap_up:
 					pdata.status = 'stopped'
@@ -3019,7 +3024,8 @@ func _add_farming_value(res, value, character):
 		var record = loot_processor.get_production_record(tasks.find_farm_production_loot(res), res)
 		#the farm has never counted towards a worker's earning metrics, and a table does not
 		#change that - only what comes out of the batches it already produced
-		_grant_production(loot_processor.roll_production(record, produced), "farming", character, false)
+		#Distinct event IDs keep products with the same icon separate on their way to the shared farm card.
+		_grant_production(loot_processor.roll_production(record, produced), 'farming_' + res, character, false)
 
 
 #Hands out what a batch of work rolled. Materials go into the household's stock exactly where

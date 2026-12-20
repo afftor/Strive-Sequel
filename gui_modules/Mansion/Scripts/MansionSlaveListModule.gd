@@ -267,7 +267,7 @@ func _ready():
 	ExpandedPaperdoll.place_controls_below(EXPANDED_CLOSE_BUTTON_HEIGHT)
 	ExpandedNudityToggle = NUDITY_TOGGLE.new()
 	ExpandedNudityToggle.place_below(EXPANDED_CLOSE_BUTTON_HEIGHT)
-	ExpandedNudityToggle.connect("nudity_changed", self, "_on_expanded_nudity_changed")
+	ExpandedNudityToggle.connect("nudity_changed", self, "_refresh_expanded_appearance")
 	ExpandedBodyPreview.add_child(ExpandedNudityToggle)
 	ExpandedFoodPreferences.add_to_group("ignore_rightclicks")
 	globals.connecttexttooltip(ExpandedNameEditButton, tr("NICKNAME_BUTTON_TEXT"))
@@ -1198,16 +1198,31 @@ func build_expanded_rules(person):
 	for code in EXPANDED_WORK_RULES:
 		if !_expanded_rule_is_visible(person, code):
 			continue
-		var button = input_handler.DuplicateContainerTemplate(ExpandedRuleButtons)
-		button.name = code
-		button.get_node("Label").text = tr("WORKRULE" + code.to_upper())
-		button.pressed = person.check_work_rule(code)
-		button.disabled = _expanded_rule_is_disabled(person, code)
-		_refresh_expanded_rule_button(button)
-		var tooltip = "[center]" + tr("WORKRULE" + code.to_upper()) + "[/center]\n"
-		tooltip += person.translate(tr("WORKRULE" + code.to_upper() + "DESCRIPT"))
-		globals.connecttexttooltip(button, tooltip)
+		var button = _add_expanded_rule(person, code, person.check_work_rule(code), _expanded_rule_is_disabled(person, code))
 		button.connect("pressed", self, "_toggle_expanded_rule", [person, code])
+	if person.is_unique():
+		var toggle = _add_expanded_rule(person, "use_paperdoll", person.get_stat("use_paperdoll"), input_handler.globalsettings.disable_paperdoll)
+		toggle.get_node("Label").add_font_override("font", preload("res://assets/Fonts_v2/FontThemes/NOTO_SANS_Regular_18px.tres"))
+		toggle.connect("pressed", self, "_on_expanded_paperdoll_pressed", [person, toggle])
+
+
+func _add_expanded_rule(person, code, checked, disabled):
+	var button = input_handler.DuplicateContainerTemplate(ExpandedRuleButtons)
+	button.name = code
+	var key = "WORKRULE" + code.to_upper()
+	button.get_node("Label").text = tr(key)
+	button.pressed = checked
+	button.disabled = disabled
+	_refresh_expanded_rule_button(button)
+	var tooltip = "[center]" + tr(key) + "[/center]\n" + person.translate(tr(key + "DESCRIPT"))
+	globals.connecttexttooltip(button, tooltip)
+	return button
+
+
+func _on_expanded_paperdoll_pressed(person, button):
+	person.set_use_paperdoll(button.pressed)
+	_refresh_expanded_rule_button(button)
+	_refresh_expanded_appearance(person)
 
 
 func _refresh_expanded_rule_button(button):
@@ -1254,9 +1269,7 @@ func _toggle_expanded_rule(person, code):
 		return
 
 
-#The rule left the rules list: it is switched on the body preview now, either by
-#the doll's undress buttons or by the unique character's own button.
-func _on_expanded_nudity_changed(person):
+func _refresh_expanded_appearance(person):
 	if person == null:
 		return
 	_build_expanded_body_preview(person, true)

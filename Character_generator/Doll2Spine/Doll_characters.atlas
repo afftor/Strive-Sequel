@@ -1160,9 +1160,6 @@ offsets:385,1156,872,1514
 24_kobold_female/kobold_head_mask1
 bounds:664,3954,120,51
 offsets:376,1149,872,1514
-30_aire/ears_aire
-bounds:1155,3820,276,65
-offsets:308,1178,872,1514
 30_aire/eyebrows_aire
 bounds:2336,4032,113,16
 offsets:389,1215,872,1514
@@ -1268,9 +1265,6 @@ rotate:90
 33_daisy/lips_daisy
 bounds:274,4039,35,9
 offsets:427,1147,872,1514
-34_cali/ears_cali
-bounds:1194,3346,238,117
-offsets:325,1244,872,1514
 34_cali/eyebrows_cali
 bounds:1273,4035,121,13
 offsets:382,1216,872,1514
@@ -1419,13 +1413,6 @@ rotate:90
 39_kuro/lips_kuro
 bounds:674,4037,35,11
 offsets:428,1148,872,1514
-39_kuro/tail_kuro
-bounds:1133,61,421,380
-offsets:428,351,872,1514
-rotate:90
-40_lira/ears_lira
-bounds:758,3824,303,64
-offsets:293,1179,872,1514
 40_lira/eyebrovs_lira
 bounds:2582,4032,109,16
 offsets:391,1221,872,1514
@@ -1454,9 +1441,6 @@ rotate:90
 40_lira/lips_lira
 bounds:889,4036,37,12
 offsets:426,1149,872,1514
-41_lilia/ears_lilia
-bounds:2888,3632,287,84
-offsets:299,1170,872,1514
 41_lilia/eyebrows_lilia
 bounds:1432,4035,100,13
 offsets:397,1224,872,1514
@@ -1547,9 +1531,6 @@ rotate:90
 43_hara/lips_hara
 bounds:3251,4031,42,17
 offsets:420,1144,872,1514
-44_rouge/ears_rouge
-bounds:3008,2985,190,148
-offsets:357,1314,872,1514
 44_rouge/eyebrows_rouge
 bounds:334,4011,127,25
 offsets:379,1221,872,1514
@@ -1642,9 +1623,6 @@ rotate:90
 46_zephyra/lips_zephyra
 bounds:479,4038,32,10
 offsets:427,1155,872,1514
-46_zephyra/tail_zephyra
-bounds:1515,43,421,382
-offsets:428,349,872,1514
 48_grasha/ears_grasha
 bounds:2,3489,246,100
 offsets:325,1149,872,1514

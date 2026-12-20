@@ -4,7 +4,7 @@ var data = {
 	act5_elisia_1 = {
 		reqs = [],
 		image = null,
-		character = null,
+		character = "elisia",
 		tags = ["dialogue_scene", "master_translate"],
 		text = [
 			{text = "ACT5_ELISIA_1", reqs = []},
@@ -20,7 +20,7 @@ var data = {
 	},
 	act5_elisia_hub = {
 		reqs = [],
-		character = null,
+		character = "elisia",
 		tags = ["dialogue_scene", "master_translate"],
 		text = [
 			{text = "ACT5_ELISIA_INTRO", reqs = [], previous_dialogue_option = 1},
@@ -35,7 +35,7 @@ var data = {
 	},
 	act5_elisia_stop = {
 		reqs = [],
-		character = null,
+		character = "elisia",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_ELISIA_ANSWER_STOP",
 		options = [
@@ -45,7 +45,7 @@ var data = {
 	#the vessel is chosen among the sisters still in the household; Rouge is gone if dismissed in act 4
 	act5_elisia_choose = {
 		reqs = [],
-		character = null,
+		character = "elisia",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_ELISIA_CHOOSE",
 		options = [
@@ -58,7 +58,8 @@ var data = {
 	},
 	act5_sister_zephyra = {
 		reqs = [],
-		character = "$zephyra",
+		character = "elisia",
+		character2 = "$zephyra",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_SISTER_ZEPHYRA",
 		options = [
@@ -67,7 +68,8 @@ var data = {
 	},
 	act5_sister_kuro = {
 		reqs = [],
-		character = "$kuro",
+		character = "elisia",
+		character2 = "$kuro",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_SISTER_KURO",
 		options = [
@@ -76,7 +78,8 @@ var data = {
 	},
 	act5_sister_rouge = {
 		reqs = [],
-		character = "$rouge",
+		character = "elisia",
+		character2 = "$rouge",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_SISTER_ROUGE",
 		options = [
@@ -85,7 +88,7 @@ var data = {
 	},
 	act5_elisia_final = {
 		reqs = [],
-		character = null,
+		character = "elisia",
 		tags = ["dialogue_scene", "master_translate"],
 		text = "ACT5_ELISIA_FINAL",
 		options = [

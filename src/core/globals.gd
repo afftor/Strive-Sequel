@@ -463,6 +463,12 @@ func showskilltooltip(skill, node, character):
 	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP) #input_handler.GetSkillTooltip()
 	skilltooltip.showup(node, skill, character)
 
+func skill_tree_summary(person, mastery_id):
+	var text = tr("SKILLTREE_SCHOOL_" + mastery_id.to_upper()) + "\n"
+	text += _report_text("SKILLTREE_SPENT", [person.tree_points_spent(mastery_id)]) + "\n"
+	text += _report_text("SKILLTREE_FREE_POINTS", [person.tree_points_free(mastery_id)])
+	return text
+
 #a skill tree node, drawn like the skill tooltips (SkillToolTip.showup_tree)
 func connecttreenodetooltip(node, character, mastery, node_id, icon):
 	if node.is_connected("mouse_entered", self, 'showtreenodetooltip'):
@@ -2426,8 +2432,7 @@ func impregnate_check(father,mother):
 	
 	if mother.get_stat('pregnancy_duration') != 0:
 		result.value = false
-		if variables.pregduration/1.5 > mother.get_stat('pregnancy_duration'):
-			result.already_preg_visible = true
+		result.already_preg_visible = mother.get_stat('pregnancy_status') != 'no'
 	#A birth is not over until the baby is kept or given up: the scene reads pregnancy_baby when the
 	#player answers it. The master's bed night runs later in the same turn as the birth, and a
 	#conception there put the new embryo in pregnancy_baby, so it took the newborn's name and place.
@@ -4440,6 +4445,14 @@ func checkreqs(array):
 			check = check and valuecheck(i)
 	return check
 
+
+# Seasonal events use [day, month] with January recorded as month 13.
+func real_date_in_range(period, date):
+	var month = 13 if date.month == 1 else date.month
+	var today = date.day + month * 30
+	return today >= period.start[0] + period.start[1] * 30 and today <= period.end[0] + period.end[1] * 30
+
+
 func valuecheck(dict):
 	if !dict.has('type'):
 		if dict.empty():
@@ -4574,12 +4587,8 @@ func valuecheck(dict):
 			return ResourceScripts.game_progress.seen_events.has(dict.value) == dict.check
 		
 		"real_date_range":
-			var current_date = OS.get_date().day + OS.get_date().month * 30
-			if OS.get_date().month == 1:
-				current_date = OS.get_date().day + 13 * 30
-			var start_date = dict.start[0] + dict.start[1] * 30
-			var end_date = dict.end[0] + dict.end[1] * 30
-			return current_date >= start_date and current_date <= end_date
+			var period = scenedata.season_events_range[dict.season] if dict.has('season') else dict
+			return real_date_in_range(period, OS.get_date())
 		
 		
 		'active_quest_stage':

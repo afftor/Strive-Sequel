@@ -15,6 +15,7 @@ extends Panel
 #the creation screen's own tables: which control an option deserves, which colour paints which
 #part, and which colours have a rule behind them
 const LAYOUT = preload("res://gui_modules/CharacterCreation/creation_layout.gd")
+const DOLL_PRESETS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
 const DOLL_COLORS = preload("res://Character_generator/Doll2Spine/universal/doll_colors.gd")
 #what the doll reads, what it maps a value to, and what art it actually has - the three
 #questions behind "does this option change anything"
@@ -715,10 +716,11 @@ func build_selectable_node(stat):
 		return
 	var swatch = node.get_node('Picker/Swatch')
 	var auto = node.get_node('Picker/Auto')
-	auto.visible = LAYOUT.DEFAULT_COLOUR_FROM.has(stat)
+	var original = DOLL_PRESETS.original_hair_code(_hair_owner(stat), stat)
+	auto.visible = original != "" or LAYOUT.DEFAULT_COLOUR_FROM.has(stat)
 	if auto.visible:
 		auto.text = tr("BODYMOD_COLOUR_AUTO")
-		auto.pressed = str(_raw_value(stat)) == ''
+		auto.pressed = str(_raw_value(stat)) == original
 	updating_visual_controls = true
 	swatch.color = _drawn_colour(stat)
 	updating_visual_controls = false
@@ -727,6 +729,12 @@ func build_selectable_node(stat):
 		swatch.connect('color_changed', self, '_on_colour_picked', [stat])
 		auto.connect('pressed', self, '_on_colour_auto', [stat])
 		node.set_meta('signals_built', true)
+
+
+func _hair_owner(stat):
+	if !str(stat).begins_with("hair_") or str(person.get_stat("sex")) == "male":
+		return ""
+	return DOLL_PRESETS.character_id(person.get_stat("unique"))
 
 
 #The colour a row's swatch shows, which is what the doll paints. Mostly that is the stat read
@@ -739,7 +747,7 @@ func _drawn_colour(stat):
 		return DOLL_COLORS.nipples_of(person.get_stat('body_color_skin'))
 	if str(stat) == 'body_color_ears' and raw == '' and str(person.get_stat(stat)) == '':
 		return DOLL_COLORS.colour_of('body_color_skin', person.get_stat('body_color_skin'))
-	return DOLL_COLORS.colour_of(stat, person.get_stat(stat))
+	return DOLL_PRESETS.hair_colour(_hair_owner(stat), stat, person.get_stat(stat))
 
 
 #One row per colour the coat pattern carries. There is no stat behind a row: the value lives at
@@ -820,7 +828,7 @@ func _on_colour_picked(colour, stat):
 func _on_colour_auto(stat):
 	if person == null:
 		return
-	_write_stat(stat, '')
+	_write_stat(stat, DOLL_PRESETS.original_hair_code(_hair_owner(stat), stat))
 
 
 func _on_coat_colour_picked(colour, key):

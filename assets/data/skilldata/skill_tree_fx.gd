@@ -111,7 +111,7 @@ var skills = {
 	regroup = {
 		code = 'regroup',
 		descript = '',
-		icon = "res://assets/images/iconsskills/Innervate.png",
+		icon = "res://assets/images/iconsskills/mastery_regroup.png",
 		type = 'combat',
 		ability_type = 'skill',
 		tags = ['support', 'noevade', 'noreduce', 'no_caster_bonuses'],
@@ -147,7 +147,7 @@ var skills = {
 		value = 1.0,
 	}),
 	#Fire - Twin Flames: the second flame of a Fire Arrow, at another enemy (CombatV2Animated 'random_other')
-	stree_twin_flame = _spell('stree_twin_flame', "res://assets/images/iconsskills/firebolt.png", 'fire', {
+	stree_twin_flame = _spell('stree_twin_flame', "res://assets/images/iconsskills/mastery_twin_flames.png", 'fire', {
 		tags = ['damage', 'fire', 'random_other'],
 		target_number = 'x_random',
 		number_rnd_targets = 1,
@@ -183,7 +183,7 @@ var skills = {
 		value = 1.4,
 	}),
 	#Water - Riptide: a wave over the enemy front line that leaves it wet
-	riptide = _spell('riptide', "res://assets/images/iconsskills/skill_vapors.png", 'water', {
+	riptide = _spell('riptide', "res://assets/images/iconsskills/mastery_riptide.png", 'water', {
 		tags = ['damage', 'debuf', 'water', 'aoe'],
 		effects = [Effectdata.rebuild_template({effect = 'wet'})],
 		cost = {mp = 10},
@@ -249,7 +249,7 @@ var skills = {
 		value = 0.75,
 	}),
 	#Light - Smite: a quick light bolt, harder on the undead and demons
-	smite = _spell('smite', TREE_ICONS + "execution.res", 'light', {
+	smite = _spell('smite', "res://assets/images/iconsskills/mastery_smite.png", 'light', {
 		tags = ['damage', 'ads', 'light'],
 		effects = [
 			Effectdata.rebuild_skillvalue_template({target_race = 'undead', value = 1.5}),
@@ -313,7 +313,7 @@ var skills = {
 		damagestat = ['no_stat'],
 	}),
 	#Mind - Mind Ward: an ally's mind shielded; the top rank also clears fear, sleep and confusion
-	mind_ward = _spell('mind_ward', TREE_ICONS + "mind_ward.res", 'mind', {
+	mind_ward = _spell('mind_ward', "res://assets/images/iconsskills/mastery_mind_ward.png", 'mind', {
 		tags = ['support', 'buff'],
 		effects = [
 			Effectdata.rebuild_template({effect = Effectdata.rebuild_remove_effect('fear')}),
@@ -671,7 +671,7 @@ var effects = {
 		duration = 'arg',
 		tags = ['debuff'],
 		sub_effects = ['stree_hmark_10'],
-		buffs = [{icon = "res://assets/images/iconsskills/Command.png", description = "TRAITEFFECTHMARK"}],
+		buffs = [{icon = "res://assets/images/iconsskills/Command.png", description = "TRAITEFFECTSTREE_HMARK10"}],
 	},
 	stree_hmark_10 = Effectdata.rebuild_defvalue_template({tag = 'damage', value = 1.10}),
 	stree_quartermaster_1 = _refund_on_cast('first_aid', 0.33),
@@ -934,7 +934,14 @@ var effects = {
 	},
 }
 var atomic_effects = {}
-var buffs = {}
+var buffs = {
+	b_deathtrap = {
+		icon = "res://assets/images/iconsskills/skill_bolt_trap.png",
+		description = "BUFFDESCRIPTDEATHTRAP",
+		limit = 1,
+		t_name = 'death_trap',
+	},
+}
 var stacks = {
 	shred_one = {type = 'stack_a', stack = 1, buff = 'b_shred'},
 	blood_loss = {},
@@ -1027,6 +1034,8 @@ func _low_hp_crit(value, threshold):
 
 
 func _stonewall(value):
+	var buff = Effectdata.buffs.b_stonewall.duplicate()
+	buff.description = "TRAITEFFECTSTREE_STONEWALL%d" % value
 	return {
 		type = 'temp_s',
 		target = 'caster',
@@ -1036,7 +1045,7 @@ func _stonewall(value):
 		duration = 'arg',
 		tags = ['positive', 'stonewall'],
 		statchanges = {damage_reduction = value},
-		buffs = ['b_stonewall'],
+		buffs = [buff],
 	}
 
 
@@ -1113,7 +1122,7 @@ func _deathtrap_mark(rank):
 		},
 		stack = 'deathtrap_debuff',
 		tags = ['trap', 'deathtrap'],
-		buffs = ['b_bolttrap'],
+		buffs = ['b_deathtrap'],
 		sub_effects = ['stree_deathtrap_%d' % rank],
 	}
 
@@ -1332,7 +1341,7 @@ func _inspire(value):
 		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
 		tags = ['buff', 'inspire'],
 		statchanges = {damage_mod_all = value, armor_add_part = value, mdef_add_part = value},
-		buffs = [{icon = "res://assets/images/iconsskills/Inspire.png", description = "TRAITEFFECTINSPIRED"}],
+		buffs = [{icon = "res://assets/images/iconsskills/Inspire.png", description = "TRAITEFFECTSTREE_INSPIRED%d" % int(round(value * 100))}],
 	}
 
 
@@ -1718,7 +1727,7 @@ func _mind_ward(value):
 		duration = 'arg',
 		tags = ['buff', 'mind_ward'],
 		statchanges = {resist_fear = value, resist_sleep = value, resist_confuse = value},
-		buffs = [{icon = TREE_ICONS + "mind_ward.res", description = "TRAITEFFECTSTREE_MINDWARD%d" % value}],
+		buffs = [{icon = "res://assets/images/iconsskills/mastery_mind_ward.png", description = "TRAITEFFECTSTREE_MINDWARD%d" % value}],
 	}
 
 

@@ -164,17 +164,12 @@ func slave_status():
 #	return text
 
 func pregnancy():
-	var text = ''
-	if person.get_stat('pregnancy_duration') > 0 :
-		if variables.pregduration/3 > person.get_stat('pregnancy_duration'):
-			text += tr("BODYPARTPREGLINELATE")
-
-		elif variables.pregduration/1.5 > person.get_stat('pregnancy_duration'):
-			text += tr("BODYPARTPREGLINEEARLY")
-
-
-
-	return text
+	match person.get_stat('pregnancy_status'):
+		'heavy':
+			return tr("BODYPARTPREGLINELATE")
+		'early':
+			return tr("BODYPARTPREGLINEEARLY")
+	return ''
 
 func piercing(): #currently unused
 	var text = ""
@@ -526,8 +521,12 @@ var bodypartsdata = {
 		human = {code = 'human', name = '', chardescript = '', bodychanges = []},
 		elven = {code = 'elven', name = '', chardescript = '', bodychanges = []},
 		elven2 = {code = 'elven2', name = '', chardescript = '', bodychanges = []},
+		elven3 = {code = 'elven3', name = '', chardescript = '', bodychanges = []},
+		elven4 = {code = 'elven4', name = '', chardescript = '', bodychanges = []},
+		elven5 = {code = 'elven5', name = '', chardescript = '', bodychanges = []},
 		orcish = {code = 'orcish', name = '', chardescript = '', bodychanges = []},
 		goblin = {code = 'goblin', name = '', chardescript = '', bodychanges = []},
+		goblin2 = {code = 'goblin2', name = '', chardescript = '', bodychanges = []},
 		cat = {code = 'cat', name = '', chardescript = '', bodychanges = []},
 		wolf = {code = 'wolf', name = '', chardescript = '', bodychanges = []},
 		fox = {code = 'fox', name = '', chardescript = '', bodychanges = []},
@@ -536,6 +535,9 @@ var bodypartsdata = {
 		fox_n2 = {code = 'fox_n2', name = '', chardescript = '', bodychanges = []},
 		fox_n3 = {code = 'fox_n3', name = '', chardescript = '', bodychanges = []},
 		fox_n4 = {code = 'fox_n4', name = '', chardescript = '', bodychanges = []},
+		fox_n5 = {code = 'fox_n5', name = '', chardescript = '', bodychanges = []},
+		fox_n6 = {code = 'fox_n6', name = '', chardescript = '', bodychanges = []},
+		bunny = {code = 'bunny', name = '', chardescript = '', bodychanges = []},
 		bunny_standing = {code = 'bunny_standing', name = '', chardescript = '', bodychanges = []},
 		bunny_drooping = {code = 'bunny_drooping', name = '', chardescript = '', bodychanges = []},
 		tanuki = {code = 'tanuki', name = '', chardescript = '', bodychanges = []},
@@ -613,6 +615,7 @@ var bodypartsdata = {
 		fox_2 = {code = 'fox_2', name = '', chardescript = '', bodychanges = []},
 		fox_3 = {code = 'fox_3', name = '', chardescript = '', bodychanges = []},
 		wolf = {code = 'wolf', name = '', chardescript = '', bodychanges = []},
+		wolf_2 = {code = 'wolf_2', name = '', chardescript = '', bodychanges = []},
 		bunny = {code = 'bunny', name = '', chardescript = '', bodychanges = []},
 		tanuki = {code = 'tanuki', name = '', chardescript = '', bodychanges = []},
 		cow = {code = 'cow', name = '', chardescript = '', bodychanges = []},

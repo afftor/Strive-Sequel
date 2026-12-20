@@ -56,6 +56,8 @@ static func _merge():
 		_MERGED.group_parts[group_id] = _gen().GROUPS[group_id].parts.duplicate()
 	_MERGED.character_presets = {}
 	_add_shared_collar()
+	if _ACTIVE.id == "male":
+		_register_character_parts(SOURCE.of("male"))
 
 	var collected = MODS.collect()
 	_MERGED.problems = collected.problems
@@ -146,14 +148,15 @@ static func group(group_id):
 
 static func parts(group_id):
 	_merge()
-	if group_id == "outfit" and _ACTIVE.id == "female":
+	if group_id in ["ears", "tails", "outfit"] and _ACTIVE.id == "female":
 		character_presets()
 	return _MERGED.group_parts.get(group_id, [])
 
 
 static func part(part_id):
 	_merge()
-	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id in [SOURCE.CHARACTERS.ROUGE_TAIL, SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT]):
+	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or str(part_id).begins_with("ears_")
+			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT]):
 		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
@@ -184,13 +187,21 @@ static func character_presets():
 	if _MERGED.character_presets.empty():
 		var built = SOURCE.of("female", true)
 		_MERGED.character_presets = built.get("character_presets", {})
-		var character_parts = built.get("character_parts", {})
-		for part_id in character_parts:
-			var selection_part = character_parts[part_id]
-			if _MERGED.group_parts.has(selection_part.group) and !_MERGED.parts.has(part_id):
-				_MERGED.parts[part_id] = selection_part
-				_MERGED.group_parts[selection_part.group].append(part_id)
+		_register_character_parts(built)
 	return _MERGED.character_presets
+
+
+static func _register_character_parts(built):
+	var character_parts = built.get("character_parts", {})
+	for part_id in character_parts:
+		var selection_part = character_parts[part_id]
+		if _MERGED.group_parts.has(selection_part.group) and !_MERGED.parts.has(part_id):
+			_MERGED.parts[part_id] = selection_part
+			if !SOURCE.CHARACTERS.PRIVATE_EARS.has(part_id):
+				_MERGED.group_parts[selection_part.group].append(part_id)
+	for group in ["ears", "tails"]:
+		if _MERGED.group_parts.has(group):
+			_MERGED.group_parts[group].sort()
 
 
 static func color_channels():
@@ -286,6 +297,10 @@ static func hidden_by_parts(selections):
 		if part_id.empty():
 			continue
 		for slot_name in part(part_id).get("hides", []):
+			result[slot_name] = true
+	# The character export also dresses the split legs used in animated poses.
+	for slot_name in SOURCE.CHARACTERS.SANTA_LIMBS:
+		if result.has(SOURCE.CHARACTERS.SANTA_LIMBS[slot_name]):
 			result[slot_name] = true
 	# Maidu has a legacy full belly layer alongside its split maternity top.
 	# An animal lower body needs only the upper piece, never the full layer.
@@ -400,8 +415,9 @@ static func unpainted_slots(selections):
 		if !bindings_met(part_id, selections):
 			continue
 		var unpainted = bool(chosen.get("unpainted", false))
+		var fixed_colours = chosen.get("unpainted_slots", [])
 		for slot_name in chosen.slots.keys():
-			if unpainted:
+			if unpainted or slot_name in fixed_colours:
 				result[slot_name] = true
 			else:
 				result.erase(slot_name)

@@ -271,10 +271,12 @@ var list = {
 		},
 		vars = {
 			var_letter_grain = 5,
+			var_letter_money = 30,
 			var_letter_loyalty = 5,
 			var_letter_resistance = -50,
 			var_letter_exp = 35,
-			var_letter_burn_exp = 25
+			var_letter_burn_exp = 25,
+			var_letter_ignore_exp = 20
 		}
 	},
 	char_rnd_brokenvase = {

@@ -849,11 +849,9 @@ func sell_slave():
 	$SlaveMarket/SellMode.visible = market_mode != "guild_slaves"
 	input_handler.ClearContainer($SlaveMarket/SlaveList/ScrollContainer/VBoxContainer)
 	var char_list = []
-	for i in ResourceScripts.game_party.characters:
-		var tchar = characters_pool.get_char_by_id(i)
-		if tchar.has_profession('master') || tchar.check_work_rule("lock"): # || tchar.valuecheck({code = 'is_free', check = true}) == false):
-			continue
-		char_list.append(tchar)
+	for tchar in ResourceScripts.game_party.characters.values():
+		if ResourceScripts.slave_quests.can_sell(tchar):
+			char_list.append(tchar)
 	sort_sell_list(char_list)
 	for tchar in char_list:
 		var newbutton = input_handler.DuplicateContainerTemplate($SlaveMarket/SlaveList/ScrollContainer/VBoxContainer)
@@ -1084,6 +1082,7 @@ func update_action_button():
 	elif button is Button:
 		button.text = text
 	button.disabled = (person_to_hire == null
+		or (hiremode == 'sell' and !ResourceScripts.slave_quests.can_sell(person_to_hire))
 		or (hiremode != 'sell' and ResourceScripts.game_res.money < person_to_hire.calculate_price(true)))
 
 

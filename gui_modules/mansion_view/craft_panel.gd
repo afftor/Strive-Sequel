@@ -729,7 +729,7 @@ func build_recipes():
 		button.visible = button.name == 'All' or present.has(FILTERS[button.name])
 		button.pressed = FILTERS[button.name] == filter
 	#a trade opened for the first time starts on the top recipe rather than on an empty bench
-	if !picked_recipe.has(job) and !codes.empty():
+	if editing == null and current_recipe() == null and !codes.empty():
 		pick_recipe(codes[0], false)
 	var queued = queued_recipes()
 	for code in codes:
@@ -880,7 +880,8 @@ func build_bench():
 	content.get_node("Wire2").visible = false
 	var task = editing_task()
 	bench.get_node("EditBar").visible = task != null
-	bench.get_node("EditBar/Row/Text").text = tr("CRAFTPANEL_EDITING")
+	var paused = task != null and !Items.recipe_in_season(task.id)
+	bench.get_node("EditBar/Row/Text").text = tr("CRAFTPANEL_STATUS_OFFSEASON") if paused else tr("CRAFTPANEL_EDITING")
 	if data == null:
 		return
 	var locked = recipe_locked(data)
@@ -1857,7 +1858,9 @@ func queue_timeline():
 		#the stock may have been taken since the last work tick, which is when the order restarts
 		if status == 'stopped' and task.has('cap_up') and game_res().keep_order_restarts(task):
 			status = 'init'
-		if status == 'stopped':
+		if !Items.recipe_in_season(task.id):
+			state.status = 'offseason'
+		elif status == 'stopped':
 			state.status = 'stocked'
 		elif status == 'no_resources' or (status == 'init' and game_res().check_recipe_amount(task) <= 0):
 			state.status = wait_status(task)

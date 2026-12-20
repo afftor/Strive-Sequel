@@ -105,7 +105,7 @@ var skills = {
 	devastation = {
 		code = 'devastation',
 		descript = '',
-		icon = "res://assets/images/iconsskills/windblade.png",
+		icon = "res://assets/images/iconsskills/mastery_devastation.png",
 		type = 'combat', 
 		ability_type = 'skill',
 		tags = ['damage', 'damage_spot', 'stealth_casting'],
@@ -198,7 +198,7 @@ var effects = {
 		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
 		stack = 'hide',
 		tags = ['buff', 'hide'],
-		buffs = ['b_hide'],
+		buffs = [{icon = Effectdata.buffs.b_hide.icon, description = "TRAITEFFECTVEIL_HIDE"}],
 		statchanges = {armorpenetration = 20}, 
 		sub_effects = [
 			{

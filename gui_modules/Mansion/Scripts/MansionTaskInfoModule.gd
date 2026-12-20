@@ -1,16 +1,60 @@
-extends Control
+extends Panel
 
+const LocationTasks = preload("res://gui_modules/mansion_view/mansion_location_tasks.gd")
+const GOLD = preload("res://assets/images/iconsitems/gold.png")
+const WARNING = Color(1, 0.65, 0.36)
+const PROGRESS = Color(0.98, 0.83, 0.52)
 
-onready var TaskContainer = $TaskList/ScrollContainer/GridContainer
+onready var scroll = $ScrollContainer
+onready var rows = $ScrollContainer/Rows
+onready var max_height = rect_size.y
+var folded = false
+var row_count = 0
+var has_rates = false
+var storage_limit = 0
 
 
 func _ready():
-	$Button/Label.text = tr("TASKINFORESOURCES")
+	$Header/Title.text = _translated("TASKINFOPRODUCTION", "TASKINFORESOURCES")
+	$Header/Rate.text = tr("MANSIONVIEW_PERTURN")
+	$Header.connect("pressed", self, "_toggle_fold")
 	globals.connect("hour_tick", self, "update_progresses")
 	globals.connect("task_removed", self, "update_progresses")
-	#gold spent or earned anywhere: the service card prints the purse
 	globals.connect("update_clock", self, "update_progresses")
 	get_parent().connect("visibility_changed", self, "on_mansion_visibility_changed")
+	_update_fold_button()
+
+
+func _translated(key, fallback = ""):
+	var text = tr(key)
+	return tr(fallback) if text == key else text
+
+
+func _update_fold_button():
+	$Header/Arrow.flip_v = !folded
+	globals.connecttexttooltip($Header, tr("MANSION_ACTIVITY_SERVICE_EXPAND" if folded else "MANSION_ACTIVITY_SERVICE_COLLAPSE"), true)
+
+
+func _toggle_fold():
+	folded = !folded
+	_update_fold_button()
+	_fit_panel()
+
+
+#The scene reserves the full space between the scope buttons and the bottom menu.
+#Move just the top edge so the plan behind unused rows remains interactive.
+func _fit_panel():
+	$Header/Count.text = "(%d)" % row_count
+	$Header/Rate.visible = !folded and has_rates
+	$Divider.visible = !folded
+	scroll.visible = !folded
+	var height = $Header.margin_bottom
+	if !folded:
+		var lines = ceil(float(row_count) / rows.columns)
+		var content = rows.get_node("Button").rect_min_size.y * lines
+		content += rows.get_constant("vseparation") * max(0, lines - 1)
+		height = min(max_height, scroll.margin_top + content - scroll.margin_bottom)
+	margin_top = margin_bottom - height
 
 
 var refresh_queued = false
@@ -55,87 +99,343 @@ func on_mansion_visibility_changed():
 
 
 func _turn_production_layout_locked():
-	var clock = get_parent().get_node_or_null("MansionClockModule")
-	return clock != null and clock.turn_production_layout_locked
+	var clock = gui_controller.clock
+	return is_instance_valid(clock) and clock.turn_production_layout_locked
 
 
 func show_task_info():
+	if _turn_production_layout_locked():
+		return row_count > 0
 	refresh_queued = false
 	refresh_owed = false
-	input_handler.ClearContainer(TaskContainer)
-	show_resources_info()
+	input_handler.ClearContainer(rows)
+	#ClearContainer queues old rows for deletion, so get_child_count includes the previous frame.
+	row_count = 0
+	has_rates = false
+	var game = ResourceScripts.game_res
+	storage_limit = game.storage_limit()
+	#Keep resources together at the top even while several quests are running.
+	_task_rows(game, 'gathering')
+	_farm_row(game)
+	_task_rows(game, 'service')
+	_craft_rows(game)
+	_task_rows(game, 'special')
+	_task_rows(game, 'recruiting')
+	for ch in ResourceScripts.game_party.characters.values():
+		if !ch.is_on_quest() or ch.get_quest_time_remains() <= 0:
+			continue
+		var title = tr("SIBLINGMODULETRAININGS") if ch.get_work() == 'learning' else tr(ch.get_work())
+		var remaining = "%s %d" % [tr("QUESTDAYSLEFT").capitalize(), ch.get_quest_time_remains()]
+		var row = _row("quest_" + str(ch.id), title, ch.get_icon_small(), [ch], remaining)
+		var duration = ch.get_quest_time_init()
+		_progress(row, duration - ch.get_quest_time_remains(), duration)
+	rows.columns = 1 if row_count == 1 else 2
+	if row_count == 1:
+		for row in rows.get_children():
+			if row.visible:
+				_widen_single_row(row)
+	_fit_panel()
+	return row_count > 0
 
 
-func _create_task_node(task_id):
-	var node = input_handler.DuplicateContainerTemplate(TaskContainer)
-	node.set_meta("task_id", str(task_id))
-	node.set_meta("tooltip", "")
-	#The card is the thing the player points at, so the card is what answers. Everything drawn on
-	#it sits over it and would take the mouse off it - which is how the card came to have two
-	#hover zones with two different tooltips, one of them a figure twenty pixels across that most
-	#players never found. Measured rather than assumed: the picture really does take the mouse.
-	for path in ['Stats', 'Stats/WorkerStat', 'Task', 'Task/TaskIcon']:
-		if node.has_node(path):
-			node.get_node(path).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return node
+func _task_rows(game, kind):
+	for task_id in game.active_tasks[kind]:
+		var task = game.tasks_progresses.get(task_id)
+		if task == null or task.status == 'completed':
+			continue
+		var workers = _workers(task)
+		if workers.empty():
+			continue
+		match kind:
+			'service':
+				_service_row(task_id, task, workers)
+			'gathering':
+				_gather_row(task_id, task, workers)
+			_:
+				var details = tr(task.get("descript", ""))
+				if kind == "recruiting":
+					details = LocationTasks.location_name(task.location) + "\n" + details
+				var row = _row(task_id, tr(task.name), task.icon, workers, details)
+				_progress(row, task.progress, task.progress_limit)
 
 
-#One tooltip for the whole card, built up a piece at a time as the card is filled in. The title
-#goes to the front and everything else falls in behind it; connecttexttooltip drops the previous
-#connection, so re-hanging the fuller text as each piece arrives is what keeps it one tooltip
-#rather than several fighting over the same rectangle.
-func _add_card_tooltip(node, text, at_front = false):
-	if text == "":
-		return
-	var whole = str(node.get_meta("tooltip", ""))
-	if whole == "":
-		whole = text
-	elif at_front:
-		whole = text + "\n" + whole
+func _widen_single_row(row):
+	row.get_node("Workers").rect_position.y = 15
+	var stats = row.get_node("Stats")
+	stats.margin_left = 54
+	stats.margin_right = -40
+	stats.margin_top = 14
+	var output = stats.get_node("Output")
+	if row.get_meta("task_id") == "farm_idle":
+		output.text = _translated("TASKINFONOPRODUCT", "CRAFTPANEL_IDLE")
+	output.autowrap = false
+	output.margin_top = 0
+	output.margin_bottom = 28
+	if stats.get_node("Stock").visible:
+		output.align = Label.ALIGN_RIGHT
+		output.margin_left = 80
+	row.get_node("ProgressBar").margin_left = 54
+
+
+func _workers(task):
+	var workers = []
+	for id in task.get("workers", []):
+		var person = ResourceScripts.game_party.characters.get(id)
+		if person != null:
+			workers.append(person)
+	return workers
+
+
+func _row(task_id, title, texture, workers, details = "", rates = {}):
+	var row = input_handler.DuplicateContainerTemplate(rows)
+	row_count += 1
+	row.set_meta("task_id", str(task_id))
+	if texture is String:
+		texture = load(texture) if texture != "" else null
+	row.get_node("Icon").texture = texture
+	row.get_node("Workers/Count").text = str(workers.size())
+	row.get_node("Workers").visible = !workers.empty()
+	if !rates.empty():
+		has_rates = true
+	var text = "[center]" + title + "[/center]"
+	if details != "":
+		text += "\n" + details
+	if !workers.empty():
+		text += "\n" + tr("TASKINFOWORKERS")
+		if !rates.empty():
+			text += "  " + tr("MANSIONVIEW_PERTURN")
+		for ch in workers:
+			text += "\n" + ch.get_short_name()
+			if rates.has(ch.id):
+				text += "  " + _rate(rates[ch.id])
+			elif !rates.empty():
+				text += "  " + tr("CRAFTPANEL_IDLE")
+	globals.connecttexttooltip(row, text, true)
+	return row
+
+
+func _number(value):
+	if value >= 1000:
+		var magnitude = 0
+		while value >= 999.5 and magnitude < ResourceScripts.custom_text.magLabels.size() - 1:
+			value /= 1000.0
+			magnitude += 1
+		return str(stepify(value, 1.0 if value >= 10 else 0.1)) + ResourceScripts.custom_text.magLabels[magnitude]
+	if value > 0 and value < 0.1:
+		return "<0.1"
+	return str(stepify(value, 0.1))
+
+
+func _rate(value):
+	return ("+" if value >= 0.1 else "") + _number(value)
+
+
+func _stock_text(amount, material):
+	var text = tr("TASKINFOINVENTORY") + " " + str(int(amount))
+	if material:
+		text += " / " + str(storage_limit)
+		if amount >= storage_limit:
+			text += "\n" + _translated("TASKINFOFULL")
+	return text
+
+
+func _stock(row, amount, full):
+	var stock = row.get_node("Stats/Stock")
+	stock.show()
+	stock.text = _number(amount)
+	#The narrowest card is 129 px with the scrollbar visible. Give large stocks
+	#and two-digit crews the room normally used by the bag.
+	var count = row.get_node("Workers/Count")
+	var width = stock.get_font("font").get_string_size(stock.text).x + count.get_font("font").get_string_size(count.text).x
+	if width <= 45:
+		row.get_node("Stats/Bag").show()
 	else:
-		whole += "\n" + text
-	node.set_meta("tooltip", whole)
-	globals.connecttexttooltip(node, whole)
+		stock.margin_left = 1
+	if full:
+		stock.add_color_override("font_color", WARNING)
+		row.get_node("Stats/Bag").modulate = WARNING
 
 
-func _set_worker_display(node, worker_ids, tooltip_text = ""):
-	var valid_workers = []
-	for worker_id in worker_ids:
-		if ResourceScripts.game_party.characters.has(worker_id):
-			valid_workers.append(worker_id)
-	var worker_stat = node.get_node("Stats/WorkerStat")
-	worker_stat.get_node("Workers").text = str(valid_workers.size())
-	if valid_workers.empty():
+func _progress(row, value, limit):
+	var bar = row.get_node("ProgressBar")
+	bar.visible = limit > 0
+	if limit > 0:
+		bar.value = 100.0 * value / limit
+	var output = row.get_node("Stats/Output")
+	output.add_color_override("font_color", PROGRESS)
+	output.rect_position.y = 18
+	output.text = "%s/%s" % [_number(value), _number(limit)]
+	if output.get_font("font").get_string_size(output.text).x > 76 and limit > 0:
+		output.text = "%d%%" % int(value * 100.0 / limit)
+
+
+func _warning(row, message):
+	var output = row.get_node("Stats/Output")
+	output.add_color_override("font_color", WARNING)
+	output.text = message
+	if !row.get_node("Workers").visible:
+		output.add_font_override("font", preload("res://assets/Themes_v2/UNIVERSAL/PT_18.tres"))
+		output.autowrap = true
+		output.margin_top = -1
+		output.margin_bottom = 49
+
+
+func _service_row(task_id, task, workers):
+	var pool = LocationTasks.service_pool_state(task_id)
+	var status = pool.status if pool != null else 'ok'
+	var total = 0.0
+	var rates = {}
+	for ch in workers:
+		var value = ch.get_estimated_current_service_value()
+		if status == 'empty':
+			value *= variables.service_gold_exhausted_mult
+		rates[ch.id] = value
+		total += value
+	var money = ResourceScripts.game_res.money
+	var details = tr(task.name) + "\n" + _stock_text(money, false)
+	if pool != null:
+		details += "\n%s  %d / %d" % [tr("MANSIONVIEW_SERVICEPOOL_BAR"), pool.current, pool.max]
+	var row = _row(task_id, LocationTasks.location_name(task.location), GOLD, workers, details, rates)
+	_stock(row, money, false)
+	var output = row.get_node("Stats/Output")
+	output.text = "≈" + _number(total)
+	if status != 'ok':
+		output.add_color_override("font_color", WARNING)
+
+
+func _gather_row(task_id, task, workers):
+	var rates = {}
+	for ch in workers:
+		rates[ch.id] = LocationTasks.production_of(task_id, ch)
+	var details = LocationTasks.location_name(task.location)
+	if task.type == 'gather_limited':
+		var location = ResourceScripts.world_gen.get_location_from_code(task.location)
+		if location != null and location.get('gather_limit_resources', {}).has(task.job):
+			details += "\n%s %d" % [tr("MANSIONVIEW_REMAINING"), location.gather_limit_resources[task.job]]
+	else:
+		details += "\n" + _translated("TASKINFOBATCH")
+	_product_row(task_id, task.job, workers, rates, details)
+
+
+func _product_row(task_id, product, workers, rates, details):
+	var material = product != 'gold'
+	var title = tr(Items.materiallist[product].name) if material else tr("GOLD")
+	var icon = Items.materiallist[product].icon if material else GOLD
+	var game = ResourceScripts.game_res
+	var amount = game.materials.get(product, 0) if material else game.money
+	var total = 0.0
+	for value in rates.values():
+		total += value
+	var row = _row(task_id, title, icon, workers, details + "\n" + _stock_text(amount, material), rates)
+	_stock(row, amount, material and amount >= storage_limit)
+	row.get_node("Stats/Output").text = _rate(total)
+
+
+#All plots share one card. Count each worker once, and each product's stock once
+#even when several people make it.
+func _farm_row(game):
+	var workers = {}
+	var rates = {}
+	var products = {}
+	for task_id in game.tasks_progresses:
+		if !game.is_farming_work(task_id):
+			continue
+		for ch in _workers(game.tasks_progresses[task_id]):
+			if workers.has(ch.id):
+				continue
+			workers[ch.id] = ch
+			for product in ch.get_farming_rules():
+				var rate = ch.get_progress_farm(product)
+				products[product] = products.get(product, 0.0) + rate
+				rates[ch.id] = rates.get(ch.id, 0.0) + rate
+	if workers.empty():
 		return
-	if tooltip_text == "":
-		tooltip_text = tr("TASKINFOWORKERS")
-		for worker_id in valid_workers:
-			tooltip_text += "\n" + ResourceScripts.game_party.characters[worker_id].get_short_name()
-	_add_card_tooltip(node, tooltip_text)
+	var icon = preload("res://assets/images/iconsclasses/farmer.png")
+	if products.empty():
+		var idle = _row("farm_idle", tr("FARM_LABEL"), icon, workers.values(),
+			_translated("TASKINFOFARMHINT", "MANSIONVIEW_FARMPICKHINT"))
+		_warning(idle, tr("CRAFTPANEL_IDLE"))
+		return
+	var total = 0.0
+	var stock = 0
+	var full = false
+	var details = tr("MANSIONVIEW_PERTURN")
+	for product in products:
+		var amount = game.materials.get(product, 0)
+		total += products[product]
+		stock += amount
+		full = full or amount >= storage_limit
+		details += "\n%s  [color=#83e8bf]%s[/color]   ·   %s" % [
+			tr(Items.materiallist[product].name), _rate(products[product]), _stock_text(amount, true)]
+	var row = _row("farming", tr("FARM_LABEL"), icon, workers.values(), details, rates)
+	row.set_meta("farm_products", products.keys())
+	_stock(row, stock, full)
+	row.get_node("Stats/Output").text = _rate(total)
 
 
-func _set_output(node, text):
-	node.get_node("Stats/Production").text = text
+#Read the first workable order for each trade without predict_active_task(): that calls
+#_active_task_find(), which pays for a recipe and changes its status just by looking at it.
+func _craft_rows(game):
+	var heads = {}
+	var assigned = {}
+	for job in game.CRAFT_JOBS:
+		for id in game.crafting_lists[job]:
+			var task = game.tasks_progresses.get(id)
+			if task == null or task.status == 'completed':
+				continue
+			if !game.is_improve_task(task) and !Items.recipes.has(task.id):
+				continue
+			if !Items.recipe_in_season(task.id):
+				_craft_row(game, id, [], "CRAFTPANEL_STATUS_OFFSEASON")
+				continue
+			if task.status == 'stopped' and !game.keep_order_restarts(task):
+				continue
+			if task.has('cap_up') and game.crafted_amount(task) >= task.cap_up:
+				continue
+			if task.status != 'active' and game.check_recipe_amount(task) <= 0:
+				var reason = "CRAFTPANEL_STATUS_NOMAT"
+				if game.is_improve_task(task):
+					var cost = game.improve_step_cost(task)
+					if cost != null and game.improving().short_of(cost) == ['gold']:
+						reason = "CRAFTPANEL_STATUS_NOGOLD"
+				_craft_row(game, id, [], reason)
+				continue
+			heads[job] = id
+			assigned[job] = []
+			break
+	if heads.empty():
+		return
+	for task in game.tasks_progresses.values():
+		if task.get('type') == 'room_work' and heads.has(task.job):
+			assigned[task.job] += _workers(task)
+	for ch in _workers(game.tasks_progresses.get("crafting", {})):
+		for job in ch.get_job_order(false) + ch.get_job_order(true):
+			if heads.has(job):
+				assigned[job].append(ch)
+				break
+	for job in heads:
+		_craft_row(game, heads[job], assigned[job], "CRAFTPANEL_STATUS_NOWORKERS" if assigned[job].empty() else "")
 
 
-func _format_production(value):
-	return "+~" + ResourceScripts.custom_text.transform_number(stepify(value, 0.1))
-
-
-func _set_inventory_amount(node, amount):
-	var amount_label = node.get_node("Task/TaskIcon/Label")
-	amount_label.text = ResourceScripts.custom_text.transform_number(amount)
-	amount_label.show()
-
-
-#What this piece of work is called, at the head of its card's tooltip. It used to hang on the
-#picture itself, which is a TextureRect and lets the mouse straight through - so it was never
-#shown at all.
-func _connect_task_tooltip(node, name, description = ""):
-	var text = "[center]" + tr(name) + "[/center]"
-	if description != "":
-		text += "\n" + tr(description)
-	_add_card_tooltip(node, text, true)
+func _craft_row(game, id, workers, warning):
+	var task = game.tasks_progresses[id]
+	var details = tr(tasks.tasklist[task.job].name)
+	var recipe = Items.recipes.get(task.id)
+	var material = recipe != null and recipe.resultitemtype == 'material'
+	var amount = game.crafted_amount(task) if recipe != null else null
+	if amount != null:
+		details += "\n" + _stock_text(amount, material)
+	if warning != "":
+		details += "\n" + tr(warning)
+	var row = _row(id, game.craft_result_name(id), game.craft_result_icon(id), workers, details)
+	if recipe != null and recipe.crafttype == 'modular':
+		row.get_node("Icon").material = preload("res://assets/ItemShader.tres").duplicate()
+	if warning != "":
+		_warning(row, tr(warning))
+		return
+	if amount != null:
+		_stock(row, amount, material and amount >= storage_limit)
+	_progress(row, task.progress, task.progress_limit)
 
 
 func get_turn_animation_target(task_id):
@@ -144,176 +444,17 @@ func get_turn_animation_target(task_id):
 
 func get_turn_animation_targets():
 	var targets = {}
-	for node in TaskContainer.get_children():
-		if !node.visible or node.get_meta("task_id", "") == "":
+	if !scroll.is_visible_in_tree():
+		return targets
+	var bounds = scroll.get_global_rect()
+	for row in rows.get_children():
+		if !row.visible:
 			continue
-		if node.has_node("Task/TaskIcon"):
-			var icon = node.get_node("Task/TaskIcon")
-			if $TaskList/ScrollContainer.get_global_rect().intersects(icon.get_global_rect()):
-				targets[node.get_meta("task_id")] = icon.get_global_rect().get_center()
+		var icon = row.get_node("Icon")
+		var center = icon.get_global_rect().get_center()
+		if !bounds.has_point(center):
+			continue
+		targets[row.get_meta("task_id")] = center
+		for product in row.get_meta("farm_products", []):
+			targets["farming_" + product] = center
 	return targets
-
-func show_resources_info():
-	#service - one task per settlement that buys it
-	for service_id in ResourceScripts.game_res.active_tasks.service:
-		if !ResourceScripts.game_res.tasks_progresses.has(service_id):
-			continue
-		var progress_data = ResourceScripts.game_res.tasks_progresses[service_id]
-		for worker in progress_data.workers.duplicate():
-			if !ResourceScripts.game_party.characters.has(worker):
-				progress_data.workers.erase(worker)
-		if !progress_data.workers.empty():
-			var newtask = _create_task_node(service_id)
-			var text = tr("TASKINFOWORKERS") + "\n"
-			var value = 0.0
-			for worker in progress_data.workers:
-				var ch = ResourceScripts.game_party.characters[worker]
-				var worker_value = ch.get_estimated_current_service_value()
-				text += "%s: + ~%.1f\n" % [ch.get_short_name(), worker_value]
-				value += worker_value
-			text += tr("TASKINFOINVENTORY") + " " + ResourceScripts.custom_text.transform_number(ResourceScripts.game_res.money)
-			newtask.get_node("Task/TaskIcon").texture = load("res://assets/images/iconsitems/gold.png")
-			_set_inventory_amount(newtask, ResourceScripts.game_res.money)
-			_set_worker_display(newtask, progress_data.workers, text)
-			_set_output(newtask, _format_production(value))
-	#special
-	for task_id in ResourceScripts.game_res.active_tasks.special:
-		var progress_data = ResourceScripts.game_res.tasks_progresses[task_id]
-		for worker in progress_data.workers.duplicate():
-			if !ResourceScripts.game_party.characters.has(worker):
-				progress_data.workers.erase(worker)
-		if progress_data.workers.empty():
-			continue
-		var newtask = _create_task_node(task_id)
-		newtask.get_node("Task/TaskIcon").texture = load(progress_data.icon)
-		newtask.get_node("ProgressBar").visible = true
-		newtask.get_node("ProgressBar").max_value = progress_data.progress_limit
-		newtask.get_node("ProgressBar").value = progress_data.progress
-		_set_worker_display(newtask, progress_data.workers)
-		_set_output(newtask, "%d/%d" % [progress_data.progress, progress_data.progress_limit])
-		_connect_task_tooltip(newtask, progress_data.name, progress_data.get("descript", ""))
-	#recruiting
-	for task_id in ResourceScripts.game_res.active_tasks.recruiting:
-		var progress_data = ResourceScripts.game_res.tasks_progresses[task_id]
-		for worker in progress_data.workers.duplicate():
-			if !ResourceScripts.game_party.characters.has(worker):
-				progress_data.workers.erase(worker)
-		if progress_data.workers.empty():
-			continue
-		var newtask = _create_task_node(task_id)
-		newtask.get_node("Task/TaskIcon").texture = load(progress_data.icon)
-		newtask.get_node("ProgressBar").visible = true
-		newtask.get_node("ProgressBar").max_value = progress_data.progress_limit
-		newtask.get_node("ProgressBar").value = progress_data.progress
-		_set_worker_display(newtask, progress_data.workers)
-		_set_output(newtask, "%d/%d" % [progress_data.progress, progress_data.progress_limit])
-		_connect_task_tooltip(newtask, progress_data.name, progress_data.get("descript", ""))
-	#gathering
-	for task_id in ResourceScripts.game_res.active_tasks.gathering:
-		var progress_data = ResourceScripts.game_res.tasks_progresses[task_id]
-		for worker in progress_data.workers.duplicate():
-			if !ResourceScripts.game_party.characters.has(worker):
-				progress_data.workers.erase(worker)
-		if progress_data.workers.empty():
-			continue
-		var newtask = _create_task_node(task_id)
-		var text = tr("TASKINFOWORKERS") + "\n"
-		var progress = 0
-		for worker in progress_data.workers:
-			var ch = ResourceScripts.game_party.characters[worker]
-			var val = 0
-			if progress_data.type in ['gather_limited', 'gather_simple']:
-				val = ch.get_progress_resource(progress_data.job)
-			else:
-				val = ch.get_job_value(tasks.find_task_for_res(progress_data.job))
-			text += "%s: +%.1f-%.1f \n" % [ch.get_short_name(), val / progress_data.progress_limit, val * 2.0 / progress_data.progress_limit]
-			progress += val
-		text += tr("TASKINFOINVENTORY") + " " + ResourceScripts.custom_text.transform_number(ResourceScripts.game_res.materials[progress_data.job])
-		var value = (progress_data.progress + progress) / progress_data.progress_limit
-		newtask.get_node("Task/TaskIcon").texture = Items.materiallist[progress_data.job].icon
-		_set_inventory_amount(newtask, ResourceScripts.game_res.materials[progress_data.job])
-		_set_worker_display(newtask, progress_data.workers, text)
-		_set_output(newtask, _format_production(value))
-	#Farming is spread across the farms on the grounds, and each worker chooses their own
-	#products. Keep one stable destination cell for the lot; the flying icon itself shows
-	#the product.
-	if true:
-		var farm_workers = []
-		for progress_data in ResourceScripts.game_res.tasks_progresses.values():
-			if progress_data.get('job', '') != 'farming' and progress_data.get('id', '') != 'farming':
-				continue
-			for worker in progress_data.get('workers', []):
-				if !farm_workers.has(worker):
-					farm_workers.append(worker)
-		var farm_task = {workers = farm_workers}
-		if !farm_task.workers.empty():
-			var newtask = _create_task_node("farming")
-			var farm_output = 0.0
-			var product_names = []
-			for worker in farm_task.workers:
-				if !ResourceScripts.game_party.characters.has(worker):
-					continue
-				var ch = ResourceScripts.game_party.characters[worker]
-				for product in ch.get_farming_rules():
-					if Items.materiallist.has(product) and !product_names.has(product):
-						product_names.append(product)
-					farm_output += ch.get_progress_farm(product)
-			newtask.get_node("Task/TaskIcon").texture = load("res://assets/images/iconsclasses/farmer.png")
-			_set_worker_display(newtask, farm_task.workers)
-			_set_output(newtask, _format_production(farm_output))
-			var product_text = "[center]" + tr("TASKPRODUCE") + "[/center]"
-			for product in product_names:
-				product_text += "\n" + tr(Items.materiallist[product].name)
-			_add_card_tooltip(newtask, product_text, true)
-	#crafting - one queue per craft type, items and materials together
-	for category in ['cooking', 'smith', 'alchemy', 'tailor']:
-		for task_id in ResourceScripts.game_res.crafting_lists[category]:
-			var progress_data = ResourceScripts.game_res.tasks_progresses[task_id]
-			if progress_data.status in ['completed', 'stopped', 'init']:
-				continue
-			#an improve order shares the queue but names no recipe - see game_res.add_improve_task()
-			if !Items.recipes.has(progress_data.id):
-				continue
-			var recipe_data = Items.recipes[progress_data.id]
-			var newtask = _create_task_node(task_id)
-			if progress_data.status == 'no_resources':
-				newtask.get_node("NoResources").visible = true
-			if category == 'cooking' and recipe_data.resultitemtype == 'material':
-				newtask.get_node("ProgressBar").visible = true
-				newtask.get_node("ProgressBar").max_value = progress_data.progress_limit
-				newtask.get_node("ProgressBar").value = progress_data.progress
-			_set_output(newtask, "%d/%d" % [progress_data.progress, progress_data.progress_limit])
-			var craft_workers = []
-			if ResourceScripts.game_res.tasks_progresses.has("crafting"):
-				for worker in ResourceScripts.game_res.tasks_progresses.crafting.workers:
-					if ResourceScripts.game_party.characters.has(worker):
-						var worker_ch = ResourceScripts.game_party.characters[worker]
-						if str(worker_ch.predict_active_task()) == str(task_id):
-							craft_workers.append(worker)
-			_set_worker_display(newtask, craft_workers)
-			var item_data
-			if recipe_data.resultitemtype == 'material':
-				item_data = Items.materiallist[recipe_data.resultitem]
-				_set_inventory_amount(newtask, ResourceScripts.game_res.materials[recipe_data.resultitem])
-			else:
-				item_data = Items.itemlist[recipe_data.resultitem]
-				_set_inventory_amount(newtask, ResourceScripts.game_res.get_item_amount(recipe_data.resultitem))
-			newtask.get_node("Task/TaskIcon").texture = item_data.icon
-			if recipe_data.crafttype == 'modular':
-				newtask.get_node("Task/TaskIcon").material = preload("res://assets/ItemShader.tres").duplicate()
-	#quests
-	for ch in ResourceScripts.game_party.characters.values():
-		if ch.is_on_quest():
-			var work_time = ch.get_quest_time_remains()
-			if work_time > 0:
-				var work_time_init = ch.get_quest_time_init()
-				var newtask = _create_task_node("quest_" + str(ch.id))
-				newtask.show()
-				newtask.get_node("Task/TaskIcon").texture = ch.get_icon_small()
-				newtask.get_node("NoResources").hide()
-				newtask.get_node("ProgressBar").visible = true
-				newtask.get_node("ProgressBar").max_value = work_time_init
-				newtask.get_node("ProgressBar").value = work_time_init - work_time
-				_set_worker_display(newtask, [ch.id])
-				_set_output(newtask, "%d/%d" % [work_time_init - work_time, work_time_init])
-				_add_card_tooltip(newtask, ch.get_short_name() + "\n" + tr(ch.get_work()), true)

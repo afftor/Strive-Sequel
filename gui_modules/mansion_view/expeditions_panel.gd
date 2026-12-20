@@ -83,7 +83,7 @@ func open():
 		selected_map = owned[0].code if !owned.empty() else null
 	for kind in ['f', 'w']:
 		for i in range(team[kind].size()):
-			if !expeditions().is_available(expeditions().character(team[kind][i])):
+			if !expeditions().can_assign(team[kind][i], kind):
 				team[kind][i] = null
 	visible = true
 	#a window of gui_controller's, so Esc and the right click close it like any other
@@ -225,6 +225,8 @@ func slot_cleared(kind, index):
 
 
 func assign(person_id):
+	if !expeditions().can_assign(person_id, active_slot.kind):
+		return
 	for kind in ['f', 'w']:
 		for i in range(team[kind].size()):
 			if team[kind][i] == person_id:
@@ -253,7 +255,7 @@ func build_grid():
 	var leader_pick = active_slot.kind == 'f' and active_slot.index == 0
 	for person in people:
 		var tile = input_handler.DuplicateContainerTemplate(grid, 'Tile')
-		var free = expeditions().is_available(person)
+		var free = sort_cache[person.id].free
 		tile.get_node("Portrait").texture = person.get_icon()
 		tile.get_node("Portrait").material = null if free else GREY
 		tile.modulate = Color(1, 1, 1) if free else Color(0.6, 0.6, 0.6)
@@ -282,7 +284,7 @@ func sort_key(person):
 			value = expeditions().hero_power(person)
 		_:
 			value = ResourceScripts.game_party.character_order.find(person.id)
-	return {free = expeditions().is_available(person), value = value}
+	return {free = expeditions().can_assign(person.id, active_slot.kind), value = value}
 
 
 func sort_people(a, b):
@@ -304,8 +306,11 @@ func get_drag_data_fw(_position, from):
 	if from.has_meta('slot'):
 		source = from.get_meta('slot')
 		person_id = team[source.kind][source.index]
-	elif from.has_meta('person') and !from.disabled:
+	elif from.has_meta('person'):
 		person_id = from.get_meta('person')
+		#A click targets the selected slot, but a drag can go straight to either role.
+		if !expeditions().can_assign(person_id, 'f') and !expeditions().can_assign(person_id, 'w'):
+			return null
 	var person = expeditions().character(person_id)
 	if person == null:
 		return null
@@ -316,18 +321,27 @@ func get_drag_data_fw(_position, from):
 func can_drop_data_fw(_position, value, to):
 	if typeof(value) != TYPE_DICTIONARY or !value.has('expedition_person'):
 		return false
-	if to.has_meta('slot'):
-		return true
-	#back onto the household takes the person out of the party
-	return value.source != null
+	var source = value.source
+	if source != null and team[source.kind][source.index] != value.expedition_person:
+		return false
+	if !to.has_meta('slot'):
+		return source != null
+	var target = to.get_meta('slot')
+	if !expeditions().can_assign(value.expedition_person, target.kind):
+		return false
+	#Swapping occupied slots must work for both people before either one moves.
+	var displaced = team[target.kind][target.index]
+	return source == null or displaced == null or expeditions().can_assign(displaced, source.kind)
 
 
 func drop_data_fw(_position, value, to):
+	if !can_drop_data_fw(_position, value, to):
+		return
 	var person_id = value.expedition_person
 	var source = value.source
 	if !to.has_meta('slot'):
 		team[source.kind][source.index] = null
-		active_slot = source
+		active_slot = source.duplicate()
 		rebuild()
 		return
 	var target = to.get_meta('slot')
@@ -457,6 +471,7 @@ func build_send():
 func send():
 	var plan = send_plan()
 	if !expeditions().start(selected_map, team.f, team.w):
+		open()
 		return
 	team = {f = [null, null, null, null, null, null], w = [null, null, null]}
 	active_slot = {kind = 'f', index = 0}

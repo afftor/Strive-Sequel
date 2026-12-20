@@ -57,7 +57,7 @@ func open(targetnode, targetfunc, reqs = [], allow_remove = false, challenge = n
 			var i = ResourceScripts.game_party.characters[id]
 #			if i.checkreqs(reqs) == false:
 #				continue
-			if i.is_on_quest():
+			if i.is_on_quest() or ResourceScripts.expeditions.entry_of(id) != null:
 				continue
 			charlist.append(i)
 	

@@ -22,6 +22,7 @@ const CATALOGUE = preload("res://Character_generator/Doll2Spine/doll2_catalogue.
 const CHARACTER_MAP = preload("res://Character_generator/Doll2Spine/universal/doll_character_map.gd")
 const MODEL = preload("res://Character_generator/Doll2Spine/Doll2Preview.tscn")
 const MODIFIERS = preload("res://Character_generator/Doll2Spine/universal/doll_modifiers.gd")
+const PRESETS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
 const COLORS = preload("res://Character_generator/Doll2Spine/universal/doll_colors.gd")
 const COVERAGE = preload("res://Character_generator/Doll2Spine/universal/doll_coverage.gd")
 const GEAR = preload("res://Character_generator/Doll2Spine/universal/doll_gear_map.gd")
@@ -38,7 +39,7 @@ const STATS = [
 	"ears", "hair_base", "hair_back", "hair_assist", "horns", "wings", "tail",
 	"penis_type", "tits_size", "pregnancy_status", "height", "skin_coverage",
 	"multiple_tits", "multiple_tits_developed", "body_shape", "hand_pose", "face_markings",
-	"ass_size", "beard", "penis_size", "balls_size", "head_size",
+	"ass_size", "beard", "penis_size", "balls_size", "head_size", "glasses",
 	# how long each hair layer is worn - the doll scales the strands by them, see
 	# HAIR_LENGTH_STATS
 	"hair_base_length", "hair_back_length", "hair_assist_length",
@@ -276,8 +277,12 @@ func _ready():
 # The rig itself, built only for a game that draws dolls.  With them switched off in
 # the options nothing is loaded here; the first rebuild after they come back on builds
 # it then (_apply), and switching them off lets it go (_on_doll_settings_changed).
+func _new_model():
+	return MODEL.instance()
+
+
 func _make_model():
-	model = MODEL.instance()
+	model = _new_model()
 	# said before the model enters the tree, so its editor panel is never built
 	model.interface_enabled = false
 	model.hand_grip_offsets = sex_grip_offsets
@@ -580,9 +585,8 @@ func _place_hair_button():
 	_hair_button.margin_bottom = _hair_button.margin_top + step
 
 
-# Hair, under a button of its own next to the undress levels.  Everything here is
-# free: any style on any character, any colour off the wheel - the doll is being
-# looked at, not rolled, so the race's own list has no say.
+# Shared hairstyles and colours are available regardless of race. Named hair
+# layers belong to the character whose preset supplies them.
 #
 # Three layers, the same three the test preview has: the hair itself, what hangs
 # behind the head and the extra strands.  Each carries two colours - roots and
@@ -740,6 +744,7 @@ func _build_hair_panel():
 	row_texts.append(["hair_length", tr("DOLL2_HAIR_LENGTH")])
 	row_texts.append(["beard_style", tr("DOLL2_BEARD_STYLE")])
 	row_texts.append(["beard_colour", tr("DOLL2_BEARD_COLOUR")])
+	row_texts.append(["glasses", tr("DOLL2_GLASSES")])
 	for row_data in FACE_COLOUR_ROWS:
 		row_texts.append([row_data.id, tr(row_data.label)])
 	for row in row_texts:
@@ -751,6 +756,12 @@ func _build_hair_panel():
 		_hair_controls[control_id + "_label"] = label
 		if control is ColorPickerButton:
 			control.connect("color_changed", self, "_on_hair_colour_picked", [control_id])
+			if control_id.begins_with("hair"):
+				var original = Button.new()
+				original.name = "Original"
+				original.text = tr("DOLL2_STYLE_ORIGINAL")
+				original.connect("pressed", self, "_reset_hair_tone", [control_id])
+				control.get_picker().add_child(original)
 			# the wheel is wider than the frame the doll stands in, so it opens
 			# beside the doll instead of over the character it changes
 			control.get_popup().connect("about_to_show", self, "_place_colour_popup", [control])
@@ -888,22 +899,31 @@ func _colour_popup_spot(swatch, wheel):
 		clamp(y, 0, max(0, room.y - wheel.y)))
 
 
-# The lists are filled from the catalogue rather than from the character, so a
-# style nobody of that race wears is still on offer.
 func _refresh_hair_panel():
 	if _hair_panel == null or model == null:
 		return
 	CATALOGUE.use(model.doll_id)
+	var preset = CATALOGUE.character_presets().get(_named_character_id(), {})
 	for layer in HAIR_LAYERS:
 		var worn = str(model.selections.get(layer.group, ""))
-		_fill_options(layer.id + "_style", CHARACTER_MAP.offered_parts(layer.group, CATALOGUE.parts(layer.group), worn),
-			worn, layer.group != "hair")
+		var styles = []
+		for part in CHARACTER_MAP.offered_parts(layer.group, CATALOGUE.parts(layer.group), worn):
+			if !part.begins_with("character_") or part == preset.get(layer.group, ""):
+				styles.append(part)
+		var row = layer.id + "_style"
+		_fill_options(row, styles, worn, layer.group != "hair")
+		# Keep a borrowed style from an old save until the player picks a new one.
+		if worn.begins_with("character_") and !styles.has(worn):
+			_hair_controls[row].select(-1)
+			_hair_controls[row].text = tr("LVLCURRENT")
 		# the two colours belong to the layer: with nothing worn there is nothing
 		# to paint, so the pair goes with it
+		var id = _hair_owner(layer.group)
 		for tone in [1, 2]:
 			var key = "%s_colour%d" % [layer.id, tone]
 			var stat = "%s_color_%d" % [layer.stat, tone]
-			_hair_controls[key].color = COLORS.colour_of(stat, _stat(stat))
+			_hair_controls[key].color = PRESETS.hair_colour(id, stat, _stat(stat))
+			_hair_controls[key].get_picker().get_node("Original").visible = PRESETS.HAIR_SAMPLES.has(id)
 			_show_hair_row(key, worn != "")
 	# The length of the hair on the head.  Live now that the tiers drive the layer
 	# modifier - `bald` takes the hair off, the rest scale the strands.
@@ -919,6 +939,18 @@ func _refresh_hair_panel():
 	var beards = !CATALOGUE.parts("beard").empty() and str(_stat("sex")) != "female"
 	_show_hair_row("beard_style", beards)
 	_show_hair_row("beard_colour", beards)
+	# Show the saved choice even while an equipped mask covers it.
+	var frames = []
+	for part in CATALOGUE.parts("mask"):
+		if _is_glasses_part(part):
+			frames.append(part)
+	_show_hair_row("glasses", !frames.empty())
+	if !frames.empty():
+		var options = ["none"] + _in_number_order(frames)
+		if preset.get("mask", "") != "":
+			options.push_front("original")
+		var current = str(_stat("glasses"))
+		_fill_options("glasses", options, options[0] if current.empty() else current)
 	# A piercing is offered once there is bare skin to see it on, and only on a rig
 	# that has the art - the male export has none yet.  The rest of the time the
 	# row is gone, and whatever the character wears stays on them.
@@ -960,6 +992,10 @@ func _refresh_hair_panel():
 		_show_hair_row(row_data.id, str(model.selections.get(row_data.group, "")) != "")
 	_refresh_gear_rows()
 	_position_hair_panel()
+
+
+func _is_glasses_part(part):
+	return part.begins_with("glasses") and part in CATALOGUE.parts("mask")
 
 
 func _show_hair_row(control_id, shown):
@@ -1049,6 +1085,8 @@ func _on_hair_option_picked(_index, control_id, control):
 		character.set_stat("hair_base_length", value)
 	if control_id == "beard_style":
 		character.set_stat("beard", value.replace("beard_", ""))
+	if control_id == "glasses":
+		character.set_stat("glasses", "" if value == "original" else value)
 	if control_id in PIERCING_ROWS:
 		# taking one out puts the stat back to its own default rather than an empty word
 		character.set_stat(control_id, null if value == "" else value)
@@ -1056,6 +1094,19 @@ func _on_hair_option_picked(_index, control_id, control):
 		character.set_stat("tattoo_crotch_style", value)
 	# `_apply` refreshes the open menu itself
 	_apply()
+
+
+func _reset_hair_tone(control_id):
+	if character == null:
+		return
+	var group = control_id.split("_colour")[0]
+	var stat = CHANNEL_COLOURS[group][1 if control_id.ends_with("2") else 0]
+	var original = PRESETS.original_hair_code(_hair_owner(group), stat)
+	if original != "":
+		_look_changed = true
+		character.set_stat(stat, original)
+		_hair_controls[control_id].get_popup().hide()
+		_apply()
 
 
 func _on_hair_colour_picked(colour, control_id):
@@ -1210,10 +1261,15 @@ func _gear_colour_stat_value(colours):
 	return result
 
 
-# Where a band starts when nobody has painted it, which is the rule the model
-# builds its own materials on: the channel's own colours if it brought any, the
-# gear defaults otherwise.
+# Keep a suit's own palette until the wearer picks a colour for that band.
 func _zone_default(channel_id, zone):
+	if channel_id in ["outfit", "outfit_lower"]:
+		var outfit = model.selections.get("outfit", "")
+		if channel_id == "outfit_lower" and !str(model.selections.get("outfit_legs", "")).empty():
+			outfit = model.selections.outfit_legs
+		var palette = CATALOGUE.part(outfit).get("zone_defaults", [])
+		if zone < palette.size():
+			return palette[zone]
 	var channel = CATALOGUE.color_channels().get(channel_id, {})
 	var own = channel.get("zone_defaults", [])
 	if zone < own.size():
@@ -1713,7 +1769,12 @@ func _apply(keep_pose = false):
 		picked = str(HAIR_PART_ALIASES.get(picked, picked))
 		if picked != "" and picked in CATALOGUE.parts(layer.group):
 			model.selections[layer.group] = picked
-	_apply_named_character_parts(doll_id)
+	# The same groups can be supplied by a preset or by an equipped item.
+	# Keep the visible gear authoritative through both appearance passes.
+	var worn_gear = {}
+	if doll_id == "female" and !_named_character_id().empty():
+		worn_gear = GEAR.selections_for(stats.equipment, stats.undress, doll_id)
+	_apply_named_character_parts(doll_id, worn_gear)
 	# How long each hair layer is worn.  A tier the doll has no factor for lands on
 	# the default, and `bald` is answered below by taking the hair off rather than
 	# by shortening it to nothing.
@@ -1764,7 +1825,13 @@ func _apply(keep_pose = false):
 	model.proportions["muscle_alpha"] = 100.0 if bool(stats.get("muscular", false)) else 0.0
 	_apply_colours()
 	_apply_coverage()
-	_apply_saved_named_appearance(doll_id)
+	_apply_saved_named_appearance(doll_id, worn_gear)
+	# Glasses share equip_masks with the named accessories and equipped masks.
+	if !wanted.has("mask"):
+		if stats.glasses == "none":
+			model.selections["mask"] = ""
+		elif _is_glasses_part(stats.glasses):
+			model.selections["mask"] = stats.glasses
 	model._rebuild_model()
 	model._update_animated_pose()
 	if !keep_pose:
@@ -1823,6 +1890,27 @@ func _chest_is_covered():
 # The character's own colours, on the channels that carry them.  A channel with
 # no colour keeps white, which the shader reads as "leave the art alone" - that is
 # what an unpainted part looked like on the old doll too.
+# Resolve the selected part, not active_named_preset, which can still belong
+# to the previous wearer until the saved appearance pass runs.
+func _hair_owner(group):
+	var part = str(model.selections.get(group, ""))
+	return part.get_slice("_", 1) if part.begins_with("character_") else ""
+
+
+func _apply_hair_colours(group, pair):
+	var id = _hair_owner(group)
+	var roots = PRESETS.hair_colour(id, pair[0], _stat(pair[0]))
+	var tips = PRESETS.hair_colour(id, pair[1], _stat(pair[1]))
+	# White/white means no dye. If just one end changes, the other end
+	# still supplies the artist's shade to the ordinary two-tone gradient.
+	if PRESETS.HAIR_SAMPLES.has(id) and roots == tips and roots == Color(PRESETS.HAIR_SAMPLES[id]):
+		roots = Color.white
+		tips = Color.white
+	model.color_values[group] = roots
+	model.color_values_secondary[group] = tips
+	model._apply_channel_colour(group)
+
+
 func _apply_colours():
 	# A coat is the artist's colour, not the character's.  The skin shade under it
 	# tints the fur through the shader's lightness, which turned a dark cat's
@@ -1892,6 +1980,9 @@ func _apply_colours():
 			model.color_values[channel_id] = forced
 			model._apply_channel_colour(channel_id)
 			continue
+		if channel_id in PRESETS.HAIR_CHANNELS:
+			_apply_hair_colours(channel_id, pair)
+			continue
 		model.color_values[channel_id] = COLORS.colour_of(str(pair[0]), _stat(str(pair[0])))
 		if str(pair[1]) != "":
 			model.color_values_secondary[channel_id] = COLORS.colour_of(str(pair[1]), _stat(str(pair[1])))
@@ -1936,11 +2027,10 @@ func _coverage_pattern():
 
 
 func _named_character_id():
-	var id = str(_stat("unique")).to_lower()
-	return "ana" if id == "anastasia" or id == "anastasiabroken" else id
+	return PRESETS.character_id(_stat("unique"))
 
 
-func _apply_named_character_parts(doll_id):
+func _apply_named_character_parts(doll_id, worn_gear):
 	var id = _named_character_id()
 	var preset = {} if doll_id != "female" or id.empty() else CATALOGUE.character_presets().get(id, {})
 	model.skin_contrast = 20.0 if id == "hara" and !preset.empty() else 0.0
@@ -1953,11 +2043,27 @@ func _apply_named_character_parts(doll_id):
 			model.selections[group] = preset[group]
 	for group in ["tails", "wings", "tattoo", "horns", "mask", "race_overlay"]:
 		var part = preset.get(group, "")
-		if part != "":
+		if part != "" and !worn_gear.has(group):
 			model.selections[group] = part
 
 
-func _apply_saved_named_appearance(doll_id):
+const NAMED_APPEARANCES = "res://Character_generator/Doll2Spine/doll2_character_appearances.cfg"
+const APPEARANCE_CACHE = {"config": null, "modified": -1}
+
+
+func _saved_named_appearance(id):
+	var modified = File.new().get_modified_time(NAMED_APPEARANCES)
+	if APPEARANCE_CACHE.config == null or APPEARANCE_CACHE.modified != modified:
+		var config = ConfigFile.new()
+		if config.load(NAMED_APPEARANCES) != OK:
+			return {}
+		APPEARANCE_CACHE.config = config
+		APPEARANCE_CACHE.modified = modified
+	# Each view filters its own copy according to the gear worn right now.
+	return APPEARANCE_CACHE.config.get_value(id, "appearance", {}).duplicate(true)
+
+
+func _apply_saved_named_appearance(doll_id, worn_gear):
 	var id = _named_character_id()
 	model.active_named_preset = ""
 	model.mae_chest_uses_fur = true
@@ -1966,20 +2072,19 @@ func _apply_saved_named_appearance(doll_id):
 	if doll_id != "female" or !CATALOGUE.character_presets().has(id):
 		return
 	model.active_named_preset = id
-	var config = ConfigFile.new()
-	if config.load("res://Character_generator/Doll2Spine/doll2_character_appearances.cfg") != OK:
-		return
-	var saved = config.get_value(id, "appearance", {})
+	var saved = _saved_named_appearance(id)
 	if saved.empty():
 		return
 	# Apply the authored look without replacing the live character's body,
 	# equipment or gameplay-driven size, pregnancy and pose axes.
 	var parts = saved.get("selections", {})
 	for key in parts.keys():
-		if !(key in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair",
+		if worn_gear.has(key) or !(key in ["head", "face", "eyes", "eyebrows", "ears", "lips", "nose", "hair",
 				"hair_back", "hair_assist", "tails", "wings", "tattoo", "horns", "mask",
-				"race_overlay", "face_markings", "freckles", "collar"]):
+				"race_overlay", "face_markings", "freckles"]):
 			parts.erase(key)
+	if worn_gear.has("tails"):
+		saved.erase("tail_scale")
 	if id == "lilith" and parts.get("face", "") == "character_lilith_face":
 		parts.erase("face")
 	saved["axes"] = {}
@@ -1992,11 +2097,19 @@ func _apply_saved_named_appearance(doll_id):
 	for field in ["colors", "tips", "zones"]:
 		var values = saved.get(field, {})
 		for channel in values.keys():
-			if CATALOGUE.color_channels().get(channel, {}).get("gear", false):
+			if CATALOGUE.color_channels().get(channel, {}).get("gear", false) or (channel == "tail" and worn_gear.has("tails")):
 				if field == "tips" and model.color_values_secondary.has(channel):
 					values[channel] = model.color_values_secondary[channel]
 				else:
 					values.erase(channel)
+	# The preset owns the cut. The live character owns both dye stops.
+	# _restore_character_preset replaces the entire tips dictionary.
+	var tips = saved.get("tips", {})
+	for channel in PRESETS.HAIR_CHANNELS:
+		saved.get("colors", {}).erase(channel)
+		if model.color_values_secondary.has(channel):
+			tips[channel] = model.color_values_secondary[channel]
+	saved["tips"] = tips
 	model._restore_character_preset(saved, id)
 
 
@@ -2041,7 +2154,8 @@ const OVERLAY_FINS = ["race_nereid"]
 # ear the art grows rather than shapes belongs to the animal side, so a new cut
 # has to be listed here or an elf ends up wearing fur colour on bare skin, which
 # is what the second elven ear did until it was added.
-const HUMANOID_EARS = ["ears_human", "ears_elven", "ears_elven2", "ears_orc", "ears_goblin"]
+const HUMANOID_EARS = ["ears_human", "ears_elven", "ears_elven2", "ears_elven3", "ears_elven4", "ears_elven5",
+	"ears_orc", "ears_goblin", "ears_goblin2"]
 
 func _wears_animal_ears():
 	var part_id = str(model.selections.get("ears", ""))

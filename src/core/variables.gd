@@ -94,8 +94,8 @@ var rare_enemy_traits = ['rare_sturdy', 'rare_nimble', 'rare_strong', 'rare_dead
 
 var productivity_mods = ['mod_build','mod_hunt', 'mod_fish','mod_collect','mod_cook','mod_smith','mod_tailor','mod_alchemy','mod_farm','mod_pros', 'mod_service']
 
-var longtails = ['fox','fox_2','fox_3','cat','wolf','dragon','demon','tanuki','fish','lizard','kobold','rat']
-var longears = ['fox','fox2','fox_n1','fox_n2','fox_n3','fox_n4','cat','wolf','bunny','bunny_standing','bunny_drooping','elven','elven2','tanuki']
+var longtails = ['fox','fox_2','fox_3','cat','wolf','wolf_2','dragon','demon','tanuki','fish','lizard','kobold','rat']
+var longears = ['fox','fox2','fox_n1','fox_n2','fox_n3','fox_n4','fox_n5','fox_n6','cat','wolf','bunny','bunny_standing','bunny_drooping','elven','elven2','elven3','elven4','elven5','tanuki']
 
 var impregnation_compatibility = ['Human','Elf','DarkElf','TribalElf','Beastkin','Halfkin'] #the rest is only for same race
 var inheritedassets = ['ears','eye_color','eye_shape', 'hair_color', 'horns', 'tail', 'wings', 'skin_coverage', 'arms', 'legs', 'body_shape']

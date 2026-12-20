@@ -23,7 +23,7 @@ var pregen_characters = {
 		hair_assist = "no",
 		hair_assist_length = "default",
 		eye_color = 'blue',
-		ears = 'bunny_drooping',
+		ears = 'bunny',
 		skin = 'fair',
 		physics_factor = 1,
 		wits_factor = 2,
@@ -122,6 +122,7 @@ var pregen_characters = {
 	},
 	Aire = {
 		code = 'aire',
+		ears = 'elven2',
 		name = tr('CHARNAMEAIRE'),
 		unique = 'aire',
 		surname = '',
@@ -310,6 +311,8 @@ var pregen_characters = {
 	},
 	Zephyra = {
 		code = 'zephyra',
+		ears = 'fox_n5',
+		tail = 'fox_3',
 		name = tr('CHARNAMEZEPHYRA'),
 		unique = 'zephyra',
 		surname = '',
@@ -380,7 +383,7 @@ var pregen_characters = {
 		sex = 'female',
 		age = 'teen',
 		slave_class = 'servant',
-		height = 'short',
+		height = 'average',
 		hair_color = 'brown',
 #		hair_length = 'shoulder',
 #		hair_style = 'straight',
@@ -430,6 +433,7 @@ var pregen_characters = {
 	},
 	Lilia = {
 		code = 'lilia',
+		ears = 'elven2',
 		name = tr('CHARNAMELILIA'),
 		unique = 'lilia',
 		surname = '',
@@ -485,6 +489,7 @@ var pregen_characters = {
 	},
 	Lilith = {
 		code = 'lilith',
+		ears = 'elven3',
 		name = tr('CHARNAMELILITH'),
 		unique = 'lilith',
 		surname = '',
@@ -545,6 +550,8 @@ var pregen_characters = {
 	},
 	Cali = {
 		code = 'cali',
+		ears = 'fox_n2',
+		tail = 'wolf_2',
 		name = tr('CHARNAMECALI'),
 		unique = 'cali',
 		surname = '',
@@ -667,6 +674,7 @@ var pregen_characters = {
 	},
 	Hara = {
 		code = 'hara',
+		ears = 'goblin2',
 		name = tr('CHARNAMEHARA'),
 		unique = 'hara',
 		surname = '',
@@ -723,6 +731,7 @@ var pregen_characters = {
 	
 	Heleviel = {
 		code = 'heleviel',
+		ears = 'elven4',
 		name = tr('CHARNAMEHELEVIEL'),
 		unique = 'heleviel',
 		surname = '',
@@ -792,6 +801,7 @@ var pregen_characters = {
 	
 	Lira = {
 		code = 'lira',
+		ears = 'elven2',
 		name = tr('CHARNAMELIRA'),
 		unique = 'lira',
 		surname = '',
@@ -926,6 +936,8 @@ var pregen_characters = {
 	},
 	Kuro = {
 		code = 'kuro',
+		ears = 'fox_n6',
+		tail = 'fox_2',
 		name = tr('CHARNAMEKURO'),
 		unique = 'kuro',
 		surname = '',
@@ -989,6 +1001,7 @@ var pregen_characters = {
 	
 	Rouge = {
 		code = 'rouge',
+		ears = 'fox_n1',
 		name = tr('CHARNAMEROUGE'),
 		unique = 'rouge',
 		surname = '',
@@ -1052,6 +1065,7 @@ var pregen_characters = {
 	},
 	Erdyna = {
 		code = 'erdyna',
+		ears = 'elven5',
 		name = tr('CHARNAMEERDYNA'),
 		unique = 'erdyna',
 		surname = '',

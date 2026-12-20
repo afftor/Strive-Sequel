@@ -1712,6 +1712,7 @@ func refresh_marks():
 
 var built_signature = ""
 var refresh_queued = false
+var portraits_only_queued = false
 #a refresh that was asked for while this screen was behind something else, still owed
 var refresh_missed = false
 
@@ -1722,9 +1723,12 @@ func update():
 	queue_refresh()
 
 
-func queue_refresh():
+func queue_refresh(portraits_only = false):
 	if refresh_queued:
+		#A task or roster change in the same frame still needs the full card rebuilt.
+		portraits_only_queued = portraits_only_queued and portraits_only
 		return
+	portraits_only_queued = portraits_only
 	refresh_queued = true
 	call_deferred("flush_queued_refresh")
 
@@ -1733,7 +1737,7 @@ func queue_refresh():
 func on_portrait_update():
 	if get_viewport().gui_is_dragging():
 		return
-	queue_refresh()
+	queue_refresh(true)
 
 
 func flush_queued_refresh():
@@ -1746,7 +1750,7 @@ func flush_queued_refresh():
 		return
 	refresh_missed = false
 	if layout_signature() == built_signature:
-		refresh_people()
+		refresh_people(portraits_only_queued)
 		return
 	refresh()
 
@@ -1800,7 +1804,7 @@ func refresh():
 	update_mode_buttons()
 
 
-func refresh_people():
+func refresh_people(portraits_only = false):
 	if showing_plan():
 		grid.update_all()
 	else:
@@ -1812,7 +1816,10 @@ func refresh_people():
 	$ExpelZone.refresh()
 	update_counters()
 	if card.visible:
-		card.rebuild()
+		if portraits_only:
+			card.refresh_portraits()
+		else:
+			card.rebuild()
 	emit_signal("people_refreshed")
 
 
@@ -2173,6 +2180,9 @@ func mansion_is_the_screen():
 
 func control_covers(node, position):
 	if !(node is Control) or !node.visible:
+		return false
+	#Off-screen rows in a scrolled list must not block panning outside its viewport.
+	if node is ScrollContainer and !node.get_global_rect().has_point(position):
 		return false
 	if node.mouse_filter != Control.MOUSE_FILTER_IGNORE \
 			and node.get_global_rect().has_point(position):

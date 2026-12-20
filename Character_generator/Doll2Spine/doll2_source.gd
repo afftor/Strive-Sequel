@@ -35,6 +35,9 @@ const FRECKLES_REGION = "11_freckles/f2"
 
 const LOADED = {}
 const LOADED_SIGNATURES = {}
+const FEMALE_CHARACTERS = "female_characters"
+# Survives forget(): an explicit rebuild must read the pages from disk too.
+const READ_ATLASES = {}
 
 
 # Everything the rig brings with it, parsed on first ask and handed out after
@@ -44,10 +47,10 @@ const LOADED_SIGNATURES = {}
 static func of(doll_id, include_characters = false):
 	var key = str(doll_id)
 	var with_characters = key == "female" and include_characters
-	var cache_key = "female_characters" if with_characters else key
+	var cache_key = FEMALE_CHARACTERS if with_characters else key
 	var source = DOLLS.doll(key)
 	var signature = _source_signature(source)
-	if with_characters:
+	if with_characters or key == "male":
 		signature = [signature, _source_signature(CHARACTER_EXPORT, CHARACTER_FILES)].hash()
 	if key == "male":
 		signature = [signature, _source_signature(DOLLS.doll("female"))].hash()
@@ -108,6 +111,15 @@ static func _add_character_export(built):
 	var donor_bones = donor.get("bones", [])
 	for bone in donor_bones:
 		definitions[bone.name] = bone
+	# The character export can have a different canvas origin. Bind its
+	# shoulder tattoos at the base rig's origin so they follow the arms.
+	# Other character art was fitted with its original placement.
+	var body_pose = {}
+	var body_map = {}
+	if definitions.has("root") and target.has("root"):
+		var body_root = _setup_transform("root", definitions, source_pose)
+		body_root.origin = _setup_transform("root", target, target_pose).origin
+		body_pose["root"] = body_root
 	for index in range(donor_bones.size()):
 		var name = donor_bones[index].name
 		if !indices.has(name) and name in CHARACTERS.ROUGE_BONES:
@@ -129,13 +141,17 @@ static func _add_character_export(built):
 		var target_bind = _setup_transform(name, target, target_pose)
 		var remap = Transform2D.IDENTITY if source_bind == target_bind else target_bind.affine_inverse() * source_bind
 		map[index] = [indices[name], remap]
-	CHARACTERS.install(built, donor, imported, map)
+		var body_bind = _setup_transform(name, definitions, body_pose)
+		var body_remap = Transform2D.IDENTITY if body_bind == target_bind else target_bind.affine_inverse() * body_bind
+		body_map[index] = [indices[name], body_remap]
+	CHARACTERS.install(built, donor, imported, map, body_map)
 
 
 static func _share_female_accessories(built):
-	var donor = of("female")
+	var donor = of("female", true)
 	if donor.empty():
 		return
+	_share_pooled_parts(donor, built)
 	# An older male export may carry stale bounds for the shared PNG. Keep
 	# the head-weighted male mesh, but read the region from the owning atlas.
 	if str(built.atlas.get(FRECKLES_REGION, {}).get("page", "")).begins_with("Doll2_spine4.2_female"):
@@ -158,6 +174,47 @@ static func _share_female_accessories(built):
 	var rebound = _bind_bow_to_neck(donor.skeleton.get("bones", []), bow, neck_index)
 	if !rebound.empty() and _share_region(donor, built, str(bow.get("path", PLAYBOY_COLLAR))):
 		collars[PLAYBOY_COLLAR] = rebound
+
+
+static func _share_pooled_parts(donor, built):
+	# The rigs have different origins. Keep the local weights on each
+	# corresponding bone, so the part follows the receiving skeleton.
+	var indices = {}
+	for i in range(built.skeleton.bones.size()):
+		indices[built.skeleton.bones[i].name] = i
+	var bone_map = {}
+	for i in range(donor.skeleton.bones.size()):
+		var name = donor.skeleton.bones[i].name
+		if indices.has(name):
+			bone_map[i] = [indices[name], Transform2D.IDENTITY]
+	var target = built.skin_map["default"].attachments
+	var parts = donor.get("character_parts", {})
+	built["character_parts"] = {}
+	for id in parts:
+		var part = parts[id]
+		var slot = "ears" if part.group == "ears" else "tails"
+		if id in [CHARACTERS.SANTA_OUTFIT, CHARACTERS.FROZEN_OUTFIT]:
+			# Only the hats fit both rigs. Keep the male suit and its dye zones.
+			slot = "equip_head"
+			var suit = DOLLS.doll("male").catalogue.PARTS.outfit_waiter.duplicate(true)
+			suit.display = part.display
+			var cloth = Color("be202a") if id == CHARACTERS.SANTA_OUTFIT else Color("4988cc")
+			suit["zone_defaults"] = [cloth, Color("d4d6dc")]
+			built.character_parts[id] = suit
+		elif !part.has("donor"):
+			continue
+		if !target.has(slot) or !part.slots.has(slot):
+			continue
+		var key = part.slots[slot]
+		var mesh = donor.skin_map["default"].attachments[slot][key]
+		var rebound = CHARACTERS._retarget(mesh, bone_map)
+		if !rebound.empty() and _share_region(donor, built, mesh.path):
+			target[slot][key] = rebound
+			if slot == "equip_head":
+				built.character_parts[id].slots[slot] = key
+				built.character_parts[id]["unpainted_slots"] = [slot]
+			else:
+				built.character_parts[id] = part
 
 
 static func _share_region(donor, built, path):
@@ -227,8 +284,8 @@ static func _setup_transform(name, definitions, transforms):
 
 # Whether a rig has been read already - the preview panel says so out loud when
 # it reloads, and a test can tell a cache hit from a cache miss.
-static func is_loaded(doll_id):
-	return LOADED.has(str(doll_id))
+static func is_loaded(doll_id, include_characters = false):
+	return LOADED.has(FEMALE_CHARACTERS if doll_id == "female" and include_characters else str(doll_id))
 
 
 # Drop what is held. Only a tool that rewrites an export needs this; a game
@@ -275,6 +332,11 @@ static func _read_atlas(source, built):
 		return
 	var pages = built.pages
 	var atlas = built.atlas
+	# The first read in a game can use the pages already held by DOLLS. Keep
+	# the editor, late file replacements and subsequent reads on the reload path.
+	var refresh = Engine.editor_hint or READ_ATLASES.has(source.atlas)
+	READ_ATLASES[source.atlas] = true
+	var started = OS.get_unix_time() - int(OS.get_ticks_msec() / 1000.0) - 1
 	var current_page = ""
 	var current_region = ""
 	for raw_line in file.get_as_text().split("\n"):
@@ -297,12 +359,9 @@ static func _read_atlas(source, built):
 							texture.create_from_image(pixels, Texture.FLAG_FILTER)
 					if texture == null and ResourceLoader.exists(page_path, "Texture"):
 						texture = ResourceLoader.load(page_path, "Texture", true)
-				# `pages` contains preloads so exported builds retain these resources,
-				# but a preload already held by the editor may point at the old .stex.
-				# Reload the same path without the ResourceLoader cache after a source
-				# signature change.
-				if texture is Resource and !texture.resource_path.empty():
-					texture = ResourceLoader.load(texture.resource_path, "Texture", true)
+				elif texture is Resource and !texture.resource_path.empty():
+					if refresh or file.get_modified_time(texture.resource_path) >= started:
+						texture = ResourceLoader.load(texture.resource_path, "Texture", true)
 				pages[current_page] = {"texture": texture, "size": Vector2.ZERO}
 			else:
 				current_region = line

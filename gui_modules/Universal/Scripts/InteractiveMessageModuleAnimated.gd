@@ -325,7 +325,8 @@ func update_scene_characters():
 	for i in input_handler.scene_characters:
 		var newbutton = input_handler.DuplicateContainerTemplate($EventCharacters/VBoxContainer)
 		newbutton.get_node("Label").text = i.get_short_name()
-		newbutton.get_node('icon').texture = i.get_icon()
+		var portrait = input_handler.loadimage(i.get_stat("icon_image"), "portraits") if i.is_unique() else null
+		newbutton.get_node('icon').texture = portrait if portrait != null else i.get_icon()
 		globals.connectslavetooltip(newbutton, i)
 		newbutton.indialog = true
 #		if i.is_players_character == false:
@@ -1395,24 +1396,44 @@ func get_spouse_sprite():
 	return null
 
 func get_unique_character_from_sprite_code(sprite_code):
-	if sprite_code == null or !sprite_code.begins_with("$"):
+	if sprite_code == null:
 		return null
-	var unique_code = sprite_code.substr(1, sprite_code.length() - 1)
-	return ResourceScripts.game_party.get_unique_slave(unique_code)
+	if sprite_code.begins_with("$"):
+		return ResourceScripts.game_party.get_unique_slave(sprite_code.trim_prefix("$"))
+	if !worlddata.pregen_character_sprites.get(sprite_code, {}).has("nude"):
+		return null
+	var person = ResourceScripts.game_party.get_unique_slave(sprite_code)
+	return person if person != null and person.has_work_rule('nudity') else null
 
-func apply_unique_character_sprite(image_node, person):
+
+# Story art is independent of the card and interaction doll preferences.
+func _set_scene_sprite(image_node, person):
+	var body = person.get_stat("body_image")
+	var base = person.get_stat("unique").to_lower()
+	var variants = worlddata.pregen_character_sprites.get(base, {})
+	var original = variants.get("default", {}).get("path", base)
+	for source in [body, original, base]:
+		if source is String:
+			for key in [source.trim_suffix("_body"), source]:
+				if images.sprites.has(key):
+					image_node.texture = images.get_sprite(key)
+					return key
+		if source == body:
+			image_node.texture = input_handler.loadimage(body, 'shades')
+			if image_node.texture != null:
+				return null
+	image_node.texture = person.get_body_image()
+	return null
+
+
+func apply_unique_character_sprite(image_node, person, shaded = false):
 	image_node.show()
-	var non_body = person.get_stat('body_image').replace("_body", "")
-	var image
-	if images.sprites.has(non_body):
-		image = input_handler.loadimage(images.sprites[non_body], 'shades')
-	else:
-		image = person.get_body_image()
-	if image_node.texture != image:
+	var previous = image_node.texture
+	var key = _set_scene_sprite(image_node, person)
+	if previous != image_node.texture:
 		ResourceScripts.core_animations.UnfadeAnimation(image_node, type_trans_time)
-	image_node.texture = image
-	image_node.material.set_shader_param('opacity', 0.0)
-	return person.get_stat("unique").to_lower()
+	image_node.material.set_shader_param('opacity', 1.0 if shaded else 0.0)
+	return key
 
 func handle_characters_sprites(scene):
 	#--i do not understand conditions and sequencing of most of code in cases of characters do exist
@@ -1458,8 +1479,10 @@ func handle_characters_sprites(scene):
 			if unique_person == null and scene_char != null and scene_char.begins_with("$"):
 				scene_char = scene_char.trim_prefix("$")
 			if unique_person != null:
-				ch1 = apply_unique_character_sprite($CharacterImage, unique_person)
-				ch1_shade = false
+				ch1 = apply_unique_character_sprite($CharacterImage, unique_person, char_shade)
+				ch1_shade = char_shade
+				if !scene_char.begins_with("$"):
+					for_gallery = ch1
 			elif scene_char != null and ch1 != scene_char:
 				# test if it's a different char and not just a variation
 				var unique_name_char: String = "unique_char"
@@ -1505,8 +1528,10 @@ func handle_characters_sprites(scene):
 			if unique_person2 == null and scene_char != null and scene_char.begins_with("$"):
 				scene_char = scene_char.trim_prefix("$")
 			if unique_person2 != null:
-				ch2 = apply_unique_character_sprite($CharacterImage2, unique_person2)
-				ch2_shade = false
+				ch2 = apply_unique_character_sprite($CharacterImage2, unique_person2, char_shade)
+				ch2_shade = char_shade
+				if !scene_char.begins_with("$"):
+					for_gallery2 = ch2
 			elif scene_char != null and ch2 != scene_char:
 				ResourceScripts.core_animations.UnfadeAnimation($CharacterImage2, type_trans_time)
 				$CharacterImage2.texture = images.get_sprite(scene_char)
@@ -1537,38 +1562,6 @@ func handle_characters_sprites(scene):
 #	if scene.has("character2_alpha"):
 #		$CharacterImage2.self_modulate.a = scene.character2_alpha
 	
-	# setting nude versions here
-	if scene.has("character"):
-		scene_char = scene.character
-		for i in ResourceScripts.game_party.characters: 
-			var person = ResourceScripts.game_party.characters[i]
-			if scene_char != null && person.get_stat("unique") == scene_char && person.has_work_rule('nudity') && worlddata.pregen_character_sprites[scene_char].has("nude"):
-				var non_body = person.get_stat('body_image').replace("_body", "")
-	#			var image = input_handler.loadimage(images.sprites[non_body], 'shades')
-#				var image = images.get_sprite(worlddata.pregen_character_sprites[scene_char].nude.path.replace("_body", ""))
-				var image = images.get_sprite(non_body)
-				if image != null:
-					$CharacterImage.texture = image
-					for_gallery = non_body
-				else:
-					$CharacterImage.texture = person.get_body_image()
-				ch1 = person.get_stat("unique").to_lower()
-	if scene.has("character2"):
-		scene_char = scene.character2
-		for i in ResourceScripts.game_party.characters: 
-			var person = ResourceScripts.game_party.characters[i]
-			if scene_char != null && person.get_stat("unique") == scene_char && person.has_work_rule('nudity') && worlddata.pregen_character_sprites[scene_char].has("nude"):
-				var non_body = person.get_stat('body_image').replace("_body", "")
-	#			var image = input_handler.loadimage(images.sprites[non_body], 'shades')
-#				var image = images.sprites[worlddata.pregen_character_sprites[scene_char].nude.path.replace("_body", "")]
-				var image = images.get_sprite(non_body)
-				if image != null:
-					$CharacterImage2.texture = image
-					for_gallery2 = non_body
-				else:
-					$CharacterImage2.texture = person.get_body_image()
-				ch1 = person.get_stat("unique").to_lower()
-			
 	# setting wed versions here
 	if scene.has("character"):
 		scene_char = scene.character
@@ -1579,6 +1572,7 @@ func handle_characters_sprites(scene):
 			if scene_char == spouse_unique_name and worlddata.pregen_character_sprites.has(scene_char) and worlddata.pregen_character_sprites[scene_char].has("wed"):
 				var image_name = worlddata.pregen_character_sprites[scene_char].wed.path
 				$CharacterImage.texture = images.get_sprite(image_name)
+				ch1 = image_name
 				for_gallery = image_name
 	
 	if for_gallery != null:

@@ -640,9 +640,9 @@ func _collect_possible_vals(stat):
 					possible_vals[stat].push_back(val)
 			else:
 				print ('error - unknown stat %s' % stat)
-		#the old table does not know the cuts the export gained after it was written - the monofringe cuts, hime
-		#- so the hair layers also offer every piece the art has that no name above reaches yet
-		if stat in ['hair_base', 'hair_back', 'hair_assist']:
+		# Offer cuts absent from the old tables once, even when two codes
+		# point at the same art (for example fox and fox_n1).
+		if stat in ['hair_base', 'hair_back', 'hair_assist', 'ears', 'tail']:
 			DOLL_CATALOGUE.use("male" if str(person.get_stat('sex')) == "male" else "female")
 			for val in DOLL_MAP.values_for_unlisted_parts(stat, possible_vals[stat], DOLL_CATALOGUE.parts(str(DOLL_MAP.FEEDS[stat]))):
 				possible_vals[stat].push_back(val)
@@ -1361,9 +1361,9 @@ func warm_doll_rigs():
 	yield(get_tree(), 'idle_frame')
 	yield(get_tree(), 'idle_frame') # let the screen paint before the read
 	for doll_id in DOLL_LIST.DOLLS.keys():
-		if DOLL_SOURCE.is_loaded(doll_id):
+		if DOLL_SOURCE.is_loaded(doll_id, true):
 			continue
-		DOLL_SOURCE.of(doll_id)
+		DOLL_SOURCE.of(doll_id, true)
 		yield(get_tree(), 'idle_frame') # one rig per frame, never both in one
 
 

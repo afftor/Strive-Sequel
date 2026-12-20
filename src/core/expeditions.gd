@@ -213,9 +213,19 @@ func entry_of(person_id):
 	return null
 
 
-func is_available(person):
-	return person != null and !person.is_master() and entry_of(person.id) == null and person.is_free() \
-		and !person.is_imprisoned()
+func can_assign(id, kind):
+	#A draft can outlive someone's stay in the household, even while the pool still knows them.
+	var person = ResourceScripts.game_party.characters.get(id)
+	if person == null or person.is_master() or entry_of(id) != null or !person.is_free() or person.is_imprisoned():
+		return false
+	#The role checks read cached traits, which can still predate a change in permission.
+	person.dyn_stats.generate_data()
+	match kind:
+		'f': #including the leader
+			return person.is_combatant() and !person.has_status('no_combat')
+		'w':
+			return person.is_worker() and !person.has_status('no_job')
+	return false
 
 
 func status_text(person):
@@ -246,10 +256,12 @@ func problems(code, fighters, gatherers):
 		res.append('weak')
 	if parties_left() <= 0:
 		res.append('limit')
-	for id in compact(fighters) + compact(gatherers):
-		if !is_available(character(id)):
-			res.append('busy')
-			break
+	var team = {f = fighters, w = gatherers}
+	for kind in team:
+		for id in team[kind]:
+			if id != null and !can_assign(id, kind):
+				res.append('busy')
+				return res
 	return res
 
 

@@ -1,8 +1,14 @@
 extends tooltip_main
 
-var person
-#the charges panel hangs outside the card; a flipped tooltip lays it over the hovered button
+const CHARGE_ICONS = {
+	chg_strength = preload("res://assets/images/gui/gui icons/icon_physics.png"),
+	chg_dexterity = preload("res://assets/images/iconstraits/l_hand2.png"),
+	chg_persuasion = preload("res://assets/images/iconstraits/l_communicative.png"),
+	chg_wisdom = preload("res://assets/images/gui/gui icons/icon_wits.png"),
+}
+
 export var show_charges = true
+var person
 
 func _init():
 	init_timer = 0.01
@@ -13,8 +19,6 @@ func showup(node, t_person):
 
 
 func update():
-	var screen = get_viewport().get_visible_rect()
-
 	if person != null:
 		$exp.text = str(floor(person.get_stat('base_exp')))
 #		$productivity/Label.text = str(person.get_stat('productivity')) + "%"
@@ -90,12 +94,8 @@ func update():
 		input_handler.GetTweenNode(self).stop_all()
 		self.modulate.a = 1
 #		show()
-		var anchor = parentnode.get_global_rect()
-		self.set_global_position(Vector2(anchor.end.x + 10, anchor.position.y))
-		if get_rect().end.x+100 > screen.size.x:
-			rect_global_position.x = max(0, anchor.position.x - rect_size.x - 10)
-		if get_rect().end.y+125 > screen.size.y:
-			rect_global_position.y -= get_rect().end.y+125 - screen.size.y
+		_build_charges()
+		_place_tooltip(input_handler.get_real_global_rect(parentnode, true))
 		set_process(true)
 		for i in $factors.get_children():
 			if person == ResourceScripts.game_party.get_master() && i.name in ["tame_factor", "authority_factor"]:
@@ -111,16 +111,57 @@ func update():
 			else:
 				i.get_node("Label").text = str(floor(person.get_stat(i.name)))
 				i.get_node("Label").set("custom_colors/font_color", variables.hexcolordict['factor'+str(int(floor(person.get_stat(i.name))))])
-	
-		text = ''
-		for i in ['chg_strength','chg_dexterity','chg_persuasion','chg_wisdom']:
-			if person.get_stat(i + "_max") == 0: continue
-			text += statdata.statdata[i].name + ": " +  str(person.get_stat(i+"_max") - person.get_stat(i)) + "/" + str(person.get_stat(i+"_max")) + '\n'
-		$Panel2.visible = show_charges and text != ''
-		$Panel2/RichTextLabel.bbcode_text = text
 	else:
 		hide()
 	emit_signal("update_completed")
+
+
+func _build_charges():
+	var rows = $Charges/Margin/Rows
+	input_handler.ClearContainer(rows, ["Row", "Rule"])
+	if !show_charges:
+		$Charges.hide()
+		return
+	var has_rows = false
+	for stat in CHARGE_ICONS:
+		var capacity = int(person.get_stat(stat + "_max"))
+		if capacity <= 0:
+			continue
+		# The character stores spent charges, while the tooltip shows what's left.
+		var remaining = max(0, capacity - int(person.get_stat(stat)))
+		if has_rows:
+			input_handler.DuplicateContainerTemplate(rows, "Rule")
+		var row = input_handler.DuplicateContainerTemplate(rows, "Row")
+		row.get_node("Icon").texture = CHARGE_ICONS[stat]
+		row.get_node("Title").text = globals.get_stat_name(stat)
+		row.get_node("Value").text = "%d/%d" % [remaining, capacity]
+		if remaining == 0:
+			row.get_node("Value").add_color_override("font_color", Color(variables.hexcolordict.red))
+			row.get_node("Icon").self_modulate.a = 0.5
+		has_rows = true
+	$Charges.visible = has_rows
+	$Charges.rect_size = $Charges.get_combined_minimum_size()
+
+
+func _place_tooltip(anchor):
+	var screen = get_viewport().get_visible_rect().size
+	var left = anchor.position.x - 10
+	var right = screen.x - anchor.end.x - 10
+	var width = rect_size.x
+	# Wide selection rows only leave room for the card on either side.
+	var above = $Charges.visible and max(left, right) < width + $Charges.rect_size.x
+	if $Charges.visible and !above:
+		width += $Charges.rect_size.x
+	var flip = right < width and left > right
+	var x = left - rect_size.x if flip else anchor.end.x + 10
+	# The buffs and traits extend below the card.
+	var y = min(anchor.position.y, screen.y - rect_size.y - 125)
+	if above:
+		$Charges.rect_position = Vector2(rect_size.x - $Charges.rect_size.x, -$Charges.rect_size.y)
+		y = max(y, $Charges.rect_size.y)
+	else:
+		$Charges.rect_position = Vector2(-$Charges.rect_size.x if flip else rect_size.x, 0)
+	set_global_position(Vector2(clamp(x, 0, screen.x - rect_size.x), max(0, y)))
 
 
 func set_color(value):
