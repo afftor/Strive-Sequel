@@ -5720,6 +5720,8 @@ func _resolve_attachment(slot):
 	# Enforce visibility before setup, animation or overlay attachments resolve.
 	if part_hidden_slots.has(slot_name):
 		return {}
+	if slot_name == "ears" and selections.get("ears", "") in ["", "ears_human"] and CATALOGUE.has_tag(selections.get("body", ""), "beastkin"):
+		return {}
 	if slot_name in ["tatoo_hipL", "tatoo_hipR"] and _alternate_hips_active():
 		return {}
 	if !mixed_blowjob_clipping.empty() and slot_name in ["minet", BLOWJOB_MOUTH_MASK]:
@@ -6446,10 +6448,8 @@ func _apply_mesh_size_modifiers(points, slot, attachment):
 		offset += Vector2(-3, 5)
 	if named_head and slot_name == SAY_LIPS_SLOT:
 		offset += Vector2(0, -9)
-	if named_head and ("shoulder" in slot_name or slot_name in ["tatoo_shouldl", "tatoo_shouldr"]):
-		offset.y -= 3
 	if slot_name == "sclera":
-		offset.y -= 5
+		offset.y += -5 if named_head else 1
 	if named_path.begins_with(CHARACTER_PRESET_STATS.FROZEN_PATH):
 		if slot_name == "equip_pelvis":
 			offset.y += 7
@@ -7006,6 +7006,8 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 				points = _fit_chest_edges(points, attachment, deform, pose, rows, geometry_cache, !chest_is_flat())
 		if slot.name in ["equip_leg_left", "equip_leg_right"]:
 			points = _fit_split_leg_gear(points, slot, attachment, deform, pose, geometry_cache)
+			if slot.name == "equip_leg_left" and name == CHARACTER_PRESET_STATS.FROZEN_PATH + "legl_frozen_beastkin" and bool(animation_states.get("idle4", false)):
+				points = _align_frozen_idle4_boot(points)
 			if name in UNDERWEAR_STOCKINGS:
 				points = _fit_underwear_knee(points, slot, attachment, pose, geometry_cache)
 		if points_only:
@@ -7224,6 +7226,44 @@ func _fit_split_leg_gear(points, slot, attachment, deform, pose, cache):
 		var blend = smoothstep(35.0 * scale, 80.0 * scale, float(sample[1]))
 		result[i] = (baseline[i] + sample[0]).linear_interpolate(points[i], blend)
 	return _limit_mesh_folds(result, baseline, attachment.triangles)
+
+
+func _align_frozen_idle4_boot(points):
+	if points.empty():
+		return points
+	for body_slot in slot_data:
+		if body_slot.name != "leg_left":
+			continue
+		var body = _resolve_attachment(body_slot)
+		var vertices = body.get("vertices", [])
+		if vertices.empty():
+			return points
+		var leg = _mesh_points(vertices, body.get("uvs", []).size(), _attachment_deform(body_slot, body), _pose_for(body_slot))
+		if leg.empty():
+			return points
+		var foot = _boot_foot_anchor(leg)
+		var boot = _boot_foot_anchor(points)
+		var limit = 30.0 * _display_scale()
+		var shift = Vector2(clamp(foot.x - boot.x, -limit, limit),
+			clamp(foot.y - boot.y + 2.0 * _display_scale(), -limit, limit))
+		for i in range(points.size()):
+			points[i] += shift
+		break
+	return points
+
+
+func _boot_foot_anchor(points):
+	var bottom = points[0].y
+	for point in points:
+		bottom = max(bottom, point.y)
+	var left = INF
+	var right = -INF
+	var heel = bottom - 38.0 * _display_scale()
+	for point in points:
+		if point.y >= heel:
+			left = min(left, point.x)
+			right = max(right, point.x)
+	return Vector2((left + right) * 0.5, bottom)
 
 
 func _fit_underwear_knee(points, slot, attachment, pose, cache):
