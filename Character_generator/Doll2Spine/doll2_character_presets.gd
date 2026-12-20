@@ -97,7 +97,8 @@ static func install(built, donor, imported, bone_map):
 		if (EXTRA_LAYERS.has(slot.name) or SANTA_LIMBS.has(slot.name)) and source_skin.has(slot.name) and !attachments.has(slot.name):
 			built.slot_data.append({"name": slot.name, "bone": slot.bone})
 			attachments[slot.name] = {}
-	_install_updated_torsos(built, donor, source_skin, imported, bone_map, attachments)
+	# Keep the torso and shoulder meshes from the same base export: the donor
+	# contains a different torso boundary but the old shoulder cuts.
 	var folder_pattern = RegEx.new()
 	folder_pattern.compile("^[3-9][0-9]_([a-z0-9]+)$")
 	var names = {}
