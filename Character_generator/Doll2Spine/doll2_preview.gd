@@ -5377,7 +5377,12 @@ func _resolve_attachment(slot):
 	var attachment_name = str(composed.get(slot_name, ""))
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
-	if winter_gear:
+	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+	if ana:
+		attachment_name = _ana_attachment(slot_name, attachment_name)
+		if attachment_name.empty():
+			return {}
+	elif winter_gear:
 		attachment_name = OUTFIT.PARTS.resolve(self, slot_name, attachment_name)
 		if attachment_name.empty():
 			return {}
@@ -5413,7 +5418,7 @@ func _resolve_attachment(slot):
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if !winter_gear and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !winter_gear and !ana and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5431,7 +5436,7 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if !winter_gear and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !winter_gear and !ana and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	# The waitress piece in the cape slot is the back of the skirt.
 	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _body_fit.has_animal_lower_body():
@@ -5462,6 +5467,75 @@ func _resolve_attachment(slot):
 		result["_semen_residue"] = semen_residue[slot_name]
 		result["_semen_residue_only"] = !retained_semen.empty()
 	return result
+
+
+func _ana_attachment(slot, setup):
+	var choices = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot, {})
+	var side = "left" if slot.ends_with("_left") else "right"
+	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
+	var selected = setup
+	if slot.begins_with("equip_hand_"):
+		return _ana_glove_attachment(side, setup, choices)
+	elif slot.begins_with("equip_leg_") or slot.begins_with("equip_shin_") or slot.begins_with("equip_hip_"):
+		var cap = side.substr(0, 1).to_upper()
+		var raised = _body_slot_visible("Hip" + cap + "_up")
+		var whole = !raised and _body_slot_visible("leg_" + side)
+		if slot.begins_with("equip_leg_"):
+			if !whole:
+				return ""
+			if OUTFIT.PARTS.whole_stockings(self) and choices.has(setup + "_down"):
+				selected = setup + "_down"
+		elif whole:
+			return ""
+		elif slot.begins_with("equip_shin_"):
+			if !_body_slot_visible("Shin" + cap):
+				return ""
+		elif !raised and !_body_slot_visible("Hip" + cap):
+			return ""
+	elif slot == "equip_pelvis":
+		var pregnancy = str(axis_values.get("pregnancy", "none"))
+		var suffix = "_" + pregnancy if pregnancy in ["mid", "big"] else ""
+		if bool(animation_states.get("idle4", false)):
+			selected = prefix + "pelvis_anastasia_idle4" + suffix
+		elif _anatomy_animation_active() and !OUTFIT.PARTS.whole_stockings(self):
+			selected = prefix + "pelvis_anastasia_up"
+	return selected if choices.has(selected) else setup
+
+
+# Match the palm that actually renders, after layers and race variants have
+# resolved. An explicit hide or a replaced palm must not leave a loose glove.
+func _ana_glove_attachment(side, _setup, choices):
+	for animation_name in _ordered_active_animations():
+		var owner = str(composed_info.get(animation_name, {}).get("owners", {}).get("arms", animation_name))
+		if "handjob" in owner.to_lower() or "handjob" in str(animation_name).to_lower():
+			return ""
+	var palm_slot = "hand_" + side
+	for slot in slot_data:
+		if slot.name != palm_slot:
+			continue
+		var palm = _resolve_attachment(slot)
+		if palm.empty():
+			return ""
+		var attachment = str(palm.get("_attachment_name", ""))
+		var stem = "hand" + side.substr(0, 1)
+		var palm_name = attachment.get_file().to_lower()
+		var pose = _hand_pose_for_attachment(palm_slot, attachment)
+		if pose.empty():
+			var start = palm_name.find(stem)
+			if start >= 0:
+				pose = palm_name.substr(start + stem.length(), 1)
+		if !pose in ["1", "2", "3"]:
+			return ""
+		var base = CHARACTER_PRESET_STATS.ANA_PATH + stem + pose + "_anastasia"
+		var keyed = str(animation_attachments.get("equip_" + palm_slot, ""))
+		if keyed.begins_with(base) and choices.has(keyed):
+			return keyed
+		if pose == "2":
+			for variant in ["full", "grip"]:
+				if palm_name.ends_with("_" + variant) and choices.has(base + "_" + variant):
+					return base + "_" + variant
+		return base if choices.has(base) else ""
+	return ""
 
 
 func _bind_missionary_residue_to_spine(attachment):
@@ -6257,7 +6331,10 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 			return {}
 		var points = _mesh_points(raw_vertices, attachment.get("uvs", []).size(), deform, pose, rows)
 		points = _body_fit.align_shin_knee(points, slot, attachment, deform, pose, geometry_cache)
-		if slot.name.begins_with("equip_"):
+		var is_ana = str(attachment.get("_attachment_name", "")).begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+		if is_ana and slot.name == "equip_breasts" and doll_id == "female" and !chest_is_flat():
+			points = _fit_ana_breast_motion(points, attachment, geometry_cache)
+		elif slot.name.begins_with("equip_") and !(is_ana and slot.name.begins_with("equip_leg_")):
 			points = OUTFIT.fit_geometry(self, points, slot, attachment, deform, pose, rows, geometry_cache)
 		if points_only:
 			return {"points": points}
@@ -6345,6 +6422,45 @@ func _skinning_rows(slot, rows):
 	if !rows.has(key):
 		rows[key] = _pose_table(pose)
 	return _body_fit.skinning_rows(slot_name, rows, key)
+
+
+func _fit_ana_breast_motion(points, attachment, cache):
+	if cache == null:
+		cache = {}
+	var key = "ana_breast_motion"
+	if !cache.has(key):
+		var surface = {}
+		for slot in slot_data:
+			if slot.name != "breasts":
+				continue
+			var body = _resolve_attachment(slot)
+			if !body.get("vertices", []).empty() and !body.get("triangles", []).empty():
+				var uv_size = body.get("uvs", []).size()
+				surface = {
+					"neutral": _mesh_points(body.vertices, uv_size, [], setup_pose),
+					"drawn": _mesh_points(body.vertices, uv_size, _attachment_deform(slot, body), _pose_for(slot)),
+					"triangles": body.triangles,
+				}
+			break
+		cache[key] = surface
+	var field = cache[key]
+	if field.empty() or field.neutral.size() != field.drawn.size():
+		return points
+	if !field.has("bounds"):
+		var bounds = []
+		for i in range(0, field.triangles.size(), 3):
+			var a = field.neutral[int(field.triangles[i])]
+			var b = field.neutral[int(field.triangles[i + 1])]
+			var c = field.neutral[int(field.triangles[i + 2])]
+			bounds.append(Rect2(a, Vector2.ZERO).expand(b).expand(c))
+		field["bounds"] = bounds
+	var rest = _mesh_points(attachment.vertices, attachment.uvs.size(), [], setup_pose)
+	var result = PoolVector2Array()
+	for pt in rest:
+		result.append(pt + _body_fit._nearest_mesh_motion(pt, field))
+	return _limit_mesh_folds(result, points, attachment.triangles)
+
+
 
 
 func _bone_transform(bone):
