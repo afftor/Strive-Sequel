@@ -153,7 +153,7 @@ static func parts(group_id):
 
 static func part(part_id):
 	_merge()
-	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id in [SOURCE.CHARACTERS.ROUGE_TAIL, SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT]):
+	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or part_id in [SOURCE.CHARACTERS.ROUGE_TAIL, SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT]):
 		character_presets()
 	return _MERGED.parts.get(part_id, {})
 

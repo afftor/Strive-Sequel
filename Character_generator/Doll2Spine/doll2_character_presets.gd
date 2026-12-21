@@ -32,6 +32,9 @@ const EXTRA_LAYERS = {"tail1_rouge": "tails", "tail2_rouge": "tails",
 const TAIL_SLOTS = ["tails", "tail1_rouge", "tail2_rouge"]
 const SANTA_OUTFIT = "outfit_santa"
 const SANTA_PATH = "characters/126_armory_set_santa/"
+const ANA_OUTFIT = "outfit_ana"
+const ANA_FOLDER = "127_armory_set_anastasia/"
+const ANA_PATH = "characters/" + ANA_FOLDER
 const FROZEN_OUTFIT = "outfit_frozen"
 const FROZEN_FOLDER = "127_armory_set_frozen/"
 const FROZEN_PATH = "characters/127_armory_set_frozen/"
@@ -110,6 +113,9 @@ static func install(built, donor, imported, bone_map):
 	if !frozen.empty():
 		definitions[FROZEN_OUTFIT] = {"group": "outfit", "display": "Frozen", "slots": frozen, "unpainted": true}
 		built.skeleton["frozen_keys"] = _frozen_keys(donor, attachments)
+	var ana = _install_santa(built, donor, source_skin, imported, bone_map, attachments, ANA_FOLDER)
+	if !ana.empty():
+		definitions[ANA_OUTFIT] = {"group": "outfit", "display": "Ana", "slots": ana, "unpainted": true}
 	for slot in SLOT_GROUPS:
 		if !attachments.has(slot):
 			continue
@@ -176,6 +182,7 @@ static func install(built, donor, imported, bone_map):
 
 static func _install_santa(built, donor, source_skin, imported, bone_map, attachments, folder = "126_armory_set_santa/"):
 	var frozen = folder == FROZEN_FOLDER
+	var ana = folder == ANA_FOLDER
 	var part_slots = {}
 	var variants = {
 		"equip_breasts": ["tits_size", {"flat": "tits_santa_0", "small": "tits_santa_small", "normal": "tits_santa_normal",
@@ -188,21 +195,29 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 		"equip_shin_left": ["body_fit", {"human": "shinl_santa", "beastkin": "shinl_santa_beastkin"}],
 		"equip_shin_right": ["body_fit", {"human": "shinr_santa", "beastkin": "shinr_santa_beastkin"}],
 	}
+	if ana:
+		variants["equip_pregnancy_up"] = ["pregnancy", {"mid": "pregnancy_anastasia_up_mid", "big": "pregnancy_anastasia_up_big"}]
+		variants["equip_pregnancy_low"] = ["pregnancy", {"mid": "pregnancy_anastasia_low_mid", "big": "pregnancy_anastasia_low_big"}]
+		for side in ["left", "right"]:
+			var suffix = side.substr(0, 1)
+			for limb in ["leg", "hip", "shin"]:
+				var base = limb + suffix + "_anastasia"
+				variants["equip_" + limb + "_" + side] = ["body_fit", {"human": base, "beastkin": base + "_beastkin"}]
 	for slot in source_skin:
 		if !attachments.has(slot):
 			continue
 		var installed = {}
 		for key in source_skin[slot]:
-			if !str(key).begins_with(folder):
-				continue
 			var source = source_skin[slot][key]
 			var path = source.get("path", source.get("name", key))
+			if !(str(path) if ana else str(key)).begins_with(folder):
+				continue
 			var region = imported.atlas.get(path, {})
 			var page = imported.pages.get(region.get("page", ""), {})
 			var mesh = _retarget(source, bone_map)
 			if mesh.empty() or page.get("texture") == null:
 				continue
-			var id = ATTACHMENT_PREFIX + key
+			var id = ANA_PATH + str(key).get_file() if ana else ATTACHMENT_PREFIX + key
 			mesh["path"] = ATTACHMENT_PREFIX + path
 			attachments[slot][id] = mesh
 			built.atlas[mesh.path] = region
@@ -216,10 +231,17 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 			var choices = {}
 			for value in spec[1]:
 				var variant = spec[1][value].replace("_santa", "_frozen") if frozen else spec[1][value]
+				if ana and slot in ["equip_breasts", "equip_hand_left", "equip_hand_right"]:
+					variant = variant.to_lower().replace("_santa", "_anastasia")
 				if installed.has(variant):
 					choices[value] = installed[variant]
 			part_slots[slot] = {"axis": spec[0], "options": choices}
 		else:
+			if ana:
+				var defaults = {"equip_collar": "pendant_anastasia_trim", "equip_pelvis": "pelvis_anastasia", "equip_belly": "belly_anastasia"}
+				if defaults.has(slot) and installed.has(defaults[slot]):
+					part_slots[slot] = installed[defaults[slot]]
+					continue
 			for key in installed:
 				if !frozen or !str(key).ends_with("_blowjob"):
 					part_slots[slot] = installed[key]
@@ -352,20 +374,45 @@ static func _copy_character_curves(skeleton, donor, slot, key, attachment_id, so
 		var curve = frames_by_take[take_name].get("attachments", {}).get("default", {}).get(slot, {}).get(key, {})
 		if curve.empty():
 			continue
-		# This export only moves setup positions, not the axes of its bones.
-		# Position rebasing changes mesh vertices, but not additive deform keys.
-		# Do not reuse those keys if a later rig actually changes a bind basis.
 		var v = source.vertices
-		var i = 0
+		var bases = []
 		if v.size() != source.uvs.size():
+			var i = 0
 			while i < v.size():
 				var influences = int(v[i])
 				i += 1
 				for _j in range(influences):
-					var basis = bone_map[int(v[i])][1]
-					if !basis.x.is_equal_approx(Vector2.RIGHT) or !basis.y.is_equal_approx(Vector2.DOWN):
+					var bind = bone_map.get(int(v[i]), [])
+					if bind.empty():
 						return
+					bases.append(bind[1])
 					i += 4
+		if attachment_id.begins_with(ANA_PATH) and !bases.empty() and curve.has("deform"):
+			curve = curve.duplicate(true)
+			for frame in curve.deform:
+				var values = frame.get("vertices", [])
+				var first = int(frame.get("offset", 0))
+				if values.empty():
+					continue
+				if first < 0 or first + values.size() > bases.size() * 2:
+					return
+				# The export stores these offsets per influence. Rebase the
+				# vector only; translation was already applied to the mesh.
+				var offset = first - first % 2
+				var stop = first + values.size()
+				var converted = []
+				for channel in range(offset, stop + stop % 2, 2):
+					var x = float(values[channel - first]) if channel >= first else 0.0
+					var y = float(values[channel + 1 - first]) if channel + 1 >= first and channel + 1 < stop else 0.0
+					var delta = bases[int(channel / 2)].basis_xform(Vector2(x, y))
+					converted.append(delta.x)
+					converted.append(delta.y)
+				frame["offset"] = offset
+				frame["vertices"] = converted
+		else:
+			for basis in bases:
+				if !basis.x.is_equal_approx(Vector2.RIGHT) or !basis.y.is_equal_approx(Vector2.DOWN):
+					return
 		var take = normal_takes[take_name]
 		if !take.has("attachments"):
 			take["attachments"] = {}

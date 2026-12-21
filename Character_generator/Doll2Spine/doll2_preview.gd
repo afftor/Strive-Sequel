@@ -5740,6 +5740,11 @@ func _resolve_attachment(slot):
 	var attachment_name = str(composed.get(slot_name, ""))
 	var santa = attachment_name.begins_with(CHARACTER_PRESET_STATS.SANTA_PATH)
 	var frozen = attachment_name.begins_with(CHARACTER_PRESET_STATS.FROZEN_PATH)
+	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+	if ana:
+		attachment_name = _ana_attachment(slot_name, attachment_name)
+		if attachment_name.empty():
+			return {}
 	if frozen:
 		attachment_name = _frozen_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
@@ -5807,7 +5812,7 @@ func _resolve_attachment(slot):
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if !santa and !frozen and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !santa and !frozen and !ana and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5825,7 +5830,7 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if !santa and !frozen and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
+	if !santa and !frozen and !ana and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	# The waitress piece in the cape slot is the back of the skirt.
 	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _has_animal_lower_body():
@@ -5900,6 +5905,75 @@ func _santa_whole_stockings():
 				"handjobside1", "handjobside2", "titjob"]:
 			return true
 	return false
+
+
+func _ana_attachment(slot, setup):
+	var choices = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot, {})
+	var side = "left" if slot.ends_with("_left") else "right"
+	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
+	var selected = setup
+	if slot.begins_with("equip_hand_"):
+		return _ana_glove_attachment(side, setup, choices)
+	elif slot.begins_with("equip_leg_") or slot.begins_with("equip_shin_") or slot.begins_with("equip_hip_"):
+		var cap = side.substr(0, 1).to_upper()
+		var raised = _santa_body_slot_visible("Hip" + cap + "_up")
+		var whole = !raised and _santa_body_slot_visible("leg_" + side)
+		if slot.begins_with("equip_leg_"):
+			if !whole:
+				return ""
+			if _santa_whole_stockings() and choices.has(setup + "_down"):
+				selected = setup + "_down"
+		elif whole:
+			return ""
+		elif slot.begins_with("equip_shin_"):
+			if !_santa_body_slot_visible("Shin" + cap):
+				return ""
+		elif !raised and !_santa_body_slot_visible("Hip" + cap):
+			return ""
+	elif slot == "equip_pelvis":
+		var pregnancy = str(axis_values.get("pregnancy", "none"))
+		var suffix = "_" + pregnancy if pregnancy in ["mid", "big"] else ""
+		if bool(animation_states.get("idle4", false)):
+			selected = prefix + "pelvis_anastasia_idle4" + suffix
+		elif _anatomy_animation_active() and !_santa_whole_stockings():
+			selected = prefix + "pelvis_anastasia_up"
+	return selected if choices.has(selected) else setup
+
+
+# Match the palm that actually renders, after layers and race variants have
+# resolved. An explicit hide or a replaced palm must not leave a loose glove.
+func _ana_glove_attachment(side, _setup, choices):
+	for animation_name in _ordered_active_animations():
+		var owner = str(composed_info.get(animation_name, {}).get("owners", {}).get("arms", animation_name))
+		if "handjob" in owner.to_lower() or "handjob" in str(animation_name).to_lower():
+			return ""
+	var palm_slot = "hand_" + side
+	for slot in slot_data:
+		if slot.name != palm_slot:
+			continue
+		var palm = _resolve_attachment(slot)
+		if palm.empty():
+			return ""
+		var attachment = str(palm.get("_attachment_name", ""))
+		var stem = "hand" + side.substr(0, 1)
+		var palm_name = attachment.get_file().to_lower()
+		var pose = _hand_pose_for_attachment(palm_slot, attachment)
+		if pose.empty():
+			var start = palm_name.find(stem)
+			if start >= 0:
+				pose = palm_name.substr(start + stem.length(), 1)
+		if !pose in ["1", "2", "3"]:
+			return ""
+		var base = CHARACTER_PRESET_STATS.ANA_PATH + stem + pose + "_anastasia"
+		var keyed = str(animation_attachments.get("equip_" + palm_slot, ""))
+		if keyed.begins_with(base) and choices.has(keyed):
+			return keyed
+		if pose == "2":
+			for variant in ["full", "grip"]:
+				if palm_name.ends_with("_" + variant) and choices.has(base + "_" + variant):
+					return base + "_" + variant
+		return base if choices.has(base) else ""
+	return ""
 
 
 func _frozen_attachment(slot, setup):
@@ -7002,12 +7076,17 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 		points = _align_shin_knee(points, slot, attachment, deform, pose, geometry_cache)
 		var name = str(attachment.get("_attachment_name", ""))
 		if slot.name == "equip_breasts" and doll_id == "female":
+			if name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) and !chest_is_flat():
+				points = _fit_ana_breast_motion(points, attachment, geometry_cache)
 			if chest_is_flat() or name == "tits_slave_small":
 				points = _fit_chest_edges(points, attachment, deform, pose, rows, geometry_cache, !chest_is_flat())
+		var ana_leg = name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) and (
+			slot.name.begins_with("equip_leg_") or slot.name.begins_with("equip_hip_") or slot.name.begins_with("equip_shin_"))
 		if slot.name in ["equip_leg_left", "equip_leg_right"]:
-			points = _fit_split_leg_gear(points, slot, attachment, deform, pose, geometry_cache)
+			if !ana_leg:
+				points = _fit_split_leg_gear(points, slot, attachment, deform, pose, geometry_cache)
 			if slot.name == "equip_leg_left" and name == CHARACTER_PRESET_STATS.FROZEN_PATH + "legl_frozen_beastkin" and bool(animation_states.get("idle4", false)):
-				points = _align_frozen_idle4_boot(points)
+				points = _align_frozen_idle4_boot(points, int(attachment.get("hull", 0)))
 			if name in UNDERWEAR_STOCKINGS:
 				points = _fit_underwear_knee(points, slot, attachment, pose, geometry_cache)
 		if points_only:
@@ -7108,6 +7187,38 @@ func _skinning_rows(slot, rows):
 
 # Build a reference for the garment edges only: carry breast weights with their
 # torso parent, without changing the bones or the animated garment interior.
+# Ana's remeshed cups have a different topology from the body. Transfer the
+# resolved breast surface motion (bones and authored mesh offsets), not a
+# deform array indexed for another mesh.
+func _fit_ana_breast_motion(points, attachment, cache):
+	if cache == null:
+		cache = {}
+	var key = "ana_breast_motion"
+	if !cache.has(key):
+		var surface = {}
+		for slot in slot_data:
+			if slot.name != "breasts":
+				continue
+			var body = _resolve_attachment(slot)
+			if !body.get("vertices", []).empty() and !body.get("triangles", []).empty():
+				var uv_size = body.get("uvs", []).size()
+				surface = {
+					"rest": _mesh_points(body.vertices, uv_size, [], setup_pose),
+					"drawn": _mesh_points(body.vertices, uv_size, _attachment_deform(slot, body), _pose_for(slot)),
+					"triangles": body.triangles,
+				}
+			break
+		cache[key] = surface
+	var field = cache[key]
+	if field.empty() or field.rest.size() != field.drawn.size():
+		return points
+	var rest = _mesh_points(attachment.vertices, attachment.uvs.size(), [], setup_pose)
+	var result = PoolVector2Array()
+	for pt in rest:
+		result.append(pt + _nearest_mesh_motion(pt, field.rest, field.drawn, field.triangles))
+	return _limit_mesh_folds(result, points, attachment.triangles)
+
+
 func _fit_chest_edges(points, attachment, deform, pose, rows, cache, sides_only):
 	var hull = int(attachment.get("hull", 0))
 	if hull < 3 or hull > points.size():
@@ -7228,8 +7339,8 @@ func _fit_split_leg_gear(points, slot, attachment, deform, pose, cache):
 	return _limit_mesh_folds(result, baseline, attachment.triangles)
 
 
-func _align_frozen_idle4_boot(points):
-	if points.empty():
+func _align_frozen_idle4_boot(points, hull):
+	if points.empty() or hull < 3 or hull > points.size():
 		return points
 	for body_slot in slot_data:
 		if body_slot.name != "leg_left":
@@ -7239,17 +7350,45 @@ func _align_frozen_idle4_boot(points):
 		if vertices.empty():
 			return points
 		var leg = _mesh_points(vertices, body.get("uvs", []).size(), _attachment_deform(body_slot, body), _pose_for(body_slot))
-		if leg.empty():
+		var leg_hull = int(body.get("hull", 0))
+		if leg_hull < 3 or leg_hull > leg.size():
 			return points
 		var foot = _boot_foot_anchor(leg)
 		var boot = _boot_foot_anchor(points)
-		var limit = 30.0 * _display_scale()
-		var shift = Vector2(clamp(foot.x - boot.x, -limit, limit),
-			clamp(foot.y - boot.y + 2.0 * _display_scale(), -limit, limit))
+		var scale = _display_scale()
+		var dy = foot.y - boot.y + 2.0 * scale
+		var outline = PoolVector2Array()
+		outline.append_array(points)
+		var top = boot.y
+		for point in outline:
+			top = min(top, point.y)
 		for i in range(points.size()):
-			points[i] += shift
+			var point = outline[i]
+			var old_span = _stocking_row_span(outline, hull, clamp(point.y, top + 0.1, boot.y - 0.1))
+			var leg_span = _stocking_row_span(leg, leg_hull, min(point.y + dy, foot.y - 0.1))
+			var x = point.x + foot.x - boot.x
+			if old_span.y - old_span.x > 0.2 and leg_span.y - leg_span.x > 0.2:
+				var across = (point.x - old_span.x) / (old_span.y - old_span.x)
+				var width = max(old_span.y - old_span.x, leg_span.y - leg_span.x + 5.0 * scale)
+				var fitted_x = (leg_span.x + leg_span.y) * 0.5 + (across - 0.5) * width
+				x = lerp(fitted_x, x, smoothstep(foot.y - 19.0 * scale, foot.y, point.y + dy))
+			var cuff = smoothstep(0.0, 30.0 * scale, point.y - top)
+			points[i] = Vector2(lerp(point.x, x, cuff), point.y + dy * cuff)
 		break
 	return points
+
+
+func _stocking_row_span(points, hull, y):
+	var left = INF
+	var right = -INF
+	for i in range(hull):
+		var a = points[i]
+		var b = points[(i + 1) % hull]
+		if min(a.y, b.y) <= y and y < max(a.y, b.y):
+			var x = lerp(a.x, b.x, (y - a.y) / (b.y - a.y))
+			left = min(left, x)
+			right = max(right, x)
+	return Vector2(left, right) if left < right else Vector2.ZERO
 
 
 func _boot_foot_anchor(points):
