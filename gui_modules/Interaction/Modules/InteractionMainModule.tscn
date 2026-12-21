@@ -418,7 +418,7 @@ size_flags_vertical = 2
 scroll_horizontal_enabled = false
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel/CharList/ScrollContainer"]
-margin_right = 502.0
+margin_right = 490.0
 size_flags_horizontal = 3
 size_flags_vertical = 0
 
@@ -765,6 +765,12 @@ rect_min_size = Vector2( 0, 44 )
 size_flags_horizontal = 0
 theme = ExtResource( 5 )
 
+[node name="StoryCharacters" type="Button" parent="Panel/TestControls"]
+visible = false
+rect_min_size = Vector2( 0, 44 )
+size_flags_horizontal = 0
+theme = ExtResource( 5 )
+
 [node name="Hint" type="Label" parent="Panel/TestControls"]
 custom_fonts/font = ExtResource( 2 )
 autowrap = true
@@ -912,6 +918,20 @@ margin_right = 38.0
 margin_bottom = 38.0
 mouse_filter = 2
 custom_styles/panel = SubResource( 12 )
+
+[node name="UsePaperdoll" type="CheckBox" parent="Panel"]
+visible = false
+margin_left = 1612.0
+margin_top = 24.0
+margin_right = 1712.0
+margin_bottom = 68.0
+mouse_default_cursor_shape = 2
+theme = ExtResource( 4 )
+custom_styles/hover = SubResource( 12 )
+custom_styles/pressed = SubResource( 12 )
+custom_styles/disabled = SubResource( 12 )
+custom_styles/hover_pressed = SubResource( 12 )
+custom_styles/normal = SubResource( 12 )
 
 [node name="blacklist" type="Button" parent="Panel"]
 anchor_top = 1.0

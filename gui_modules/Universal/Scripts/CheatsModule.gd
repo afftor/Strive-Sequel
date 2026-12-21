@@ -164,8 +164,12 @@ func max_stats():
 
 
 func max_sex_skills():
-	for skill in Statlist_init.sex_skills:
-		selected_person.set_stat(skill, 100)
+	var progress = selected_person.get_sex_mastery_progress()
+	for stat in Statlist_init.sex_training:
+		if selected_person.get_stat(stat) == 'mastered':
+			continue
+		selected_person.set_stat(stat, 'mastered')
+		progress[stat.trim_prefix('sex_training_')] = []
 	input_handler.SystemMessage("All sex skills set to maximum")
 	gui_controller.mansion.SlaveModule.show_slave_info()
 

@@ -446,9 +446,7 @@ func loading_screen_finished():
 func add_season_events():
 #	if test_mode == true:
 #		return
-	var date = OS.get_date().day + OS.get_date().month * 30
-	if OS.get_date().month == 1:
-		date = OS.get_date().day + 13 * 30
+	var date = OS.get_date()
 	for i in scenedata.season_events_range.values():
 		
 		# removing all season events from timed_events
@@ -459,7 +457,7 @@ func add_season_events():
 		for r in to_rem:
 			ResourceScripts.game_progress.stored_events.timed_events.erase(r)
 		
-		if !ResourceScripts.game_progress.seen_events.has(i.event) && date >= i.start[0] + i.start[1]*30 && date <= i.end[0] + i.end[1]*30:
+		if !ResourceScripts.game_progress.seen_events.has(i.event) && globals.real_date_in_range(i, date):
 			globals.common_effects([{code = 'add_timed_event', value = i.event, args = [{type = 'add_to_date', date = [1,1], hour = 1}]}])
 
 func build_tutorial_tooltip():
@@ -887,7 +885,7 @@ func capture_turn_production_layout():
 	layout.targets = TaskModule.get_turn_animation_targets()
 	for person_id in ResourceScripts.game_party.character_order:
 		var source = SlaveListModule.get_turn_animation_source(person_id)
-		if source != null:
+		if source != null and source.is_visible_in_tree():
 			layout.sources[str(person_id)] = source.get_global_rect().get_center()
 	return layout
 
@@ -947,7 +945,9 @@ func play_turn_production_animations(layout, production_events):
 		index += 1
 	if index == 0:
 		return
+	TurnProductionOverlay.show()
 	yield(get_tree().create_timer(max_delay + TURN_PRODUCT_FLY_TIME + 0.02), "timeout")
+	TurnProductionOverlay.hide()
 	input_handler.ClearContainer(TurnProductionOverlay)
 
 func try_rebuild_slave_list():
@@ -971,25 +971,11 @@ func try_refresh_rooms():
 	RoomsModule.queue_refresh()
 
 func rebuild_task_info():
-	var char_on_quest = false
-	for ch in ResourceScripts.game_party.characters.values():
-		if ch.is_on_quest():
-			char_on_quest = true
-			break
-	if ResourceScripts.game_res.tasks_progresses.empty() && !char_on_quest:
-		TaskModule.visible = false
-		return
-	#decided once: hide-then-show inside the loop replayed the fade-in on every rebuild
-	var has_work = char_on_quest
-	for id in ResourceScripts.game_res.tasks_progresses:
-		var i = ResourceScripts.game_res.tasks_progresses[id]
-		if i.has('workers') and !i.workers.empty():
-			has_work = true
-			break
+	#Training and other room assignments can have workers without producing a row.
+	var has_work = TaskModule.show_task_info()
 	if has_work and !TaskModule.visible:
 		ResourceScripts.core_animations.UnfadeAnimation(TaskModule, 0.3)
 	TaskModule.visible = has_work
-	TaskModule.show_task_info()
 
 ### State Managers ###
 # Action Handlers for Modules

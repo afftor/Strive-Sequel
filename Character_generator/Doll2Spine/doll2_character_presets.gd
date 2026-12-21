@@ -3,13 +3,28 @@ extends Reference
 const ATTACHMENT_PREFIX = "characters/"
 const KURO_LIPS_TEXTURE = "res://Character_generator/Doll2Spine/lips_kuro.png"
 const SKIN_SLOTS = ["head", "face", "ears", "lips"]
-const AUTHORED_EARS = [
-	"character_kuro_ears", "character_cali_ears", "character_zephyra_ears",
-	"character_mae_ears", "character_rouge_ears", "character_amelia_ears", "character_daisy_ears",
-]
+const CHARACTER_MAP = preload("res://Character_generator/Doll2Spine/universal/doll_character_map.gd")
+# Named meshes that now supply a regular cut. The stat in the game record
+# defines its public ID on both rigs. Private ears have no public part ID.
+const POOLED = {"ears": ["lilith", "heleviel", "erdyna", "hara", "zephyra", "kuro"], "tails": ["cali"]}
+const REPLACED = {"ears": ["aire", "lilia", "lira", "cali", "rouge"], "tails": ["zephyra", "kuro"]}
+const PRIVATE_EARS = {"character_amelia_ears": "amelia", "character_daisy_ears": "daisy"}
+const AUTHORED_EARS = ["character_mae_ears", "character_amelia_ears", "character_daisy_ears"]
 const ERDYNA_HIDDEN_SCALES = ["race_shoulder_left", "race_shoulder_right", "race_pelvis"]
 # Skin picker value captured from the open Aire preview.
 const SAVED_SKIN = {"aire": Color(173.0 / 255.0, 96.0 / 255.0, 73.0 / 255.0)}
+const COLORS = preload("res://Character_generator/Doll2Spine/universal/doll_colors.gd")
+const HAIR_CHANNELS = ["hair", "hair_back", "hair_assist"]
+# Median opaque base + fringe RGB in the donor atlas. A swatch and a
+# lightness reference only. An undyed mesh still draws its original texels.
+const HAIR_SAMPLES = {
+	"aire": "d5652b", "amelia": "9f4f2d", "ana": "fad29c", "cali": "a59997",
+	"daisy": "6d432f", "erdyna": "69895f", "grasha": "3e3b37", "hara": "692435",
+	"heleviel": "d4dedd", "jean": "efc997", "kuro": "2a2828", "lilia": "ea8d44",
+	"lilith": "ae497e", "lira": "cea9c5", "mae": "936458", "rouge": "ca5114",
+	"zephyra": "efe4e4",
+}
+const HAIR_FAMILIES = {}
 const GAME_PRESETS = preload("res://assets/data/pregen_characters_data.gd")
 const MODIFIERS = preload("res://Character_generator/Doll2Spine/universal/doll_modifiers.gd")
 const TITS = {
@@ -51,9 +66,57 @@ const SLOT_GROUPS = {
 	"tatoo_shouldl": "tattoo", "tatoo_shouldr": "tattoo",
 }
 const TAILS = {
-	"mae": "tail_tanuk", "amelia": "tail_cat", "cali": "tail_wolf",
-	"kuro": "tail_wolf", "zephyra": "tail_wolf", "rouge": ROUGE_TAIL,
+	"mae": "tail_tanuk", "amelia": "tail_cat", "rouge": ROUGE_TAIL,
 }
+
+static func character_id(unique):
+	var id = str(unique).to_lower()
+	return "ana" if id in ["anastasia", "anastasiabroken"] else id
+
+
+# The salon and the quick picker must agree even when "none" is the
+# same value as the stat that was hidden by the preset. Preview clients
+# without a character's stats component always use the original look.
+static func look_edits(character):
+	var data = character.get("statlist") if character != null else null
+	return data.named_look_edits if data != null and "named_look_edits" in data else {}
+
+
+static func customize(character, stat, value, restore = false):
+	var edits = look_edits(character)
+	if restore:
+		if !edits.has(stat):
+			return
+		value = edits[stat]
+		edits.erase(stat)
+	elif character.get_stat("unique") != null and character.get_stat("sex") != "male" and !edits.has(stat):
+		if CHARACTER_MAP.FEEDS.has(stat) or stat.begins_with("body_color_") \
+				or stat in ["eye_color", "freckles", "skin_coverage", "tattoo_crotch_style", "tattoo_crotch_color"]:
+			edits[stat] = character.get_stat(stat)
+	character.set_stat(stat, value)
+
+
+# Never write the swatch into the character. The original palette keys also
+# drive descriptions and colours borrowed by other body parts in old saves.
+static func original_hair_code(id, stat):
+	if !HAIR_SAMPLES.has(id) or !stat.begins_with("hair_") or !("_color_" in stat):
+		return ""
+	var layer = stat.split("_color_")[0]
+	if !layer in ["hair_base", "hair_back", "hair_assist"]:
+		return ""
+	if HAIR_FAMILIES.empty():
+		for entry in GAME_PRESETS.new().pregen_characters.values():
+			HAIR_FAMILIES[character_id(entry.get("unique", ""))] = entry.get("hair_color", "")
+	var tones = COLORS.hair_pair(HAIR_FAMILIES.get(id, ""), layer)
+	return tones[1 if stat.ends_with("_2") else 0]
+
+
+static func hair_colour(id, stat, value):
+	var original = original_hair_code(id, stat)
+	if original != "" and (value == original or value == "" or value == null):
+		return Color(HAIR_SAMPLES[id])
+	return COLORS.colour_of(stat, value)
+
 
 static func game_appearance(id):
 	var code = "anastasia" if id == "ana" else id
@@ -89,7 +152,7 @@ static func game_appearance(id):
 
 # Use the character folder as the authoritative spelling of the suffix: the
 # export also contains short variants like _hel and old typos _lila/_zwphyra.
-static func install(built, donor, imported, bone_map):
+static func install(built, donor, imported, bone_map, body_map):
 	var attachments = built.skin_map["default"].attachments
 	var source_skin = {}
 	for skin in donor.get("skins", []):
@@ -100,12 +163,19 @@ static func install(built, donor, imported, bone_map):
 		if (EXTRA_LAYERS.has(slot.name) or SANTA_LIMBS.has(slot.name)) and source_skin.has(slot.name) and !attachments.has(slot.name):
 			built.slot_data.append({"name": slot.name, "bone": slot.bone})
 			attachments[slot.name] = {}
-	# Keep the torso and shoulder meshes from the same base export: the donor
-	# contains a different torso boundary but the old shoulder cuts.
+	# Keep the base torso and its deformation keys with the matching shoulders.
+	# The character export has a different boundary at both shoulder seams.
 	var folder_pattern = RegEx.new()
 	folder_pattern.compile("^[3-9][0-9]_([a-z0-9]+)$")
 	var names = {}
 	var definitions = {}
+	var defaults = {}
+	for record in GAME_PRESETS.new().pregen_characters.values():
+		var code = record.get("code", "")
+		defaults[code] = {}
+		for stat in ["ears", "tail"]:
+			if record.has(stat):
+				defaults[code][CHARACTER_MAP.FEEDS[stat]] = CHARACTER_MAP.resolve(stat, record[stat])
 	var santa = _install_santa(built, donor, source_skin, imported, bone_map, attachments)
 	if !santa.empty():
 		definitions[SANTA_OUTFIT] = {"group": "outfit", "display": "Santa", "slots": santa, "unpainted": true}
@@ -119,6 +189,7 @@ static func install(built, donor, imported, bone_map):
 	for slot in SLOT_GROUPS:
 		if !attachments.has(slot):
 			continue
+		var slot_map = body_map if slot in ["tatoo_shouldl", "tatoo_shouldr"] else bone_map
 		for key in source_skin.get(slot, {}):
 			var source = source_skin[slot][key]
 			var path = str(source.get("path", source.get("name", key)))
@@ -126,7 +197,15 @@ static func install(built, donor, imported, bone_map):
 			if matched == null or !imported.atlas.has(path):
 				continue
 			var id = matched.get_string(1)
-			var copied = _retarget(source, bone_map)
+			var group = SLOT_GROUPS[slot]
+			var part_id = "character_%s_%s" % [id, group]
+			var pooled = id in POOLED.get(group, [])
+			if pooled:
+				part_id = defaults[id][group]
+			elif id in REPLACED.get(group, []):
+				# A fresh export may still include the superseded named drawing.
+				continue
+			var copied = _retarget(source, slot_map)
 			if copied.empty():
 				continue
 			var region = imported.atlas[path]
@@ -138,14 +217,14 @@ static func install(built, donor, imported, bone_map):
 			built.atlas[copied.path] = region
 			built.pages[region.page] = page
 			attachments[slot][attachment_id] = copied
-			_copy_character_curves(built.skeleton, donor, slot, key, attachment_id, source, bone_map)
+			_copy_character_curves(built.skeleton, donor, slot, key, attachment_id, source, slot_map)
 			if !names.has(id):
 				names[id] = {}
-			var group = SLOT_GROUPS[slot]
-			var part_id = "character_%s_%s" % [id, group]
 			if !definitions.has(part_id):
-				definitions[part_id] = {"group": group, "display": id.capitalize(), "slots": {},
-					"tags": ["beastkin"] if id == "mae" else [], "unpainted": true}
+				definitions[part_id] = {"group": group, "display": part_id if pooled else id.capitalize(), "slots": {},
+					"tags": ["beastkin"] if id == "mae" else [], "unpainted": !pooled and !(group in HAIR_CHANNELS)}
+				if pooled:
+					definitions[part_id]["donor"] = id
 			definitions[part_id].slots[slot] = attachment_id
 			names[id][group] = part_id
 
@@ -163,11 +242,14 @@ static func install(built, donor, imported, bone_map):
 		if id == "erdyna":
 			definitions[names[id].head].hides.append_array(ERDYNA_HIDDEN_SCALES)
 		var selection = {"body": "body_female_beastkin" if id == "mae" else "body_female_base",
-			"tails": TAILS.get(id, ""), "wings": "wings_fairy" if id in ["lilia", "lilith"] else "",
+			"tails": TAILS.get(id, ""), "wings": "Wings_fairy" if id in ["lilia", "lilith"] else "",
 			"animal_body": "", "race_overlay": "", "face_markings": "", "freckles": ""}
 		for group in SLOT_GROUPS.values():
 			if names[id].has(group) or group != "tails":
 				selection[group] = names[id].get(group, "")
+		for group in REPLACED:
+			if id in REPLACED[group]:
+				selection[group] = defaults[id][group]
 		if id == "lilith" and names.has("lilia") and names.lilia.has("face"):
 			selection["face"] = names.lilia.face
 		if id == "erdyna":
@@ -287,29 +369,6 @@ static func _frozen_keys(donor, installed):
 		if !result.empty():
 			takes[name] = result
 	return takes
-
-
-static func _install_updated_torsos(built, donor, source_skin, imported, bone_map, attachments):
-	var models = attachments.get("torso", {})
-	for key in ["torso", "beastkin_torso", "torso__body_female_base"]:
-		var source_key = "torso" if key == "torso__body_female_base" else key
-		var original = source_skin.get("torso", {}).get(source_key, {})
-		var path = original.get("path", original.get("name", source_key))
-		if !models.has(key) or !imported.atlas.has(path):
-			continue
-		var mesh = _retarget(original, bone_map)
-		var region = imported.atlas[path]
-		if mesh.empty() or imported.pages.get(region.page, {}).get("texture") == null:
-			continue
-		mesh["path"] = ATTACHMENT_PREFIX + path
-		models[key] = mesh
-		built.atlas[mesh.path] = region
-		built.pages[region.page] = imported.pages[region.page]
-		# The old deform keys index a different vertex layout.
-		for take in built.skeleton.animations.values():
-			take.get("attachments", {}).get("default", {}).get("torso", {}).erase(key)
-			take.get("deform", {}).get("default", {}).get("torso", {}).erase(key)
-		_copy_character_curves(built.skeleton, donor, "torso", source_key, key, original, bone_map)
 
 
 static func _install_kuro_lips(built, attachments):

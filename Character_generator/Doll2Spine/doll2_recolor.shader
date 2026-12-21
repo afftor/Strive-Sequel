@@ -34,6 +34,8 @@ uniform bool hara_earrings = false;
 uniform int grasha_detail = 0;
 uniform float skin_contrast = 0.0;
 uniform bool rouge_red_tail_tips = false;
+uniform float hair_midpoint = 0.0;
+uniform int hair_detail = 0;
 uniform float gradient_top = 0.0;
 uniform float gradient_span = 0.0;
 uniform float opening_clip_y = -100000.0;
@@ -176,6 +178,34 @@ void fragment() {
 	} else if (strength > 0.0) {
 		target = rgb_to_hsl(mix(recolor.rgb, recolor2.rgb, gradient_mix));
 		applied = strength;
+		// Named hair was painted in colour. Rebase its lightness on the
+		// ordinary grey hair only while dyeing, preserving ink and highlights.
+		if (hair_midpoint > 0.0) {
+			// Very pale highlights and very dark shadows occupy only a few
+			// levels in the source. Bound their gain to avoid clipping them.
+			float span = source.z < hair_midpoint ? hair_midpoint : 1.0 - hair_midpoint;
+			source.z = clamp(0.5 + (source.z - hair_midpoint) * clamp(0.5 / span, 0.9, source.z < hair_midpoint ? 3.5 : 2.0), 0.0, 1.0);
+			// Keep flowers, ribbon and jewellery drawn on the strands.
+			vec2 art = vec2(dot(canvas_row0.xy, UV) + canvas_row0.z,
+				dot(canvas_row1.xy, UV) + canvas_row1.z) * vec2(872.0, 1514.0);
+			if (hair_detail == 1 || hair_detail == 4) {
+				applied *= 1.0 - smoothstep(-0.004, 0.012, rgb.b - rgb.r);
+				if (hair_detail == 4) {
+					// The pearl at the centre of the blue ribbon is cream.
+					applied *= smoothstep(4.5, 6.5, distance(art, vec2(364.0, 209.0)));
+				}
+			} else if (hair_detail == 2) {
+				// The orange highlights also contain yellow. Limit the mask
+				// to the three flowers in the original untrimmed canvas.
+				float petals = min(distance(art, vec2(373.0, 222.0)) / 41.0,
+					min(distance(art, vec2(340.0, 330.0)) / 32.0,
+						length((art - vec2(539.0, 291.0)) / vec2(18.0, 36.0))));
+				applied *= 1.0 - (1.0 - smoothstep(1.0, 1.07, petals))
+					* smoothstep(0.004, 0.033, rgb.g - 0.5 * (rgb.r + rgb.b));
+			} else if (hair_detail == 3) {
+				applied *= 1.0 - smoothstep(0.016, 0.044, rgb.g - rgb.b);
+			}
+		}
 	}
 
 	if (applied > 0.0) {

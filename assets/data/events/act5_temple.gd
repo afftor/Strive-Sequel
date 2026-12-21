@@ -129,7 +129,7 @@ var data = {
 		text = "ACT5_HELEVIEL_REFUSE",
 		options = [
 			{code = "act5_heleviel_duel", text = "ACT5_OPT_FORCE", reqs = [], type = "next_dialogue"},
-			{code = "act5_heleviel_1", text = "ACT5_HELEVIEL_OPT_DISCUSS_AGAIN", reqs = [], type = "next_dialogue"}
+			{code = "act5_heleviel_offer", text = "ACT5_HELEVIEL_OPT_DISCUSS_AGAIN", reqs = [], type = "next_dialogue"}
 		]
 	},
 	act5_heleviel_duel = {

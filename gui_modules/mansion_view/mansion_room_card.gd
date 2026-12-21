@@ -31,9 +31,7 @@ const SELECTED_TINT = Color(1.35, 1.22, 0.85, 1)
 #what Body's own margins take off the card, top and bottom together
 const BODY_MARGINS = 24
 const DEFAULT_CARD_WIDTH = 460
-#Three catalogue rows side by side leave enough width for the full room prose while keeping
-#all thirteen indoor choices (five rows of three) comfortably inside the screen.
-const BUILD_CARD_WIDTH = 1332
+const CANDIDATE_ROWS = 2
 #rows of the Market Restock stock grid shown before it scrolls
 const AUTOBUY_CHOICE_ROWS = 3
 #the ritual room's bench is the enchanting panel on this screen, not a category of the craft screen
@@ -49,6 +47,7 @@ var pending_demolish = ''
 #than the building, so the card picks one of them and shows what that body can give.
 var farm_worker = null
 var selected_autobuy_code = ''
+onready var candidate_scroll = $Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll
 
 
 #What the room IS - what it is for, what it gives the estate, how it may be improved, and
@@ -97,7 +96,7 @@ func setup(view_node):
 		"ChoicePopup/ListPanel/ChoiceScroll"))
 	style_standing_order_scrollbar(autosell_panel().get_node("Body/RuleScroll"))
 	style_standing_order_scrollbar($Body/Columns/LeftScroll)
-	style_standing_order_scrollbar($Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll)
+	style_standing_order_scrollbar(candidate_scroll)
 	style_standing_order_scrollbar(details().get_node("Body/DetailsScroll"))
 	register_tutorial_buttons()
 	visible = false
@@ -280,7 +279,7 @@ func rebuild():
 	$Body/Columns/LeftScroll.scroll_vertical = 0
 	set_card_width(DEFAULT_CARD_WIDTH)
 	$Body/Columns/LeftScroll/LeftColumn/PeopleColumn.visible = false
-	$Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll.visible = false
+	candidate_scroll.visible = false
 	$Body/Columns/LeftScroll/LeftColumn/Actions/CraftButton.visible = false
 	$Body/Columns/LeftScroll/LeftColumn/AutobuyButton.visible = false
 	$Body/Columns/LeftScroll/LeftColumn/InventoryButton.visible = false
@@ -343,12 +342,15 @@ func set_card_width(width):
 
 #The people side is optional. Hiding its container, rather than only its children, removes
 #both its minimum width and the HBox gap, so rooms without places keep the compact card.
-#The catalogue is deliberately outside Columns and therefore keeps all three rows abreast.
 func update_column_layout():
 	var people = $Body/Columns/LeftScroll/LeftColumn/PeopleColumn
-	people.visible = $Body/Columns/LeftScroll/LeftColumn/PeopleColumn/Occupants.visible \
-		or $Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll.visible
-	set_card_width(BUILD_CARD_WIDTH if $Body/BuildList.visible else DEFAULT_CARD_WIDTH)
+	people.visible = people.get_node("Occupants").visible or candidate_scroll.visible
+	#The dungeon only offers prison cells. Size the catalogue to the columns actually in use.
+	var width = DEFAULT_CARD_WIDTH
+	if $Body/BuildList.visible:
+		var margins = $Body.margin_left - $Body.margin_right
+		width = max(width, $Body/BuildList.get_combined_minimum_size().x + margins)
+	set_card_width(width)
 	#Above the catalogue the column holds nothing but the words "Build here". Left stretching,
 	#it took every pixel the card had spare and opened a band of empty board between the title
 	#and the first room on offer.
@@ -449,7 +451,6 @@ func build_builder_places(build):
 #### empty: what can be built here ####
 
 func build_for_empty():
-	set_card_width(BUILD_CARD_WIDTH)
 	$Body/Columns/LeftScroll/LeftColumn/TitleRow/Title.text = tr("MANSIONVIEW_BUILDHERE")
 	$Body/Columns/LeftScroll/LeftColumn/Subtitle.text = ""
 	set_description("")
@@ -1519,14 +1520,29 @@ func setup_occupant_button(button, character):
 	button.get_node('Name').text = character.get_short_name() if character != null else "?"
 	button.get_node('Status').visible = character != null and !view.is_present(character)
 	button.get_node('Status').text = tr("MANSIONVIEW_AWAY")
-	var portrait = null
 	if character != null:
-		portrait = character.get_icon()
-		if portrait == null:
-			portrait = character.get_class_icon()
+		button.set_meta("char_id", character.id)
+		set_person_portrait(button, character)
 		input_handler.queue_portrait(character)
-	button.get_node('Portrait').texture = portrait
-	button.get_node('Portrait').self_modulate = Color(1, 1, 1, 1)
+
+
+func set_person_portrait(button, character):
+	var portrait = character.get_icon()
+	button.get_node("Portrait").texture = portrait if portrait != null else character.get_class_icon()
+
+
+#New portraits arrive while the player is choosing. Keep the buttons, hover and scroll position.
+func refresh_portraits():
+	var people = $Body/Columns/LeftScroll/LeftColumn/PeopleColumn
+	for grid in [people.get_node("Occupants/List"), people.get_node("Companions/List"),
+			candidate_scroll.get_node("CandidateList")]:
+		if !grid.is_visible_in_tree():
+			continue
+		for button in grid.get_children():
+			if button.visible and button.has_meta("char_id"):
+				var character = view.get_character(button.get_meta("char_id"))
+				if character != null:
+					set_person_portrait(button, character)
 
 
 func setup_empty_occupant_button(button):
@@ -1640,7 +1656,7 @@ func toggle_farm_rule(char_id, res, value):
 	if character == null:
 		return
 	character.set_farm_res(res, value)
-	rebuild()
+	view.refresh_people()
 
 
 #### what the practice room drills ####
@@ -1770,7 +1786,7 @@ func slave_tooltip():
 
 #### picking somebody for a free place ####
 
-#What this person is worth on this particular work, written down the right edge of their cell.
+#What this person is worth on this particular work, beside a resident or under a candidate.
 #Asked about somebody already standing in a place as well as about somebody being offered one,
 #so what a room is making can be read off the faces in it rather than only while choosing.
 #A bed is not work and a tutor teaches rather than produces - the room is worth half again more
@@ -1812,8 +1828,12 @@ func person_yield(character, job_id, builder = false):
 
 
 func show_candidates(sleeping, tutor_slot = false, job_id = null, builder = false):
-	$Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll.visible = true
-	input_handler.ClearContainer($Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList)
+	var grid = candidate_scroll.get_node("CandidateList")
+	input_handler.ClearContainer(grid)
+	#Beds need room for the name of the room the person would be leaving.
+	grid.columns = 3 if sleeping else 5
+	candidate_scroll.visible = true
+	candidate_scroll.scroll_vertical = 0
 	var current = room()
 	#Who this place may be offered to, in the order the player wants to read them in.
 	var pool = []
@@ -1855,39 +1875,52 @@ func show_candidates(sleeping, tutor_slot = false, job_id = null, builder = fals
 		if sleeping and !bed_candidate(character, current, master_room):
 			continue
 		offered.append(char_id)
-	#Work is offered best hand first: the figure beside each face is what the choice is made on,
-	#so the list is read from the top rather than searched. A bed and a tutor's chair print no
-	#figure and keep the order built above.
+	#Work is offered best hand first, left to right. Beds and tutors keep household order.
 	if !sleeping and !tutor_slot:
 		offered = by_yield(offered, job_id, builder)
 	for char_id in offered:
 		var character = view.get_character(char_id)
-		var button = input_handler.DuplicateContainerTemplate(
-			$Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList)
-		#drawn the way a resident is, by the same call - a face is how the player tells them
-		#apart, and a column of bare names is a column of strangers
+		var button = input_handler.DuplicateContainerTemplate(grid)
 		setup_occupant_button(button, character)
 		if sleeping:
 			mark_current_bed(button, character)
-		#what they would be worth on this particular work, so the choice is made on something
-		#other than the order they happen to be listed in
 		show_person_yield(button, character, sleeping, tutor_slot, job_id, builder)
-		#the same panel a resident's face opens, so the choice can be weighed on more than a name
 		globals.connectslavetooltip(button, character, slave_tooltip())
 		button.connect("pressed", self, "pick_candidate",
 			[char_id, sleeping, tutor_slot, job_id, builder])
-	if offered.empty():
-		var button = input_handler.DuplicateContainerTemplate(
-			$Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll/CandidateList)
-		button.get_node('Name').text = tr("MANSIONVIEW_NOCANDIDATES")
-		button.get_node('Status').visible = false
-		button.get_node('Portrait').texture = null
-		if button.has_node('Yield'):
-			button.get_node('Yield').visible = false
-		button.disabled = true
+	var empty = candidate_scroll.get_node("Empty")
+	empty.visible = offered.empty()
+	grid.visible = !empty.visible
+	if empty.visible:
+		empty.text = tr("MANSIONVIEW_NOCANDIDATES")
+		candidate_scroll.rect_min_size.y = empty.get_combined_minimum_size().y
+	else:
+		var rows = min(CANDIDATE_ROWS, ceil(float(offered.size()) / grid.columns))
+		candidate_scroll.rect_min_size.y = rows * grid.get_node("Button").rect_min_size.y \
+			+ (rows - 1) * grid.get_constant("vseparation")
 	update_column_layout()
 	settle_body()
 	fit_to_body()
+	rect_global_position.y = min(rect_global_position.y, get_viewport_rect().size.y - rect_size.y - 8)
+	#Measure after the scrollbar has taken its share. Keep ordinary yields at full size.
+	for button in grid.get_children():
+		if button.visible:
+			fit_candidate_caption(button)
+
+
+func fit_candidate_caption(button):
+	#Show the yield, otherwise the current bed or away status, otherwise the name.
+	#The character tooltip always gives the full name.
+	var caption = button.get_node("Name")
+	for key in ["Status", "Yield"]:
+		var label = button.get_node(key)
+		if label.visible:
+			caption.hide()
+			caption = label
+	if caption.get_font("font").get_string_size(caption.text).x > caption.rect_size.x:
+		var font = input_handler.font_size_calculator(caption, 4)
+		font.size = max(14, font.size)
+		caption.add_font_override("font", font)
 
 
 #Highest yield first. sort_custom is not stable, so the place each one held in the household's
@@ -1942,24 +1975,21 @@ func mark_current_bed(button, character):
 	status.text = tr(RoomTypes.get_name_key(bed.type))
 
 func pick_candidate(char_id, sleeping, tutor_slot = false, job_id = null, builder = false):
-	$Body/Columns/LeftScroll/LeftColumn/PeopleColumn/CandidateScroll.visible = false
+	candidate_scroll.visible = false
 	if builder:
-		if view.assign_builder(slot_code, char_id):
-			rebuild()
-			settle_body()
-			fit_to_body()
-			place_details()
-		return
-	if job_id != null:
+		view.assign_builder(slot_code, char_id)
+	elif job_id != null:
 		view.assign_location_worker(job_id, char_id)
-		return
-	if tutor_slot:
+	elif tutor_slot:
 		view.assign_tutor(slot_code, char_id)
-		return
-	if sleeping:
+	elif sleeping:
 		view.assign_resident(slot_code, char_id)
 	else:
 		view.assign_worker(slot_code, char_id)
+	settle_body()
+	fit_to_body()
+	position_near()
+	place_details()
 
 
 #### actions ####

@@ -643,9 +643,7 @@ func build_mastery_cat():
 			button.get_node('icon/Label').text = str(lv)
 			if Skilldata.skill_trees.has(mas):
 				text = "[center]" + tr("MASTERY" + mas.to_upper()) + "[/center]\n"
-				text += tr("SKILLTREE_SCHOOL_" + mas.to_upper()) + "\n"
-				text += globals._report_text("SKILLTREE_SPENT", [person.tree_points_spent(mas)]) + "\n"
-				text += globals._report_text("SKILLTREE_FREE_POINTS", [person.tree_points_free(mas)])
+				text += globals.skill_tree_summary(person, mas)
 				globals.connecttexttooltip(button, text)
 				continue
 			text += "[center]"+tr("MASTERY"+mas.to_upper()) + "[/center]\n"+tr("LVLBONUSPERPOINT")+":\n"

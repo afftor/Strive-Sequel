@@ -1317,14 +1317,15 @@ func _icon(path):
 		icon_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return icon_cache[path]
 
+#Sales and hand-overs must wait until the expedition releases the party after its rest.
+func can_sell(character):
+	return (character != null and ResourceScripts.game_party.characters.get(character.id) == character
+		and !character.is_master() and !character.check_work_rule('lock')
+		and ResourceScripts.expeditions.entry_of(character.id) == null)
+
 func can_deliver(character):
-	if character == null or !ResourceScripts.game_party.characters.has(character.id):
-		return false
-	if character.has_profession('master') or character.is_unique():
-		return false
-	if character.get_stat('slave_class') == 'servant' or character.check_work_rule('lock'):
-		return false
-	return !character.is_on_quest()
+	return (can_sell(character) and !character.is_on_quest()
+		and !character.is_unique() and character.get_stat('slave_class') != 'servant')
 
 const CANDIDATE_ORDER = ['green', 'yellow', 'red']
 
@@ -1425,7 +1426,7 @@ func deliver(quest_id, character):
 	if !can_deliver(character) or !has_quest(quest_id):
 		return _no_delivery()
 	var quest = get_quest(quest_id)
-	if !is_quest_open_for_delivery(quest):
+	if !is_quest_open_for_delivery(quest) or quest_match(quest, character).status != 'green':
 		return _no_delivery()
 	var paid = _count_delivery(quest)
 	ResourceScripts.game_party.add_fate(character.id, tr("SIBLINGMODULEFATEREMOVED"))

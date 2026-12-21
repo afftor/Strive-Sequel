@@ -332,13 +332,19 @@ func rebuild_scheldue():
 			newnode.get_node("Label").text = tr(item_data.name) + ": ∞"
 		else:
 			newnode.get_node("Label").text = "%s: %d / %d" % [tr(item_data.name), pdata.cap_up, in_store]
-		newnode.connect("pressed", self, 'select_entry', [i])
+		var in_season = Items.recipe_in_season(pdata.id)
+		if in_season:
+			newnode.connect("pressed", self, 'select_entry', [i])
+		else:
+			newnode.toggle_mode = false
 		newnode.set_meta("selected_craft", i)
 		newnode.get_node("DeleteButton").connect("pressed",self,'delete_from_queue', [i])
 		#Written on the row for both kinds. The bar the materials list used to show hangs below its
 		#row, where the next order in the list is drawn over it, and a food recipe's fraction of a
 		#work unit would round away to nothing in whole units - so it is kept to a tenth.
 		newnode.get_node("progress").text = str(stepify(pdata.progress, 0.1)) + "/" + str(pdata.progress_limit)
+		if !in_season:
+			newnode.get_node("progress").text = tr("CRAFTPANEL_STATUS_OFFSEASON")
 		newnode.arraydata = i
 		newnode.parentnodearray = queue
 		newnode.target_node = self
@@ -380,6 +386,8 @@ func confirm_craft_edit():
 	if cancelentry == null: 
 		return
 	var pdata = ResourceScripts.game_res.tasks_progresses[cancelentry]
+	if !Items.recipe_in_season(pdata.id):
+		return
 	if num_select_expanded:
 		pdata.erase('repeat')
 		if craft_indefinitely:

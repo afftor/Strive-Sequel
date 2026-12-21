@@ -591,10 +591,12 @@ func hairlength_descripts(hairlength):
 	return text
 
 func ears_descripts(eartype):
+	if eartype in ['fox2','fox_n1','fox_n2','fox_n3','fox_n4','fox_n5','fox_n6']:
+		eartype = 'fox'
 	var array = [['',0.5]]
 	if eartype in ['human','elven','orcish','demon','fish']:
 		pass
-	elif eartype in ['cat','wolf','fox','tanuki','bunny_standing','bunny_drooping','cow']:
+	elif eartype in ['cat','wolf','fox','tanuki','bunny','bunny_standing','bunny_drooping','cow']:
 		array = [['fluffy',1],['animal',1]]
 		match eartype:
 			'cat':
@@ -609,7 +611,7 @@ func ears_descripts(eartype):
 				array.append(['wolf',1])
 			'tanuki':
 				array.append(['racoon',1])
-			'bunny_standing','bunny_drooping':
+			'bunny','bunny_standing','bunny_drooping':
 				array.append(['bunny',1])
 	elif eartype == 'feathered':
 		array.append(["feathered", 1])
@@ -617,6 +619,10 @@ func ears_descripts(eartype):
 	return input_handler.weightedrandom(array)
 
 func tail_descripts(tailtype):
+	if tailtype in ['fox_2','fox_3']:
+		tailtype = 'fox'
+	elif tailtype == 'wolf_2':
+		tailtype = 'wolf'
 	var array = [['',0.5]]
 	if !tailtype in ['fox','cat','wolf','dragon','demon','tanuki','fish','lizard']:
 		pass

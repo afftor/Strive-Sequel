@@ -10,6 +10,7 @@ var submodules = []
 var from_dialogue = false
 
 var selected_char
+var pending_sale
 
 func _ready():
 	gui_controller.add_close_button(self)
@@ -38,8 +39,8 @@ func update_purchase_btn():
 	$PurchaseButton/Label.text = tr(city.hiremode.to_upper() + "_LABEL")
 	if city.hiremode == "sell" and city.person_to_hire != null and city.is_subordinate(city.person_to_hire):
 		$PurchaseButton/Label.text = tr("SLAVE_MARKET_RELINQUISH")
-	if gui_controller.exploration_city.hiremode == "sell":
-		$PurchaseButton.disabled = false
+	if city.hiremode == "sell":
+		$PurchaseButton.disabled = !ResourceScripts.slave_quests.can_sell(city.person_to_hire)
 	else:
 		$PurchaseButton.disabled = ((gui_controller.exploration_city.person_to_hire.calculate_price(true)) > ResourceScripts.game_res.money)
 
@@ -184,6 +185,9 @@ func hire_character():
 
 func sell_slave():
 	var selectedperson = gui_controller.exploration_city.person_to_hire
+	if !ResourceScripts.slave_quests.can_sell(selectedperson):
+		return
+	pending_sale = selectedperson
 	var text = ''
 	if selectedperson.get_stat('unique') != null:
 		text += "This is a unique character. "
@@ -193,19 +197,23 @@ func sell_slave():
 
 
 func sell_slave_confirm():
-	var selectedperson = gui_controller.exploration_city.person_to_hire
-	var price = gui_controller.exploration_city.market_sale_price(selectedperson)
-	var relinquished = gui_controller.exploration_city.is_subordinate(selectedperson)
+	var selectedperson = pending_sale
+	pending_sale = null
+	var city = gui_controller.exploration_city
+	var slave_quests = ResourceScripts.slave_quests
+	if city.hiremode != 'sell' or city.person_to_hire != selectedperson or !slave_quests.can_sell(selectedperson):
+		return
+	var price = city.market_sale_price(selectedperson)
+	var relinquished = city.is_subordinate(selectedperson)
 	ResourceScripts.game_res.money += price
 	ResourceScripts.game_party.add_fate(selectedperson.id, tr("SIBLINGMODULEFATEREMOVED"))
 	ResourceScripts.game_party.remove_slave(selectedperson)
-	gui_controller.exploration_city.active_faction.slaves.append(selectedperson.id)
+	city.active_faction.slaves.append(selectedperson.id)
 #	selectedperson.is_players_character = false
 	input_handler.PlaySound("money_spend")
 #	input_handler.slave_list_node.rebuild()
-	gui_controller.exploration_city.sell_slave() #2test
+	city.sell_slave()
 	self.hide()
-	var slave_quests = ResourceScripts.slave_quests
 	var bought = 1 if slave_quests.was_bought(selectedperson) else 0
 	slave_quests.forget_bought(selectedperson)
 	if !relinquished:

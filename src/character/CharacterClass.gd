@@ -1780,8 +1780,8 @@ func get_icon_small(): #obsolete
 func get_body_image():
 	return statlist.get_body_image()
 
-func get_stored_body_image():
-	return statlist.get_stored_body_image()
+func get_stored_body_image(in_interaction = false):
+	return statlist.get_stored_body_image(in_interaction)
 
 func get_stat_data():
 	var res = {}
@@ -3562,7 +3562,9 @@ func portrait_gear(): #empty unless the portrait is the doll's shot - a hand pic
 
 
 func portrait_ready(path): #called back by the ragdoll, the image is in the cache by then
-	if uses_paperdoll(): #get_icon reads the shot off doll_portrait_path, icon_image is left alone
+	# The doll may have been switched off in the two frames the shot took.
+	# Static portraits always keep their artwork in icon_image.
+	if !get_stat('dynamic_portrait') or uses_paperdoll():
 		return
 	if get_stat('player_selected_icon'): #picked while this shot was still in flight
 		return
@@ -3590,15 +3592,14 @@ func doll_portrait_path():
 	return variables.portraits_folder + 'portrait_' + id + '.png'
 
 
-#The doll instead of the character's own artwork. Only the unique cast has artwork to
-#replace, and with paperdolls switched off in the options there is no doll to switch to,
-#so the drawing stays in both of those cases.
-func uses_paperdoll():
-	if !get_stat('use_paperdoll'):
-		return false
+# Only the large interaction portrait has its own preference. Card icons always
+# follow the normal one, including while an interaction is open.
+func uses_paperdoll(in_interaction = false):
 	if input_handler.globalsettings.disable_paperdoll:
 		return false
-	return true
+	if in_interaction and is_unique():
+		return get_stat('use_interaction_paperdoll')
+	return get_stat('use_paperdoll')
 
 
 func set_use_paperdoll(value):

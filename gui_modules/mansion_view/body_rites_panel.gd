@@ -140,15 +140,18 @@ func perform_button():
 	return $Body/Columns/Details/Perform
 
 
-#The appearance, sex and form changes and the virginity restoration are listed above the upgrades, but they
-#are rites of their own (see body_rites.gd).
+#Rites are listed above the body upgrades.
 func rite_chosen():
 	return BodyRites.is_rite(upgrade_code)
 
 
 #What can be chosen in the middle column: one of the rites or one of the body upgrades.
 func known_code(code):
-	return BodyRites.is_rite(code) or BodyRites.upgrade_codes().has(code)
+	if subject() == null:
+		return false
+	if BodyRites.is_rite(code):
+		return BodyRites.rites_for(subject()).has(code)
+	return BodyRites.upgrade_codes(subject()).has(code)
 
 
 #An upgrade the subject already carries is not bought again: the details offer to take it back,
@@ -167,7 +170,7 @@ func mana_needed(person):
 
 func rebuild():
 	$Body/Title.text = tr("BODYRITE_TITLE")
-	var ids = BodyRites.subjects()
+	var ids = BodyRites.subjects(true)
 	if subject_id != null and !ids.has(subject_id):
 		subject_id = null
 	if subject_id != null:
@@ -175,10 +178,9 @@ func rebuild():
 		for id in donor_ids.duplicate():
 			if !offered.has(id):
 				donor_ids.erase(id)
-	if upgrade_code != null and !known_code(upgrade_code):
-		upgrade_code = null
-	#a rite this subject is not offered - the virginity restoration of somebody just made male - is let go
-	if rite_chosen() and (subject() == null or !BodyRites.rites_for(subject()).has(upgrade_code)):
+	if BodyRites.is_pupil(subject()):
+		upgrade_code = BodyRites.COMING_OF_AGE
+	elif upgrade_code != null and !known_code(upgrade_code):
 		upgrade_code = null
 	build_subjects(ids)
 	build_upgrades()
@@ -200,9 +202,11 @@ func build_subjects(ids):
 		row.pressed = id == subject_id
 		row.get_node("Portrait").texture = portrait_for(person)
 		row.get_node("Name").text = person.get_short_name()
-		#points in use of the body's whole allowance
-		row.get_node("Points").text = tr("BODYRITE_POINTS") + ": " + str(BodyRites.used_points(person)) \
-			+ "/" + str(BodyRites.total_points(person))
+		if BodyRites.is_pupil(person):
+			row.get_node("Points").text = globals._report_text("BODYRITE_GROWING", [person.get_quest_time_remains()])
+		else:
+			row.get_node("Points").text = tr("BODYRITE_POINTS") + ": " + str(BodyRites.used_points(person)) \
+				+ "/" + str(BodyRites.total_points(person))
 		row.connect("pressed", self, "select_subject", [id])
 
 
@@ -218,7 +222,7 @@ func build_upgrades():
 		return
 	for code in BodyRites.rites_for(person):
 		build_rite_row(list, person, code)
-	for code in BodyRites.upgrade_codes():
+	for code in BodyRites.upgrade_codes(person):
 		var data = BodyRites.upgrade_data(code)
 		var state = BodyRites.state(person, code)
 		var row = input_handler.DuplicateContainerTemplate(list, 'Button')
@@ -239,8 +243,7 @@ func build_upgrades():
 		row.connect("pressed", self, "select_upgrade", [code])
 
 
-#The rites head the list: never owned, locked only when the body does not meet what they ask. Their price
-#row has gold and mana but no upgrade points.
+#The rites head the list. Their price row has gold and mana but no upgrade points.
 func build_rite_row(list, person, code):
 	var allowed = BodyRites.rite_open(person, code)
 	var row = input_handler.DuplicateContainerTemplate(list, 'Button')
@@ -258,7 +261,7 @@ func build_rite_row(list, person, code):
 		price.get_node("Points").visible = false
 		connect_price_tooltips(price)
 	else:
-		state_label.text = tr("BODYRITE_STATE_LOCKED")
+		state_label.text = tr("BODYRITE_STATE_SEALED" if BodyRites.rite_sealed(code) else "BODYRITE_STATE_LOCKED")
 		state_label.set("custom_colors/font_color", BAD)
 	row.self_modulate = Color(1, 1, 1, 1) if allowed else Color(0.62, 0.62, 0.62, 1)
 	row.connect("pressed", self, "select_upgrade", [code])
@@ -527,7 +530,7 @@ func portrait_for(person):
 
 
 func select_subject(id):
-	if !BodyRites.subjects().has(id):
+	if !BodyRites.subjects(true).has(id):
 		return
 	subject_id = id
 	donor_ids.erase(id)
@@ -535,7 +538,7 @@ func select_subject(id):
 
 
 func select_upgrade(code):
-	if subject() == null or !known_code(code):
+	if !known_code(code):
 		return
 	upgrade_code = code
 	rebuild()
@@ -652,7 +655,35 @@ func play_rite(person, code):
 			after = yield(after, "completed")
 		rite.after = after
 	lock_rite_input(false)
+	#These rites already opened the birth dialogue or the training report. Keep the card aside
+	#and the dialogue on the root so the naming window and the choice of tutelage stay accessible.
+	if code in [BodyRites.CHILDBIRTH, BodyRites.COMING_OF_AGE]:
+		pending_rite = null
+		$RiteVeil.hide()
+		close()
+		if input_handler.event_is_active:
+			input_handler.connect("EventFinished", self, "family_rite_finished", [rite])
+		else:
+			family_rite_finished(rite)
+		return
 	open_rite_scene(person, rite)
+
+
+func family_rite_finished(rite):
+	#Another event can be ahead of the birth in the queue. Restoring the room card over the
+	#next dialogue would block its buttons.
+	if !input_handler.dialogue_array.empty():
+		return
+	if input_handler.is_connected("EventFinished", self, "family_rite_finished"):
+		input_handler.disconnect("EventFinished", self, "family_rite_finished")
+	input_handler.rebuild_slave_list()
+	view.queue_refresh()
+	if !view.is_visible_in_tree():
+		return
+	var person = BodyRites.character(rite.id)
+	if person != null:
+		play_rite_animation(person, rite)
+	leave_after_rite()
 
 
 func lock_rite_input(on):

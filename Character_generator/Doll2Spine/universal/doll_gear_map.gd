@@ -207,6 +207,8 @@ const ITEM_PARTS = {
 	# no item is called `servant`; the maid dress is `maid_dress`, and under the
 	# old name it matched nothing and drew nothing
 	"maid_dress": "outfit_maid",
+	"santa_outfit": "outfit_santa",
+	"frozen_outfit": "outfit_frozen",
 
 	# worn things that fill a body group or a set of their own
 	# the ears are the pet suit's headband, worn over the hair rather than growing

@@ -367,7 +367,7 @@ func switch_rule(button, rule):
 	#The whole screen, not only the rules half: every line of the list behind carries what that
 	#person is allowed to do and what it earns, and one of them just changed. rules_rebuild()
 	#alone left the line saying the old acts and the old sum until the screen was reopened.
-	rebuild()
+	view.refresh_people()
 
 
 #What all the ticks add up to, in the same words and the same order the work panel says it -
@@ -474,4 +474,4 @@ func switch_booster(id, value, rebuild = true):
 	#go with it - the summary beside the boosters and the person's line in the list - and not
 	#only the booster buttons themselves, which was all this redrew.
 	if rebuild:
-		self.rebuild()
+		view.refresh_people()

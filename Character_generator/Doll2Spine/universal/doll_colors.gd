@@ -91,6 +91,26 @@ const color = {
 }
 
 
+# The legacy dye item and character generation both expand a family into two
+# colours per layer. Named hair compares against these same defaults on load.
+const HAIR_PAIRS = {
+	"blond": ["yellow_2", "yellow_1"], "green": ["green_2", "green_1"],
+	"brown": ["brown_2", "brown_3"], "white": ["white_2", "white_1"],
+	"red": ["red_3", "red_2"], "orange": ["orange_2", "orange_1"],
+	"auburn": ["orange_3", "brown_2"], "black": ["dark_3", "dark_3"],
+	"purple": ["purple_2", "purple_3"],
+}
+
+
+static func hair_pair(family, layer):
+	if family == "gradient":
+		match layer:
+			"hair_back": return ["red_1", "green_2"]
+			"hair_assist": return ["red_2", "blue_3"]
+			_: return ["red_3", "purple_1"]
+	return HAIR_PAIRS.get(family, ["blue_1", "blue_1"])
+
+
 # Every hair layer, both colours: `hair_*_color_1` and `_2` share these names.
 const HAIR = {
 	"blue_1": Color(0.3576, 0.3291, 0.6377),

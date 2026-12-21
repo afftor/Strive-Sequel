@@ -7,6 +7,11 @@ const DOLL_COVERAGE = preload("res://Character_generator/Doll2Spine/universal/do
 const DOLL_MAP = preload("res://Character_generator/Doll2Spine/universal/doll_character_map.gd")
 
 var parent: WeakRef = null
+var named_parts_version = 2
+# Only explicit player edits override a named doll. A generated stat may
+# already say "none" while the artist's preset is wearing a unique part.
+# Keep the original stat per edited row so it can be restored independently.
+var named_look_edits = {}
 
 var statlist = Statlist_init.template_direct.duplicate(true) 
 var exterior = Statlist_init.sex_binded_exterior.duplicate(true) 
@@ -39,6 +44,20 @@ func deserialize(savedict):
 	for stat in statlist:
 		if savedict.statlist.has(stat):
 			statlist[stat] = savedict.statlist[stat]
+	named_look_edits = savedict.get("named_look_edits", {}).duplicate(true)
+	_apply_unique_doll_defaults(savedict.statlist)
+	# Older saves used the same choice for the card and the interaction portrait.
+	if !savedict.statlist.has('use_interaction_paperdoll'):
+		statlist.use_interaction_paperdoll = statlist.use_paperdoll
+	if statlist.unique != null:
+		var version = int(savedict.get('named_parts_version', 0))
+		if version < 1:
+			_migrate_named_parts()
+		# Only replace Mae's old default once. Later height changes must survive loading.
+		if version < 2 and statlist.unique == 'mae' and statlist.height == 'short':
+			var mae = worlddata.pregen_characters.get('Mae', {})
+			if mae.has('height') and statlist.race == mae.get('race'):
+				statlist.height = mae.height
 	for stat in exterior:
 		if savedict.exterior.has(stat):
 			exterior[stat] = savedict.exterior[stat]
@@ -84,6 +103,28 @@ func deserialize(savedict):
 func fix_import():
 	if statlist.unique != null and !ResourceScripts.game_world.easter_egg_characters_acquired.has(statlist.unique):
 		ResourceScripts.game_world.easter_egg_characters_acquired.append(statlist.unique)
+
+
+# Before named parts had stats, the character kept a random roll from the
+# original race. Update those rolls once, keeping changes outside that pool.
+func _migrate_named_parts():
+	var id = str(statlist.unique)
+	var old_ears = {
+		'aire': ['elven', 'elven2'], 'lira': ['elven', 'elven2'], 'heleviel': ['elven', 'elven2'],
+		'lilith': ['elven'], 'lilia': ['elven'], 'erdyna': ['elven'],
+		'hara': ['orcish'], 'cali': ['wolf'], 'daisy': ['bunny_drooping'],
+	}
+	var foxes = ['fox', 'fox2', 'fox_n1', 'fox_n2', 'fox_n3', 'fox_n4']
+	var prior = foxes if id in ['kuro', 'zephyra', 'rouge'] else old_ears.get(id, [])
+	if prior.empty():
+		return
+	var data = worlddata.pregen_characters.get(id.capitalize(), {})
+	if data.empty() or statlist.race != data.race:
+		return
+	if statlist.ears in prior:
+		statlist.ears = data.ears
+	if (id == 'cali' and statlist.tail == 'wolf') or (id in ['kuro', 'zephyra'] and statlist.tail in ['fox', 'fox_2', 'fox_3']):
+		statlist.tail = data.tail
 
 
 func fix_serialize():
@@ -309,7 +350,7 @@ func get_hair_facial_color():
 # colour.  A demon's and a dragon's tail belongs to the covering their wings and
 # scales are, so it follows those; a kobold's and a nereid's is their own hide,
 # which is the skin.
-const FUR_TAILS = ['cat', 'fox', 'fox_2', 'fox_3', 'wolf', 'tanuki', 'cow', 'rat']
+const FUR_TAILS = ['cat', 'fox', 'fox_2', 'fox_3', 'wolf', 'wolf_2', 'tanuki', 'cow', 'rat']
 # Tails the export has no art for: `doll_character_map.gd` sends these to the
 # empty part, or the prefix rule finds nothing for them.  A colour for a tail
 # nobody can see is a row that does nothing, so they are not asked about.
@@ -493,7 +534,7 @@ func mouth_fur_colour():
 # wearing fur colour on bare skin until it was noticed.  `doll2_view.gd` keeps
 # the same list in the doll's own part ids, as HUMANOID_EARS.
 #`normal` is the human ear the races roll; `human` is its name in the descriptions
-const SKIN_EARS = ['normal', 'human', 'elven', 'elven2', 'orcish', 'goblin']
+const SKIN_EARS = ['normal', 'human', 'elven', 'elven2', 'elven3', 'elven4', 'elven5', 'orcish', 'goblin', 'goblin2']
 # Ears the export has no art for at all.  `doll_character_map.gd` maps both of
 # these to the empty part on purpose - `03_ears/` in the atlas carries twenty
 # pairs and neither of them is among them - so the doll wears nothing there and
@@ -1313,104 +1354,15 @@ func get_hairs_data():
 		hair_fringe = 'dopple', 
 		hair_assist = 'no', #there is no bun in the export
 		hair_back = 'very_long', 
-		hair_base_color_1 = 'blue_2', 
-		hair_fringe_color_1 = 'blue_2', 
-		hair_back_color_1 = 'blue_2', 
-		hair_assist_color_1 = 'blue_2', 
-		hair_base_color_2 = 'blue_2', 
-		hair_fringe_color_2 = 'blue_2', 
-		hair_back_color_2 = 'blue_2', 
-		hair_assist_color_2 = 'blue_2', 
 		hair_base_length = 'long', 
 		hair_fringe_length = 'long', 
 		hair_back_length = 'long', 
 		hair_assist_length = 'long',
 	}
-	match statlist.hair_color:
-		'blond':
-			res.hair_back_color_1 = 'yellow_2'
-			res.hair_back_color_2 = 'yellow_1'
-			res.hair_assist_color_1 = 'yellow_2'
-			res.hair_assist_color_2 = 'yellow_1'
-			res.hair_base_color_1 = 'yellow_2'
-			res.hair_base_color_2 = 'yellow_1'
-		'green':
-			res.hair_back_color_1 = 'green_2'
-			res.hair_back_color_2 = 'green_1'
-			res.hair_assist_color_1 = 'green_2'
-			res.hair_assist_color_2 = 'green_1'
-			res.hair_base_color_1 = 'green_2'
-			res.hair_base_color_2 = 'green_1'
-		'brown':
-			res.hair_back_color_1 = 'brown_2'
-			res.hair_back_color_2 = 'brown_3'
-			res.hair_assist_color_1 = 'brown_2'
-			res.hair_assist_color_2 = 'brown_3'
-			res.hair_base_color_1 = 'brown_2'
-			res.hair_base_color_2 = 'brown_3'
-		'white':
-			res.hair_back_color_1 = 'white_2'
-			res.hair_back_color_2 = 'white_1'
-			res.hair_assist_color_1 = 'white_2'
-			res.hair_assist_color_2 = 'white_1'
-			res.hair_base_color_1 = 'white_2'
-			res.hair_base_color_2 = 'white_1'
-		'red':
-			res.hair_back_color_1 = 'red_3'
-			res.hair_back_color_2 = 'red_2'
-			res.hair_assist_color_1 = 'red_3'
-			res.hair_assist_color_2 = 'red_2'
-			res.hair_base_color_1 = 'red_3'
-			res.hair_base_color_2 = 'red_2'
-		'orange':
-			res.hair_back_color_2 = 'orange_1'
-			res.hair_back_color_1 = 'orange_2'
-			res.hair_assist_color_2 = 'orange_1'
-			res.hair_assist_color_1 = 'orange_2'
-			res.hair_base_color_2 = 'orange_1'
-			res.hair_base_color_1 = 'orange_2'
-		'auburn':
-			res.hair_back_color_1 = 'orange_3'
-			res.hair_back_color_2 = 'brown_2'
-			res.hair_assist_color_1 = 'orange_3'
-			res.hair_assist_color_2 = 'brown_2'
-			res.hair_base_color_1 = 'orange_3'
-			res.hair_base_color_2 = 'brown_2'
-		'black':
-			res.hair_back_color_1 = 'dark_3'
-			res.hair_back_color_2 = 'dark_3'
-			res.hair_assist_color_1 = 'dark_3'
-			res.hair_assist_color_2 = 'dark_3'
-			res.hair_base_color_1 = 'dark_3'
-			res.hair_base_color_2 = 'dark_3'
-		'purple':
-			res.hair_back_color_1 = 'purple_2'
-			res.hair_back_color_2 = 'purple_3'
-			res.hair_assist_color_1 = 'purple_2'
-			res.hair_assist_color_2 = 'purple_3'
-			res.hair_base_color_1 = 'purple_2'
-			res.hair_base_color_2 = 'purple_3'
-		'green':
-			res.hair_back_color_1 = 'green_3'
-			res.hair_back_color_2 = 'green_1'
-			res.hair_assist_color_1 = 'green_3'
-			res.hair_assist_color_2 = 'green_1'
-			res.hair_base_color_1 = 'green_3'
-			res.hair_base_color_2 = 'green_1'
-		'gradient':
-			res.hair_back_color_1 = 'red_1'
-			res.hair_back_color_2 = 'green_2'
-			res.hair_assist_color_1 = 'red_2'
-			res.hair_assist_color_2 = 'blue_3'
-			res.hair_base_color_1 = 'red_3'
-			res.hair_base_color_2 = 'purple_1'
-		_:
-			res.hair_back_color_1 = 'blue_1'
-			res.hair_back_color_2 = 'blue_1'
-			res.hair_assist_color_1 = 'blue_1'
-			res.hair_assist_color_2 = 'blue_1'
-			res.hair_base_color_1 = 'blue_1'
-			res.hair_base_color_2 = 'blue_1'
+	for layer in ["hair_base", "hair_back", "hair_assist"]:
+		var tones = DOLL_COLORS.hair_pair(statlist.hair_color, layer)
+		res[layer + "_color_1"] = tones[0]
+		res[layer + "_color_2"] = tones[1]
 	if statlist.hair_length == 'bald':
 		res.hair_base_length = 'bald'
 		res.hair_assist = 'no'
@@ -1784,14 +1736,24 @@ func fill_masternoun():
 		statlist.masternoun = tr('PROFMASTERALT').to_lower()
 
 
+func _apply_unique_doll_defaults(data):
+	if statlist.unique == null:
+		return
+	statlist.use_paperdoll = data.get('use_paperdoll', true)
+	statlist.use_interaction_paperdoll = data.get('use_interaction_paperdoll', true)
+
+
 func process_chardata(chardata, unique = false):
+	var was_unique = statlist.unique != null
 	if unique:
-		 statlist.unique = chardata.code
+		statlist.unique = chardata.code
 	for i in chardata:
 		if !(i in ['code', 'slave_class', 'tags','sex_traits', 'sex_skills', 'sex_training', 'personality', 'training_disposition', 'blocked_training_traits', 'training_points', 'traits', 'food_like', 'food_hate', 'classes', 'skills', 'mastery', 'achievement', 'achi_bonus', 'achi_wedding']):
 			var st_data = statdata.statdata[i]
 			if st_data.direct:
 				update_stat(i, chardata[i], 'set')
+	if !was_unique:
+		_apply_unique_doll_defaults(chardata)
 	if chardata.has("sex_traits"):
 		for i in chardata.sex_traits:
 			add_sex_trait(i)
@@ -1806,7 +1768,10 @@ func process_chardata(chardata, unique = false):
 
 func update_chardata(chardata):
 	#possible 2do remove of innate effects
+	var was_unique = statlist.unique != null
 	statlist.unique = chardata.code
+	if !was_unique:
+		_apply_unique_doll_defaults(chardata)
 	for i in chardata:
 		if !(i in variables.personal_stats) and !(i in ['affection', 'respect']):
 			continue
@@ -2146,13 +2111,13 @@ func get_icon_path():
 	return statlist.icon_image
 
 
-func uses_paperdoll():
+func uses_paperdoll(in_interaction = false):
 	var owner = parent.get_ref()
-	return owner != null and owner.uses_paperdoll()
+	return owner != null and owner.uses_paperdoll(in_interaction)
 
 
-func get_stored_body_image():
-	if uses_paperdoll(): #no stored picture means the doll, on every screen that asks
+func get_stored_body_image(in_interaction = false):
+	if uses_paperdoll(in_interaction):
 		return null
 	var tmp
 	if images.sprites.has(statlist.body_image):
@@ -2200,33 +2165,34 @@ func baby_transform(mother):
 	statlist.vaginal_virgin_lost = null
 
 
+func start_lactation():
+	if !get_stat('lactation') and get_stat('tits_size') != 'masculine':
+		update_stat('lactation', true, 'set')
+
+
+#The rite can skip the last trimester. The birth scene still needs pregnancy_baby until the player decides.
+func finish_pregnancy():
+	update_stat('pregnancy_duration', 0)
+	pregnancy.pregnancy_reported = false
+	start_lactation()
+	input_handler.interactive_message('childbirth', 'childbirth', {pregchar = parent.get_ref()})
+
+
 #routine
 func tick():
 	update_stat('lust', parent.get_ref().get_stat('lusttick'), 'add')
 	if pregnancy.pregnancy_duration > 0 && pregnancy.pregnancy_baby != null:
-		var is_breeder = parent.get_ref().has_status('breeder')
+		if pregnancy.pregnancy_duration == 1:
+			finish_pregnancy()
+			return
 		pregnancy.pregnancy_duration -= 1
-		if pregnancy.pregnancy_duration * 3 <= variables.pregduration * 2 and !parent.get_ref().has_status('pregnant'):
-			if !pregnancy.pregnancy_reported:
-				var text = tr("LOGREPORTPREGNANCY")
-				if parent.get_ref().has_profession('master'): text = tr('LOGREPORTPREGNANCYMASTER')
-				pregnancy.pregnancy_reported = true
-				globals.text_log_add('char', translate(text))
-#			if !is_breeder:
-#				var eff = effects_pool.e_createfromtemplate(Effectdata.effect_table.e_pregnancy)
-#				parent.get_ref().apply_effect(effects_pool.add_effect(eff))
+		if !pregnancy.pregnancy_reported and parent.get_ref().get_stat('pregnancy_status') != 'no':
+			var text = tr("LOGREPORTPREGNANCY")
+			if parent.get_ref().has_profession('master'): text = tr('LOGREPORTPREGNANCYMASTER')
+			pregnancy.pregnancy_reported = true
+			globals.text_log_add('char', translate(text))
 		if pregnancy.pregnancy_duration * 3 <= variables.pregduration:
-#			if is_breeder and !parent.get_ref().has_status('pregnant') or !is_breeder and !parent.get_ref().has_status('heavy_pregnant'):
-#				var eff = effects_pool.e_createfromtemplate(Effectdata.effect_table.e_pregnancy)
-#				parent.get_ref().apply_effect(effects_pool.add_effect(eff))
-			if !get_stat('lactation') && get_stat('tits_size') != 'masculine':
-				update_stat('lactation', true, 'set')
-		if pregnancy.pregnancy_duration == 0:
-			pregnancy.pregnancy_reported = false
-			if true: #has_status('relation'): #or another
-				input_handler.interactive_message('childbirth', 'childbirth', {pregchar = parent.get_ref()})
-			else:
-				input_handler.interactive_message('childbirth_alt', 'childbirth', {pregchar = parent.get_ref()})
+			start_lactation()
 
 var sex_nouns = {male = tr("PRONOUNSEX"), female = tr("PRONOUNSEXF"), futa = tr("PRONOUNSEXH")}
 

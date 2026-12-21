@@ -540,6 +540,7 @@ func remove_from_work_quest():
 
 func finish_learning():
 	is_on_quest = false
+	quest_time_remains = 0
 	globals.text_log_add("char", parent.get_ref().translate("[name] has returned from training"))
 	input_handler.PlaySound("ding")
 	quest_time_init = 0
@@ -764,7 +765,7 @@ func select_brothel_activity():
 
 		ResourceScripts.game_res.money += goldearned
 		if goldearned > 0:
-			globals.emit_signal("work_produced", parent.get_ref().id, "service", "res://assets/images/iconsitems/gold.png")
+			globals.emit_signal("work_produced", parent.get_ref().id, work, "res://assets/images/iconsitems/gold.png")
 
 
 		#TODO add decriptions and impregnation
@@ -802,7 +803,7 @@ func select_brothel_activity():
 		
 		ResourceScripts.game_res.money += goldearned
 		if goldearned > 0:
-			globals.emit_signal("work_produced", parent.get_ref().id, "service", "res://assets/images/iconsitems/gold.png")
+			globals.emit_signal("work_produced", parent.get_ref().id, work, "res://assets/images/iconsitems/gold.png")
 		update_brothel_log(parent.get_ref().get_stat('name'), goldearned, data)
 	else:
 		remove_from_task()

@@ -121,8 +121,15 @@ func _build_passive_mastery_bonus_tooltip(bonusstats, mul = 1):
 
 
 func _build_mastery_tooltip_text(mastery_id, amount):
-	var mastery_data = Skilldata.masteries[mastery_id]
 	var text = "[center]%s +%d[/center]\n" % [tr(statdata.statdata['mastery_' + mastery_id].name), amount]
+	if Skilldata.skill_trees.has(mastery_id):
+		var points = amount * Skilldata.TREE_POINTS_PER_LEVEL
+		var grant = tr("SKILLTREE_CLASS_POINTS")
+		if grant == "SKILLTREE_CLASS_POINTS":
+			grant = "+" + tr("MASTERYPOINTS")
+		text += "[center]{color=green|" + (grant % points) + "}[/center]\n"
+		return text + globals.skill_tree_summary(person, mastery_id)
+	var mastery_data = Skilldata.masteries[mastery_id]
 	text += tr("LVLBONUSPERPOINT") + ":\n"
 	text += _build_passive_mastery_bonus_tooltip(mastery_data.passive) + "\n"
 	var pools = _get_mastery_pools(mastery_data)
