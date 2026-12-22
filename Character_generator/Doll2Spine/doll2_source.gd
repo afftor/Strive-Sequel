@@ -27,7 +27,7 @@ const DOLLS = preload("res://Character_generator/Doll2Spine/doll2_dolls.gd")
 const CHARACTERS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
 const CHARACTER_EXPORT = {"json": DOLLS.BASE + "Doll_characters.json",
 	"atlas": DOLLS.BASE + "Doll_characters.atlas", "pages": {}, "load_pages": true}
-const CHARACTER_FILES = [DOLLS.BASE + "Doll_characters.png", DOLLS.BASE + "Doll_characters_2.png"]
+const CHARACTER_FILES = [DOLLS.BASE + "Doll_characters.png", DOLLS.BASE + "Doll_characters_2.png", DOLLS.BASE + "Doll_characters_3.png"]
 
 const PLAYBOY_COLLAR = "collar_playboy"
 const COLLAR_SLOT = "equip_collar"
@@ -145,6 +145,35 @@ static func _add_character_export(built):
 		var body_remap = Transform2D.IDENTITY if body_bind == target_bind else target_bind.affine_inverse() * body_bind
 		body_map[index] = [indices[name], body_remap]
 	CHARACTERS.install(built, donor, imported, map, body_map)
+	_sync_character_slot_timelines(built.skeleton, donor)
+
+
+static func _sync_character_slot_timelines(target, donor):
+	var authored_slots = []
+	var ass_setup = ""
+	for slot in donor.get("slots", []):
+		authored_slots.append(slot.name)
+		if slot.name == "ass":
+			ass_setup = str(slot.get("attachment", ""))
+	var updated_orders = ["anal_missionary", "double_pen", "sex_fingers", "sex_fingers_anal", "sex_missionary", "test_combo"]
+	for name in updated_orders + ["blowjob", "deepthroat"]:
+		if !target.animations.has(name) or !donor.get("animations", {}).has(name):
+			continue
+		var source = donor.animations[name]
+		var take = target.animations[name]
+		if name in updated_orders:
+			take["drawOrder"] = source.get("drawOrder", []).duplicate(true)
+			take["draw_order_source_slots"] = authored_slots
+		var keys = source.get("slots", {}).get("ass", {}).get("attachment", [])
+		if keys.empty() and !ass_setup.empty():
+			# No keyed attachment: Spine uses the setup attachment. The
+			# engine keeps it gated to the poses that render this layer.
+			keys = [{"name": ass_setup}]
+		if !take.has("slots"):
+			take["slots"] = {}
+		if !take.slots.has("ass"):
+			take.slots["ass"] = {}
+		take.slots.ass["attachment"] = keys.duplicate(true)
 
 
 static func _share_female_accessories(built):
