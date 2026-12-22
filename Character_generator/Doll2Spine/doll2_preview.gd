@@ -3747,7 +3747,6 @@ func _on_character_selected(index, select):
 		_refresh_mae_chest_color()
 	var picked = CATALOGUE.character_presets().get(id, {})
 	var game_appearance = {} if picked.empty() else CHARACTER_PRESET_STATS.game_appearance(id)
-	_lock_character_game_stats(game_appearance)
 	if ui.has("save_character_preset"):
 		ui.save_character_preset.disabled = picked.empty()
 		ui.save_character_preset.text = "Save character preset"
@@ -3798,8 +3797,13 @@ func _on_character_selected(index, select):
 		"height": height_tier, "axes": {},
 		"proportions": {"head_size": MODIFIERS.modifier("head_size").range.default},
 	})
+	# Game stats are defaults on entry, not locks for the preview editor.
+	_apply_character_appearance(game_appearance)
 	if config.load(CHARACTER_PRESET_FILE) == OK:
-		_restore_character_preset(config.get_value(id, "appearance", {}), id)
+		var saved = config.get_value(id, "appearance", {})
+		_restore_character_preset(saved, id)
+		if typeof(saved) == TYPE_DICTIONARY:
+			_apply_character_appearance(saved.get("preview_body", {}))
 	if ui.has("mae_chest_uses_fur"):
 		var toggle = ui.mae_chest_uses_fur
 		toggle.set_block_signals(true)
@@ -3811,8 +3815,6 @@ func _on_character_selected(index, select):
 		if ui.has(key):
 			_set_character_slider(key, value)
 		_show_character_adjustment(key, value)
-	# Local presets can customize the look, but cannot override game stats.
-	_apply_character_appearance(game_appearance)
 	_select_ui_value("preset", "")
 	_select_ui_value("coverage", coverage_id)
 	_refresh_coverage_pickers()
@@ -3821,28 +3823,6 @@ func _on_character_selected(index, select):
 	_refresh_tail_size_slider()
 	_solve_pose()
 	_rebuild_model()
-
-
-func _lock_character_game_stats(appearance):
-	var locked = !appearance.empty()
-	_lock_character_stat_control("height", locked)
-	var stats = appearance if locked else CHARACTER_PRESET_STATS.game_appearance("ana")
-	for axis in stats.get("axes", {}):
-		_lock_character_stat_control("axis/" + axis, locked)
-	for key in stats.get("proportions", {}):
-		_lock_character_stat_control(key, locked)
-		_lock_character_stat_control("proportion/" + key, locked)
-
-
-func _lock_character_stat_control(key, locked):
-	var control = ui.get(key)
-	if control is BaseButton:
-		control.disabled = locked
-	elif control is Slider:
-		control.editable = !locked
-	else:
-		return
-	control.hint_tooltip = "Set by the character's game stats." if locked else ""
 
 
 func _save_character_preset(select, button):
@@ -3862,6 +3842,9 @@ func _save_character_preset(select, button):
 		config.set_value(id, "appearance", {
 			"selections": selections, "axes": custom_axes,
 			"proportions": custom_proportions, "colors": color_values, "tips": color_values_secondary,
+			# Editor-only overrides. The interaction scene reads the filtered
+			# fields above and retains the actual character's gameplay stats.
+			"preview_body": {"height": height_tier, "axes": axis_values.duplicate(), "proportions": proportions.duplicate()},
 			"zones": zone_values, "coverage": coverage_id, "coverage_colors": coverage_colors,
 			"coverage_configured": true,
 			"mae_chest_uses_fur": mae_chest_uses_fur,
@@ -4992,6 +4975,7 @@ func _current_draw_order():
 	var animated = _animation_draw_order()
 	var order = animated if !animated.empty() else CATALOGUE.draw_order()
 	order = _body_fit.body_order(order.duplicate())
+	_insert_aire_leg_layers(order)
 	if !_tithand_take().empty() and _front_handjob_active() and order.has("semen_pm2"):
 		for slot_name in TITHAND_DRAW_ORDER:
 			order.erase(slot_name)
@@ -5007,6 +4991,12 @@ func _current_draw_order():
 	order = _body_fit.detail_order(order)
 	OUTFIT.LAYERS.keep_winter_gear_above_skin(self, order)
 	_body_fit.finish_leg_order(order)
+	# The final animated order can move torso scales above the collar.
+	var collar = order.find("equip_collar")
+	if collar >= 0:
+		for scale_slot in ["race_torso_lower", "race_torso"]:
+			if order.find(scale_slot) > order.find("equip_collar"):
+				_apply_draw_order_fixes(order, [{"slot": scale_slot, "before": "equip_collar"}])
 	return order
 
 
@@ -5042,6 +5032,7 @@ func _draw_order_timeline(animation_name):
 
 func _animation_draw_order():
 	var entry = []
+	var source_order = []
 	for animation_name in _ordered_active_animations():
 		var timeline = _draw_order_timeline(animation_name)
 		if timeline.empty():
@@ -5050,9 +5041,52 @@ func _animation_draw_order():
 		for frame in timeline:
 			if float(frame.get("time", 0.0)) <= time:
 				entry = frame.get("offsets", [])
-	if entry.empty():
+				source_order = _animation_data(animation_name).get("draw_order_source_slots", [])
+	if entry.empty() and source_order.empty():
 		return []
 	var order = CATALOGUE.slot_order()
+	if source_order.empty():
+		return _decode_draw_order(order, entry)
+	# Slots absent from the artist export keep their engine positions.
+	var authored = []
+	var missing = []
+	for name in _decode_draw_order(source_order, entry):
+		if name in order:
+			authored.append(name)
+		elif CHARACTER_PRESET_STATS.SANTA_LIMBS.has(name) and _is_aire_layer(name):
+			missing.append([authored.size(), name])
+	var result = order.duplicate()
+	var cursor = 0
+	for i in range(result.size()):
+		if result[i] in source_order:
+			result[i] = authored[cursor]
+			cursor += 1
+	for layer in missing:
+		var before = result.find(authored[layer[0]]) if layer[0] < authored.size() else result.size()
+		result.insert(before, layer[1])
+	return result
+
+
+func _is_aire_layer(slot_name):
+	return str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AIRE_PATH)
+
+
+func _insert_aire_leg_layers(order):
+	# Non-donor poses have no split clothing slots in the baked catalogue.
+	# Leave the authored order alone when the timeline already placed them.
+	for side in ["left", "right"]:
+		var cap = side.substr(0, 1).to_upper()
+		var after = -1
+		for anchor in ["Hip" + cap, "Hip" + cap + "_up", "Hip" + cap + "_muscle",
+				"Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle", "equip_leg_" + side]:
+			after = max(after, order.find(anchor))
+		for layer in ["equip_hip_" + side, "equip_shin_" + side]:
+			if _is_aire_layer(layer) and !order.has(layer):
+				after += 1
+				order.insert(after, layer)
+
+
+func _decode_draw_order(order, entry):
 	var count = order.size()
 	var offsets = []
 	for offset in entry:
@@ -5378,7 +5412,8 @@ func _resolve_attachment(slot):
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
 	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
-	if ana:
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH)
+	if ana or aire:
 		attachment_name = _ana_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
 			return {}
@@ -5405,7 +5440,7 @@ func _resolve_attachment(slot):
 	# The rear clothing cut belongs only to the alternate ass mesh. Keep the
 	# selected outfit (not the export's setup item), and never leave it floating
 	# in ordinary poses or after an attachment key hides the body underneath.
-	if slot_name == "ass_eq" and (!anatomy_active or str(animation_attachments.get("ass", "")).empty()):
+	if slot_name == "ass_eq" and !_body_slot_visible("ass"):
 		return {}
 	# This pose omits the lower-leg layers for every selected body.
 	if anatomy_active and bool(animation_states.get("deepthroat", false)) and slot_name in ["ShinL", "ShinR", "ShinL_muscle", "ShinR_muscle"]:
@@ -5418,7 +5453,7 @@ func _resolve_attachment(slot):
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if !winter_gear and !ana and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+	if slot_name != "ass_eq" and !winter_gear and !ana and !aire and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5436,7 +5471,7 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if !winter_gear and !ana and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
+	if slot_name != "ass_eq" and !winter_gear and !ana and !aire and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	# The waitress piece in the cape slot is the back of the skirt.
 	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _body_fit.has_animal_lower_body():
@@ -5492,7 +5527,7 @@ func _ana_attachment(slot, setup):
 				return ""
 		elif !raised and !_body_slot_visible("Hip" + cap):
 			return ""
-	elif slot == "equip_pelvis":
+	elif slot == "equip_pelvis" and setup.begins_with(prefix):
 		var pregnancy = str(axis_values.get("pregnancy", "none"))
 		var suffix = "_" + pregnancy if pregnancy in ["mid", "big"] else ""
 		if bool(animation_states.get("idle4", false)):

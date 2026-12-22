@@ -50,6 +50,9 @@ const SANTA_PATH = "characters/126_armory_set_santa/"
 const ANA_OUTFIT = "outfit_ana"
 const ANA_FOLDER = "127_armory_set_anastasia/"
 const ANA_PATH = "characters/" + ANA_FOLDER
+const AIRE_OUTFIT = "outfit_aire"
+const AIRE_FOLDER = "128_aire_outfit/"
+const AIRE_PATH = "characters/" + AIRE_FOLDER
 const FROZEN_OUTFIT = "outfit_frozen"
 const FROZEN_FOLDER = "127_armory_set_frozen/"
 const FROZEN_PATH = "characters/127_armory_set_frozen/"
@@ -186,6 +189,10 @@ static func install(built, donor, imported, bone_map, body_map):
 	var ana = _install_santa(built, donor, source_skin, imported, bone_map, attachments, ANA_FOLDER)
 	if !ana.empty():
 		definitions[ANA_OUTFIT] = {"group": "outfit", "display": "Ana", "slots": ana, "unpainted": true}
+	# Aire is fitted relative to the body, not the export canvas origin.
+	var aire = _install_santa(built, donor, source_skin, imported, body_map, attachments, AIRE_FOLDER)
+	if !aire.empty():
+		definitions[AIRE_OUTFIT] = {"group": "outfit", "display": "Aire", "slots": aire, "unpainted": true}
 	for slot in SLOT_GROUPS:
 		if !attachments.has(slot):
 			continue
@@ -265,6 +272,7 @@ static func install(built, donor, imported, bone_map, body_map):
 static func _install_santa(built, donor, source_skin, imported, bone_map, attachments, folder = "126_armory_set_santa/"):
 	var frozen = folder == FROZEN_FOLDER
 	var ana = folder == ANA_FOLDER
+	var aire = folder == AIRE_FOLDER
 	var part_slots = {}
 	var variants = {
 		"equip_breasts": ["tits_size", {"flat": "tits_santa_0", "small": "tits_santa_small", "normal": "tits_santa_normal",
@@ -285,6 +293,13 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 			for limb in ["leg", "hip", "shin"]:
 				var base = limb + suffix + "_anastasia"
 				variants["equip_" + limb + "_" + side] = ["body_fit", {"human": base, "beastkin": base + "_beastkin"}]
+	if aire:
+		variants["equip_belly"] = ["pregnancy", {"mid": "pregnancy_mid_aire", "big": "pregnancy_big_aire"}]
+		for side in ["left", "right"]:
+			for limb in ["leg", "hip", "shin"]:
+				var base = limb + side.substr(0, 1) + "_aire"
+				var beastkin = base if limb == "hip" else base + "_beastkin"
+				variants["equip_" + limb + "_" + side] = ["body_fit", {"human": base, "beastkin": beastkin}]
 	for slot in source_skin:
 		if !attachments.has(slot):
 			continue
@@ -292,14 +307,14 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 		for key in source_skin[slot]:
 			var source = source_skin[slot][key]
 			var path = source.get("path", source.get("name", key))
-			if !(str(path) if ana else str(key)).begins_with(folder):
+			if !(str(path) if ana or aire else str(key)).begins_with(folder):
 				continue
 			var region = imported.atlas.get(path, {})
 			var page = imported.pages.get(region.get("page", ""), {})
 			var mesh = _retarget(source, bone_map)
 			if mesh.empty() or page.get("texture") == null:
 				continue
-			var id = ANA_PATH + str(key).get_file() if ana else ATTACHMENT_PREFIX + key
+			var id = ATTACHMENT_PREFIX + folder + str(key).get_file() if ana or aire else ATTACHMENT_PREFIX + key
 			mesh["path"] = ATTACHMENT_PREFIX + path
 			attachments[slot][id] = mesh
 			built.atlas[mesh.path] = region
@@ -315,6 +330,8 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 				var variant = spec[1][value].replace("_santa", "_frozen") if frozen else spec[1][value]
 				if ana and slot in ["equip_breasts", "equip_hand_left", "equip_hand_right"]:
 					variant = variant.to_lower().replace("_santa", "_anastasia")
+				if aire:
+					variant = variant.replace("_santa", "_aire")
 				if installed.has(variant):
 					choices[value] = installed[variant]
 			part_slots[slot] = {"axis": spec[0], "options": choices}
@@ -446,7 +463,7 @@ static func _copy_character_curves(skeleton, donor, slot, key, attachment_id, so
 						return
 					bases.append(bind[1])
 					i += 4
-		if attachment_id.begins_with(ANA_PATH) and !bases.empty() and curve.has("deform"):
+		if (attachment_id.begins_with(ANA_PATH) or attachment_id.begins_with(AIRE_PATH)) and !bases.empty() and curve.has("deform"):
 			curve = curve.duplicate(true)
 			for frame in curve.deform:
 				var values = frame.get("vertices", [])
