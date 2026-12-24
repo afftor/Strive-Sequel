@@ -4975,7 +4975,7 @@ func _current_draw_order():
 	var animated = _animation_draw_order()
 	var order = animated if !animated.empty() else CATALOGUE.draw_order()
 	order = _body_fit.body_order(order.duplicate())
-	_insert_aire_leg_layers(order)
+	_insert_named_leg_layers(order)
 	if !_tithand_take().empty() and _front_handjob_active() and order.has("semen_pm2"):
 		for slot_name in TITHAND_DRAW_ORDER:
 			order.erase(slot_name)
@@ -4983,7 +4983,7 @@ func _current_draw_order():
 		for slot_name in TITHAND_DRAW_ORDER:
 			order.insert(insertion, slot_name)
 			insertion += 1
-	if doll_id == "female" and !animated.empty():
+	if doll_id == "female" and !animated.empty() and selections.get("outfit", "") != CHARACTER_PRESET_STATS.CALI_OUTFIT:
 		OUTFIT.LAYERS.keep_sleeves_above_arms(self, order)
 	order = _body_fit.animal_back_order(order)
 	if _hand_up_active():
@@ -5020,7 +5020,10 @@ func _draw_order_timeline(animation_name):
 	# just the hand and arm slots that need to cross in that combination.
 	if _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION:
 		return []
-	var timeline = _animation_data(animation_name).get("drawOrder", [])
+	var data = _animation_data(animation_name)
+	var timeline = data.get("drawOrder", [])
+	if selections.get("outfit", "") == CHARACTER_PRESET_STATS.CALI_OUTFIT and data.has("cali_order"):
+		timeline = data.cali_order
 	# Small/flat chests keep titjob's endpoint order throughout the take
 	# (test_combo and a composed pose with titjob's chest carry its keys). Filter
 	# at runtime so changing size restores the authored keys immediately.
@@ -5035,13 +5038,18 @@ func _animation_draw_order():
 	var source_order = []
 	for animation_name in _ordered_active_animations():
 		var timeline = _draw_order_timeline(animation_name)
+		var data = _animation_data(animation_name)
+		var cali = selections.get("outfit", "") == CHARACTER_PRESET_STATS.CALI_OUTFIT and data.has("cali_order")
 		if timeline.empty():
+			if cali and !_is_sex_side_animation(animation_name) and animation_name != HAND_UP_ANIMATION:
+				entry = []
+				source_order = skeleton.get("cali_order_slots", [])
 			continue
 		var time = float(animation_times.get(animation_name, 0.0))
 		for frame in timeline:
 			if float(frame.get("time", 0.0)) <= time:
 				entry = frame.get("offsets", [])
-				source_order = _animation_data(animation_name).get("draw_order_source_slots", [])
+				source_order = skeleton.get("cali_order_slots", []) if cali else data.get("draw_order_source_slots", [])
 	if entry.empty() and source_order.empty():
 		return []
 	var order = CATALOGUE.slot_order()
@@ -5050,10 +5058,10 @@ func _animation_draw_order():
 	# Slots absent from the artist export keep their engine positions.
 	var authored = []
 	var missing = []
-	for name in _decode_draw_order(source_order, entry):
+	for name in _decode_draw_order(source_order, entry, selections.get("outfit", "") != CHARACTER_PRESET_STATS.CALI_OUTFIT):
 		if name in order:
 			authored.append(name)
-		elif CHARACTER_PRESET_STATS.SANTA_LIMBS.has(name) and _is_aire_layer(name):
+		elif CHARACTER_PRESET_STATS.SANTA_LIMBS.has(name) and _is_named_leg_layer(name):
 			missing.append([authored.size(), name])
 	var result = order.duplicate()
 	var cursor = 0
@@ -5067,11 +5075,12 @@ func _animation_draw_order():
 	return result
 
 
-func _is_aire_layer(slot_name):
-	return str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AIRE_PATH)
+func _is_named_leg_layer(slot_name):
+	var piece = str(composed.get(slot_name, ""))
+	return piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 
 
-func _insert_aire_leg_layers(order):
+func _insert_named_leg_layers(order):
 	# Non-donor poses have no split clothing slots in the baked catalogue.
 	# Leave the authored order alone when the timeline already placed them.
 	for side in ["left", "right"]:
@@ -5081,12 +5090,12 @@ func _insert_aire_leg_layers(order):
 				"Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle", "equip_leg_" + side]:
 			after = max(after, order.find(anchor))
 		for layer in ["equip_hip_" + side, "equip_shin_" + side]:
-			if _is_aire_layer(layer) and !order.has(layer):
+			if _is_named_leg_layer(layer) and !order.has(layer):
 				after += 1
 				order.insert(after, layer)
 
 
-func _decode_draw_order(order, entry):
+func _decode_draw_order(order, entry, apply_catalogue_fixes = true):
 	var count = order.size()
 	var offsets = []
 	for offset in entry:
@@ -5122,7 +5131,7 @@ func _decode_draw_order(order, entry):
 		else:
 			cursor -= 1
 			result[i] = order[unchanged[cursor]] if cursor >= 0 else order[i]
-	return _apply_draw_order_fixes(result)
+	return _apply_draw_order_fixes(result) if apply_catalogue_fixes else result
 
 
 # Small enough to compute every frame: what the animations say about the slots
@@ -5412,7 +5421,7 @@ func _resolve_attachment(slot):
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
 	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
-	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH)
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 	if ana or aire:
 		attachment_name = _ana_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
@@ -5525,6 +5534,14 @@ func _ana_attachment(slot, setup):
 		elif slot.begins_with("equip_shin_"):
 			if !_body_slot_visible("Shin" + cap):
 				return ""
+			if raised and setup.begins_with(CHARACTER_PRESET_STATS.CALI_PATH):
+				# Only one of the two cuts carries the authored correction
+				# on each side. Never apply its offsets to another topology.
+				for take in _ordered_active_animations():
+					var tracks = _animation_data(take).get("attachments", {}).get(SKIN_NAME, {}).get(slot, {})
+					for cut in tracks:
+						if str(cut).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) and choices.has(cut) and !tracks[cut].get("deform", []).empty():
+							selected = cut
 		elif !raised and !_body_slot_visible("Hip" + cap):
 			return ""
 	elif slot == "equip_pelvis" and setup.begins_with(prefix):
@@ -6034,6 +6051,10 @@ func _set_polygon_geometry(polygon, data):
 func _apply_mesh_size_modifiers(points, slot, attachment):
 	var named_path = str(attachment.get("path", ""))
 	var slot_name = str(slot.name)
+	# The Cali skirt is already fitted in Spine. Do not run the generic
+	# waist and stretch solver on the authored hem after skinning.
+	if slot_name == "equip_pelvis" and named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH):
+		return points
 	if slot_name.begins_with("equip_"):
 		points = OUTFIT.PROFILES.adjust_cut(self, points, slot_name, named_path)
 		if _outfit != null and slot_name in ["equip_pelvis", "equip_arm_left", "equip_arm_right"]:
@@ -6394,6 +6415,17 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 	var rotation = deg2rad(float(attachment.get("rotation", 0.0)))
 	var sx = float(attachment.get("scaleX", 1.0))
 	var sy = float(attachment.get("scaleY", 1.0))
+	# Region attachments use the untrimmed canvas for their transform,
+	# but only the packed rectangle for the rendered quad.
+	if str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) and region.source_size.x > 0 and region.source_size.y > 0:
+		var packed = region.bounds.size
+		var ratio = Vector2(width / region.source_size.x, height / region.source_size.y)
+		var delta = (region.offset + packed * 0.5 - region.source_size * 0.5) * ratio * Vector2(sx, sy)
+		var centre = Vector2(x, y) + delta.rotated(rotation)
+		x = centre.x
+		y = centre.y
+		width = packed.x * ratio.x
+		height = packed.y * ratio.y
 	var local = [Vector2(-width * 0.5 * sx, -height * 0.5 * sy), Vector2(-width * 0.5 * sx, height * 0.5 * sy), Vector2(width * 0.5 * sx, height * 0.5 * sy), Vector2(width * 0.5 * sx, -height * 0.5 * sy)]
 	var points = PoolVector2Array()
 	var bone = pose[slot.get("bone", "root")]
