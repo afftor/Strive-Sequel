@@ -27,7 +27,7 @@ const DOLLS = preload("res://Character_generator/Doll2Spine/doll2_dolls.gd")
 const CHARACTERS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
 const CHARACTER_EXPORT = {"json": DOLLS.BASE + "Doll_characters.json",
 	"atlas": DOLLS.BASE + "Doll_characters.atlas", "pages": {}, "load_pages": true}
-const CHARACTER_FILES = [DOLLS.BASE + "Doll_characters.png", DOLLS.BASE + "Doll_characters_2.png", DOLLS.BASE + "Doll_characters_3.png"]
+const CHARACTER_FILES = [DOLLS.BASE + "Doll_characters.png", DOLLS.BASE + "Doll_characters_2.png"]
 
 const PLAYBOY_COLLAR = "collar_playboy"
 const COLLAR_SLOT = "equip_collar"
@@ -135,6 +135,14 @@ static func _add_character_export(built):
 						if !animation.has("bones"):
 							animation["bones"] = {}
 						animation.bones[name] = tracks[name]
+		# Amelia's setup helpers are identity transforms on the existing leg chain.
+		# Resolve them to their parent without adding bones to the game rig.
+		if !indices.has(name) and name.begins_with("amelia_") and "_bind_" in name:
+			var parent = str(donor_bones[index].get("parent", ""))
+			if indices.has(parent):
+				indices[name] = indices[parent]
+				target[name] = target[parent]
+				target_pose[name] = _setup_transform(parent, target, target_pose)
 		if !indices.has(name):
 			continue
 		var source_bind = _setup_transform(name, definitions, source_pose)
@@ -155,13 +163,19 @@ static func _sync_character_slot_timelines(target, donor):
 		authored_slots.append(slot.name)
 		if slot.name == "ass":
 			ass_setup = str(slot.get("attachment", ""))
+	# Cali uses the character export's layer positions even in poses where
+	# the base doll keeps its own draw order. Do not copy attachment keys.
+	target["cali_order_slots"] = authored_slots
+	for name in donor.get("animations", {}):
+		if target.animations.has(name) and donor.animations[name].has("drawOrder"):
+			target.animations[name]["cali_order"] = donor.animations[name].drawOrder
 	var updated_orders = ["anal_missionary", "double_pen", "sex_fingers", "sex_fingers_anal", "sex_missionary", "test_combo"]
 	for name in updated_orders + ["blowjob", "deepthroat"]:
 		if !target.animations.has(name) or !donor.get("animations", {}).has(name):
 			continue
 		var source = donor.animations[name]
 		var take = target.animations[name]
-		if name in updated_orders:
+		if name in updated_orders or name == "deepthroat":
 			take["drawOrder"] = source.get("drawOrder", []).duplicate(true)
 			take["draw_order_source_slots"] = authored_slots
 		var keys = source.get("slots", {}).get("ass", {}).get("attachment", [])
