@@ -156,7 +156,7 @@ static func parts(group_id):
 static func part(part_id):
 	_merge()
 	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or str(part_id).begins_with("ears_")
-			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT, SOURCE.CHARACTERS.AIRE_OUTFIT, SOURCE.CHARACTERS.DAISY_OUTFIT, SOURCE.CHARACTERS.AMELIA_OUTFIT, SOURCE.CHARACTERS.CALI_OUTFIT, SOURCE.CHARACTERS.ROUGE_TAIL]):
+			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT, SOURCE.CHARACTERS.AIRE_OUTFIT, SOURCE.CHARACTERS.DAISY_OUTFIT, SOURCE.CHARACTERS.AMELIA_OUTFIT, SOURCE.CHARACTERS.CALI_OUTFIT, SOURCE.CHARACTERS.ERDYNA_OUTFIT, SOURCE.CHARACTERS.ROUGE_TAIL]):
 		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
@@ -376,6 +376,11 @@ static func compose(selections, axis_values, hidden_slots = []):
 					result[slot_name] = stand_in
 		if slots.has("equip_breasts") and result.has("equip_breasts"):
 			chest_cover = part_id
+	# Cali's scarf is part of the outfit, not an independent collar choice.
+	if selections.get("outfit", "") == SOURCE.CHARACTERS.CALI_OUTFIT:
+		var scarf = part(SOURCE.CHARACTERS.CALI_OUTFIT).get("slots", {}).get("equip_collar", "")
+		if !scarf.empty():
+			result["equip_collar"] = scarf
 	# A part can replace another one rather than sit on top of it: an animal lower
 	# body takes the place of the legs, so those slots are cleared after everything
 	# has been composed - the old doll hid its `l_body` node group for exactly this.
@@ -386,8 +391,12 @@ static func compose(selections, axis_values, hidden_slots = []):
 	# Beastkin claws.  This rule lives after every outfit layer so neither a full
 	# set nor the independent hands selection can put them back on either sex.
 	if has_tag(str(selections.get("body", "")), "beastkin"):
-		result.erase("equip_hand_left")
-		result.erase("equip_hand_right")
+		for hand in ["equip_hand_left", "equip_hand_right"]:
+			var glove = str(result.get(hand, ""))
+			if glove.begins_with(SOURCE.CHARACTERS.ERDYNA_PATH):
+				result[hand] = glove + "_beastkin"
+			else:
+				result.erase(hand)
 	# What is worn but not shown goes before anything below asks what is drawn:
 	# the chest of a bare character's underwear covers no piercing.
 	for slot_name in hidden_slots:

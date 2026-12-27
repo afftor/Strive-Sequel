@@ -395,7 +395,7 @@ static func _read_atlas(source, built):
 					var page_path = source.atlas.get_base_dir().plus_file(current_page.get_file())
 					# The external Spine export may be newer than Godot's .stex.
 					# Use the PNG beside the atlas so their packing always agrees.
-					if File.new().file_exists(page_path):
+					if !OS.has_feature("standalone") and File.new().file_exists(page_path):
 						var pixels = Image.new()
 						if pixels.load(page_path) == OK:
 							texture = ImageTexture.new()

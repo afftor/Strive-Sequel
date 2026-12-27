@@ -1621,6 +1621,7 @@ func _load_source():
 # runs before the first build has no records to consult at all, so an empty list
 # has to mean "solve them all" rather than "solve none".
 func _solve_pose():
+	_waist_neutral_poses.clear()
 	layer_poses.clear()
 	skipped_layers.clear()
 	var layers = MODIFIERS.layer_factors(proportions, _bone_parents(), contract.CONTRACT_ID, selections)
@@ -1802,8 +1803,28 @@ func _snapshot_pose():
 
 
 # The pose a slot is skinned from: its layer's, or the ordinary one.
+var _waist_neutral_poses = {}
+
+
 func _pose_for(slot):
-	return layer_poses.get(slot.get("name", ""), bones)
+	var name = str(slot.get("name", ""))
+	var pose = layer_poses.get(name, bones)
+	var height = float(proportions.get("waist_height", 0.0))
+	if is_zero_approx(height) or name in ["torso", "belly", "belly_muscle", "equip_torso", "equip_belly", "pregnancy_belly", "equip_pregnancy_up", "equip_pregnancy_low"]:
+		return pose
+	var key = name if layer_poses.has(name) else ""
+	if !_waist_neutral_poses.has(key):
+		var neutral = pose.duplicate()
+		for control in ["sternum_l", "sternum_r", "pelvisl_1", "pelvisr_1"]:
+			var parent = "spine3" if control.begins_with("sternum") else "spine1"
+			if !pose.has(control) or !pose.has(parent):
+				continue
+			var joint = pose[control].duplicate()
+			joint.x -= pose[parent].a * height
+			joint.y -= pose[parent].c * height
+			neutral[control] = joint
+		_waist_neutral_poses[key] = neutral
+	return _waist_neutral_poses[key]
 
 
 func _build_bone_transforms(layer_factors = {}, layer_turns = {}):
@@ -3751,8 +3772,11 @@ func _on_character_selected(index, select):
 		ui.save_character_preset.disabled = picked.empty()
 		ui.save_character_preset.text = "Save character preset"
 	if picked.empty():
+		_reset_named_appearance()
 		return
 	for group in picked:
+		if group in GEAR.WORN_GROUPS and group != "mask":
+			continue
 		selections[group] = picked[group]
 		_select_ui_value(group, picked[group])
 	# No dye leaks from the last selection when there is no saved preset.
@@ -3801,6 +3825,10 @@ func _on_character_selected(index, select):
 	_apply_character_appearance(game_appearance)
 	if config.load(CHARACTER_PRESET_FILE) == OK:
 		var saved = config.get_value(id, "appearance", {})
+		if typeof(saved) == TYPE_DICTIONARY and typeof(saved.get("selections")) == TYPE_DICTIONARY:
+			for group in GEAR.WORN_GROUPS:
+				if group != "mask":
+					saved.selections.erase(group)
 		_restore_character_preset(saved, id)
 		if typeof(saved) == TYPE_DICTIONARY:
 			_apply_character_appearance(saved.get("preview_body", {}))
@@ -3817,6 +3845,44 @@ func _on_character_selected(index, select):
 		_show_character_adjustment(key, value)
 	_select_ui_value("preset", "")
 	_select_ui_value("coverage", coverage_id)
+	_refresh_coverage_pickers()
+	_refresh_all_bindings()
+	_refresh_zone_pickers()
+	_refresh_tail_size_slider()
+	_solve_pose()
+	_rebuild_model()
+
+
+func _reset_named_appearance():
+	var defaults = CATALOGUE.default_selections()
+	for group in defaults:
+		if group in GEAR.WORN_GROUPS:
+			continue
+		selections[group] = defaults[group]
+		_select_ui_value(group, selections[group])
+	coverage_id = ""
+	coverage_colors = []
+	mae_chest_uses_fur = true
+	skin_contrast = 0.0
+	tail_scale = 1.0
+	wings_scale = 1.0
+	_apply_character_appearance({"height": MODIFIERS.HEIGHT_DEFAULT, "axes": CATALOGUE.default_axes(), "proportions": MODIFIERS.defaults()})
+	for channel in CHARACTER_PRESET_STATS.HAIR_CHANNELS + ["skin", "ears"]:
+		if !color_values.has(channel):
+			continue
+		color_values[channel] = Color.white
+		color_values_secondary.erase(channel)
+		_apply_channel_colour(channel, false)
+		for suffix in ["", "/tips"]:
+			var key = "color/" + channel + suffix
+			if ui.has(key):
+				ui[key].color = Color.white
+	for key in ["skin_contrast", "wings_scale"]:
+		var value = 0.0 if key == "skin_contrast" else 1.0
+		if ui.has(key):
+			_set_character_slider(key, value)
+		_show_character_adjustment(key, value)
+	_select_ui_value("coverage", "")
 	_refresh_coverage_pickers()
 	_refresh_all_bindings()
 	_refresh_zone_pickers()
@@ -3864,6 +3930,8 @@ func _restore_character_preset(saved, id):
 	if typeof(saved) != TYPE_DICTIONARY or saved.empty():
 		return
 	for group in saved.get("selections", {}):
+		if group == "face" and id in ["zephyra", "cali"]:
+			continue
 		var part = saved.selections[group]
 		# Legacy preview saves used named IDs, or the same fox tail for all three.
 		# Keep explicit selections made after the new cuts became available.
@@ -4983,7 +5051,7 @@ func _current_draw_order():
 		for slot_name in TITHAND_DRAW_ORDER:
 			order.insert(insertion, slot_name)
 			insertion += 1
-	if doll_id == "female" and !animated.empty() and selections.get("outfit", "") != CHARACTER_PRESET_STATS.CALI_OUTFIT:
+	if doll_id == "female" and !animated.empty() and !_uses_character_order():
 		OUTFIT.LAYERS.keep_sleeves_above_arms(self, order)
 	order = _body_fit.animal_back_order(order)
 	if _hand_up_active():
@@ -4991,6 +5059,7 @@ func _current_draw_order():
 	order = _body_fit.detail_order(order)
 	OUTFIT.LAYERS.keep_winter_gear_above_skin(self, order)
 	_body_fit.finish_leg_order(order)
+	_fix_raised_outfit_layers(order)
 	# The final animated order can move torso scales above the collar.
 	var collar = order.find("equip_collar")
 	if collar >= 0:
@@ -4998,6 +5067,44 @@ func _current_draw_order():
 			if order.find(scale_slot) > order.find("equip_collar"):
 				_apply_draw_order_fixes(order, [{"slot": scale_slot, "before": "equip_collar"}])
 	return order
+
+
+func _fix_raised_outfit_layers(order):
+	if doll_id != "female" or !_alternate_hips_active():
+		return
+	var belt = str(composed.get("equip_pelvis", ""))
+	if belt.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH):
+		return
+	var ana = belt.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+	if !ana and active_named_preset.empty() and !str(selections.get("head", "")).begins_with("character_"):
+		return
+	if !belt.empty():
+		var anchor = "pelvis"
+		for name in ["pelvis_muscle", "race_pelvis", "vagina2", "vagina2_muscle"]:
+			if order.find(name) > order.find(anchor):
+				anchor = name
+		if ana:
+			var first = order.size()
+			for name in ["HipL_up", "HipR_up", "ShinL", "ShinR"]:
+				if order.has(name):
+					first = min(first, order.find(name))
+			if first < order.size():
+				_apply_draw_order_fixes(order, [{"slot":"equip_pelvis", "before":order[first]}])
+		elif order.find("equip_pelvis") < order.find(anchor):
+			_apply_draw_order_fixes(order, [{"slot":"equip_pelvis", "after":anchor}])
+	for side in ["left", "right"]:
+		var cap = side.substr(0, 1).to_upper()
+		var front = "Hip" + cap + "_up"
+		for name in ["Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle", "race_leg_" + side]:
+			if order.find(name) > order.find(front):
+				front = name
+		for limb in ["hip", "shin", "leg"]:
+			var gear = "equip_" + limb + "_" + side
+			if !composed.has(gear) or !order.has(gear):
+				continue
+			if order.find(gear) < order.find(front):
+				_apply_draw_order_fixes(order, [{"slot":gear, "after":front}])
+			front = gear
 
 
 func _front_handjob_active():
@@ -5015,6 +5122,10 @@ func _front_handjob_active():
 # corrections are rules rather than positions, so they are re-applied afterwards
 # instead of being carried through the shuffle - the arms cross the tattoo slot
 # on their way forward, and an index would land one slot out.
+func _uses_character_order():
+	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT]
+
+
 func _draw_order_timeline(animation_name):
 	# Keep the base take's draw order. The tithand/handjob rule above moves
 	# just the hand and arm slots that need to cross in that combination.
@@ -5022,7 +5133,7 @@ func _draw_order_timeline(animation_name):
 		return []
 	var data = _animation_data(animation_name)
 	var timeline = data.get("drawOrder", [])
-	if selections.get("outfit", "") == CHARACTER_PRESET_STATS.CALI_OUTFIT and data.has("cali_order"):
+	if _uses_character_order() and data.has("cali_order"):
 		timeline = data.cali_order
 	# Small/flat chests keep titjob's endpoint order throughout the take
 	# (test_combo and a composed pose with titjob's chest carry its keys). Filter
@@ -5039,7 +5150,11 @@ func _animation_draw_order():
 	for animation_name in _ordered_active_animations():
 		var timeline = _draw_order_timeline(animation_name)
 		var data = _animation_data(animation_name)
-		var cali = selections.get("outfit", "") == CHARACTER_PRESET_STATS.CALI_OUTFIT and data.has("cali_order")
+		if selections.get("outfit", "") == CHARACTER_PRESET_STATS.ERDYNA_OUTFIT and !data.has("cali_order") and animation_name in ["idle1", "idle3"]:
+			entry = []
+			source_order = skeleton.get("cali_order_slots", [])
+			continue
+		var cali = _uses_character_order() and data.has("cali_order")
 		if timeline.empty():
 			if cali and !_is_sex_side_animation(animation_name) and animation_name != HAND_UP_ANIMATION:
 				entry = []
@@ -5058,7 +5173,7 @@ func _animation_draw_order():
 	# Slots absent from the artist export keep their engine positions.
 	var authored = []
 	var missing = []
-	for name in _decode_draw_order(source_order, entry, selections.get("outfit", "") != CHARACTER_PRESET_STATS.CALI_OUTFIT):
+	for name in _decode_draw_order(source_order, entry, !_uses_character_order()):
 		if name in order:
 			authored.append(name)
 		elif CHARACTER_PRESET_STATS.SANTA_LIMBS.has(name) and _is_named_leg_layer(name):
@@ -5077,7 +5192,7 @@ func _animation_draw_order():
 
 func _is_named_leg_layer(slot_name):
 	var piece = str(composed.get(slot_name, ""))
-	return piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 
 
 func _insert_named_leg_layers(order):
@@ -5421,7 +5536,7 @@ func _resolve_attachment(slot):
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
 	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
-	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 	if ana or aire:
 		attachment_name = _ana_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
@@ -5495,6 +5610,13 @@ func _resolve_attachment(slot):
 		var chosen = str(_anatomy_variants(slot_name).get(_selected_anatomy_variant(slot_name), ""))
 		if attachments.get(slot_name, {}).has(chosen):
 			attachment_name = chosen
+	if slot_name.begins_with("equip_leg_") or slot_name.begins_with("equip_hip_") or slot_name.begins_with("equip_shin_"):
+		if !active_named_preset.empty() or str(selections.get("head", "")).begins_with("character_"):
+			if _alternate_hips_active():
+				var cuts = attachments.get(slot_name, {})
+				var human = attachment_name.replace("_beastkin", "")
+				if cuts.has(human):
+					attachment_name = human
 	if !attachments.has(slot_name) or !attachments[slot_name].has(attachment_name):
 		push_warning("Doll2Preview: composed attachment `%s/%s` is not in the export" % [slot_name, attachment_name])
 		return {}
@@ -5519,6 +5641,12 @@ func _ana_attachment(slot, setup):
 	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
 	var selected = setup
 	if slot.begins_with("equip_hand_"):
+		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH):
+			var palm = "hand_" + side
+			if animation_attachments.has(palm) and str(animation_attachments[palm]).empty():
+				return ""
+			var glove = str(animation_attachments.get(slot, setup))
+			return glove if choices.has(glove) else setup
 		return _ana_glove_attachment(side, setup, choices)
 	elif slot.begins_with("equip_leg_") or slot.begins_with("equip_shin_") or slot.begins_with("equip_hip_"):
 		var cap = side.substr(0, 1).to_upper()
@@ -5557,6 +5685,8 @@ func _ana_attachment(slot, setup):
 # Match the palm that actually renders, after layers and race variants have
 # resolved. An explicit hide or a replaced palm must not leave a loose glove.
 func _ana_glove_attachment(side, _setup, choices):
+	if _hand_up_active() and _setup.begins_with(CHARACTER_PRESET_STATS.ANA_PATH):
+		return ""
 	for animation_name in _ordered_active_animations():
 		var owner = str(composed_info.get(animation_name, {}).get("owners", {}).get("arms", animation_name))
 		if "handjob" in owner.to_lower() or "handjob" in str(animation_name).to_lower():
@@ -6053,7 +6183,7 @@ func _apply_mesh_size_modifiers(points, slot, attachment):
 	var slot_name = str(slot.name)
 	# The Cali skirt is already fitted in Spine. Do not run the generic
 	# waist and stretch solver on the authored hem after skinning.
-	if slot_name == "equip_pelvis" and named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH):
+	if slot_name == "equip_pelvis" and (named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH)):
 		return points
 	if slot_name.begins_with("equip_"):
 		points = OUTFIT.PROFILES.adjust_cut(self, points, slot_name, named_path)

@@ -17,6 +17,11 @@ const SANTA_DROP = {
 
 
 static func adjust_cut(model, points, slot_name, path):
+	if slot_name == "equip_pelvis" and path == PRESETS.AIRE_PATH + "pelvis_aire":
+		var offset = Vector2(-3, 5) * model._display_scale()
+		for i in range(points.size()):
+			points[i] += offset
+		return points
 	var drop = 0.0
 	if path.begins_with(PRESETS.FROZEN_PATH):
 		if slot_name.begins_with("equip_shin_"):

@@ -50,6 +50,9 @@ const SANTA_PATH = "characters/126_armory_set_santa/"
 const ANA_OUTFIT = "outfit_ana"
 const ANA_FOLDER = "127_armory_set_anastasia/"
 const ANA_PATH = "characters/" + ANA_FOLDER
+const ERDYNA_OUTFIT = "outfit_erdyna"
+const ERDYNA_FOLDER = "132_erdyna_outfit/"
+const ERDYNA_PATH = "characters/" + ERDYNA_FOLDER
 const CALI_OUTFIT = "outfit_cali"
 const CALI_FOLDER = "130_cali_outfit/"
 const CALI_PATH = "characters/" + CALI_FOLDER
@@ -175,8 +178,24 @@ static func install(built, donor, imported, bone_map, body_map):
 		if (EXTRA_LAYERS.has(slot.name) or SANTA_LIMBS.has(slot.name)) and source_skin.has(slot.name) and !attachments.has(slot.name):
 			built.slot_data.append({"name": slot.name, "bone": slot.bone})
 			attachments[slot.name] = {}
-	# Keep the base torso and its deformation keys with the matching shoulders.
-	# The character export has a different boundary at both shoulder seams.
+	# Keep the character export's torso weights and deformation channels together.
+	# The separate idle4 attachment belongs to the base rig.
+	for key in ["torso", "beastkin_torso"]:
+		var source = source_skin.get("torso", {}).get(key, {})
+		if source.empty() or !attachments.get("torso", {}).has(key):
+			continue
+		var mesh = _retarget(source, body_map)
+		if mesh.empty():
+			continue
+		var region = imported.atlas.get(source.get("path", ""), {})
+		var page = imported.pages.get(region.get("page", ""), {})
+		if page.get("texture") == null:
+			continue
+		mesh["path"] = ATTACHMENT_PREFIX + source.path
+		built.atlas[mesh.path] = region
+		built.pages[region.page] = page
+		attachments.torso[key] = mesh
+		_copy_character_curves(built.skeleton, donor, "torso", key, key, source, body_map)
 	var folder_pattern = RegEx.new()
 	folder_pattern.compile("^[3-9][0-9]_([a-z0-9]+)$")
 	var names = {}
@@ -211,6 +230,9 @@ static func install(built, donor, imported, bone_map, body_map):
 	var cali = _install_santa(built, donor, source_skin, imported, body_map, attachments, CALI_FOLDER)
 	if !cali.empty():
 		definitions[CALI_OUTFIT] = {"group": "outfit", "display": "Cali", "slots": cali, "unpainted": true}
+	var erdyna = _install_santa(built, donor, source_skin, imported, body_map, attachments, ERDYNA_FOLDER)
+	if !erdyna.empty():
+		definitions[ERDYNA_OUTFIT] = {"group": "outfit", "display": "Erdyna", "slots": erdyna, "unpainted": true}
 	for slot in SLOT_GROUPS:
 		if !attachments.has(slot):
 			continue
@@ -275,6 +297,10 @@ static func install(built, donor, imported, bone_map, body_map):
 		for group in REPLACED:
 			if id in REPLACED[group]:
 				selection[group] = defaults[id][group]
+		if id in ["zephyra", "cali"]:
+			var other = "cali" if id == "zephyra" else "zephyra"
+			if names.get(other, {}).has("face"):
+				selection["face"] = names[other].face
 		if id == "lilith" and names.has("lilia") and names.lilia.has("face"):
 			selection["face"] = names.lilia.face
 		if id == "erdyna":
@@ -290,6 +316,7 @@ static func install(built, donor, imported, bone_map, body_map):
 static func _install_santa(built, donor, source_skin, imported, bone_map, attachments, folder = "126_armory_set_santa/"):
 	var frozen = folder == FROZEN_FOLDER
 	var ana = folder == ANA_FOLDER
+	var erdyna = folder == ERDYNA_FOLDER
 	var cali = folder == CALI_FOLDER
 	var amelia = folder == AMELIA_FOLDER
 	var aire = folder == AIRE_FOLDER
@@ -322,6 +349,19 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 			var suffix = side.substr(0, 1)
 			variants["equip_leg_" + side] = ["body_fit", {"human": "leg" + suffix + "_daisy", "beastkin": "leg" + suffix + "_daisy_beastkin"}]
 			variants["equip_shin_" + side] = ["body_fit", {"human": "shin" + suffix.to_upper() + "_daisy", "beastkin": "shin" + suffix + "_daisy_beastkin"}]
+	if erdyna:
+		variants["equip_belly"] = ["pregnancy", {"mid": "pregnancy_mid_erdyna", "big": "pregnancy_big_erdyna"}]
+		variants["equip_breasts"] = ["tits_size", {"flat": "tits_flat_erdyna", "small": "tits_small_erdyna",
+			"normal": "tits_normal_erdyna", "large": "tits_large_erdyna", "big": "tits_big_erdyna"}]
+		for side in ["left", "right"]:
+			var cap = side.substr(0, 1).to_upper()
+			for limb in ["leg", "shin"]:
+				var base = limb + cap + "_erdyna"
+				variants["equip_" + limb + "_" + side] = ["body_fit", {"human": base, "beastkin": base + "_beastkin"}]
+			var gloves = {}
+			for pose in ["1", "2", "3"]:
+				gloves[pose] = "hand" + cap + pose + "_erdyna"
+			variants["equip_hand_" + side] = ["hand_pose", gloves]
 	if cali:
 		variants["equip_belly"] = ["pregnancy", {"mid": "pregnancy_mid_cali", "big": "pregnancy_big_cali"}]
 		variants["equip_breasts"] = ["tits_size", {"flat": "tits_flat_cali", "small": "tits_small_cali",
@@ -354,7 +394,7 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 		for key in source_skin[slot]:
 			var source = source_skin[slot][key]
 			var path = source.get("path", source.get("name", key))
-			if !(str(path) if ana or aire or daisy or amelia or cali else str(key)).begins_with(folder):
+			if !(str(path) if ana or aire or daisy or amelia or cali or erdyna else str(key)).begins_with(folder):
 				continue
 			var region = imported.atlas.get(path, {})
 			var page = imported.pages.get(region.get("page", ""), {})
@@ -363,7 +403,7 @@ static func _install_santa(built, donor, source_skin, imported, bone_map, attach
 				mesh = source.duplicate(true)
 			if mesh.empty() or page.get("texture") == null:
 				continue
-			var id = ATTACHMENT_PREFIX + folder + str(key).get_file() if ana or aire or daisy or amelia or cali else ATTACHMENT_PREFIX + key
+			var id = ATTACHMENT_PREFIX + folder + str(key).get_file() if ana or aire or daisy or amelia or cali or erdyna else ATTACHMENT_PREFIX + key
 			mesh["path"] = ATTACHMENT_PREFIX + path
 			attachments[slot][id] = mesh
 			built.atlas[mesh.path] = region
@@ -514,7 +554,7 @@ static func _copy_character_curves(skeleton, donor, slot, key, attachment_id, so
 						return
 					bases.append(bind[1])
 					i += 4
-		if (attachment_id.begins_with(ANA_PATH) or attachment_id.begins_with(AIRE_PATH) or attachment_id.begins_with(DAISY_PATH) or attachment_id.begins_with(AMELIA_PATH) or attachment_id.begins_with(CALI_PATH)) and !bases.empty() and curve.has("deform"):
+		if (slot == "torso" or attachment_id.begins_with(ANA_PATH) or attachment_id.begins_with(AIRE_PATH) or attachment_id.begins_with(DAISY_PATH) or attachment_id.begins_with(AMELIA_PATH) or attachment_id.begins_with(CALI_PATH) or attachment_id.begins_with(ERDYNA_PATH)) and !bases.empty() and curve.has("deform"):
 			curve = curve.duplicate(true)
 			for frame in curve.deform:
 				var values = frame.get("vertices", [])

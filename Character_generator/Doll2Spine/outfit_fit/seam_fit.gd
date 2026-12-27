@@ -335,6 +335,10 @@ func _constrain(model, down, shifts, art, tri):
 func _solve(model, join, settled):
 	var upper = join[0]
 	var lower = join[1]
+	# Underwear 2's cups follow their authored skinning. The waist panel
+	# can close the seam against them, but must never pull them along.
+	if lower.slot.name == "equip_breasts" and str(lower.attachment._attachment_name).begins_with("tits_underwear2_"):
+		return false
 	if !upper.clipping.empty() or !lower.clipping.empty():
 		return false
 	if !is_instance_valid(upper.polygon) or !is_instance_valid(lower.polygon):
