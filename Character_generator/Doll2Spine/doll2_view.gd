@@ -2100,6 +2100,8 @@ func _apply_saved_named_appearance(doll_id, live):
 		saved["coverage"] = model.coverage_id
 		saved["coverage_colors"] = model.coverage_colors
 		saved["coverage_configured"] = true
+	if id in ["cali", "zephyra"]:
+		parts.erase("face")
 	if id == "lilith" and parts.get("face", "") == "character_lilith_face":
 		parts.erase("face")
 	saved["axes"] = {}
