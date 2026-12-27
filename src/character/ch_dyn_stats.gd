@@ -114,9 +114,19 @@ func _repair_core_trait_effects():
 	for effect_record in effects_stored:
 		if effect_record is Dictionary and effect_record.has('id'):
 			present[effect_record.id] = true
-	for effect in effects_pool.get_effects_for_char(person.id, true):
-		if effect.template_id != null:
-			present[effect.template_id] = true
+	# Conditional effects still belong to the character when their condition is false.
+	for stack_id in effects_temp_stored.values():
+		var stack = effects_pool.get_stack_by_id(stack_id)
+		if stack == null:
+			continue
+		for eid in stack.effects:
+			var effect = effects_pool.get_effect_by_id(eid)
+			if effect != null and effect.is_stored and effect.is_applied and effect.owner == person.id and effect.template_id != null:
+				present[effect.template_id] = true
+	for rec in effects_temp_globals:
+		var global_effect = effects_pool.get_effect_by_id(rec.id)
+		if global_effect != null and global_effect.template_id != null:
+			present[global_effect.template_id] = true
 	for effect_id in Traitdata.traits.core_trait.effects:
 		if present.has(effect_id):
 			continue

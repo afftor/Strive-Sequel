@@ -676,6 +676,8 @@ func fix_serialization():
 
 
 func fix_serialization_postload():
+	# Load and import have restored all owners here. Validate before repairing any traits.
+	effects_pool.validate_stored_effects()
 	for p in characters:
 		characters[p].fix_serialization_postload()
 	for p in babies:

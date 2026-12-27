@@ -65,6 +65,12 @@ var skills = {
 			{code = 'at_arch', target = 'caster', period = 'predamage', queue_duration = 0.0, is_cast = true}],
 		sounddata = {initiate = null, strike = 'bow', hit = null},
 		value = 1.2,
+		variations = [
+			{
+				reqs = [{code = 'has_status', status = 'sniper_hide', check = true}],
+				append = {tags = 'stealth_casting'},
+			}
+		]
 	},
 	ensnare = {
 		code = 'ensnare',

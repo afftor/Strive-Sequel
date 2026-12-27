@@ -56,35 +56,28 @@ func deserialize(savedict):
 	effects_temp_stored = savedict.effects_temp_stored.duplicate()
 	effects_temp_globals = savedict.effects_temp_globals.duplicate()
 
+func has_stored_effect(eff):
+	if eff is temp_e_global:
+		for rec in effects_temp_globals:
+			if rec is Dictionary and rec.get('id') == eff.id:
+				return true
+		return false
+	var code = eff.template.get('stack', 'default')
+	var stack = effects_pool.stacks.get(effects_temp_stored.get(code))
+	return stack != null and stack.has_effect(eff.id)
+
+
 func fix_serialize():
-	var effs = effects_pool.get_effects_for_char(parent.get_ref().id, true)
-	for eff in effs:
-		if eff is temp_e_global:
-			var f = false
-			for rec in effects_temp_globals:
-				if rec.id == eff.id:
-					f = true
-					break
-			if !f:
-				print("global effect %s / %s is removed as not applied to its owner" % [eff.id, str(eff.template_id)])
-				eff.is_applied = false
-		else:
-			var stid = 'default'
-			if eff.template.has('stack'): 
-				stid = eff.template.stack
-			var stack = null
-			if effects_temp_stored.has(stid):
-				stack = effects_pool.get_stack_by_id(effects_temp_stored[stid])
-				if stack == null:
-					#an id the pool cannot answer for is no better than no id at all, and leaving
-					#it in place would make every later reader of it throw
-					effects_temp_stored.erase(stid)
-			if stack == null:
-				print("stacked effect %s / %s is removed as not applied to its owner - no stack" % [eff.id, stid])
-				eff.is_applied = false
-			elif !stack.has_effect(eff.id):
-				print("stacked effect %s / %s / %s is removed as not applied to its owner - no effect" % [eff.id, stid, str(eff.template_id)])
-				eff.is_applied = false
+	# A retired template can leave a record even when there is no effect to validate.
+	var owner_id = parent.get_ref().id
+	for i in range(effects_temp_globals.size() - 1, -1, -1):
+		var rec = effects_temp_globals[i]
+		var eff = effects_pool.effects.get(rec.get('id')) if rec is Dictionary else null
+		if !(eff is temp_e_global) or !eff.is_applied or !eff.is_stored or eff.owner != owner_id:
+			effects_temp_globals.remove(i)
+	for code in effects_temp_stored.keys():
+		if !effects_pool.stacks.has(effects_temp_stored[code]):
+			effects_temp_stored.erase(code)
 
 
 func add_eff_to_stack(e_id, timestamp = null):

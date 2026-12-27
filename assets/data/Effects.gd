@@ -409,6 +409,7 @@ var effect_table = {
 		stack = 'dayoff',
 		duration = 4,
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		rem_event = [variables.TR_DEATH],
 		tags = ['no_job', 'no_combat'],
 		buffs = ['b_dayoff'],
@@ -420,6 +421,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'food',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		statchanges = {productivity = 0.05, exp_gain_mod = 0.05},
 		buffs = [
@@ -434,6 +436,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'food',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		statchanges = {productivity = -0.1},
 		tags = ['food_dislike'],
@@ -708,6 +711,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		tags = ['addition_rest_tick', 'injury'],
 		statchanges = {hpmax_add_part = -0.2},
@@ -737,6 +741,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		target = 'owner',
 		duration = 'arg',
 		sub_effects = [],
@@ -753,6 +758,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		target = 'owner',
 		duration = 4,
 		sub_effects = [],
@@ -1464,6 +1470,7 @@ var effect_table = {
 		target = 'target',
 		stack = "satisfaction",
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 6,
 		statchanges = {productivity = 0.1},
 		buffs = [
@@ -1479,6 +1486,7 @@ var effect_table = {
 		target = 'target',
 		stack = "satisfaction",
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 6,
 		statchanges = {productivity = 0.2},
 		buffs = [
@@ -1495,6 +1503,7 @@ var effect_table = {
 		duration = 2,
 		stack = 'celena_bless',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {damage_reduction = 30},
 		sub_effects = [{
 				type = 'oneshot',
@@ -1510,6 +1519,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'freya_bless',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {armorpenetration = 30, hitrate = 25},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/heavyshot.png",
@@ -1521,6 +1531,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'celena_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {hpmax_mul = 0.5},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/BloodMagic.png",
@@ -1532,6 +1543,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'hybris_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {armor_mul = 0.5},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/Acid-spit.png",
@@ -1543,6 +1555,7 @@ var effect_table = {
 		duration = 8,
 		stack = 'freya_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {evasion = -50, hitrate = -50},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/BloodMagic.png",
@@ -1553,6 +1566,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'coffin_bless',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 2,
 		statchanges = {exp_gain_mod = 0.2},
 		buffs = [

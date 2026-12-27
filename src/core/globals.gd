@@ -1,5 +1,5 @@
 extends Node
-const gameversion = '0.16.6a'
+const gameversion = '0.16.7a'
 #pure data script, no autoloads of its own - see its header
 const SaveSanitizer = preload("res://src/core/save_sanitizer.gd")
 #same rule as the sanitizer
@@ -1985,7 +1985,6 @@ func LoadGame(filename):
 	repair_grasha_questline()
 	repair_removed_portraits()
 	repair_lira_tribal_outfit()
-	input_handler.clear_portrait_cache() #cached shots belong to the session that took them
 	ResourceScripts.game_party.force_update_portraits()
 	loadscreen.set_progress(45)
 	yield(get_tree(), 'idle_frame')
@@ -4274,6 +4273,9 @@ func common_effects(effects, from_event = false):
 				ResourceScripts.game_party.get_spouse().unlock_class('spouse')
 				ResourceScripts.game_party.get_spouse().set_slave_category('spouse')
 				ResourceScripts.game_party.get_spouse().set_stat('surname', ResourceScripts.game_party.get_master().get_stat('surname'))
+				# The mansion is hidden during the ceremony. Refresh the status and training action on return.
+				if is_instance_valid(input_handler.slave_list_node):
+					input_handler.queue_slave_list_rebuild()
 				input_handler.achievements.try_add_wed_achimnt(ResourceScripts.game_party.get_spouse().get_stat('unique'))
 			'after_wedding_event':
 				after_wedding_event(ResourceScripts.game_party.get_spouse().get_stat('unique'))
@@ -4544,7 +4546,7 @@ func valuecheck(dict):
 		'spouse_has_event':
 			if ResourceScripts.game_progress.spouse == null: return false
 			var spouse_char = ResourceScripts.game_party.get_spouse()
-			if spouse_char == null: return false
+			if spouse_char == null or !spouse_char.is_unique(): return false
 			var event_name = spouse_char.get_stat('unique')+"_wedding_1"
 			return scenedata.scenedict.has(event_name)
 		'active_character_checks':

@@ -1,3 +1,65 @@
+0.16.7a
+Fixed crash/errors on certain sex poses
+Fixed some Lira scenes missing from the gallery
+Fixed some marksmanship skills ignoring Sniper's stealth bonus
+0.16.7
+
+Character appearance
+	17 story characters now have individual animated paperdolls. The new looks cover Aire, Amelia, Anastasia, Cali, Daisy, Erdyna, Grasha, Hara, Heleviel, Jean, Kuro, Lilia, Lilith, Lira, Mae, Rouge and Zephyra.
+	For each story character, you can choose a doll or a sprite independently on the expanded character card and in the sex menu. Older saves use your previous choice for both settings until you change one.
+	Story scenes keep their original artwork. Fixed sprite shading and a bug that could replace a static portrait after you switched the doll off.
+	The beauty parlor lets you restore individual features without losing your other edits. You can recolor a character's signature hairstyle and restore its original colors.
+	Added three elven ear styles, two fox ear styles, one goblin ear style and a second wolf tail. Female dolls also have three styles of glasses.
+	Improved the fit of clothing on different body shapes and in motion. Fixed gaps at the waist, misplaced sleeves, gloves and stockings, and layering issues with legs, wings, tails and tattoos.
+	Dialogue on dates now recognizes more styles of fox and rabbit ears and fox and wolf tails.
+
+
+Flesh Rites
+	Level 2 unlocks two new rites. Each requires a prepared circle, 1,000 gold and 50 mana.
+	Swift Birth brings a visible pregnancy to term immediately. You still decide whether to keep the newborn.
+	Coming of Age completes a child's upbringing immediately and grants the full results of the training you chose. The rites panel shows the days left until adulthood.
+	Pregnancy descriptions, notifications and dialogue now follow the stage shown on the doll, including for characters with Breeder.
+
+Mansion
+	The Production panel can be collapsed. It shows stock, storage limits, output per turn and each worker's contribution. You can also check remaining deposits, estimated service income and the settlement's available funds.
+	The farm has a single card with a breakdown by product and a hint when no product is selected.
+	The crafting queue shows progress on item upgrades and explains delays caused by missing workers, materials, gold or an out-of-season recipe.
+	Viewing production no longer starts orders or spends materials.
+	Choose workers, builders and residents from a portrait grid. The most productive candidates appear first for jobs. When assigning beds, you can see each person's current room.
+	Newly loaded portraits no longer reset scrolling. Hidden rows no longer block panning across the mansion plan.
+	Added 36 icons for rooms and upgrades.
+	After a wedding, the mansion list now updates your spouse's status and training button as soon as you return.
+
+Expeditions and guild orders
+	Fighters, including the leader, must agree to fight. Gatherers must agree to work. The game checks both roles when swapping party members and again before departure.
+	Expedition members cannot be sold or handed over for an order until they finish resting after their return.
+	The market checks that the character you confirmed is still selected. Guild orders check the character's eligibility again at delivery.
+
+Classes and skills
+	Spellsword, Arcane Blade, Templar, Battle Smith and Monk now appear under Combat. Dancer appears under Social.
+	Class tooltips show how many skill tree points the class grants and how many points the character has spent or has left.
+	Added 47 skill tree icons and updated the corresponding skill and effect icons.
+	Clarified descriptions for counterattacks, traps, shields, elemental effects, healing and gathering. Inspire and Stonewall show the bonus for the current rank. Death Trap has its own tooltip.
+	Character tooltips show icons for charges, highlight empty charges in red and adjust the layout near the edge of the screen.
+
+Sex scenes
+	Reworked orgasm animations with a gradual buildup, a held pose, breathing and a smoother transition into the next action.
+	The chosen target now affects the animation, facial expressions and visible traces. In group scenes, effects stay with the correct partner when you switch portraits.
+	Added seven sound effects that follow the timing and speed of the animation.
+	Using drinks, potions or pheromones now preserves the selected roles. A participant without a role can use an item and wait without changing the selection.
+	Several participants can wait together without a partner. The game now records who took part and who watched each action, including bonus actions.
+	Fixed cases where the same participant could end up on both sides of an action or impregnate themselves.
+
+Events and fixes
+	The third answer in Zephyra's church conversation now gets its own reply. Fixed typos in Aire's and Kuro's dialogue.
+	Fixed an error when checking for a special wedding scene with a non-story character.
+	Fixed a bug that could make the White Stag flee after defeat and leave you without the rewards.
+	Fixed a combat freeze when a transformed fighter's old card still had animations queued. A replaced fighter can no longer transform someone else in the same slot.
+	Loading a save during Game Over, including with F9, no longer sends you back to the main menu a few seconds later.
+	Loading or importing a save now clears outdated effect records and preserves conditional effects even when their conditions are temporarily unmet.
+	Reduced unnecessary stat recalculations during work, overnight rest and the countdown of temporary effects.
+
+
 0.16.6a
 Sex scenes:
 	New group actions: Triple Penetration and Quintuple Penetration 

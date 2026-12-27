@@ -481,9 +481,11 @@ func mark_slept_rough():
 	#effect condition, and conditions are only re-read when a character is told to rebuild
 	var touched = {}
 	for char_id in before:
-		touched[char_id] = true
+		if !slept_rough_ids.has(char_id):
+			touched[char_id] = true
 	for char_id in slept_rough_ids:
-		touched[char_id] = true
+		if !before.has(char_id):
+			touched[char_id] = true
 	for char_id in touched:
 		var person = ResourceScripts.game_party.characters.get(char_id)
 		if person is Object and person.has_method('reset_rebuild'):

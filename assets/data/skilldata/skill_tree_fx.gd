@@ -106,6 +106,12 @@ var skills = {
 		sfx = [{code = 'projectile_arrow', target = 'target', period = 'predamage', duration = 0.4, queue_duration = 0.4, speed = 2.0, size = 1.0}],
 		sounddata = {initiate = null, strike = 'bow', hit = null},
 		value = 0.36,
+		variations = [
+			{
+				reqs = [{code = 'has_status', status = 'sniper_hide', check = true}],
+				append = {tags = 'stealth_casting'},
+			}
+		]
 	},
 	#Leadership - Regroup: mana for the other fighters, once a fight
 	regroup = {

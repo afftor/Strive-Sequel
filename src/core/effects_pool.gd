@@ -135,6 +135,17 @@ func cleanup():
 			stacks.erase(id)
 
 
+func validate_stored_effects():
+	# Walk the pool once. A stored effect must also be linked from its owner.
+	for eff in effects.values():
+		if !eff.is_stored or !eff.is_applied or !(eff.owner is String):
+			continue
+		var person = eff.get_applied_obj()
+		if person != null and !person.dyn_stats.has_stored_effect(eff):
+			print("effect %s / %s is no longer linked to its owner" % [eff.id, str(eff.template_id)])
+			eff.is_applied = false
+
+
 func postload():
 	for eff in effects.values():
 		if eff.template.type != 'trigger':

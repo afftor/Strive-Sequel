@@ -57,7 +57,6 @@ var bone_region = {}
 var slot_region = {}
 var penis_bones = {}
 var setup_slots = []
-var setup_index = {}
 
 
 func _init(skeleton_data):
@@ -86,9 +85,7 @@ func _init(skeleton_data):
 		for bone_name in PENIS_CHAINS[slot_name]:
 			penis_bones[bone_name] = slot_name
 	for definition in skeleton.get("slots", []):
-		var slot_name = str(definition.get("name", ""))
-		setup_index[slot_name] = setup_slots.size()
-		setup_slots.append(slot_name)
+		setup_slots.append(str(definition.get("name", "")))
 	_classify_slots()
 
 
@@ -184,9 +181,7 @@ func compose(recipe):
 	for slot_name in PENIS_CHAINS.keys():
 		if !placed.has(slot_name):
 			result.slots[slot_name] = {"attachment": [{}]}
-	var draw = _merge_draw_order(takes, owners, base, stretch, placed)
-	if !draw.empty():
-		result["drawOrder"] = draw
+	_merge_draw_order(takes, owners, base, stretch, placed, result)
 	var roles = {}
 	for slot_name in placed.keys():
 		roles[slot_name] = placed[slot_name][2]
@@ -402,15 +397,30 @@ func _setup_basis(bone_name):
 # Each take moves the slots of its own regions; a moved slot lands between the
 # same neighbours it had in its take, and a penis that changed slot lands where
 # its take had drawn the slot it came from.
-func _merge_draw_order(takes, owners, base, stretch, placed):
+func _merge_draw_order(takes, owners, base, stretch, placed, result):
+	# Character takes have their own setup order, including split clothing layers.
+	# Keep that order for the preview to project onto the catalogue after the merge.
+	var slots = animations[base].get("draw_order_source_slots", setup_slots).duplicate()
+	if animations[base].has("draw_order_source_slots"):
+		result["draw_order_source_slots"] = slots
+	if takes.size() == 1:
+		if animations[base].has("drawOrder"):
+			result["drawOrder"] = animations[base].drawOrder.duplicate(true)
+		return
 	var times = []
 	for take in takes:
 		for frame in animations[take].get("drawOrder", []):
 			var time = stepify(float(frame.get("time", 0.0)) * stretch[take], 0.0001)
 			if !(time in times):
 				times.append(time)
+			# An overlay can move layers the base export lacks, e.g. race_arm_left.
+			if take != base:
+				for entry in frame.get("offsets", []):
+					var name = str(entry.get("slot", ""))
+					if slot_region.has(name) and _slot_owner(name, owners, base) == take and !slots.has(name):
+						slots.append(name)
 	if times.empty():
-		return []
+		return
 	times.sort()
 	var renames = {}
 	var penis_sources = {}
@@ -428,7 +438,7 @@ func _merge_draw_order(takes, owners, base, stretch, placed):
 		var all_moved = {}
 		for take in takes:
 			var offsets = _offsets_at(animations[take].get("drawOrder", []), time / stretch[take])
-			var full = _apply_offsets(offsets)
+			var full = decode_draw_order(animations[take].get("draw_order_source_slots", setup_slots), offsets)
 			var moved = {}
 			for entry in offsets:
 				var slot_name = str(entry.get("slot", ""))
@@ -440,7 +450,7 @@ func _merge_draw_order(takes, owners, base, stretch, placed):
 				all_moved[renames[take].get(slot_name, slot_name)] = true
 			plans.append([full, moved, renames[take]])
 		var order = []
-		for slot_name in setup_slots:
+		for slot_name in slots:
 			if !all_moved.has(slot_name):
 				order.append(slot_name)
 		for plan in plans:
@@ -469,11 +479,11 @@ func _merge_draw_order(takes, owners, base, stretch, placed):
 				order.erase(placed_name)
 				order.insert(order.find(anchor) + 1 if anchor != "" else 0, placed_name)
 				inserted[slot_name] = true
-		var key = {"offsets": _encode(order, all_moved)}
+		var key = {"offsets": _encode(slots, order, all_moved)}
 		if time > 0.0:
 			key["time"] = time
 		keys.append(key)
-	return keys
+	result["drawOrder"] = keys
 
 
 func _offsets_at(timeline, time):
@@ -484,51 +494,46 @@ func _offsets_at(timeline, time):
 	return current
 
 
-# Spine's own reading of a draw-order key.
-func _apply_offsets(offsets):
-	var count = setup_slots.size()
-	var order = []
-	order.resize(count)
-	for index in range(count):
-		order[index] = -1
-	var unchanged = []
-	var original = 0
+# Both playback and composition read offsets relative to the authoring export.
+# Walk its slots once so unordered keys cannot make a forward cursor run past them.
+static func decode_draw_order(slots, offsets):
+	var moves = {}
 	for entry in offsets:
-		var slot_index = int(setup_index.get(str(entry.get("slot", "")), -1))
-		if slot_index < 0:
-			continue
-		while original != slot_index:
-			unchanged.append(original)
-			original += 1
-		order[original + int(entry.get("offset", 0))] = original
-		original += 1
-	while original < count:
-		unchanged.append(original)
-		original += 1
-	for index in range(count - 1, -1, -1):
-		if order[index] == -1:
+		moves[str(entry.get("slot", ""))] = int(entry.get("offset", 0))
+	var order = []
+	order.resize(slots.size())
+	var unchanged = []
+	for index in range(slots.size()):
+		var name = slots[index]
+		if moves.has(name):
+			var target = index + moves[name]
+			if target >= 0 and target < order.size() and order[target] == null:
+				order[target] = name
+				continue
+		unchanged.append(name)
+	for index in range(order.size() - 1, -1, -1):
+		if order[index] == null:
 			order[index] = unchanged.pop_back()
-	var names = []
-	for index in order:
-		names.append(setup_slots[index])
-	return names
+	return order
 
 
-func _encode(order, moved):
+func _encode(slots, order, moved):
 	var position = {}
 	for index in range(order.size()):
 		position[order[index]] = index
 	var offsets = []
-	for slot_name in setup_slots:
-		if moved.has(slot_name) and position[slot_name] != setup_index[slot_name]:
-			offsets.append({"slot": slot_name, "offset": position[slot_name] - setup_index[slot_name]})
-	if _apply_offsets(offsets) == order:
+	for index in range(slots.size()):
+		var slot_name = slots[index]
+		if moved.has(slot_name) and position[slot_name] != index:
+			offsets.append({"slot": slot_name, "offset": position[slot_name] - index})
+	if decode_draw_order(slots, offsets) == order:
 		return offsets
 	# every slot that is out of place, which always reads back
 	offsets = []
-	for slot_name in setup_slots:
-		if position[slot_name] != setup_index[slot_name]:
-			offsets.append({"slot": slot_name, "offset": position[slot_name] - setup_index[slot_name]})
+	for index in range(slots.size()):
+		var slot_name = slots[index]
+		if position[slot_name] != index:
+			offsets.append({"slot": slot_name, "offset": position[slot_name] - index})
 	return offsets
 
 

@@ -177,7 +177,12 @@ func _ready():
 	$Panel/BodyDisplay/ragdoll.connect("undress_level_changed", self, "_on_doll_undress_level_changed")
 	$Panel/HBoxContainer/test.text = tr("INTERACTION_TEST_CATEGORY")
 	$Panel/TestControls/OutfitLabel.text = tr("DOLL2_PREVIEW_OUTFIT")
-	$Panel/TestControls/Outfit.connect("item_selected", self, "_on_test_outfit_selected")
+	# Replace the scene's OptionButton with the complete scrollable picker.
+	var outfit = preload("res://gui_modules/Interaction/Modules/TestOutfitPicker.tscn").instance()
+	modding_core.replace_node($Panel/TestControls/Outfit, outfit)
+	outfit.icon = get_icon("arrow", "OptionButton")
+	outfit.connect("pressed", self, "_open_test_outfits")
+	outfit.get_node("Popup/Scroll/Rows/Button").add_stylebox_override("hover", get_stylebox("hover", "PopupMenu"))
 	$Panel/TestControls/Orgasm.text = tr("INTERACTION_TEST_TRIGGER_ORGASM")
 	$Panel/TestControls/Orgasm.connect("pressed", self, "_on_test_orgasm_pressed")
 	$Panel/TestControls/ClearSemen.text = tr("INTERACTION_TEST_CLEAR_SEMEN")
@@ -422,6 +427,8 @@ func _fire_bonus_action(action, fixed_member, fixed_is_giver, partner):
 		trigger_bonus_action(action, partner, fixed_member)
 
 func trigger_bonus_action(action, giver_member, taker_member):
+	if giver_member.id == taker_member.id:
+		return
 	givers = [giver_member]
 	takers = [taker_member]
 	startscene(action)
@@ -905,21 +912,25 @@ const TEST_PENIS_SIZE = 'average'
 func createtestdummy(story = null):
 	var person = ResourceScripts.scriptdict.class_slave.new("local_recruit")
 	if story != null:
-		person.generate_predescribed_character(story.duplicate(true))
+		var data = story.duplicate(true)
+		# Apply the dummy override before generation tries to resolve the absent campaign master.
+		data.vaginal_virgin_lost = null
+		person.generate_predescribed_character(data)
 		# Use the animated doll without reshooting the story portrait on disk.
 		person.set_stat("use_paperdoll", true)
 		person.set_stat("use_interaction_paperdoll", true)
-	elif participants.size() < TEST_MALES:
-		person.create('random', 'male', 'adult')
-	elif participants.size() < TEST_MALES + TEST_FUTAS:
-		person.create('random', 'futa', 'adult')
 	else:
-		person.create('random', 'female', 'adult')
+		var sex = 'female'
+		if participants.size() < TEST_MALES:
+			sex = 'male'
+		elif participants.size() < TEST_MALES + TEST_FUTAS:
+			sex = 'futa'
+		person.create('random', sex, 'adult')
+		person.set_stat('vaginal_virgin_lost', null)
 	if person.get_stat('penis_size') != '':
 		person.set_stat('penis_size', TEST_PENIS_SIZE)
 	var newmember = member.new()
 	newmember.sceneref = self
-	person.set_stat('vaginal_virgin_lost', null)
 	person.is_players_character = true
 	person.set_stat('consent', TEST_CONSENT)
 	for i in Statlist_init.sex_skills:
@@ -1024,7 +1035,7 @@ func _on_test_story_characters_pressed():
 	var stories = []
 	for data in worlddata.pregen_characters.values():
 		# The sprite table excludes tutorial actors and the second Anastasia.
-		if data.get("age") in ["adult", "mature"] and worlddata.pregen_character_sprites.has(data.get("unique")):
+		if worlddata.pregen_character_sprites.has(data.get("unique")):
 			stories.append(data)
 	if stories.empty():
 		return
@@ -1149,29 +1160,55 @@ func _test_preview_model():
 
 
 func _refresh_test_controls():
+	$Panel/TestControls/Outfit/Popup.hide()
 	if !$Panel/TestControls.visible:
 		return
 	var model = _test_preview_model()
 	var outfit = $Panel/TestControls/Outfit
-	outfit.clear()
-	outfit.add_item(tr("INTERACTION_TEST_EQUIPPED_OUTFIT"))
 	outfit.disabled = model == null
-	outfit.select(0)
+	var preview = $Panel/BodyDisplay/ragdoll.preview_outfit
 	if model != null:
-		outfit.add_item(tr("DOLL2_PREVIEW_NONE"))
-		outfit.set_item_metadata(1, "")
 		DOLL_CATALOGUE.use(model.doll_id)
-		var preview = $Panel/BodyDisplay/ragdoll.preview_outfit
-		var current = preview.part if preview != null else null
-		for part_id in DOLL_CATALOGUE.parts("outfit"):
-			var index = outfit.get_item_count()
-			outfit.add_item(tr(DOLL_CATALOGUE.display(part_id)))
-			outfit.set_item_metadata(index, part_id)
-			if part_id == current:
-				outfit.select(index)
-		if current == "":
-			outfit.select(1)
+	outfit.text = _test_outfit_label(preview.part if model != null and preview != null else null)
 	_refresh_test_orgasm_control()
+
+
+func _test_outfit_label(part_id):
+	if part_id == null:
+		return tr("INTERACTION_TEST_EQUIPPED_OUTFIT")
+	if part_id == "":
+		return tr("DOLL2_PREVIEW_NONE")
+	return tr(DOLL_CATALOGUE.display(part_id))
+
+
+func _open_test_outfits():
+	# Build rows only on opening, since just hovering another character refreshes the controls.
+	var model = _test_preview_model()
+	if model == null:
+		return
+	var outfit = $Panel/TestControls/Outfit
+	var popup = outfit.get_node("Popup")
+	var rows = popup.get_node("Scroll/Rows")
+	input_handler.ClearContainer(rows)
+	var preview = $Panel/BodyDisplay/ragdoll.preview_outfit
+	var current = preview.part if preview != null else null
+	var group = ButtonGroup.new()
+	DOLL_CATALOGUE.use(model.doll_id)
+	var options = [null, ""] + DOLL_CATALOGUE.parts("outfit")
+	for part_id in options:
+		var row = input_handler.DuplicateContainerTemplate(rows)
+		row.text = _test_outfit_label(part_id)
+		row.group = group
+		row.pressed = part_id == current
+		row.connect("pressed", self, "_on_test_outfit_selected", [part_id])
+	var field = outfit.get_global_rect()
+	var height = min(12, options.size()) * rows.get_node("Button").get_combined_minimum_size().y
+	height += popup.get_stylebox("panel").get_minimum_size().y
+	height = min(height, get_viewport_rect().end.y - field.end.y - 8)
+	popup.popup(Rect2(field.position.x, field.end.y, field.size.x, height))
+	var selected = group.get_pressed_button()
+	if selected != null:
+		selected.call_deferred("grab_focus")
 
 
 func _refresh_test_orgasm_control():
@@ -1200,12 +1237,13 @@ func _test_orgasm_target():
 	return null
 
 
-func _on_test_outfit_selected(index):
+func _on_test_outfit_selected(part_id):
+	$Panel/TestControls/Outfit/Popup.hide()
 	if !$Panel/TestControls.visible or _test_preview_model() == null:
 		return
-	var part_id = $Panel/TestControls/Outfit.get_item_metadata(index)
 	var doll = $Panel/BodyDisplay/ragdoll
 	doll.set_preview_outfit(part_id)
+	$Panel/TestControls/Outfit.text = _test_outfit_label(part_id)
 	if doll.preview_outfit == null:
 		test_outfits.erase(doll_member)
 	else:
@@ -1939,7 +1977,22 @@ func use_item(item):
 	item.amount -= 1
 	call(effect, itemusemember)
 	open_item_list(itemusemember)
-	rebuildparticipantslist()
+	if !$Control.visible:
+		rebuildparticipantslist()
+
+
+func _pass_after_item(member):
+	if selectmode == 'ai' || (!givers.empty() && (member in givers || member in takers)):
+		_on_passbutton_pressed()
+		return
+	# Wait needs an actor. An unassigned item user can wait alone without changing the selection.
+	var selected_givers = givers
+	var selected_takers = takers
+	givers = [member]
+	takers = []
+	_on_passbutton_pressed()
+	givers = selected_givers
+	takers = selected_takers
 
 
 var categoriesorder = ['caress', 'fucking', 'tools', 'SM', 'humiliation']
@@ -2097,7 +2150,17 @@ func doubledildocheck():
 			takercheck = false
 	return doubledildo
 
+func _roles_overlap():
+	for giver in givers:
+		for taker in takers:
+			if giver.id == taker.id:
+				return true
+	return false
+
+
 func checkaction(action, doubledildo):
+	if _roles_overlap():
+		return ['false']
 	action.givers = givers
 	action.takers = takers
 	var disabled = false
@@ -2504,6 +2567,8 @@ func _clear_pending_enthusiasm():
 
 
 func startscene(scenescript, cont = false, pretext = ''):
+	if _roles_overlap():
+		return
 	var textdict = {mainevent = pretext, repeats = '', orgasms = '', speech = ''}
 	var effects
 	_clear_pending_enthusiasm()
@@ -2902,7 +2967,8 @@ func startscene(scenescript, cont = false, pretext = ''):
 		mandatoryspeech = true
 		mandatoryspeechdict = {character = virgin.character, line = "virgin_" + virgin.type}
 
-	while x > 0:
+	# Several actors can wait together without a partner to speak to.
+	while x > 0 && !takers.empty():
 		if mandatoryspeech == true:
 			var charspeech = forced_character_speech(dict, mandatoryspeechdict.character, mandatoryspeechdict.line)
 			if charspeech.text != '':
@@ -3376,6 +3442,8 @@ func _has_matching_consent_lines(sections, checks):
 	return false
 
 func impregnationcheck(person1, person2):
+	if person1.id == person2.id:
+		return false
 	var valid = true
 	if person1.get_stat('unique') in ['dog','horse'] || person2.get_stat('unique') in ['dog','horse']:
 		valid = false
@@ -4063,8 +4131,7 @@ func alcohol(member):
 	else:
 		text += tr("INTERACTION_ITEM_ALREADY_DRUNK")
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	givers = [member]
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func beer(member):
 	var text = tr("INTERACTION_ITEM_BEER") % member.name
@@ -4077,7 +4144,7 @@ func beer(member):
 	else:
 		text += tr("INTERACTION_ITEM_ALREADY_DRUNK")
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func aphrodisiac(member):
 	member.horny += 100
@@ -4085,8 +4152,7 @@ func aphrodisiac(member):
 	member.effects.append("aphrodisiac")
 	input_handler.scene_characters = [member.person]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(globals.TextEncoder(text))
-	givers = [member]
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 
 func sensitivity_pot(member):
@@ -4096,7 +4162,7 @@ func sensitivity_pot(member):
 
 	input_handler.scene_characters = [member.person]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(globals.TextEncoder(text))
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func pheromones(member):
 	var text = ''
@@ -4112,9 +4178,8 @@ func pheromones(member):
 		else:
 			text = tr("INTERACTION_ITEM_PHEROMONES_FAIL") % member.name
 
-	givers = [member]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 
 func record_actions(scenescript, consents):
@@ -4127,13 +4192,14 @@ func record_actions(scenescript, consents):
 			p.orgasm_actions.append(scenescript.code)
 		if p.orgasm && !scenescript.code in p.aphrodisiac_orgasms && p.effects.has("aphrodisiac"):
 			p.aphrodisiac_orgasms.append(scenescript.code)
-		if p.role == null or p.role == 'none':
+		# Item waits and bonus actions can have different sides from the manual selection.
+		if !givers.has(p) && !takers.has(p):
 			for i in takers + givers:
 				if i.orgasm:
 					i.orgasm_with_watcher += 1
 				if i.orgasm && !i in p.seen_orgasms:
 					p.seen_orgasms.append(i)
-		if p.role == "give":
+		if givers.has(p):
 			if scenescript.takertags.has("punish"):
 				p.punish_actions.append(scenescript.code)
 			for t in takers:
@@ -4166,7 +4232,7 @@ func record_actions(scenescript, consents):
 						p.single_partner_consents.append(scenescript.code)
 #					if p.person.get_stat('sexuals') >= 100 && !scenescript.code in t.bedroom_prodigy:
 #						t.bedroom_prodigy.append(scenescript.code)
-		if p.role == "take":
+		if takers.has(p):
 			for g in givers:
 				if g.orgasm:
 					if scenescript.givertags.has("dom"):

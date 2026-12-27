@@ -169,6 +169,7 @@ func recreate_singletons():
 		add_child(get(s))
 
 func revert_gamestate():
+	input_handler.clear_portrait_cache()
 	characters_pool.cleanup(true)
 	for s in gamestate:
 		set(s, scriptdict[s].new())

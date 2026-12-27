@@ -1812,8 +1812,10 @@ func get_portrait(path:String):
 	return tex
 
 
-func clear_portrait_cache(): #the files behind these paths belong to the session that wrote them
+func clear_portrait_cache():
 	portrait_cache.clear()
+	if portrait_booth != null:
+		portrait_booth.reset_session()
 
 
 var portrait_booth = null

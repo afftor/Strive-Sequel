@@ -1598,6 +1598,8 @@ func save_portrait(name, char_ref = null):
 	# the render has to land before it can be read
 	yield(get_tree(), "idle_frame")
 	yield(get_tree(), "idle_frame")
+	if char_ref != null and character != char_ref:
+		return false # the booth was reset while this shot was rendering
 	if !is_inside_tree() or get_viewport() == null:
 		if char_ref != null:
 			char_ref.portrait_failed()

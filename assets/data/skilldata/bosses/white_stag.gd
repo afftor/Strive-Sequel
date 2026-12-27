@@ -193,7 +193,8 @@ var skills = {
 		reqs = [],
 		targetreqs = [],
 		effects = [
-			Effectdata.rebuild_template({effect = 'mark_for_escape'}),
+			#the dying stag still has 0 hp and no 'defeated' flag here; marked, it would "escape" and drop its rewards
+			Effectdata.rebuild_template({effect = 'mark_for_escape', target_reqs = [{code = 'stat', stat = 'hp', operant = 'gt', value = 0}]}),
 		],
 		cost = {},
 		charges = 0,

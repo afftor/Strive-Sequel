@@ -24,6 +24,7 @@ var backgrounds = {
 	town1_menu = "res://assets/images/backgroundmenu/town1.jpg",
 	town2_menu = "res://assets/images/backgroundmenu/town2.jpg",
 	halloween_menu = "res://assets/images/backgroundmenu/halloween_2026_5.png",
+	christmas_menu = "res://assets/images/backgroundmenu/christmas_2027.png",
 
 	cave_1 = "res://assets/images/backgrounds/cave1.png",
 	cave_2 = "res://assets/images/backgrounds/cave2.png",

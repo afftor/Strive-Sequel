@@ -5211,41 +5211,7 @@ func _insert_named_leg_layers(order):
 
 
 func _decode_draw_order(order, entry, apply_catalogue_fixes = true):
-	var count = order.size()
-	var offsets = []
-	for offset in entry:
-		var index = order.find(str(offset.get("slot", "")))
-		if index >= 0:
-			offsets.append({"index": index, "offset": int(offset.get("offset", 0))})
-	offsets.sort_custom(self, "_sort_draw_offsets")
-	var placed = []
-	placed.resize(count)
-	for i in range(count):
-		placed[i] = -1
-	var unchanged = []
-	var original = 0
-	for offset in offsets:
-		while original != offset.index:
-			unchanged.append(original)
-			original += 1
-		var destination = original + offset.offset
-		if destination >= 0 and destination < count:
-			placed[destination] = original
-		else:
-			unchanged.append(original)
-		original += 1
-	while original < count:
-		unchanged.append(original)
-		original += 1
-	var result = []
-	result.resize(count)
-	var cursor = unchanged.size()
-	for i in range(count - 1, -1, -1):
-		if placed[i] >= 0:
-			result[i] = order[placed[i]]
-		else:
-			cursor -= 1
-			result[i] = order[unchanged[cursor]] if cursor >= 0 else order[i]
+	var result = COMPOSER.decode_draw_order(order, entry)
 	return _apply_draw_order_fixes(result) if apply_catalogue_fixes else result
 
 
@@ -5264,10 +5230,6 @@ func _animation_signature():
 				index = i
 		result.append([animation_name, index])
 	return result
-
-
-func _sort_draw_offsets(first, second):
-	return int(first.index) < int(second.index)
 
 
 # `{"slot": x, "before": y}` / `{"slot": x, "after": y}`: x is lifted

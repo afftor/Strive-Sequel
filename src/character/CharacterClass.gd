@@ -352,7 +352,13 @@ func add_stat(statname, value, force_store = false): #only oneshots
 			statname = statname.trim_suffix('_direct')
 		var st_data = statdata.statdata[statname]
 		if st_data.direct:
+			# Work grants fractional progress. Derived stats read the capped integer.
+			var previous = null
+			if statname in ['physics', 'wits', 'charm'] and st_data.tags.has('integer'):
+				previous = statlist.get_stat(statname)
 			statlist.update_stat(statname, value, 'add')
+			if previous != null and statlist.get_stat(statname) == previous:
+				return
 		else:
 #			print ("warning - direct setting of dynamic stat %s" % statname)
 			if force_store:

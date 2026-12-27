@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://assets/Fonts_v2/FontThemes/MainMiddle.tres" type="DynamicFont" id=1]
+[ext_resource path="res://assets/Themes_v2/UNIVERSAL/VScrollBar.tres" type="Theme" id=2]
+
+[node name="Outfit" type="Button"]
+rect_min_size = Vector2( 0, 44 )
+custom_fonts/font = ExtResource( 1 )
+align = 0
+icon_align = 2
+clip_text = true
+
+[node name="Popup" type="PopupPanel" parent="."]
+
+[node name="Scroll" type="ScrollContainer" parent="Popup"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource( 2 )
+follow_focus = true
+scroll_horizontal_enabled = false
+
+[node name="Rows" type="VBoxContainer" parent="Popup/Scroll"]
+size_flags_horizontal = 3
+custom_constants/separation = 0
+
+[node name="Button" type="CheckBox" parent="Popup/Scroll/Rows"]
+visible = false
+rect_min_size = Vector2( 0, 42 )
+custom_fonts/font = ExtResource( 1 )
+clip_text = true

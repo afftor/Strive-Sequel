@@ -45,7 +45,9 @@ func process_tick(ev):
 	if template.has('tick_event') and template.tick_event.has(ev):
 		res = variables.TE_RES_TICK
 		remains -= 1
-		obj.reset_rebuild_delay()
+		# Opt in only when the remaining time affects the display alone until expiry.
+		if ev != variables.TR_TICK or remains <= 0 or input_handler.combat_node != null or !template.get('duration_only_tick', false):
+			obj.reset_rebuild_delay()
 		for b in buffs:
 			b.calculate_args()
 		if remains == 0:

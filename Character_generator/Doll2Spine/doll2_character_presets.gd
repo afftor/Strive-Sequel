@@ -479,6 +479,28 @@ static func _frozen_keys(donor, installed):
 	return takes
 
 
+static func load_page_texture(path):
+	var texture = null
+	if ResourceLoader.exists(path, "Texture"):
+		texture = ResourceLoader.load(path, "Texture", true)
+	# Exported games ship imported textures. In the editor a new Spine export
+	# can repack regions before Godot has reimported the matching PNG.
+	if !OS.has_feature("editor"):
+		return texture
+	var file = File.new()
+	if texture is StreamTexture and file.get_modified_time(path) <= file.get_modified_time(texture.load_path):
+		return texture
+	if file.open(path, File.READ) != OK:
+		return texture
+	var data = file.get_buffer(file.get_len())
+	file.close()
+	var pixels = Image.new()
+	if pixels.load_png_from_buffer(data) == OK:
+		texture = ImageTexture.new()
+		texture.create_from_image(pixels, Texture.FLAG_FILTER)
+	return texture
+
+
 static func _install_kuro_lips(built, attachments):
 	# The export omitted the mesh and atlas entry but the original texture
 	# survives. The Heleviel mesh shares the same canvas and fully covers the
@@ -487,14 +509,7 @@ static func _install_kuro_lips(built, attachments):
 	var mesh = lips.get(ATTACHMENT_PREFIX + "36_heleviel/lips_hel", {}).duplicate(true)
 	if mesh.empty():
 		return false
-	var texture = null
-	if ResourceLoader.exists(KURO_LIPS_TEXTURE, "Texture"):
-		texture = ResourceLoader.load(KURO_LIPS_TEXTURE, "Texture", true)
-	else:
-		var pixels = Image.new()
-		if pixels.load(KURO_LIPS_TEXTURE) == OK:
-			texture = ImageTexture.new()
-			texture.create_from_image(pixels, Texture.FLAG_FILTER)
+	var texture = load_page_texture(KURO_LIPS_TEXTURE)
 	if texture == null or texture.get_size() != Vector2(872, 1514):
 		return false
 	var id = ATTACHMENT_PREFIX + "39_kuro/lips_kuro"
