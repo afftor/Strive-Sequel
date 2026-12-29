@@ -156,7 +156,7 @@ static func parts(group_id):
 static func part(part_id):
 	_merge()
 	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or str(part_id).begins_with("ears_")
-			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT, SOURCE.CHARACTERS.AIRE_OUTFIT, SOURCE.CHARACTERS.DAISY_OUTFIT, SOURCE.CHARACTERS.AMELIA_OUTFIT, SOURCE.CHARACTERS.CALI_OUTFIT, SOURCE.CHARACTERS.ERDYNA_OUTFIT, SOURCE.CHARACTERS.ROUGE_TAIL]):
+			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT, SOURCE.CHARACTERS.AIRE_OUTFIT, SOURCE.CHARACTERS.DAISY_OUTFIT, SOURCE.CHARACTERS.AMELIA_OUTFIT, SOURCE.CHARACTERS.CALI_OUTFIT, SOURCE.CHARACTERS.ERDYNA_OUTFIT, SOURCE.CHARACTERS.HARA_OUTFIT, SOURCE.CHARACTERS.ROUGE_TAIL]):
 		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
@@ -393,7 +393,7 @@ static func compose(selections, axis_values, hidden_slots = []):
 	if has_tag(str(selections.get("body", "")), "beastkin"):
 		for hand in ["equip_hand_left", "equip_hand_right"]:
 			var glove = str(result.get(hand, ""))
-			if glove.begins_with(SOURCE.CHARACTERS.ERDYNA_PATH):
+			if glove.begins_with(SOURCE.CHARACTERS.ERDYNA_PATH) or glove.begins_with(SOURCE.CHARACTERS.HARA_PATH):
 				result[hand] = glove + "_beastkin"
 			else:
 				result.erase(hand)

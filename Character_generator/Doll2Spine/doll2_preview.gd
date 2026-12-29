@@ -5123,7 +5123,7 @@ func _front_handjob_active():
 # instead of being carried through the shuffle - the arms cross the tattoo slot
 # on their way forward, and an index would land one slot out.
 func _uses_character_order():
-	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT]
+	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT, CHARACTER_PRESET_STATS.HARA_OUTFIT]
 
 
 func _draw_order_timeline(animation_name):
@@ -5192,7 +5192,7 @@ func _animation_draw_order():
 
 func _is_named_leg_layer(slot_name):
 	var piece = str(composed.get(slot_name, ""))
-	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 
 
 func _insert_named_leg_layers(order):
@@ -5498,7 +5498,7 @@ func _resolve_attachment(slot):
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
 	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
-	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 	if ana or aire:
 		attachment_name = _ana_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
@@ -5603,7 +5603,7 @@ func _ana_attachment(slot, setup):
 	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
 	var selected = setup
 	if slot.begins_with("equip_hand_"):
-		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH):
+		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HARA_PATH):
 			var palm = "hand_" + side
 			if animation_attachments.has(palm) and str(animation_attachments[palm]).empty():
 				return ""
@@ -6509,7 +6509,7 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 	var sy = float(attachment.get("scaleY", 1.0))
 	# Region attachments use the untrimmed canvas for their transform,
 	# but only the packed rectangle for the rendered quad.
-	if str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) and region.source_size.x > 0 and region.source_size.y > 0:
+	if (str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.HARA_PATH)) and region.source_size.x > 0 and region.source_size.y > 0:
 		var packed = region.bounds.size
 		var ratio = Vector2(width / region.source_size.x, height / region.source_size.y)
 		var delta = (region.offset + packed * 0.5 - region.source_size * 0.5) * ratio * Vector2(sx, sy)
