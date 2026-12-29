@@ -322,6 +322,8 @@ var continue_template = {
 }
 
 func _ready():
+	if globals.CENSORMODE:
+		return
 	for list in scenes.values():
 		process_scene_seq(list)
 	if mono_scenes == null:
