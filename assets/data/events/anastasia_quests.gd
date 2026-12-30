@@ -715,6 +715,18 @@ var data = {
 		],
 		options = [
 			{
+				code = "anastasia_return_4",
+				text = "ANASTASIA_RETURN_3_OPTION_1",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{code = "affect_unique_character", name = "anastasia", type = "stat", stat = "affection", value = 10}
+				]
+			},
+			{
 				code = "anastasia_return_5",
 				text = "ANASTASIA_RETURN_3_OPTION_2",
 				reqs = [
@@ -724,6 +736,60 @@ var data = {
 				type = "next_dialogue",
 				bonus_effects = [
 					{code = "affect_unique_character", name = "anastasia", type = "stat", stat = "affection", value = -15}
+				]
+			}
+		]
+	},
+	anastasia_return_4 = {
+		image = null,
+		tags = [
+			"dialogue_scene",
+			"master_translate"
+		],
+		reqs = [
+
+		],
+		character = "$anastasia",
+		text = [
+			{
+				text = "ANASTASIA_RETURN_4",
+				reqs = [
+
+				]
+			}
+		],
+		options = [
+			{
+				code = "close",
+				text = "DIALOGUECLOSE",
+				reqs = [
+
+				],
+				dialogue_argument = 1,
+				type = "next_dialogue",
+				bonus_effects = [
+					{
+						code = "decision",
+						value = "ana_pt1_good"
+					},
+					{
+						code = "complete_quest",
+						value = "anastasia_quest"
+					},
+					{
+						code = "add_timed_event",
+						value = "anastasia_pt2_1",
+						args = [
+							{
+								type = "add_to_date",
+								date = [
+									2,
+									2
+								],
+								hour = 1
+							}
+						]
+					}
 				]
 			}
 		]

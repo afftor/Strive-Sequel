@@ -4,7 +4,6 @@ helper stuff/
 # Godot-specific ignores
 .import/
 export.cfg
-export_presets.cfg
 .DS_Store
 .aider*
 AGENTS.md
