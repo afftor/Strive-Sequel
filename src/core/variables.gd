@@ -1,5 +1,5 @@
 extends Node
-var in_censor_mode = true #emulate censored export, initialize at maximum priority
+var in_censor_mode = false #emulate censored export, initialize at maximum priority
 
 
 var GUISounds = {
