@@ -26,12 +26,8 @@ var skills = {
 		sounddata = {initiate = 'avalanche', strike = null, hit = null, hittype = 'dynamic'},
 		value = [['caster.matk']],
 		damagestat = ['no_stat'],
+		#the magic-defence version by mastery level is now Earth Shield's rank 2 on the Earth tree
 		variations = [
-			{
-				reqs = [{code = 'stat', stat = 'mastery_earth', value = 3, operant = 'gte'}],
-				set = {effects = ['e_s_earthshield_1']},
-				add = {descript = '_1'}
-			},
 			{
 				reqs = [{code = 'stat', stat = 'combatgroup', value = 'enemy', operant = 'eq'}],
 				set = {targetreqs = [{code = 'has_status', status = 'shield', check = false}],} #to prevent overuse of long-duration buffs

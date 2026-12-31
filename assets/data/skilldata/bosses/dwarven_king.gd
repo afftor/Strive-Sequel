@@ -1036,7 +1036,7 @@ var effects = {
 					{type = 'skill', value = ['ability_type', 'eq', 'spell'] },
 					{type = 'skill', value = ['tags', 'has', 'damage'] },
 					],
-				trigger = [variables.TR_HIT],
+				trigger = [variables.TR_PREHIT], #hit_roll runs before TR_HIT
 				req_skill = true,
 				args = {
 					skill = {obj = 'skill', func = 'eq'},

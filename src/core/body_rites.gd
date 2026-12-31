@@ -3,9 +3,8 @@ extends Reference
 #door to Traitdata.body_upgrades, which the slave market's character editor used to be the only way
 #to. A rite asks what the market asked, gold and the body's upgrade points, and mana on top, drawn from
 #other residents the player picks for it; an upgrade the body already carries is taken back for that
-#mana alone. The room's other rites - appearance change, sex change, form change, virginity restoration - live
-#here too (see their section at the end). They open with the first level of Flesh Rites; the upgrades wait for
-#the second (upgrades_unlocked).
+#mana alone. The first level of Flesh Rites opens the basic rites. The second adds body upgrades,
+#childbirth and coming of age.
 #mansion_view's BodyRitesPanel shows everything it shows by asking here, so what the panel
 #promises and what the rite does cannot drift apart.
 #
@@ -14,7 +13,7 @@ extends Reference
 const UPGRADE = 'flesh_rites'
 #Mana an upgrade asks for when its data names none (see manacost in Traits.gd): twice its points.
 const MANA_PER_POINT = 2
-#The Flesh Rites level that opens the body upgrades. The first level opens only the rites.
+#The Flesh Rites level that opens the body upgrades and advanced rites.
 const UPGRADES_LEVEL = 2
 
 
@@ -34,8 +33,8 @@ static func upgrades_unlocked():
 #### what there is ####
 
 #Every body upgrade, in the order the data lists them.
-static func upgrade_codes():
-	return Traitdata.body_upgrades.keys()
+static func upgrade_codes(person = null):
+	return Traitdata.body_upgrades.keys() if person == null or is_present(person) else []
 
 
 static func upgrade_data(code):
@@ -66,11 +65,18 @@ static func is_present(person):
 	return person != null and person.is_free() and !person.is_koed()
 
 
-#Whose body a rite can change: everyone of the household who is here, in the household's own order.
-static func subjects():
+#A child's tutelage counts as a quest, even when the player chose no training.
+static func is_pupil(person):
+	return person != null and person.is_on_quest() and person.get_work() == 'learning' \
+		and person.check_location('mansion', true) and !person.is_koed()
+
+
+#Only the rites panel includes pupils. The donor lists here and in enchanting use the default.
+static func subjects(include_pupils = false):
 	var res = []
 	for id in ResourceScripts.game_party.character_order:
-		if is_present(character(id)):
+		var person = character(id)
+		if is_present(person) or (include_pupils and is_pupil(person)):
 			res.append(id)
 	return res
 
@@ -116,7 +122,7 @@ static func used_points(person):
 #### where an upgrade stands ####
 
 static func requirements_met(person, code):
-	return person.checkreqs(upgrade_data(code).reqs)
+	return is_present(person) and person.checkreqs(upgrade_data(code).reqs)
 
 
 #The first thing that closes an upgrade off for a subject: 'sealed' (Flesh Rites is below UPGRADES_LEVEL),
@@ -257,6 +263,8 @@ static func removal_mana_cost(code):
 #rite - 'sealed', 'not_owned', 'mana', 'preparation' - and empty when it can be done.
 static func removal_problems(person, code, donor_ids):
 	var res = []
+	if !is_present(person):
+		res.append('requirements')
 	if !upgrades_unlocked():
 		res.append('sealed')
 	if !person.get_body_upgrades().has(code):
@@ -298,31 +306,46 @@ static func remove(person, code, donor_ids):
 #  switch does (ch_stats.set_furry_form), a new beastkin getting the first coat its race lists; nothing of
 #  the old form is kept for a change back;
 #- the virginity restoration makes a woman a virgin again;
-#- the personality change asks in its dialogue which personality to give (give_personality()).
+#- the personality change asks in its dialogue which personality to give (give_personality());
+#- childbirth and coming of age bring forward the normal birth and tutelage results.
 const APPEARANCE = 'appearance'
 const SEX_CHANGE = 'sex_change'
 const FORM_CHANGE = 'form_change'
 const VIRGINITY = 'virginity'
 const PERSONALITY = 'personality'
-const RITE_GOLD = {appearance = 500, sex_change = 1000, form_change = 1000, virginity = 500, personality = 1000}
-const RITE_MANA = {appearance = 30, sex_change = 50, form_change = 50, virginity = 30, personality = 50}
+const CHILDBIRTH = 'childbirth'
+const COMING_OF_AGE = 'coming_of_age'
+const RITE_GOLD = {appearance = 500, sex_change = 1000, form_change = 1000, virginity = 500, personality = 1000,
+	childbirth = 1000, coming_of_age = 1000}
+const RITE_MANA = {appearance = 30, sex_change = 50, form_change = 50, virginity = 30, personality = 50,
+	childbirth = 50, coming_of_age = 50}
 const APPEARANCE_ICON = "res://assets/images/iconsitems/magic brush.png"
 const SEX_CHANGE_ICON = "res://assets/images/iconsitems/sexswap_potion.png"
 const VIRGINITY_ICON = "res://assets/images/iconsitems/icon_flower.png"
 const PERSONALITY_ICON = "res://assets/images/iconsitems/mask2.png"
+const CHILDBIRTH_ICON = "res://assets/images/iconsskills/preg_icon2.png"
+const COMING_OF_AGE_ICON = "res://assets/images/gui/craftgui/Time.png"
 const PERSONALITIES = ['kind', 'bold', 'shy', 'serious']
 
 
 static func is_rite(code):
-	return code in [APPEARANCE, SEX_CHANGE, FORM_CHANGE, VIRGINITY, PERSONALITY]
+	return RITE_GOLD.has(code)
 
 
 static func rites_for(person):
+	if is_pupil(person):
+		return [COMING_OF_AGE]
+	if !is_present(person):
+		return []
 	var res = [APPEARANCE, SEX_CHANGE, PERSONALITY]
 	if form_change_target(person) != '':
 		res.append(FORM_CHANGE)
 	if person.get_stat('sex') == 'female':
 		res.append(VIRGINITY)
+	#Use the same stages as the doll. A breeder starts showing later than other characters.
+	if person.get_stat('pregnancy_duration') > 0 and person.get_stat('pregnancy_status') != 'no' \
+			and ResourceScripts.game_party.babies.get(person.get_stat('pregnancy_baby')) != null:
+		res.append(CHILDBIRTH)
 	return res
 
 
@@ -353,6 +376,10 @@ static func rite_name_key(person, code):
 			return "BODYRITE_VIRGINITY"
 		PERSONALITY:
 			return "BODYRITE_PERSONALITY"
+		CHILDBIRTH:
+			return "BODYRITE_CHILDBIRTH"
+		COMING_OF_AGE:
+			return "BODYRITE_COMING_OF_AGE"
 	return ""
 
 
@@ -361,7 +388,7 @@ static func rite_descript_key(person, code):
 	return key + "_DESCRIPT" if key != "" else ""
 
 
-#The picture on a rite's row: a brush for the appearance change, the potion for the sex change, the icon of
+#The picture on a rite's row and its result animation.
 static func rite_icon(person, code):
 	match code:
 		APPEARANCE:
@@ -375,10 +402,20 @@ static func rite_icon(person, code):
 			return VIRGINITY_ICON
 		PERSONALITY:
 			return PERSONALITY_ICON
+		CHILDBIRTH:
+			return CHILDBIRTH_ICON
+		COMING_OF_AGE:
+			return COMING_OF_AGE_ICON
 	return ''
 
 
+static func rite_sealed(code):
+	return code in [CHILDBIRTH, COMING_OF_AGE] and !upgrades_unlocked()
+
+
 static func rite_rows(person, code):
+	if rite_sealed(code):
+		return [{text = text("BODYRITE_STATE_SEALED"), met = false}]
 	var not_unique = {text = text("BODYRITE_REQ_NOT_UNIQUE"), met = person.get_stat('unique') == null}
 	match code:
 		SEX_CHANGE:
@@ -439,6 +476,12 @@ static func perform_change(person, code, donor_ids):
 			person.set_stat('vaginal_virgin_lost', null)
 		PERSONALITY:
 			pass
+		CHILDBIRTH:
+			person.statlist.finish_pregnancy()
+			input_handler.emit_signal('update_ragdoll')
+		COMING_OF_AGE:
+			person.set_stat('age', 'adult')
+			person.xp_module.finish_learning()
 	ResourceScripts.game_res.spend_rite_preparation()
 	return true
 

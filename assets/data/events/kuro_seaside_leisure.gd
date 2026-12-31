@@ -4,6 +4,7 @@ var data = {
 		image = null, music = "kuro_theme", tags = ['dialogue_scene','master_translate'],
 		scene_type = "unlocked_gallery_seq",
 		unlocked_gallery_seq = "kuro_seaside",
+		save_scene_to_gallery = true,
 		character = '$kuro',
 		reqs = [
 			{type = 'unique_available', name = 'kuro', check = true, negative = 'repeat_next_day'},
@@ -131,7 +132,6 @@ var data = {
 		image = null, 
 		music = 'intimate', tags = ['dialogue_scene','master_translate','blackscreen_transition_common'],
 		custom_background = "beach_evening",
-		save_scene_to_gallery = true,
 		reqs = [],
 		text = [ {text = "KURO_SEASIDE_EVENING", reqs = []} ],
 		options = [ {

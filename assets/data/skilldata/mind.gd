@@ -84,7 +84,7 @@ var skills = {
 	hardened_grip = {
 		code = 'hardened_grip',
 		descript = '',
-		icon = "res://assets/images/iconsskills/HardenedGrip.png",
+		icon = "res://assets/images/iconsskills/mastery_hardened_grip.png",
 		type = 'combat',
 		ability_type = 'spell',
 		tags = ['support', 'buff'],
@@ -118,8 +118,8 @@ var skills = {
 		tags = ['damage', 'aoe', 'ads', 'mind'],
 #		new_syntax = true,
 		reqs = [
-			{code = 'stat', stat = 'mastery_mind', value = 6, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 4, operant = 'gte'},],
+			{code = 'tree_points', school = 'mind', operant = 'gte', value = 18},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 12},],
 		targetreqs = [],
 		effects = [Effectdata.rebuild_template({effect = 'stun', duration = 2})],
 		cost = {mp = 12},
@@ -149,7 +149,7 @@ var effects = {
 		duration = 'arg',
 		tags = ['buff'],
 		statchanges = {resist_disarm = 200},
-		buffs = [{icon = "res://assets/images/iconsskills/HardenedGrip.png", description = "EFFECT_HARDENED_GRIP"}],
+		buffs = [{icon = "res://assets/images/iconsskills/mastery_hardened_grip.png", description = "EFFECT_HARDENED_GRIP"}],
 	},
 }
 var atomic_effects = {}

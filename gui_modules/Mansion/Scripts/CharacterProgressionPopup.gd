@@ -4,12 +4,15 @@ onready var progression = $Popup/Progression
 #the character stands beside the window, as they do beside the training one
 onready var portrait_band = $Portrait
 onready var skill_loadout = $SkillLoadout
+onready var card_tween = $Popup/CardTween
 
-var clock_was_visible = false
 var popup_target_position = Vector2.ZERO
 var popup_target_margins = Rect2()
 var progression_target_position = Vector2.ZERO
 var open_sequence = 0
+#how far the left edge is slid out for the class card, and where the nodes that hold still sit without it
+var card_shift = 0.0
+var card_anchored = {}
 
 
 func _ready():
@@ -21,11 +24,28 @@ func _ready():
 		Vector2($Popup.margin_right - $Popup.margin_left, $Popup.margin_bottom - $Popup.margin_top)
 	)
 	progression_target_position = progression.rect_position
+	for node in [$Popup/MasteriesSelector, $Popup/Footer/Combat, $Popup/Footer/Magic, $Popup/Footer/Universal]:
+		card_anchored[node] = node.rect_position.x
+	progression.connect("class_card_toggled", self, "set_card_open")
 	progression.set_popup_owner(self)
 	_reset_popup_visuals()
 	input_handler.register_btn_source("progression_classes_tab", self, "tut_get_classes_tab")
 	input_handler.register_btn_source("progression_masteries_tab", self, "tut_get_masteries_tab")
 	input_handler.register_btn_source("progression_close_button", self, "tut_get_close_button")
+	input_handler.register_btn_source("mastery_invest_point", self, "tut_get_invest_point")
+	for pool in POOLS:
+		get_footer_points(pool).connect("pressed", progression, "invest_point", [pool])
+
+
+const POOLS = ['combat', 'magic', 'universal']
+
+#the footer button a mastery point for the shown tree would come from: its own pool first, then universal
+func tut_get_invest_point():
+	var person = progression.person
+	if person == null:
+		return null
+	var pool = person.dyn_stats.tree_point_pool(progression.selected_mastery)
+	return get_footer_points(pool) if pool != '' else null
 
 
 func tut_get_classes_tab():
@@ -53,7 +73,7 @@ func open(person, tab = "classes"):
 	portrait_band.show_for(person)
 	show()
 	raise()
-	_hide_clock()
+	_cover_clock()
 	progression.reset_popup_state()
 	progression.open(person)
 	open_tab(tab, false)
@@ -71,7 +91,6 @@ func close():
 	$Popup/Tween.remove_all()
 	_reset_popup_visuals()
 	hide()
-	set_process(false)
 	gui_controller.windows_opened.erase(self)
 	if skill_loadout.visible:
 		skill_loadout.close()
@@ -79,7 +98,7 @@ func close():
 	#the doll is expensive to keep drawing, and there is nothing to stand beside once the window
 	#is away
 	portrait_band.hide_band()
-	_restore_clock()
+	_uncover_clock()
 	#a class or mastery bought in here changes what the mansion card shows - the level-up mark,
 	#the experience strip, the class icons. The X button closes the popup on its own, so it has
 	#to ask for the refresh the RMB route gets from gui_controller
@@ -91,10 +110,13 @@ func _custom_gui_controller_close():
 
 
 func open_tab(tab, animate = true):
+	#a click on the tab already shown keeps it as it is, without playing the switch again
+	var already_open = progression.active_tab == tab
 	progression.set_active_tab(tab)
 	$Popup/ClassesSelector.pressed = tab == "classes"
 	$Popup/MasteriesSelector.pressed = tab == "masteries"
-	if animate and visible:
+	update_invest_buttons()
+	if animate and visible and !already_open:
 		_play_tab_animation(tab)
 
 
@@ -117,11 +139,26 @@ func update_footer():
 	$Popup/Footer/Combat/Icon.texture = images.get_icon("mastery_point_combat")
 	$Popup/Footer/Magic/Icon.texture = images.get_icon("mastery_point_magic")
 	$Popup/Footer/Universal/Icon.texture = images.get_icon("mastery_point_universal")
-	globals.connecttexttooltip($Popup/Footer/Combat, tr("STATMASTERY_POINT_COMBAT"))
-	globals.connecttexttooltip($Popup/Footer/Magic, tr("STATMASTERY_POINT_MAGIC"))
-	globals.connecttexttooltip($Popup/Footer/Universal, tr("STATMASTERY_POINT_UNIVERSAL"))
+	for pool in POOLS:
+		globals.connecttexttooltip(get_footer_points(pool), tr("STATMASTERY_POINT_" + pool.to_upper()) + "\n" + tr("SKILLTREE_INVEST_HINT_" + pool.to_upper()))
+	update_invest_buttons()
 	update_learned_classes(person)
 	update_learned_masteries(person)
+
+
+#on the Masteries tab a point that can go into the shown tree lights up and puts it in when clicked
+func update_invest_buttons():
+	var person = progression.person
+	for pool in POOLS:
+		var button = get_footer_points(pool)
+		var can = person != null and progression.active_tab == 'masteries' and person.can_invest_tree_point(progression.selected_mastery, pool)
+		button.disabled = !can
+		button.get_node('Glow').visible = can
+
+
+#the footer counter of a mastery point pool ('combat', 'magic', 'universal'); the skill tree page animates it
+func get_footer_points(pool):
+	return get_node_or_null("Popup/Footer/" + pool.capitalize())
 
 
 func update_learned_classes(person):
@@ -205,6 +242,9 @@ func _reset_popup_visuals():
 	$Popup.margin_top = popup_target_margins.position.y
 	$Popup.margin_right = popup_target_margins.position.x + popup_target_margins.size.x
 	$Popup.margin_bottom = popup_target_margins.position.y + popup_target_margins.size.y
+	card_tween.stop_all()
+	card_tween.remove_all()
+	_set_card_shift(0.0)
 	popup_target_position = $Popup.rect_position
 	$Popup.rect_scale = Vector2.ONE
 	$Popup.modulate = Color.white
@@ -213,19 +253,50 @@ func _reset_popup_visuals():
 	progression.modulate = Color.white
 
 
-func _hide_clock():
-	clock_was_visible = gui_controller.clock != null and gui_controller.clock.visible
-	if gui_controller.clock != null:
-		gui_controller.clock.hide()
-	set_process(true)
+#A class card opens inside the window: the left edge and the learned-classes strip slide out by its
+#width while the board, the masteries strip and the point counters hold still
+func set_card_open(open, animate = true):
+	var target = float(progression.CARD_WIDTH) if open else 0.0
+	card_tween.stop_all()
+	card_tween.remove_all()
+	_settle_tweens()
+	if !animate or !visible:
+		_set_card_shift(target)
+		return
+	card_tween.interpolate_method(self, "_set_card_shift", card_shift, target, 0.22, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	card_tween.start()
 
 
-func _restore_clock():
-	if clock_was_visible and gui_controller.clock != null:
-		gui_controller.clock.show()
-	clock_was_visible = false
+func _set_card_shift(shift):
+	card_shift = shift
+	$Popup.margin_left = popup_target_margins.position.x - shift
+	progression.rect_position.x = progression_target_position.x + shift
+	for node in card_anchored:
+		node.rect_position.x = card_anchored[node] + shift
+	progression.set_card_reveal(shift)
 
 
-func _process(_delta):
-	if visible and gui_controller.clock != null and gui_controller.clock.visible:
-		gui_controller.clock.hide()
+#the opening and tab animations move the same nodes: finish them at once before the edge slides
+func _settle_tweens():
+	if $Popup/Tween.is_active():
+		$Popup/Tween.stop_all()
+		$Popup/Tween.remove_all()
+		$Popup.rect_scale = Vector2.ONE
+		$Popup.rect_position = popup_target_position - Vector2(card_shift, 0)
+		$Popup.modulate = Color.white
+		$Dim.modulate = Color.white
+	if $Popup/TabTween.is_active():
+		$Popup/TabTween.stop_all()
+		$Popup/TabTween.remove_all()
+		progression.rect_position = progression_target_position + Vector2(card_shift, 0)
+		progression.modulate = Color.white
+
+
+func _cover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.cover_with(self)
+
+
+func _uncover_clock():
+	if is_instance_valid(gui_controller.clock):
+		gui_controller.clock.uncover_from(self)

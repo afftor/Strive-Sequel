@@ -84,9 +84,11 @@ func update():
 				'combat':
 					$main/icon.texture = load("res://assets/Textures_v2/DUNGEON/Icons/swords_fight.png")
 					text += tr("ROOM_COMBAT_TOOLTIP") + "\n" + tr("COST_LABEL") + " - %d" % data.stamina_cost
+					text += whispered_enemies(data)
 				'combat_boss':
 					$main/icon.texture = load("res://assets/Textures_v2/Universal/Icons/icon_weapon_pressed.png")
 					text += tr("ROOM_BOSS_TOOLTIP") + "\n" + tr("COST_LABEL") + " - %d" % data.stamina_cost
+					text += whispered_enemies(data)
 				'event':
 					$main/icon.texture = load("res://assets/Textures_v2/DUNGEON/Icons/exclaim.png")
 					text += tr("ROOM_EVENT_TOOLTIP") + "\n" + tr("COST_LABEL") + " - %d" % data.stamina_cost
@@ -112,6 +114,35 @@ func update():
 			visible = false
 		
 	globals.connecttexttooltip($main, text)
+
+
+#Far Whispers (Air tree) names the enemies of a scouted fight
+func whispered_enemies(data):
+	if !data.get('whispered', false) or !(data.get('enemies') is Dictionary):
+		return ""
+	var counts = {}
+	var order = []
+	for pos in data.enemies:
+		var code = data.enemies[pos]
+		if code == null:
+			continue
+		code = str(code)
+		if !Enemydata.enemies.has(code):
+			code = code.trim_suffix('_rare')
+		if !Enemydata.enemies.has(code):
+			continue
+		var unit = tr(Enemydata.enemies[code].name)
+		if !counts.has(unit):
+			counts[unit] = 0
+			order.append(unit)
+		counts[unit] += 1
+	if order.empty():
+		return ""
+	var parts = []
+	for unit in order:
+		parts.append(unit if counts[unit] == 1 else "%s x%d" % [unit, counts[unit]])
+	return "\n" + tr("ROOM_WHISPERED_ENEMIES") + " " + PoolStringArray(parts).join(", ")
+
 
 func highlight_spelltar(value):
 	if !has_meta('id'):

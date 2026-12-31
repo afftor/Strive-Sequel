@@ -1,0 +1,479 @@
+[gd_scene load_steps=20 format=2]
+
+[ext_resource path="res://assets/Fonts_v2/FontThemes/MainMiddle.tres" type="DynamicFont" id=1]
+[ext_resource path="res://assets/Textures_v2/Universal/SlaveTooltipPanel.tres" type="StyleBox" id=2]
+[ext_resource path="res://gui_modules/Universal/Modules/SlaveTooltip.tscn" type="PackedScene" id=3]
+[ext_resource path="res://assets/Themes_v2/MANSION/M_Slave_Module.tres" type="Theme" id=4]
+[ext_resource path="res://gui_modules/Universal/Scripts/ItemTooltipV3.gd" type="Script" id=5]
+[ext_resource path="res://gui_modules/Universal/Scripts/SlaveTooltip.gd" type="Script" id=6]
+[ext_resource path="res://gui_modules/Universal/Modules/ItemTooltipV3.tscn" type="PackedScene" id=7]
+[ext_resource path="res://assets/Fonts_v2/FontThemes/NOTO_SANS_Regular_18px.tres" type="DynamicFont" id=8]
+[ext_resource path="res://assets/Themes_v2/MANSION/M_GoldButton.tres" type="Theme" id=9]
+[ext_resource path="res://assets/Fonts_v2/FontThemes/TitlesMiddle.tres" type="DynamicFont" id=10]
+[ext_resource path="res://assets/Fonts_v2/FontThemes/MainSmall.tres" type="DynamicFont" id=11]
+[ext_resource path="res://assets/Themes_v2/UNIVERSAL/Panel_Square.tres" type="StyleBox" id=12]
+[ext_resource path="res://assets/Fonts_v2/FontThemes/MainExtraSmallBold.tres" type="DynamicFont" id=13]
+[ext_resource path="res://assets/Textures_v2/MANSION/leader_frame_laurel.png" type="Texture" id=14]
+[ext_resource path="res://gui_modules/mansion_view/expedition_return.gd" type="Script" id=15]
+
+[sub_resource type="Gradient" id=7]
+offsets = PoolRealArray( 0, 0.42, 0.78 )
+colors = PoolColorArray( 0.0392157, 0.027451, 0.0235294, 0.88, 0.0392157, 0.027451, 0.0235294, 0.62, 0.0392157, 0.027451, 0.0235294, 0 )
+
+[sub_resource type="GradientTexture" id=8]
+gradient = SubResource( 7 )
+width = 512
+
+[sub_resource type="StyleBoxFlat" id=6]
+bg_color = Color( 0.0705882, 0.0509804, 0.0392157, 1 )
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color( 0.419608, 0.352941, 0.235294, 1 )
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id=1]
+bg_color = Color( 0.0352941, 0.0235294, 0.0196078, 0.9 )
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color( 0.431373, 0.352941, 0.211765, 0.92 )
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="ExpeditionReturn" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 15 )
+
+[node name="Dim" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color( 0, 0, 0, 0.6 )
+
+[node name="Window" type="Panel" parent="."]
+margin_left = 360.0
+margin_top = 80.0
+margin_right = 1560.0
+margin_bottom = 1000.0
+custom_styles/panel = ExtResource( 12 )
+
+[node name="Background" type="ColorRect" parent="Window"]
+show_behind_parent = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 4.0
+margin_top = 4.0
+margin_right = -4.0
+margin_bottom = -4.0
+mouse_filter = 2
+color = Color( 0.027451, 0.0156863, 0.0117647, 1 )
+
+[node name="Title" type="Label" parent="Window"]
+margin_top = 10.0
+margin_right = 1200.0
+margin_bottom = 54.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 10 )
+text = "Expedition Returned"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Banner" type="TextureRect" parent="Window"]
+margin_left = 24.0
+margin_top = 64.0
+margin_right = 1176.0
+margin_bottom = 264.0
+mouse_filter = 2
+expand = true
+stretch_mode = 7
+
+[node name="Shade" type="TextureRect" parent="Window/Banner"]
+margin_right = 1152.0
+margin_bottom = 200.0
+mouse_filter = 2
+texture = SubResource( 8 )
+expand = true
+stretch_mode = 1
+
+[node name="Name" type="Label" parent="Window/Banner"]
+margin_left = 24.0
+margin_top = 16.0
+margin_right = 704.0
+margin_bottom = 64.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_constants/shadow_offset_x = 1
+custom_constants/shadow_offset_y = 1
+custom_fonts/font = ExtResource( 10 )
+text = "Place"
+valign = 1
+clip_text = true
+
+[node name="TierIcon" type="TextureRect" parent="Window/Banner"]
+margin_left = 24.0
+margin_top = 72.0
+margin_right = 56.0
+margin_bottom = 104.0
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Tier" type="Label" parent="Window/Banner"]
+margin_left = 62.0
+margin_top = 72.0
+margin_right = 362.0
+margin_bottom = 104.0
+custom_colors/font_color = Color( 0.92, 0.89, 0.84, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_constants/shadow_offset_x = 1
+custom_constants/shadow_offset_y = 1
+custom_fonts/font = ExtResource( 11 )
+text = "Easy"
+valign = 1
+clip_text = true
+
+[node name="Away" type="Label" parent="Window/Banner"]
+margin_left = 24.0
+margin_top = 116.0
+margin_right = 624.0
+margin_bottom = 146.0
+custom_colors/font_color = Color( 0.752941, 0.72549, 0.67451, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_constants/shadow_offset_x = 1
+custom_constants/shadow_offset_y = 1
+custom_fonts/font = ExtResource( 11 )
+text = "Away: 1 d"
+valign = 1
+clip_text = true
+
+[node name="Team" type="HBoxContainer" parent="Window"]
+margin_left = 24.0
+margin_top = 280.0
+margin_right = 1176.0
+margin_bottom = 516.0
+mouse_filter = 2
+custom_constants/separation = 22
+alignment = 1
+
+[node name="Fighters" type="VBoxContainer" parent="Window/Team"]
+mouse_filter = 2
+custom_constants/separation = 8
+
+[node name="Header" type="Label" parent="Window/Team/Fighters"]
+rect_min_size = Vector2( 0, 30 )
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 1 )
+text = "Fighters"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Cards" type="HBoxContainer" parent="Window/Team/Fighters"]
+mouse_filter = 2
+custom_constants/separation = 10
+alignment = 1
+
+[node name="Card" type="Control" parent="Window/Team/Fighters/Cards"]
+visible = false
+rect_min_size = Vector2( 104, 196 )
+
+[node name="Frame" type="Panel" parent="Window/Team/Fighters/Cards/Card"]
+margin_left = 4.0
+margin_right = 100.0
+margin_bottom = 96.0
+mouse_filter = 2
+custom_styles/panel = SubResource( 6 )
+
+[node name="Portrait" type="TextureRect" parent="Window/Team/Fighters/Cards/Card"]
+margin_left = 7.0
+margin_top = 3.0
+margin_right = 97.0
+margin_bottom = 93.0
+mouse_filter = 2
+expand = true
+stretch_mode = 7
+
+[node name="LeaderFrame" type="TextureRect" parent="Window/Team/Fighters/Cards/Card"]
+visible = false
+margin_left = -10.0
+margin_top = -14.0
+margin_right = 115.0
+margin_bottom = 111.0
+mouse_filter = 2
+texture = ExtResource( 14 )
+expand = true
+stretch_mode = 1
+
+[node name="Name" type="Label" parent="Window/Team/Fighters/Cards/Card"]
+margin_top = 98.0
+margin_right = 104.0
+margin_bottom = 120.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 11 )
+text = "Name"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Xp" type="Label" parent="Window/Team/Fighters/Cards/Card"]
+margin_top = 120.0
+margin_right = 104.0
+margin_bottom = 140.0
+custom_colors/font_color = Color( 0.623529, 0.843137, 1, 1 )
+custom_fonts/font = ExtResource( 13 )
+text = "+0 XP"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Fame" type="Label" parent="Window/Team/Fighters/Cards/Card"]
+margin_top = 140.0
+margin_right = 104.0
+margin_bottom = 184.0
+custom_colors/font_color = Color( 0.678431, 0.890196, 0.552941, 1 )
+custom_fonts/font = ExtResource( 13 )
+text = "Fame up"
+align = 1
+autowrap = true
+
+[node name="Sep" type="ColorRect" parent="Window/Team"]
+rect_min_size = Vector2( 1, 220 )
+mouse_filter = 2
+color = Color( 0.431373, 0.352941, 0.211765, 0.92 )
+
+[node name="Gatherers" type="VBoxContainer" parent="Window/Team"]
+mouse_filter = 2
+custom_constants/separation = 8
+
+[node name="Header" type="Label" parent="Window/Team/Gatherers"]
+rect_min_size = Vector2( 0, 30 )
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 1 )
+text = "Gatherers"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Cards" type="HBoxContainer" parent="Window/Team/Gatherers"]
+mouse_filter = 2
+custom_constants/separation = 10
+alignment = 1
+
+[node name="Card" type="Control" parent="Window/Team/Gatherers/Cards"]
+visible = false
+rect_min_size = Vector2( 104, 196 )
+
+[node name="Frame" type="Panel" parent="Window/Team/Gatherers/Cards/Card"]
+margin_left = 4.0
+margin_right = 100.0
+margin_bottom = 96.0
+mouse_filter = 2
+custom_styles/panel = SubResource( 6 )
+
+[node name="Portrait" type="TextureRect" parent="Window/Team/Gatherers/Cards/Card"]
+margin_left = 7.0
+margin_top = 3.0
+margin_right = 97.0
+margin_bottom = 93.0
+mouse_filter = 2
+expand = true
+stretch_mode = 7
+
+[node name="LeaderFrame" type="TextureRect" parent="Window/Team/Gatherers/Cards/Card"]
+visible = false
+margin_left = -10.0
+margin_top = -14.0
+margin_right = 115.0
+margin_bottom = 111.0
+mouse_filter = 2
+texture = ExtResource( 14 )
+expand = true
+stretch_mode = 1
+
+[node name="Name" type="Label" parent="Window/Team/Gatherers/Cards/Card"]
+margin_top = 98.0
+margin_right = 104.0
+margin_bottom = 120.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 11 )
+text = "Name"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Xp" type="Label" parent="Window/Team/Gatherers/Cards/Card"]
+margin_top = 120.0
+margin_right = 104.0
+margin_bottom = 140.0
+custom_colors/font_color = Color( 0.623529, 0.843137, 1, 1 )
+custom_fonts/font = ExtResource( 13 )
+text = "+0 XP"
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Fame" type="Label" parent="Window/Team/Gatherers/Cards/Card"]
+margin_top = 140.0
+margin_right = 104.0
+margin_bottom = 184.0
+custom_colors/font_color = Color( 0.678431, 0.890196, 0.552941, 1 )
+custom_fonts/font = ExtResource( 13 )
+text = "Fame up"
+align = 1
+autowrap = true
+
+[node name="Divider" type="ColorRect" parent="Window"]
+margin_left = 24.0
+margin_top = 530.0
+margin_right = 1176.0
+margin_bottom = 531.0
+mouse_filter = 2
+color = Color( 0.431373, 0.352941, 0.211765, 0.92 )
+
+[node name="LootHeader" type="Label" parent="Window"]
+margin_left = 24.0
+margin_top = 542.0
+margin_right = 524.0
+margin_bottom = 572.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 1 )
+text = "Loot"
+valign = 1
+clip_text = true
+
+[node name="Loot" type="GridContainer" parent="Window"]
+margin_left = 24.0
+margin_top = 578.0
+margin_right = 584.0
+margin_bottom = 778.0
+mouse_filter = 2
+custom_constants/vseparation = 8
+custom_constants/hseparation = 8
+columns = 8
+
+[node name="Item" type="Panel" parent="Window/Loot"]
+visible = false
+margin_right = 60.0
+margin_bottom = 60.0
+rect_min_size = Vector2( 60, 60 )
+custom_styles/panel = SubResource( 1 )
+
+[node name="Icon" type="TextureRect" parent="Window/Loot/Item"]
+margin_left = 5.0
+margin_top = 5.0
+margin_right = 55.0
+margin_bottom = 55.0
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Count" type="Label" parent="Window/Loot/Item"]
+margin_top = 38.0
+margin_right = 56.0
+margin_bottom = 58.0
+custom_colors/font_color = Color( 0.95, 0.93, 0.88, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_constants/shadow_offset_x = 1
+custom_constants/shadow_offset_y = 1
+custom_fonts/font = ExtResource( 13 )
+align = 2
+valign = 1
+clip_text = true
+
+[node name="GatheredHeader" type="Label" parent="Window"]
+margin_left = 620.0
+margin_top = 542.0
+margin_right = 1120.0
+margin_bottom = 572.0
+custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
+custom_fonts/font = ExtResource( 1 )
+text = "Gathered Materials"
+valign = 1
+clip_text = true
+
+[node name="Gathered" type="GridContainer" parent="Window"]
+margin_left = 620.0
+margin_top = 578.0
+margin_right = 1176.0
+margin_bottom = 778.0
+mouse_filter = 2
+custom_constants/vseparation = 8
+custom_constants/hseparation = 8
+columns = 8
+
+[node name="Item" type="Panel" parent="Window/Gathered"]
+visible = false
+margin_right = 60.0
+margin_bottom = 60.0
+rect_min_size = Vector2( 60, 60 )
+custom_styles/panel = SubResource( 1 )
+
+[node name="Icon" type="TextureRect" parent="Window/Gathered/Item"]
+margin_left = 5.0
+margin_top = 5.0
+margin_right = 55.0
+margin_bottom = 55.0
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Count" type="Label" parent="Window/Gathered/Item"]
+margin_top = 38.0
+margin_right = 56.0
+margin_bottom = 58.0
+custom_colors/font_color = Color( 0.95, 0.93, 0.88, 1 )
+custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
+custom_constants/shadow_offset_x = 1
+custom_constants/shadow_offset_y = 1
+custom_fonts/font = ExtResource( 13 )
+align = 2
+valign = 1
+clip_text = true
+
+[node name="NothingGathered" type="Label" parent="Window"]
+margin_left = 620.0
+margin_top = 578.0
+margin_right = 1176.0
+margin_bottom = 638.0
+custom_colors/font_color = Color( 0.752941, 0.72549, 0.67451, 1 )
+custom_fonts/font = ExtResource( 8 )
+autowrap = true
+
+[node name="CollectButton" type="Button" parent="Window"]
+margin_left = 458.0
+margin_top = 842.0
+margin_right = 742.0
+margin_bottom = 894.0
+mouse_default_cursor_shape = 2
+theme = ExtResource( 9 )
+custom_fonts/font = ExtResource( 1 )
+text = "Collect"
+
+[node name="Appear" type="Tween" parent="."]
+
+[node name="ItemTooltip" type="VBoxContainer" parent="." instance=ExtResource( 7 )]
+visible = false
+margin_right = 550.0
+margin_bottom = 589.0
+mouse_filter = 2
+custom_constants/separation = 0
+script = ExtResource( 5 )
+
+[node name="SlaveTooltip" type="Panel" parent="." instance=ExtResource( 3 )]
+visible = false
+margin_right = 470.0
+margin_bottom = 461.0
+rect_min_size = Vector2( 470, 461 )
+theme = ExtResource( 4 )
+custom_styles/panel = ExtResource( 2 )
+script = ExtResource( 6 )

@@ -57,6 +57,7 @@ var template_direct = {
 	player_selected_icon = false,
 	player_selected_body = false,
 	use_paperdoll = false, #a unique character drawn with the doll instead of their own sprites
+	use_interaction_paperdoll = false,
 	unique_variation = null,
 	
 	#personality
@@ -123,6 +124,7 @@ var template_direct = {
 	#colours belong to the pattern they were picked for, so a new skin_coverage clears them.
 	body_color_coat = '',
 	body_color_lips = '',
+	glasses = '', #empty keeps the character's own accessory, 'none' explicitly removes it
 	body_color_nipples = '', #empty means the shade worked out from the skin, see doll2_view._apply_colours
 	#The doll's picture of a crotch tattoo: which drawing, as its catalogue part ('' is the first
 	#womb tattoo), and the ink, as "#rrggbb" ('' leaves the artist's black).

@@ -83,24 +83,23 @@ func show_mod_list_safety_message():
 	$ModListSafetyPopup.show()
 	$ModListSafetyPopup.raise()
 
-#seasonal art replaces the background slideshow and the logo, and may bring its own menu music;
-#windows are month * 100 + day, both ends inclusive
+#Use the same dates as the seasonal events. Art replaces the slideshow and logo, music is optional.
 const SEASONAL_BACKGROUNDS = [
-	{image = "halloween_menu", music = "kuro_theme", from = 1015, to = 1115},
+	{season = "halloween", image = "halloween_menu", music = "kuro_theme"},
+	{season = "christmas", image = "christmas_menu"},
 ]
 
 func get_seasonal_entry(date):
-	var day = date.month * 100 + date.day
 	for i in SEASONAL_BACKGROUNDS:
-		var active = day >= i.from and day <= i.to
-		if i.from > i.to: #window wraps over the new year
-			active = day >= i.from or day <= i.to
-		if active:
+		if globals.real_date_in_range(scenedata.season_events_range[i.season], date):
 			return i
 	return null
 
 func show_seasonal_art():
 	$background.texture = images.get_background(seasonal.image)
+	#Fill the screen without the menu's vertical offset or the slideshow's extra width.
+	$background.rect_global_position = Vector2.ZERO
+	$background.rect_size = input_handler.base_resolution()
 	$MainLabel.hide()
 	if seasonal.has('music'):
 		menu_music = seasonal.music

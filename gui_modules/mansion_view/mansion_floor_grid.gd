@@ -41,8 +41,9 @@ func setup(view_node):
 
 
 func rebuild():
-	#the picture under the rooms is a scene of its own hung here, not a slot to sweep away
-	input_handler.ClearContainer(self, ['Button', 'Backdrops'])
+	#the picture under the rooms is a scene of its own hung here, not a slot to sweep away, and so is
+	#the dungeon's dark laid over it
+	input_handler.ClearContainer(self, ['Button', 'Backdrops', 'DepthVignette'])
 	var floor_plan = view.floor_plan()
 	show_backdrop(floor_plan)
 	if floor_plan == null:
@@ -157,6 +158,8 @@ func show_backdrop(floor_plan):
 	backdrop.show_floor(backdrop_layer(floor_plan))
 	backdrop.rect_position = rect.position
 	backdrop.rect_scale = rect.size / backdrop.canvas_size()
+	#the dungeon stands on the ground floor's picture, sunk into the dark
+	backdrop.go_to_depth(backdrop.dungeon_depth if FloorPlans.floor_is_underground(floor_plan) else 0.0)
 
 
 #Where that picture goes, in the field's own pixels, or an empty rect for a floor with none.

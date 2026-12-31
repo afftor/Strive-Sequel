@@ -84,6 +84,9 @@ func slave_position_selected(character):
 	if character.has_status('no_combat') and !duel:
 		input_handler.SystemMessage(character.translate(tr('CHAR_NO_COMBAT')))
 		return
+	elif character.is_imprisoned() and !duel:
+		input_handler.SystemMessage(character.translate(tr('MANSIONVIEW_ERR_IMPRISONED')))
+		return
 	elif !character.is_combatant():
 		input_handler.SystemMessage(character.translate(tr('NO_FIGHT_LOW_OBED2'))) #2fix
 		return

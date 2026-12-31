@@ -125,6 +125,7 @@ var sounds = {
 	arrow = load("res://assets/sounds/sounds/arrow_shot.wav"),
 	skill_scene = load("res://assets/sounds/sounds/healeffect.wav"),
 	itemget = load("res://assets/sounds/sounds/itemget.wav"),
+	itemget2 = load("res://assets/sounds/sounds/itemget2.wav"),
 	chest_opening = load("res://assets/sounds/sounds/chest_opening.wav"),
 	itemcreate = load("res://assets/sounds/sounds/itemcraft.wav"),
 	building = load("res://assets/sounds/sounds/building.wav"),

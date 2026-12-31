@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=2]
+[gd_scene load_steps=16 format=2]
 
 [ext_resource path="res://gui_modules/Mansion/Scripts/MansionLeftMenuModule.gd" type="Script" id=2]
 [ext_resource path="res://assets/Textures_v2/MANSION/icon_gears_small.png" type="Texture" id=4]
@@ -10,6 +10,7 @@
 [ext_resource path="res://assets/Textures_v2/MANSION/panel_menu.png" type="Texture" id=12]
 [ext_resource path="res://assets/Textures_v2/MANSION/icon_sexbad_small.png" type="Texture" id=14]
 [ext_resource path="res://assets/Textures_v2/MANSION/icon_inventory2_small.png" type="Texture" id=15]
+[ext_resource path="res://assets/Textures_v2/MANSION/LeftMenu/Icons/icon_whip_small.png" type="Texture" id=16]
 
 [sub_resource type="StyleBoxTexture" id=1]
 texture = ExtResource( 12 )
@@ -154,5 +155,27 @@ margin_top = 7.58948
 margin_right = 50.8807
 margin_bottom = 51.5895
 texture = ExtResource( 4 )
+expand = true
+stretch_mode = 6
+
+[node name="TrainingButton" type="TextureButton" parent="Buttons"]
+margin_left = 62.0
+margin_top = 124.0
+margin_right = 120.0
+margin_bottom = 182.0
+rect_min_size = Vector2( 58, 58 )
+texture_normal = SubResource( 2 )
+texture_pressed = SubResource( 3 )
+texture_hover = SubResource( 4 )
+texture_disabled = SubResource( 2 )
+
+[node name="TextureRect" type="TextureRect" parent="Buttons/TrainingButton"]
+use_parent_material = true
+margin_left = 6.88074
+margin_top = 7.58948
+margin_right = 50.8807
+margin_bottom = 51.5895
+mouse_filter = 2
+texture = ExtResource( 16 )
 expand = true
 stretch_mode = 6

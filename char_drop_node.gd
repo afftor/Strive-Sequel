@@ -8,7 +8,8 @@ var position
 signal dropped
 
 func can_drop_data(position, data):
-	if data is ResourceScripts.scriptdict.class_slave:
+	#not "is class_slave": a mod rebuilds that class on a copy, and characters made before it fail "is"
+	if data is Object and data.has_method("is_master"):
 		return true
 	elif data is Item || data is Dictionary:
 		if character != null:
@@ -17,7 +18,7 @@ func can_drop_data(position, data):
 			return false
 
 func drop_data(position, data):
-	if data is ResourceScripts.scriptdict.class_slave:
+	if data is Object and data.has_method("is_master"):
 		if target_node != null && target_function != null:
 			if metadata != null:
 #				data.combat_position = metadata

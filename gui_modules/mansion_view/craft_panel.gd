@@ -436,6 +436,8 @@ func candidates():
 			continue
 		if character.is_on_quest() or character.is_unavaliable() or !view.is_present(character):
 			continue
+		if character.is_imprisoned():
+			continue
 		res.append(id)
 	res.sort_custom(self, "by_skill")
 	return res
@@ -727,7 +729,7 @@ func build_recipes():
 		button.visible = button.name == 'All' or present.has(FILTERS[button.name])
 		button.pressed = FILTERS[button.name] == filter
 	#a trade opened for the first time starts on the top recipe rather than on an empty bench
-	if !picked_recipe.has(job) and !codes.empty():
+	if editing == null and current_recipe() == null and !codes.empty():
 		pick_recipe(codes[0], false)
 	var queued = queued_recipes()
 	for code in codes:
@@ -751,7 +753,7 @@ func build_recipe_row(list, data, queued):
 	row.set_meta("recipe", data.code)
 	var icon = row.get_node("Quality/Item")
 	icon.texture = stock_icon(data.resultitem)
-	icon.material = load("res://assets/ItemShader.tres").duplicate() if data.crafttype == 'modular' else null
+	icon.material = preload("res://assets/ItemShader.tres").duplicate() if data.crafttype == 'modular' else null
 	if data.resultitemtype == 'material':
 		globals.connectmaterialtooltip(icon, Items.materiallist[data.resultitem], '', null, item_tooltip_node())
 	else:
@@ -878,7 +880,8 @@ func build_bench():
 	content.get_node("Wire2").visible = false
 	var task = editing_task()
 	bench.get_node("EditBar").visible = task != null
-	bench.get_node("EditBar/Row/Text").text = tr("CRAFTPANEL_EDITING")
+	var paused = task != null and !Items.recipe_in_season(task.id)
+	bench.get_node("EditBar/Row/Text").text = tr("CRAFTPANEL_STATUS_OFFSEASON") if paused else tr("CRAFTPANEL_EDITING")
 	if data == null:
 		return
 	var locked = recipe_locked(data)
@@ -973,7 +976,7 @@ func build_recipe_card(card, data):
 		else:
 			icon.texture = stock_icon(data.resultitem)
 			if data.crafttype == 'modular':
-				icon.material = load("res://assets/ItemShader.tres").duplicate()
+				icon.material = preload("res://assets/ItemShader.tres").duplicate()
 			globals.connecttempitemtooltip(icon, item, 'geartemplate', item_tooltip_node())
 			if item.get('basestats', null) is Dictionary:
 				stats = item.basestats
@@ -1151,12 +1154,22 @@ func part_bonus_lines(code, part):
 			continue
 		if value is Array or value is String:
 			continue
-		if value == 0 or !statdata.statdata.has(stat):
+		var found = stat_bonus(stat)
+		if value == 0 or found == null:
 			continue
-		var stat_data = statdata.statdata[stat]
-		var bonus = stat_data.default_bonus
-		lines.append((globals.get_bonus_name_string(bonus, stat_data, value) + globals.make_bonus_value_string(bonus, stat_data, value)).strip_edges())
+		lines.append((globals.get_bonus_name_string(found[1], found[0], value) + globals.make_bonus_value_string(found[1], found[0], value)).strip_edges())
 	return lines
+
+
+#[stat data, bonus type] for a key; one like hpmax_add_part names its bonus in the suffix.
+func stat_bonus(key):
+	if statdata.statdata.has(key):
+		return [statdata.statdata[key], statdata.statdata[key].default_bonus]
+	for suffix in ['add', 'add_part', 'add2', 'add_part2', 'mul', 'mul2', 'set', 'append', 'maxcap', 'mincap']:
+		var stat = key.trim_suffix('_' + suffix)
+		if key.ends_with('_' + suffix) and statdata.statdata.has(stat):
+			return [statdata.statdata[stat], suffix]
+	return null
 
 
 #An item's stats a line each, for the card, as globals.build_desc_for_bonusstats() words them, with the
@@ -1719,12 +1732,13 @@ func stats_text(before, after):
 			continue
 		var now = before.get(code)
 		var then = after.get(code, now)
-		if !statdata.statdata.has(code) or !(then is int or then is float) or (now != null and !(now is int or now is float)):
+		var found = stat_bonus(code)
+		if found == null or !(then is int or then is float) or (now != null and !(now is int or now is float)):
 			continue
-		var data = statdata.statdata[code]
+		var data = found[0]
 		if data.tags.has('hidden'):
 			continue
-		var bonus = data.default_bonus
+		var bonus = found[1]
 		text += globals.get_bonus_name_string(bonus, data, then)
 		text += globals.make_bonus_value_string(bonus, data, now) if now != null else "—"
 		if now == null or !is_equal_approx(float(now), float(then)):
@@ -1840,9 +1854,15 @@ func queue_timeline():
 		if task == null:
 			continue
 		var state = {status = 'waiting', days = null}
-		if task.status == 'stopped':
+		var status = task.status
+		#the stock may have been taken since the last work tick, which is when the order restarts
+		if status == 'stopped' and task.has('cap_up') and game_res().keep_order_restarts(task):
+			status = 'init'
+		if !Items.recipe_in_season(task.id):
+			state.status = 'offseason'
+		elif status == 'stopped':
 			state.status = 'stocked'
-		elif task.status == 'no_resources' or (task.status == 'init' and game_res().check_recipe_amount(task) <= 0):
+		elif status == 'no_resources' or (status == 'init' and game_res().check_recipe_amount(task) <= 0):
 			state.status = wait_status(task)
 		elif pw <= 0:
 			state.status = 'noworkers'

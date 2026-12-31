@@ -438,6 +438,15 @@ func apply_training(code):
 	var tame_diff = format_chance_diff(chance_stage, chance_data)
 	if tame_diff != "":
 		chance_log.append(tr('CHANCELOG_TAMEFACTOR') % [parent.get_ref().get_stat('tame_factor'), tame_diff])
+	#training_loyalty is compliance: shifts outcomes like tame does; adding loyalty only ended training sooner
+	var compliance = parent.get_ref().get_stat('training_loyalty')
+	if compliance != 0:
+		var compliance_stage = chance_data.duplicate(true)
+		chance_data.fail -= 3 * compliance
+		chance_data.crit_success += 3 * compliance
+		var compliance_diff = format_chance_diff(compliance_stage, chance_data)
+		if compliance_diff != "":
+			chance_log.append("%s (%.0f): %s" % [tr('STATTRAINING_LOYALTY'), compliance, compliance_diff])
 	apply_chance_entries(chance_entries, '_add', chance_data)
 	apply_chance_entries(chance_entries, '_mul', chance_data)
 	for entry in chance_entries:
@@ -516,7 +525,6 @@ func apply_training(code):
 				if result_data[ch] != 0:
 					result_data[ch] += tmp
 	if result_data.loyalty != 0:
-		result_data.loyalty += parent.get_ref().get_stat('training_loyalty')
 		#fame's loyalty_bonus is part of trainer_loyalty_bonus (ch_dyn_stats.fix_stat_data)
 		var trainers_bonus = ch_trainer.get_stat('trainer_loyalty_bonus')
 		result_data.loyalty += result_data.loyalty * trainers_bonus

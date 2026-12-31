@@ -25,6 +25,8 @@ signal place_changed(code)
 #What the plan is arranging - work or beds. Embedded, the buttons for it live in the mansion's
 #left-hand column rather than on the plan itself, so they have to hear about it.
 signal mode_changed(value)
+#after any change on the plan (worker placed, room built or upgraded) - the task panel listens
+signal people_refreshed
 
 export var embedded = false
 
@@ -61,6 +63,7 @@ onready var service_panel = $Overlay/ServicePanel
 onready var body_rites_panel = $Overlay/BodyRitesPanel
 onready var enchant_panel = $Overlay/EnchantPanel
 onready var craft_panel = $Overlay/CraftPanel
+onready var expeditions_panel = $Overlay/ExpeditionsPanel
 
 
 const EMBEDDED_MARGIN = 16
@@ -95,6 +98,7 @@ func _ready():
 	body_rites_panel.setup(self)
 	enchant_panel.setup(self)
 	craft_panel.setup(self)
+	expeditions_panel.setup(self)
 	$ExpelZone.setup(self)
 	connect("resized", self, "layout_view")
 	connect("visibility_changed", self, "on_visibility_changed")
@@ -119,16 +123,17 @@ func _ready():
 #than a reference. A search that comes up empty answers null, which the tutorial reads as
 #"not built yet" and retries on the next frame - that is how a step can point at a builder's
 #place that only appears once the scaffolding is paid for.
+#The carry steps listen for the carry itself rather than "pressed", so a drag works like a click.
 func register_tutorial_buttons():
 	input_handler.register_btn_source('mansion_tut_slot', self, 'tut_get_slot')
-	input_handler.register_btn_source('mansion_build_place', self, 'tut_get_build_place')
-	input_handler.register_btn_source('mansion_work_place', self, 'tut_get_work_place')
-	input_handler.register_btn_source('mansion_rest_daisy', self, 'tut_get_rest_daisy')
-	input_handler.register_btn_source('mansion_rest_master', self, 'tut_get_rest_master')
-	input_handler.register_btn_source('mansion_rest_servant', self, 'tut_get_rest_servant')
-	input_handler.register_btn_source('mansion_garden_place', self, 'tut_get_garden_place')
+	input_handler.register_btn_source('mansion_build_place', self, 'tut_get_build_place', null, null, 'carried_in')
+	input_handler.register_btn_source('mansion_work_place', self, 'tut_get_work_place', null, null, 'carried_in')
+	input_handler.register_btn_source('mansion_rest_daisy', self, 'tut_get_rest_daisy', null, null, 'lifted')
+	input_handler.register_btn_source('mansion_rest_master', self, 'tut_get_rest_master', null, null, 'lifted')
+	input_handler.register_btn_source('mansion_rest_servant', self, 'tut_get_rest_servant', null, null, 'lifted')
+	input_handler.register_btn_source('mansion_garden_place', self, 'tut_get_garden_place', null, null, 'carried_in')
 	input_handler.register_btn_source('mansion_store_slot', self, 'tut_get_store_slot')
-	input_handler.register_btn_source('mansion_bed_place', self, 'tut_get_bed_place')
+	input_handler.register_btn_source('mansion_bed_place', self, 'tut_get_bed_place', null, null, 'carried_in')
 
 
 func tut_get_slot():
@@ -260,6 +265,7 @@ func on_visibility_changed():
 	body_rites_panel.close()
 	enchant_panel.close()
 	craft_panel.close()
+	expeditions_panel.close()
 	close_card()
 	clear_char_pick()
 
@@ -534,6 +540,8 @@ func layout_view():
 		return
 	$Background.visible = false
 	place_child($GridViewport, Rect2(Vector2.ZERO, rect_size))
+	#full screen here, so the clip hides nothing, and a clip stops light scissoring (+70-80% lantern cost)
+	$GridViewport.rect_clip_content = false
 	$ExpelZone.visible = false
 	lay_out_hud()
 	if grid.view != null:
@@ -945,7 +953,7 @@ func resting_characters():
 		'work':
 			for char_id in LocationTasks.characters_at(place):
 				var person = get_character(char_id)
-				if person == null or person.is_on_quest() or person.is_unavaliable():
+				if person == null or person.is_on_quest() or person.is_unavaliable() or person.is_imprisoned():
 					continue
 				if person.get_work() in ['', null]:
 					res.append(char_id)
@@ -994,11 +1002,9 @@ func assignment_of(char_id):
 
 #Beds standing empty. The strip's "bed them down" button is only worth offering while there
 #are some - what the estate can sleep, less those already tucked in.
+#Cells are not counted: the button beds people down, and nobody is put in a cell that way.
 func free_beds():
-	var housed = 0
-	for entry in MansionLayout.each_room(layout()):
-		housed += entry.room.occupants.size()
-	return max(0, MansionLayout.total_sleep_capacity(layout()) - housed)
+	return MansionLayout.free_beds(layout(), false)
 
 
 func unhoused_count():
@@ -1012,7 +1018,19 @@ func unhoused_count():
 #The strip and the room card leave these people out already; this is the door itself, so a
 #portrait left over from before the assignment cannot be carried through it either.
 func busy_elsewhere(person):
-	return person != null and person.is_on_quest()
+	return busy_reason(person) != ''
+
+
+#The same question with its answer: why they cannot be put to work, as a text key, or ''. A cell is
+#the other thing that holds somebody - nobody works from one.
+func busy_reason(person):
+	if person == null:
+		return ''
+	if person.is_on_quest():
+		return "ONQUESTLABEL"
+	if person.is_imprisoned():
+		return "MANSIONVIEW_ERR_IMPRISONED"
+	return ''
 
 
 #"as_tutor" says which of the room's two kinds of place is being filled. A practice room holds
@@ -1033,7 +1051,7 @@ func assign_worker_to_room(room, char_id, as_tutor = false):
 	if person == null:
 		return false
 	if busy_elsewhere(person):
-		input_handler.SystemMessage(person.translate(tr("ONQUESTLABEL")))
+		input_handler.SystemMessage(person.translate(tr(busy_reason(person))))
 		return false
 	if !is_present(person):
 		input_handler.SystemMessage(person.translate(tr("MANSIONVIEW_ERR_AWAY")))
@@ -1094,7 +1112,7 @@ func assign_location_worker(task_id, char_id):
 	if person == null or !tasks().has(task_id):
 		return false
 	if busy_elsewhere(person):
-		input_handler.SystemMessage(person.translate(tr("ONQUESTLABEL")))
+		input_handler.SystemMessage(person.translate(tr(busy_reason(person))))
 		return false
 	if !person.check_location(place, true) and !(place == LocationTasks.MANSION_CODE and is_present(person)):
 		input_handler.SystemMessage(person.translate(tr("MANSIONVIEW_ERR_AWAY")))
@@ -1170,6 +1188,10 @@ func assign_resident(slot_code, char_id):
 	var person = get_character(char_id)
 	if person == null:
 		return false
+	var refusal = cell_refusal(get_room(slot_code), person)
+	if refusal != '':
+		input_handler.SystemMessage(person.translate(tr(refusal)))
+		return false
 	var check = MansionLayout.assign_character(layout(), floor_index(), slot_code, char_id,
 		person.is_master(), master_id(), ResourceScripts.game_res.shares_master_bed(person))
 	if !check.ok:
@@ -1178,6 +1200,21 @@ func assign_resident(slot_code, char_id):
 	ResourceScripts.game_res.rooms_changed()
 	refresh_people()
 	return true
+
+
+#Why this person may not be put in this room's beds when the room is a cell, or ''. Any other room
+#answers '' - its own rules are MansionLayout.assign_character()'s.
+func cell_refusal(room, person):
+	if room == null or person == null or !RoomTypes.has_tag(room.type, 'prison'):
+		return ''
+	if room.occupants.has(person.id):
+		return ''
+	return ResourceScripts.game_res.imprison_refusal(person)
+
+
+#The same, asked by a place on the plan on screen about the person in hand.
+func cell_refusal_at(slot_code, char_id):
+	return cell_refusal(get_room(slot_code), get_character(char_id))
 
 
 func master_id():
@@ -1366,6 +1403,11 @@ func swap_people(kind, slot_code, incoming_id, resident_id):
 		return false
 	if kind == 'sleep':
 		var here = MansionLayout.get_slot_of_character(layout(), incoming_id)
+		#a swap hands the resident the bed the newcomer leaves, and that may be a cell
+		var back = cell_refusal(here.room if here != null else null, get_character(resident_id))
+		if back != '':
+			input_handler.SystemMessage(get_character(resident_id).translate(tr(back)))
+			return false
 		MansionLayout.unassign_character(layout(), resident_id)
 		if !assign_resident(slot_code, incoming_id):
 			put_back(floor_index(), slot_code, resident_id)
@@ -1616,6 +1658,16 @@ func close_body_rites():
 		card.rebuild()
 
 
+func open_expeditions():
+	set_card_aside(true)
+	expeditions_panel.open()
+
+
+func close_expeditions():
+	expeditions_panel.close()
+	set_card_aside(false)
+
+
 func open_enchanting():
 	set_card_aside(true)
 	enchant_panel.open()
@@ -1660,6 +1712,7 @@ func refresh_marks():
 
 var built_signature = ""
 var refresh_queued = false
+var portraits_only_queued = false
 #a refresh that was asked for while this screen was behind something else, still owed
 var refresh_missed = false
 
@@ -1670,9 +1723,12 @@ func update():
 	queue_refresh()
 
 
-func queue_refresh():
+func queue_refresh(portraits_only = false):
 	if refresh_queued:
+		#A task or roster change in the same frame still needs the full card rebuilt.
+		portraits_only_queued = portraits_only_queued and portraits_only
 		return
+	portraits_only_queued = portraits_only
 	refresh_queued = true
 	call_deferred("flush_queued_refresh")
 
@@ -1681,7 +1737,7 @@ func queue_refresh():
 func on_portrait_update():
 	if get_viewport().gui_is_dragging():
 		return
-	queue_refresh()
+	queue_refresh(true)
 
 
 func flush_queued_refresh():
@@ -1694,7 +1750,7 @@ func flush_queued_refresh():
 		return
 	refresh_missed = false
 	if layout_signature() == built_signature:
-		refresh_people()
+		refresh_people(portraits_only_queued)
 		return
 	refresh()
 
@@ -1718,8 +1774,10 @@ func apply_weather():
 	if rain == null:
 		return
 	var weather = ResourceScripts.game_globals
-	rain.set_intensity(RAIN_LEVEL if weather.raining() else 0)
-	rain.set_storm(weather.storming())
+	#no rain falls in the dungeon
+	var dry = MansionLayout.is_underground(layout(), floor_index())
+	rain.set_intensity(RAIN_LEVEL if weather.raining() and !dry else 0)
+	rain.set_storm(weather.storming() and !dry)
 	var backdrop = get_node_or_null('GridViewport/FloorGrid/Backdrops')
 	if backdrop != null and backdrop.has_method('set_overcast'):
 		backdrop.set_overcast(weather.raining())
@@ -1746,7 +1804,7 @@ func refresh():
 	update_mode_buttons()
 
 
-func refresh_people():
+func refresh_people(portraits_only = false):
 	if showing_plan():
 		grid.update_all()
 	else:
@@ -1758,7 +1816,11 @@ func refresh_people():
 	$ExpelZone.refresh()
 	update_counters()
 	if card.visible:
-		card.rebuild()
+		if portraits_only:
+			card.refresh_portraits()
+		else:
+			card.rebuild()
+	emit_signal("people_refreshed")
 
 
 func update_counters():
@@ -1810,6 +1872,26 @@ func change_floor(step):
 
 func stairs_repaired():
 	return MansionLayout.stairs_repaired(layout())
+
+
+#Whether this floor's staircase has nothing left to buy - then it says all it has to say on its
+#own face and its card is not opened. The ground floor's holds both the repair and the descent to
+#the dungeon, so it stays open until the second is dug as well.
+func stairs_settled(room = null):
+	if room == null:
+		room = stairs_room()
+	return room != null and MansionLayout.offered_upgrades_maxed(layout(), floor_index(), room)
+
+
+func stairs_room():
+	var floor_data = current_floor()
+	if floor_data == null:
+		return null
+	for slot_code in floor_data.slots:
+		var room = floor_data.slots[slot_code].room
+		if room != null and RoomTypes.has_tag(room.type, 'stairs'):
+			return room
+	return null
 
 
 func stairs_target(step):
@@ -2099,6 +2181,9 @@ func mansion_is_the_screen():
 func control_covers(node, position):
 	if !(node is Control) or !node.visible:
 		return false
+	#Off-screen rows in a scrolled list must not block panning outside its viewport.
+	if node is ScrollContainer and !node.get_global_rect().has_point(position):
+		return false
 	if node.mouse_filter != Control.MOUSE_FILTER_IGNORE \
 			and node.get_global_rect().has_point(position):
 		return true
@@ -2162,8 +2247,9 @@ func slot_pressed(slot_code):
 	var room = get_room(slot_code)
 	#A sound staircase says everything it has to say on its own face - the up and down buttons
 	#are drawn there. A rotted one has to be repaired first, and its card is where that is
-	#bought, so it opens until the work is done.
-	var sound_stairs = room != null and RoomTypes.has_tag(room.type, 'stairs') and stairs_repaired()
+	#bought, so it opens until the work is done - and on the ground floor until the descent to
+	#the dungeon is dug as well.
+	var sound_stairs = room != null and RoomTypes.has_tag(room.type, 'stairs') and stairs_settled(room)
 	if sound_stairs and mode != 'rearrange':
 		return
 	if mode != 'rearrange':
@@ -2305,7 +2391,7 @@ func assign_builder(slot_code, char_id, floor_id = -1):
 	if person == null:
 		return false
 	if busy_elsewhere(person):
-		input_handler.SystemMessage(person.translate(tr("ONQUESTLABEL")))
+		input_handler.SystemMessage(person.translate(tr(busy_reason(person))))
 		return false
 	if !is_present(person):
 		input_handler.SystemMessage(person.translate(tr("MANSIONVIEW_ERR_AWAY")))

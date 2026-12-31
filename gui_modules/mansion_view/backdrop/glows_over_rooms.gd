@@ -21,7 +21,7 @@ func _ready():
 
 
 func _process(_delta):
-	visible = backdrop.is_visible_in_tree() and (backdrop.lamp_level > 0.001 or backdrop.sky_shows())
+	visible = backdrop.is_visible_in_tree() and (backdrop.lamps_lit() > 0.001 or backdrop.sky_shows())
 	if visible:
 		update()
 

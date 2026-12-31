@@ -339,7 +339,6 @@ const SLOTS = [
 	"bread",
 	"eyebrows",
 	"noses",
-	"freckles",
 	"blush",
 	"hairs_base",
 	"ears",

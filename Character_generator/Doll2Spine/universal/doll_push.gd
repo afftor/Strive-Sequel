@@ -26,6 +26,10 @@ const EARS_ANIMAL = ["ear_lt", "ear_rt"]
 const PART_BONES = {
 	"ears_elven": EARS_POINTED,
 	"ears_elven2": EARS_POINTED,
+	"ears_elven3": EARS_POINTED,
+	"ears_elven4": EARS_POINTED,
+	"ears_elven5": EARS_POINTED,
+	"ears_goblin2": EARS_POINTED,
 	"ears_cat": ["ear_lt"],
 	"ears_fox": EARS_ANIMAL,
 	"ears_fox2": EARS_ANIMAL,
@@ -33,6 +37,8 @@ const PART_BONES = {
 	"ears_fox_n2": EARS_ANIMAL,
 	"ears_fox_n3": EARS_ANIMAL,
 	"ears_fox_n4": EARS_ANIMAL,
+	"ears_fox_n5": EARS_ANIMAL,
+	"ears_fox_n6": EARS_ANIMAL,
 }
 
 # The group a pushable part is worn in, and the slots its art is drawn in - the

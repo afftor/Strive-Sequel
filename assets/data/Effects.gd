@@ -409,6 +409,7 @@ var effect_table = {
 		stack = 'dayoff',
 		duration = 4,
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		rem_event = [variables.TR_DEATH],
 		tags = ['no_job', 'no_combat'],
 		buffs = ['b_dayoff'],
@@ -420,6 +421,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'food',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		statchanges = {productivity = 0.05, exp_gain_mod = 0.05},
 		buffs = [
@@ -434,6 +436,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'food',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		statchanges = {productivity = -0.1},
 		tags = ['food_dislike'],
@@ -708,6 +711,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 4,
 		tags = ['addition_rest_tick', 'injury'],
 		statchanges = {hpmax_add_part = -0.2},
@@ -737,6 +741,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		target = 'owner',
 		duration = 'arg',
 		sub_effects = [],
@@ -753,6 +758,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'injury',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		target = 'owner',
 		duration = 4,
 		sub_effects = [],
@@ -956,7 +962,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'burn_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'burn_damage'},
-			src = {obj = 'self', func = 'src', src = 'fire'}
+			src = {obj = 'self', func = 'src', src = 'fire'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [
 			rebuild_status_tick('burn'),
@@ -980,7 +987,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'poison_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'poison_damage'},
-			src = {obj = 'self', func = 'src', src = 'true'}
+			src = {obj = 'self', func = 'src', src = 'true'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [rebuild_status_tick('poison'), 'e_dot_new'],
 	},
@@ -996,7 +1004,8 @@ var effect_table = {
 		args = {
 			mod = {obj = 'caster', func = 'stat', stat = 'bleed_mod'},
 			mod_2 = {obj = 'target', func = 'stat', stat = 'bleed_damage'},
-			src = {obj = 'self', func = 'src', src = 'true'}
+			src = {obj = 'self', func = 'src', src = 'true'},
+			caster_id = {obj = 'caster', func = 'get', arg = 'id'},
 		},
 		sub_effects = [rebuild_status_tick('bleed'), 'e_dot_new'],
 	},
@@ -1027,18 +1036,21 @@ var effect_table = {
 		args = {
 			mod = {obj = 'parent', func = 'arg', arg = 'mod'},
 			src = {obj = 'parent', func = 'arg', arg = 'src'},
-			mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'}, 
+			mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'},
+			caster_id = {obj = 'parent', func = 'arg', arg = 'caster_id'},
 		},
 		sub_effects = [{
 				type = 'oneshot',
 				target = 'owner',
 				args = {
-					mod = {obj = 'parent', func = 'arg', arg = 'mod'}, 
-					src = {obj = 'parent', func = 'arg', arg = 'src'}, 
-					mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'}, 
-					value = {obj = 'owner', func = 'stat', stat = 'hpmax'}, 
+					mod = {obj = 'parent', func = 'arg', arg = 'mod'},
+					src = {obj = 'parent', func = 'arg', arg = 'src'},
+					mod_2 = {obj = 'parent', func = 'arg', arg = 'mod_2'},
+					value = {obj = 'owner', func = 'stat', stat = 'hpmax'},
+					caster_id = {obj = 'parent', func = 'arg', arg = 'caster_id'},
 				},
-				atomic = ['a_dot_new'],
+				#the tick's author counts as the last to hurt it (Wildfire)
+				atomic = [{type = 'tree_mark_hit', value = ['parent_args', 'caster_id']}, 'a_dot_new'],
 			}
 		]
 	},
@@ -1091,6 +1103,8 @@ var effect_table = {
 		tick_event = [variables.TR_TURN_F],
 		rem_event = [variables.TR_COMBAT_F, variables.TR_DEATH],
 		duration = 'arg',
+		#who frightened it (Night Terror, CharacterClass.is_frightened_by)
+		args = {caster_id = {obj = 'caster', func = 'get', arg = 'id'}},
 		tags = ['affliction', 'fear'],
 		statchanges = {damage_mod_all = -0.25},
 		buffs = ['b_fear'],
@@ -1456,6 +1470,7 @@ var effect_table = {
 		target = 'target',
 		stack = "satisfaction",
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 6,
 		statchanges = {productivity = 0.1},
 		buffs = [
@@ -1471,6 +1486,7 @@ var effect_table = {
 		target = 'target',
 		stack = "satisfaction",
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 6,
 		statchanges = {productivity = 0.2},
 		buffs = [
@@ -1487,6 +1503,7 @@ var effect_table = {
 		duration = 2,
 		stack = 'celena_bless',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {damage_reduction = 30},
 		sub_effects = [{
 				type = 'oneshot',
@@ -1502,6 +1519,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'freya_bless',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {armorpenetration = 30, hitrate = 25},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/heavyshot.png",
@@ -1513,6 +1531,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'celena_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {hpmax_mul = 0.5},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/BloodMagic.png",
@@ -1524,6 +1543,7 @@ var effect_table = {
 		duration = 4,
 		stack = 'hybris_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {armor_mul = 0.5},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/Acid-spit.png",
@@ -1535,6 +1555,7 @@ var effect_table = {
 		duration = 8,
 		stack = 'freya_curse',
 		tick_event = [variables.TR_TICK],
+		duration_only_tick = true,
 		statchanges = {evasion = -50, hitrate = -50},
 		buffs = [{
 			icon = "res://assets/images/iconsskills/BloodMagic.png",
@@ -1545,6 +1566,7 @@ var effect_table = {
 		type = 'temp_s',
 		stack = 'coffin_bless',
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		duration = 2,
 		statchanges = {exp_gain_mod = 0.2},
 		buffs = [
@@ -2049,6 +2071,39 @@ var status_desc = {
 		text = "STATUSDESC_SHATTER",
 		icon = "res://assets/images/iconsskills/icon_elemental_protection.png"
 	},
+	#skill tree copies of the statuses above, with their own numbers
+	stree_shred_one = {
+		text = "STATUSDESC_STREE_SHRED_ONE",
+		icon = "res://assets/images/iconsskills/Acid-spit.png",
+	},
+	stree_fortified_15 = {
+		text = "STATUSDESC_STREE_FORTIFIED_15",
+		icon = "res://assets/images/iconsskills/icon_endure.png",
+	},
+	stree_fortified_20 = {
+		text = "STATUSDESC_STREE_FORTIFIED_20",
+		icon = "res://assets/images/iconsskills/icon_endure.png",
+	},
+	stree_hide = {
+		text = "STATUSDESC_STREE_HIDE",
+		icon = "res://assets/images/iconsskills/icon_eyes.png",
+	},
+	stree_marked_10 = {
+		text = "STATUSDESC_STREE_MARKED_10",
+		icon = "res://assets/images/iconsskills/Command.png"
+	},
+	stree_cursed_20 = {
+		text = "STATUSDESC_STREE_CURSED_20",
+		icon = "res://assets/images/iconsskills/icon_elementa_weakness.png"
+	},
+	stree_cursed_30 = {
+		text = "STATUSDESC_STREE_CURSED_30",
+		icon = "res://assets/images/iconsskills/icon_elementa_weakness.png"
+	},
+	knock_prone = {
+		text = "STATUSDESC_KNOCK_PRONE",
+		icon = "res://assets/images/iconstraits/fall.png"
+	},
 	jd_deep_sleep = {
 		text = "STATUSDESC_JD_DEEP_SLEEP",
 		icon = "res://assets/images/iconsskills/Sedation.png"
@@ -2082,6 +2137,13 @@ var status_desc_match = {
 	e_s_hmark = "marked",
 	e_s_stun = "stun",
 	e_s_shatter = "shatter",
+	stree_s_shred_one = "stree_shred_one",
+	stree_s_stonewall_15 = "stree_fortified_15",
+	stree_s_stonewall_20 = "stree_fortified_20",
+	stree_s_hide = "stree_hide",
+	stree_s_hmark_10 = "stree_marked_10",
+	stree_s_cursed_20 = "stree_cursed_20",
+	stree_s_cursed_30 = "stree_cursed_30",
 }
 
 func rebuild_template(args):
@@ -2493,7 +2555,8 @@ func fix_eff_data():
 			for teff in eff.sub_effects:
 				if teff is String:
 					continue
-				if teff.type == 'trigger':
+				#{status, overload_target} (rebuild_template's retargeting form) has no type
+				if teff.get('type') == 'trigger':
 					if !teff.has('conditions'):
 						teff.conditions = []
 				if teff.has('req_skill'):
@@ -2556,5 +2619,5 @@ func get_status_desc_id(status):
 func ready_status_desc(status):
 	return {
 		text = tr(status_desc[status].text),
-		icon = load(status_desc[status].icon)#should here be input_handler.loadimage()?
+		icon = input_handler.loadimage(status_desc[status].icon, 'icons') #cached: every get_template of a status skill asks
 	}

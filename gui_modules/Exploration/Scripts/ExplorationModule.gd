@@ -260,6 +260,9 @@ func slave_position_selected(pos, character):
 	if character.has_status('no_combat'):
 		input_handler.SystemMessage(character.translate(tr("CHAR_NO_COMBAT")))
 		return
+	elif character.is_imprisoned():
+		input_handler.SystemMessage(character.translate(tr("MANSIONVIEW_ERR_IMPRISONED")))
+		return
 	elif !character.is_combatant():
 		input_handler.SystemMessage(character.get_noncombatant_report())
 		return
@@ -863,13 +866,7 @@ func set_area_btn_pressed(value):
 
 
 func select_workers():
-	var MANSION = gui_controller.mansion
-	MANSION.SlaveListModule.selected_location = selected_location
-	MANSION.SlaveListModule.show_location_characters()
-	nav.return_to_mansion()
-	yield(get_tree().create_timer(0.6), 'timeout')
-	MANSION.get_node("MansionJobModule2").selected_location = selected_location
-	MANSION.SlaveListModule.OpenJobModule()
+	nav.open_location_work(selected_location)
 
 func reset_active_location(arg = null):
 	if input_handler.active_location.id != selected_location:

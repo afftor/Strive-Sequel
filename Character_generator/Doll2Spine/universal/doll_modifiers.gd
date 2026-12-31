@@ -24,10 +24,10 @@ const BREAST_BONES = [
 	"nipple4_l", "nipple4_r", "nipple5_l", "nipple5_r",
 ]
 
-# spine1 widens the pelvis for Butt size, but the two thigh roots must keep the
+# spine1 widens the pelvis for Butt size, but ordinary and animated thigh roots keep the
 # world basis they had before that widening.  Their positions still inherit the
 # wider pelvis; only the scale basis is compensated in doll2_preview.gd.
-const BUTT_SCALE_COMPENSATION_BONES = ["spine46", "bone"]
+const BUTT_SCALE_COMPENSATION_BONES = ["spine46", "bone", "spine128", "spine135"]
 
 # Shoulder width scales the collarbone along its length.  The arm root must move
 # with its tip, but the collarbone's anisotropic basis must not enter the arm:
@@ -50,7 +50,14 @@ const BONE_ALIASES = {
 		"collarbone_l": "collarb_l",
 		"collarbone_r": "collarb_r",
 		"spine46": "hip_l",
+		"spine47": "shin_l",
+		"spine48": "foot_l",
 		"bone": "hip_r",
+		"bone2": "shin_r",
+		"bone3": "foot_r",
+		# Separate female animated legs have no counterpart on the male rig.
+		"spine128": null, "spine129": null, "spine130": null,
+		"spine135": null, "spine136": null, "spine137": null,
 		"chest_l": null,
 		"chest_r": null,
 		"nipple2_l": null, "nipple2_r": null,
@@ -244,6 +251,13 @@ const MODIFIERS = {
 			{"bone": "bone", "axis": "y", "op": "mul"},
 			{"bone": "bone2", "axis": "y", "op": "mul"},
 			{"bone": "bone3", "axis": "y", "op": "mul"},
+			# Hip/Shin meshes (human, orc and beastkin) share these new chains.
+			{"bone": "spine128", "axis": "y", "op": "mul"},
+			{"bone": "spine129", "axis": "y", "op": "mul"},
+			{"bone": "spine130", "axis": "y", "op": "mul"},
+			{"bone": "spine135", "axis": "y", "op": "mul"},
+			{"bone": "spine136", "axis": "y", "op": "mul"},
+			{"bone": "spine137", "axis": "y", "op": "mul"},
 		],
 	},
 	# The character's `ass_size`, and the only handle the pelvis has.  Named sizes
@@ -273,14 +287,7 @@ const MODIFIERS = {
 			{"bone": "spine1", "axis": "y", "op": "mul"},
 		],
 	},
-	# `penis_size` and `balls_size`, the same three sizes the game has carried
-	# since the old doll.  The art is one pair of meshes, so a size is a scale:
-	# the shaft hangs off spine6 and the sack off spine9, and the bones below each
-	# of them inherit, so one bone apiece moves the whole thing.  Uniform rather
-	# than per axis - a bigger one is longer *and* thicker.
-	#
-	# `tune` puts a free slider beside the named picker in the preview panel, so
-	# these three numbers can be found by eye and then written down here.
+	# Scaling spine6 changes the length and thickness of the whole shaft.
 	"dick": {
 		"contract": "doll2_v1",
 		"label": "DOLL2_PREVIEW_DICK_SIZE",
@@ -293,24 +300,6 @@ const MODIFIERS = {
 		},
 		"ops": [
 			{"bone": "spine6"},
-		],
-	},
-	"balls": {
-		"contract": "doll2_v1",
-		"label": "DOLL2_PREVIEW_BALLS_SIZE",
-		"tune": true,
-		"range": {"default": 1.0, "minimum": 0.7, "maximum": 1.4, "step": 0.01},
-		"steps": {
-			"default": "average",
-			"order": ["small", "average", "big"],
-			# "" is a body without testicles; a zero scale would be singular, so shrink it out of sight
-			"values": {"": 0.01, "small": 0.85, "average": 1.0, "big": 1.2},
-		},
-		# The two are siblings under spine1, not a chain: scaling one leaves the
-		# other where it was.
-		"ops": [
-			{"bone": "spine9"},
-			{"bone": "spine10"},
 		],
 	},
 }
@@ -427,9 +416,7 @@ const BREAST_MODIFIER_ORDER = ["breast_scale", "breast_height"]
 
 # ---------------------------------------------------------------- layers --
 
-# Hair layers share parts of the same rig, so each slot receives its own solved
-# pose.  Only the authored length controls below are scaled; unrelated bones stay
-# at setup scale and cannot pull another part of the hairstyle out of shape.
+# Slots that share bones can each apply a size to their own copy of the pose.
 
 const LAYER_MODIFIERS = {
 	"hair_length": {
@@ -520,6 +507,22 @@ const LAYER_MODIFIERS = {
 		"slots": ["hairs_assist"],
 		"bones": ["head3", "head7", "head5", "head10", "head15", "head17"],
 		"axis": "y",
+	},
+	# The female rig also weights vhole and vagina2 to spine9 and spine10.
+	# Apply balls_size only when drawing the testicle mesh.
+	"balls": {
+		"contract": "doll2_v1",
+		"label": "DOLL2_PREVIEW_BALLS_SIZE",
+		"tune": true,
+		"range": {"default": 1.0, "minimum": 0.7, "maximum": 1.4, "step": 0.01},
+		"steps": {
+			"default": "average",
+			"order": ["small", "average", "big"],
+			# A body without testicles uses a tiny nonzero scale.
+			"values": {"": 0.01, "small": 0.85, "average": 1.0, "big": 1.2},
+		},
+		"slots": ["testicle"],
+		"bones": ["spine9", "spine10"],
 	},
 }
 

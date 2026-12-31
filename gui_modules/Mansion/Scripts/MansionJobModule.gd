@@ -203,6 +203,9 @@ func update_characters():
 			if vow_ban != '':
 				newbutton.disabled = true
 				globals.connecttexttooltip(newbutton, vow_ban)
+			if ch.is_imprisoned():
+				newbutton.disabled = true
+				globals.connecttexttooltip(newbutton, ch.translate(tr("MANSIONVIEW_ERR_IMPRISONED")))
 		if newbutton.disabled == true && selected_job != null:
 			newbutton.get_node('Name').set("custom_colors/font_color", variables.hexcolordict['red'])
 		newbutton.set_meta('slave', ch)
@@ -1086,7 +1089,7 @@ func build_predicted(root):
 				item_data = Items.itemlist[recipe_data.resultitem]
 			root.get_node('icon').texture = item_data.icon
 			if recipe_data.crafttype == 'modular':
-				root.get_node('icon').material = load("res://assets/ItemShader.tres").duplicate()
+				root.get_node('icon').material = preload("res://assets/ItemShader.tres").duplicate()
 			else:
 				root.get_node('icon').material = null
 	root.get_node('icon').visible = true

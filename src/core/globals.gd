@@ -1,5 +1,5 @@
 extends Node
-const gameversion = '0.16.4'
+const gameversion = '0.16.7a'
 #pure data script, no autoloads of its own - see its header
 const SaveSanitizer = preload("res://src/core/save_sanitizer.gd")
 #same rule as the sanitizer
@@ -125,7 +125,7 @@ func _ready():
 	modding_core.load_mods()
 	Effectdata.fix_eff_data()
 	
-	if OS.has_feature('editor'):# && false:
+	if OS.has_feature('editor') && false:
 		for loc_path in input_handler.scanfolder(variables.LocalizationFolder):
 			var loc_code = loc_path.replace(variables.LocalizationFolder, '')
 			if loc_code != "en":
@@ -466,6 +466,27 @@ func connectskilltooltip(node, skill, character):
 func showskilltooltip(skill, node, character):
 	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP) #input_handler.GetSkillTooltip()
 	skilltooltip.showup(node, skill, character)
+
+func skill_tree_summary(person, mastery_id):
+	var text = tr("SKILLTREE_SCHOOL_" + mastery_id.to_upper()) + "\n"
+	text += _report_text("SKILLTREE_SPENT", [person.tree_points_spent(mastery_id)]) + "\n"
+	text += _report_text("SKILLTREE_FREE_POINTS", [person.tree_points_free(mastery_id)])
+	return text
+
+#a skill tree node, drawn like the skill tooltips (SkillToolTip.showup_tree)
+func connecttreenodetooltip(node, character, mastery, node_id, icon):
+	if node.is_connected("mouse_entered", self, 'showtreenodetooltip'):
+		node.disconnect("mouse_entered", self, 'showtreenodetooltip')
+	node.connect("mouse_entered", self, 'showtreenodetooltip', [node, character, mastery, node_id, icon])
+
+func showtreenodetooltip(node, character, mastery, node_id, icon):
+	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP)
+	skilltooltip.showup_tree(node, character, mastery, node_id, icon)
+
+#the node's button was rebuilt under the mouse: an open tooltip of that node follows it
+func refreshtreenodetooltip(node, character, mastery, node_id, icon):
+	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP, null, false)
+	skilltooltip.refresh_tree(node, character, mastery, node_id, icon)
 
 func closeskilltooltip():
 	var skilltooltip = input_handler.get_spec_node(input_handler.NODE_SKILLTOOLTIP) #input_handler.GetSkillTooltip()
@@ -1833,7 +1854,9 @@ func SaveGame(name, spread = false):
 	var config_data = {version = gameversion, time = OS.get_datetime(), master_name = ResourceScripts.game_party.get_master().get_stat('name'), day = ResourceScripts.game_globals.date, hour = ResourceScripts.game_globals.hour, population = ResourceScripts.game_party.characters.size(), gold = ResourceScripts.game_res.money, master_icon = ResourceScripts.game_party.get_master().get_icon(true), preset = ResourceScripts.game_globals.starting_preset}
 	if _save_thread.is_active():
 		_save_thread.wait_to_finish()
-	_save_thread.start(self, "_save_thread_write", [name, savedict, config_data])
+	#serialize() is shallow, so nested dicts are the live ones; the turn that follows an autosave would
+	#write into them while the thread is still encoding (a birth landed in the save, the baby never did)
+	_save_thread.start(self, "_save_thread_write", [name, savedict.duplicate(true), config_data])
 
 func _save_thread_write(args):
 	var name = args[0]
@@ -1877,6 +1900,8 @@ func LoadGame(filename):
 	if !file.file_exists(variables.userfolder+'saves/'+ filename + '.sav') :
 		print("no file %s" % (variables.userfolder+'saves/'+ filename + '.sav'))
 		return
+	#F9 and the in-game Load bypass the main menu, which used to be the only place clearing this
+	gameover_process = false
 
 	# Fade the current UI to black, install the loading screen at the opaque midpoint,
 	# then reveal it before doing any save parsing or state repair.
@@ -1964,7 +1989,6 @@ func LoadGame(filename):
 	repair_grasha_questline()
 	repair_removed_portraits()
 	repair_lira_tribal_outfit()
-	input_handler.clear_portrait_cache() #cached shots belong to the session that took them
 	ResourceScripts.game_party.force_update_portraits()
 	loadscreen.set_progress(45)
 	yield(get_tree(), 'idle_frame')
@@ -1984,6 +2008,10 @@ func LoadGame(filename):
 	if !compare_version(ResourceScripts.game_globals.original_version, '0.9.1'):
 		if !globals.valuecheck({type = 'location_exists', location = 'quest_mages_xari'}):
 			globals.common_effects([{code = 'make_quest_location', value = 'quest_mages_xari'}])
+	#the interrogation routes moved the search on without clearing the backrooms
+	if (ResourceScripts.game_progress.completed_quests.has('princess_search')
+			or globals.valuecheck({type = 'any_quest_stage', value = 'princess_search', stages = ['stage3', 'stage4', 'stage5']})):
+		declare_location_cleared('quest_rebels_backrooms')
 	#older saves ended erdyna_quest outright on the betrayal/leave routes, locking the catacombs away for good
 	if (ResourceScripts.game_progress.completed_quests.has('erdyna_quest')
 			and !ResourceScripts.game_progress.seen_events.has('act4_3_opened_seal_after_fight')
@@ -2191,6 +2219,7 @@ func ImportGame(filename):
 	if !file.file_exists(variables.userfolder+'saves/'+ filename + '.sav') :
 		print("no file %s" % (variables.userfolder+'saves/'+ filename + '.sav'))
 		return
+	gameover_process = false
 
 	ResourceScripts.core_animations.BlackScreenTransition(1)
 	yield(get_tree().create_timer(1), 'timeout')
@@ -2406,8 +2435,7 @@ func impregnate_check(father,mother):
 	
 	if mother.get_stat('pregnancy_duration') != 0:
 		result.value = false
-		if variables.pregduration/1.5 > mother.get_stat('pregnancy_duration'):
-			result.already_preg_visible = true
+		result.already_preg_visible = mother.get_stat('pregnancy_status') != 'no'
 	#A birth is not over until the baby is kept or given up: the scene reads pregnancy_baby when the
 	#player answers it. The master's bed night runs later in the same turn as the birth, and a
 	#conception there put the new embryo in pregnancy_baby, so it took the newborn's name and place.
@@ -2674,6 +2702,43 @@ func mansion_activity_arrival(character, location):
 	entry.details = _arrival_detail_lines(entry.arrivals)
 	if mansion_activity_log_node != null && weakref(mansion_activity_log_node).get_ref():
 		mansion_activity_log_node.update_log_message(entry)
+
+
+#One entry per turn for every relationship that changed status, folded on the stamp like the
+#arrivals: a lone change keeps its own sentence, a second one turns the row into a tally by status
+#with one line per pair behind the fold. The row then names no one, so `details` is kept through a
+#save - see game_globals._drop_turn_local_breakdown().
+func mansion_activity_relationship(line, status):
+	var stamp = mansion_activity_stamp()
+	var entry = _mansion_activity_turn_report('relationship', stamp)
+	#a row written before relationships were folded has no tally to add this one to
+	if entry == null or !entry.has('statuses'):
+		mansion_activity_log_add('relationship', line,
+			{statuses = [{status = status, count = 1}], details = []})
+		return
+	if entry.details.empty():
+		entry.details = [entry.text]
+	entry.details.append(line)
+	var counted = false
+	for record in entry.statuses:
+		if record.status == status:
+			record.count = int(record.count) + 1
+			counted = true
+			break
+	if !counted:
+		entry.statuses.append({status = status, count = 1})
+	entry.text = _relationship_report_text(entry)
+	if mansion_activity_log_node != null && weakref(mansion_activity_log_node).get_ref():
+		mansion_activity_log_node.update_log_message(entry)
+
+
+func _relationship_report_text(entry):
+	var tally = []
+	for record in entry.statuses:
+		tally.append(ResourceScripts.game_party.relationship_status_word(record.status,
+			" ×%d" % int(record.count)))
+	return _report_text("MANSION_ACTIVITY_RELATIONSHIP_REPORT",
+		[entry.details.size(), PoolStringArray(tally).join(", ")])
 
 
 #A cleared location finally leaving the map. The sweep runs inside the turn, where
@@ -3680,27 +3745,26 @@ func common_effects(effects, from_event = false):
 				text_log_add("mansion", "%s %s %s" % [
 					Items.materiallist[i.material].name, i.operant, i.value])
 			'make_story_character':
-				if ResourceScripts.game_party.get_unique_slave(i.value.to_lower()) != null:
-					continue
-				var newslave = ResourceScripts.scriptdict.class_slave.new("common_story")
-				newslave.generate_predescribed_character(worlddata.pregen_characters[i.value])
-				if "recruit_from_location" in i:
-					newslave.travel.area = input_handler.active_area.code
-					newslave.travel.location = input_handler.active_location.id
-				if "send_to_mansion" in i:
-					if i.send_to_mansion:
-						newslave.return_to_mansion()
-				if "slave_category" in i:
-					newslave.set_slave_category(i.slave_category)
-				#newslave.set_slave_category(newslave.slave_class)
-				ResourceScripts.game_party.add_slave(newslave)
-				ResourceScripts.game_party.build_starting_relations(newslave.id)
-				if from_event:
-					var unique_code = newslave.get_stat("unique")
-					if unique_code != null:
-						var recruited_decision = "%s_recruited" % str(unique_code).to_lower()
-						if !ResourceScripts.game_progress.decisions.has(recruited_decision):
-							ResourceScripts.game_progress.decisions.append(recruited_decision)
+				if ResourceScripts.game_party.get_unique_slave(i.value.to_lower()) == null:
+					var newslave = ResourceScripts.scriptdict.class_slave.new("common_story")
+					newslave.generate_predescribed_character(worlddata.pregen_characters[i.value])
+					if "recruit_from_location" in i:
+						newslave.travel.area = input_handler.active_area.code
+						newslave.travel.location = input_handler.active_location.id
+					if "send_to_mansion" in i:
+						if i.send_to_mansion:
+							newslave.return_to_mansion()
+					if "slave_category" in i:
+						newslave.set_slave_category(i.slave_category)
+					#newslave.set_slave_category(newslave.slave_class)
+					ResourceScripts.game_party.add_slave(newslave)
+					ResourceScripts.game_party.build_starting_relations(newslave.id)
+					if from_event:
+						var unique_code = newslave.get_stat("unique")
+						if unique_code != null:
+							var recruited_decision = "%s_recruited" % str(unique_code).to_lower()
+							if !ResourceScripts.game_progress.decisions.has(recruited_decision):
+								ResourceScripts.game_progress.decisions.append(recruited_decision)
 			'add_timed_event':
 				if scenedata.scenedict.has(i.value):
 					if i.has('skip_existing') and i.skip_existing and ResourceScripts.game_progress.timed_event_exists(i.value):
@@ -3735,6 +3799,7 @@ func common_effects(effects, from_event = false):
 									newevent.action = k.action
 									newevent.reqs += newreq
 						ResourceScripts.game_progress.stored_events.timed_events.append(newevent)
+
 			'remove_timed_events':
 				var array = []
 				for k in ResourceScripts.game_progress.stored_events.timed_events:
@@ -3748,53 +3813,52 @@ func common_effects(effects, from_event = false):
 					character = ResourceScripts.game_party.get_master()
 				else:
 					character = ResourceScripts.game_party.get_unique_slave(i.value)
-				if character == null:
-					continue
-				for k in i.args:
-					if k.has('reqs') and !character.checkreqs(k.reqs):
-						continue
-					if k.code == 'sextrait':
-						match k.operant:
-							'add':
-								character.add_sex_trait(k.value, k.known)
-					elif k.code == 'tag':
-						match k.operant:
-							'remove':
-								character.tags.erase(k.value)
-								if k.value == 'no_sex' and !character.has_status('no_sex'):
-									var text = character.get_short_name() + ": " + tr("CHARLOG_SEX_ACCESS_UNLOCKED")
-									text_log_add('char', text)
-#									manifest(text, character)
+				if character != null:
+					for k in i.args:
+						if k.has('reqs') and !character.checkreqs(k.reqs):
+							continue
+						if k.code == 'sextrait':
+							match k.operant:
+								'add':
+									character.add_sex_trait(k.value, k.known)
+						elif k.code == 'tag':
+							match k.operant:
+								'remove':
+									character.tags.erase(k.value)
+									if k.value == 'no_sex' and !character.has_status('no_sex'):
+										var text = character.get_short_name() + ": " + tr("CHARLOG_SEX_ACCESS_UNLOCKED")
+										text_log_add('char', text)
+	#									manifest(text, character)
 								
-								#character.stats.tags.erase(k.value)
-					elif k.code == 'assign_to_quest_and_make_unavalible':
-						character.assign_to_quest_and_make_unavalible(k.quest, k.work_time)
-					elif k.code == 'remove_character':
-						ResourceScripts.game_party.remove_slave(character)
-					elif k.code == 'add_profession':
-						character.unlock_class(k.profession)
-					elif k.code == 'add_trait':
-						character.offer_trait(k.trait, k.get('mode', 'ask'))
-					elif k.code == 'create_and_equip': #there should be static items only
-						var item = CreateGearItem(k.item, k.parts)
-						AddItemToInventory(item, false)
-						character.equip(item)
-					elif k.code == 'take_virginity':
-						if k.partner == 'master':
-							k.partner = ResourceScripts.game_party.get_master().id
-						character.take_virginity(k.type, k.partner)
-					elif k.code == 'add_partner':
-						if k.partner == 'master':
-							k.partner = ResourceScripts.game_party.get_master().id
-						character.add_partner(k.partner)
-					elif k.code == 'remove_combat_skill':
-						character.unlearn_c_skill(k.skill)
-					elif k.code == 'remove_social_skill':
-						character.unlearn_skill(k.skill)
-					elif k.code == 'remove_explore_skill':
-						character.unlearn_e_skill(k.skill)
-					else:
-						character_stat_change(character, k)
+									#character.stats.tags.erase(k.value)
+						elif k.code == 'assign_to_quest_and_make_unavalible':
+							character.assign_to_quest_and_make_unavalible(k.quest, k.work_time)
+						elif k.code == 'remove_character':
+							ResourceScripts.game_party.remove_slave(character)
+						elif k.code == 'add_profession':
+							character.unlock_class(k.profession)
+						elif k.code == 'add_trait':
+							character.offer_trait(k.trait, k.get('mode', 'ask'))
+						elif k.code == 'create_and_equip': #there should be static items only
+							var item = CreateGearItem(k.item, k.parts)
+							AddItemToInventory(item, false)
+							character.equip(item)
+						elif k.code == 'take_virginity':
+							if k.partner == 'master':
+								k.partner = ResourceScripts.game_party.get_master().id
+							character.take_virginity(k.type, k.partner)
+						elif k.code == 'add_partner':
+							if k.partner == 'master':
+								k.partner = ResourceScripts.game_party.get_master().id
+							character.add_partner(k.partner)
+						elif k.code == 'remove_combat_skill':
+							character.unlearn_c_skill(k.skill)
+						elif k.code == 'remove_social_skill':
+							character.unlearn_skill(k.skill)
+						elif k.code == 'remove_explore_skill':
+							character.unlearn_e_skill(k.skill)
+						else:
+							character_stat_change(character, k)
 			'start_event':
 				if i.data is Dictionary:
 					input_handler.interactive_message(i.data, 'direct', i.get('args', {}))
@@ -4061,7 +4125,9 @@ func common_effects(effects, from_event = false):
 				gameover_process = true
 				ResourceScripts.core_animations.GameOverScreen()
 				yield(get_tree().create_timer(7.5), "timeout")
-				return_to_main_menu()
+				#a load started during the wait cleared the flag - leaving now would wipe the loaded game
+				if gameover_process:
+					return_to_main_menu()
 			'complete_active_location_quests':
 				if input_handler.active_location.has('questid'):
 					var quest = ResourceScripts.game_world.get_quest_by_id(input_handler.active_location.questid)
@@ -4146,15 +4212,16 @@ func common_effects(effects, from_event = false):
 				gui_controller.nav_panel.build_accessible_locations()
 			'teleport_location':
 				var locdata = ResourceScripts.game_world.find_location_by_data(i.from_loc)
-				if locdata.location == null:
+				#the lookup answers null when it finds nothing, so the guard crashed instead of printing
+				if locdata == null or locdata.location == null:
 					print("teleportation from %s failed" % str(i.from_loc))
-					continue
-				locdata = ResourceScripts.world_gen.get_location_from_code(locdata.location)
-				for pos in locdata.group:
-					var ch_id = locdata.group[pos]
-					if ch_id != null:
-						characters_pool.get_char_by_id(ch_id).teleport(i.to_loc)
-				gui_controller.nav_panel.build_accessible_locations()
+				else:
+					locdata = ResourceScripts.world_gen.get_location_from_code(locdata.location)
+					for pos in locdata.group:
+						var ch_id = locdata.group[pos]
+						if ch_id != null:
+							characters_pool.get_char_by_id(ch_id).teleport(i.to_loc)
+					gui_controller.nav_panel.build_accessible_locations()
 			'return_to_mansion':
 				gui_controller.nav_panel.return_to_mansion()
 			'update_mansion':
@@ -4214,6 +4281,9 @@ func common_effects(effects, from_event = false):
 				ResourceScripts.game_party.get_spouse().unlock_class('spouse')
 				ResourceScripts.game_party.get_spouse().set_slave_category('spouse')
 				ResourceScripts.game_party.get_spouse().set_stat('surname', ResourceScripts.game_party.get_master().get_stat('surname'))
+				# The mansion is hidden during the ceremony. Refresh the status and training action on return.
+				if is_instance_valid(input_handler.slave_list_node):
+					input_handler.queue_slave_list_rebuild()
 				input_handler.achievements.try_add_wed_achimnt(ResourceScripts.game_party.get_spouse().get_stat('unique'))
 			'after_wedding_event':
 				after_wedding_event(ResourceScripts.game_party.get_spouse().get_stat('unique'))
@@ -4287,6 +4357,9 @@ func common_effects(effects, from_event = false):
 			'unlock_subroom':
 				if gui_controller.exploration_dungeon != null:
 					gui_controller.exploration_dungeon.unlock_subroom()
+			'leave_subroom':
+				if gui_controller.exploration_dungeon != null:
+					gui_controller.exploration_dungeon.leave_subroom()
 			'unlock_combat':
 				if gui_controller.exploration_dungeon != null:
 					gui_controller.exploration_dungeon.unlock_combat()
@@ -4384,6 +4457,14 @@ func checkreqs(array):
 			check = check and valuecheck(i)
 	return check
 
+
+# Seasonal events use [day, month] with January recorded as month 13.
+func real_date_in_range(period, date):
+	var month = 13 if date.month == 1 else date.month
+	var today = date.day + month * 30
+	return today >= period.start[0] + period.start[1] * 30 and today <= period.end[0] + period.end[1] * 30
+
+
 func valuecheck(dict):
 	if !dict.has('type'):
 		if dict.empty():
@@ -4477,7 +4558,7 @@ func valuecheck(dict):
 		'spouse_has_event':
 			if ResourceScripts.game_progress.spouse == null: return false
 			var spouse_char = ResourceScripts.game_party.get_spouse()
-			if spouse_char == null: return false
+			if spouse_char == null or !spouse_char.is_unique(): return false
 			var event_name = spouse_char.get_stat('unique')+"_wedding_1"
 			return scenedata.scenedict.has(event_name)
 		'active_character_checks':
@@ -4497,6 +4578,13 @@ func valuecheck(dict):
 			return character.checkreqs(dict.value)
 		'master_is_beast':
 			return ResourceScripts.game_party.if_master_is_beast(dict.check)
+		'unique_character_exists':
+			return (ResourceScripts.game_party.get_unique_slave(dict.name) != null) == dict.check
+		'unique_character_at_location':
+			#one is_at_location answer for both checks; it passes everywhere when remote interaction is allowed
+			var character = ResourceScripts.game_party.get_unique_slave(dict.name)
+			var here = character != null and character.checkreqs([{code = 'is_at_location', value = dict.location, check = true}])
+			return here == dict.check
 		'unique_character_at_mansion':
 			var character = ResourceScripts.game_party.get_unique_slave(dict.name)
 			if character == null:return false
@@ -4513,12 +4601,8 @@ func valuecheck(dict):
 			return ResourceScripts.game_progress.seen_events.has(dict.value) == dict.check
 		
 		"real_date_range":
-			var current_date = OS.get_date().day + OS.get_date().month * 30
-			if OS.get_date().month == 1:
-				current_date = OS.get_date().day + 13 * 30
-			var start_date = dict.start[0] + dict.start[1] * 30
-			var end_date = dict.end[0] + dict.end[1] * 30
-			return current_date >= start_date and current_date <= end_date
+			var period = scenedata.season_events_range[dict.season] if dict.has('season') else dict
+			return real_date_in_range(period, OS.get_date())
 		
 		
 		'active_quest_stage':
@@ -4802,16 +4886,21 @@ func update_localization_file(update_loc: String, primary_loc = "en"):
 	
 		# if size of dicts isn't equal then compare
 		if primary_dict.size() != update_dict.size():
+			# Dictionary.keys() allocates a fresh array. Rebuilding it for every
+			# entry made startup quadratic for large translations, blocking even
+			# standalone scenes before their _ready() could run.
+			var primary_keys = primary_dict.keys()
 			var missing_keys = {} # a pair of previous key and arrays of missing keys after it. Needed to save order
 			var previous_pos = 1
 			var consecutive_key = false
-			for i in primary_dict.keys().size():
-				if not (primary_dict.keys()[i] in update_dict) and i > 0:
+			for i in primary_keys.size():
+				var primary_key = primary_keys[i]
+				if not update_dict.has(primary_key) and i > 0:
 					if consecutive_key:
 						previous_pos += 1
-						missing_keys[primary_dict.keys()[i-previous_pos]].append({"key": primary_dict.keys()[i], "text": primary_dict[primary_dict.keys()[i]]})
+						missing_keys[primary_keys[i-previous_pos]].append({"key": primary_key, "text": primary_dict[primary_key]})
 					else:
-						missing_keys[primary_dict.keys()[i-previous_pos]] = [{"key": primary_dict.keys()[i], "text": primary_dict[primary_dict.keys()[i]]}]
+						missing_keys[primary_keys[i-previous_pos]] = [{"key": primary_key, "text": primary_dict[primary_key]}]
 					consecutive_key = true
 				else:
 					previous_pos = 1
@@ -4850,7 +4939,6 @@ func update_localization_file(update_loc: String, primary_loc = "en"):
 				if was_in_multiline and in_multiline:
 					tmp_file.store_line(line)
 					continue
-
 				var code = scanned.code
 				if !was_in_multiline:
 					# a key can only be declared on a line that starts outside a string.
@@ -4865,7 +4953,7 @@ func update_localization_file(update_loc: String, primary_loc = "en"):
 
 				# here `line` holds the last line of a complete entry: comments, blank lines and the
 				# closing brace all reduce to code that ends in neither a quote nor a comma
-				if key in missing_keys.keys() and !inserted_anchors.has(key):
+				if missing_keys.has(key) and !inserted_anchors.has(key):
 					var check_line = code.strip_edges()
 					# last entry of a file may have no trailing comma, add it or nothing gets inserted after it
 					if check_line.ends_with('"') or check_line.ends_with("'"):

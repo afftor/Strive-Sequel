@@ -29,7 +29,7 @@ const MASKS = "res://Character_generator/images/98_masks/"
 
 const ORDER = [
 	"fur_orange", "fur_orange_white", "fur_white", "fur_grey", "fur_brown",
-	"fur_black", "fur_striped", "fur_tricolor", "kobold",
+	"fur_black", "fur_striped", "fur_tricolor", "fur_tanuki_belly", "kobold",
 ]
 
 # The coat colours are the artist's own, read off the preview's pickers in the
@@ -41,6 +41,19 @@ const ORDER = [
 # a darker shade of that fur rather than of the skin under it - see
 # ch_stats.get_body_color_lips().
 const PATTERNS = {
+	"fur_tanuki_belly": {
+		"label": "Fur: tanuki belly",
+		"slots": ["torso", "belly", "belly_muscle", "pregnancy_belly",
+			"vagina", "vagina2", "vagina2_muscle", "ass",
+			"pelvis", "leg_left", "leg_right", "legl_muscle", "legr_muscle",
+			"HipL", "HipR", "HipL_muscle", "HipR_muscle",
+			"HipL_up", "HipR_up", "HipL_muscle_up", "HipR_muscle_up",
+			"ShinL", "ShinR", "ShinL_muscle", "ShinR_muscle"],
+		"solid_slots": ["breasts_beastkin", "breasts_beastkin_many", "breasts_beastkin_pregnancy"],
+		"layers": [
+			{"mask": "mask_besatkin.png", "color": Color("c2a184")},
+		],
+	},
 	"fur_orange": {
 		"label": "Fur: orange",
 		"base": Color("904b18"),

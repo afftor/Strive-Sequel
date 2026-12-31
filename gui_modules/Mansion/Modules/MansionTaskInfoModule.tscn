@@ -1,214 +1,231 @@
-[gd_scene load_steps=14 format=2]
+[gd_scene load_steps=16 format=2]
 
-[ext_resource path="res://assets/Fonts_v2/FontThemes/MainMiddle.tres" type="DynamicFont" id=1]
+[ext_resource path="res://assets/Fonts_v2/PT_Sans/PTSans-Regular.ttf" type="DynamicFontData" id=1]
 [ext_resource path="res://gui_modules/Mansion/Scripts/MansionTaskInfoModule.gd" type="Script" id=2]
-[ext_resource path="res://assets/Textures_v2/MANSION/panel_resourses.png" type="Texture" id=3]
+[ext_resource path="res://assets/Fonts_v2/PT_Sans/PTSans-Bold.ttf" type="DynamicFontData" id=3]
 [ext_resource path="res://assets/Themes_v2/MANSION/M_Prog_Small_FG.tres" type="StyleBox" id=4]
 [ext_resource path="res://assets/Themes_v2/MANSION/M_Prog_Small_BG.tres" type="StyleBox" id=5]
-[ext_resource path="res://assets/Textures_v2/MANSION/TaskInfo/button_taskinfo_hover.png" type="Texture" id=6]
-[ext_resource path="res://assets/Textures_v2/MANSION/TaskInfo/taskinfo_header.png" type="Texture" id=7]
-[ext_resource path="res://assets/Textures_v2/MANSION/TaskInfo/button_taskinfo.png" type="Texture" id=8]
-[ext_resource path="res://assets/Textures_v2/MANSION/TaskInfo/button_taskinfo_pressed.png" type="Texture" id=9]
-[ext_resource path="res://MainFont_Small.tres" type="DynamicFont" id=10]
+[ext_resource path="res://assets/Fonts_v2/Noto_Sans_SC/NotoSansSC-Regular.otf" type="DynamicFontData" id=6]
+[ext_resource path="res://assets/Textures_v2/MANSION/arrow_navigator-up.png" type="Texture" id=7]
+[ext_resource path="res://assets/Textures_v2/MANSION/icon_inventory2_small.png" type="Texture" id=8]
 [ext_resource path="res://assets/Themes_v2/UNIVERSAL/VScrollBar.tres" type="Theme" id=11]
-[ext_resource path="res://assets/images/iconsitems/Wood.png" type="Texture" id=12]
 [ext_resource path="res://assets/Textures_v2/Universal/Icons/icon_population.png" type="Texture" id=13]
 
-[node name="MansionTaskInfoModule" type="Control"]
+[sub_resource type="DynamicFont" id=1]
+size = 26
+font_data = ExtResource( 3 )
+fallback/0 = ExtResource( 6 )
+
+[sub_resource type="DynamicFont" id=2]
+size = 21
+font_data = ExtResource( 3 )
+fallback/0 = ExtResource( 6 )
+
+[sub_resource type="DynamicFont" id=3]
+size = 20
+font_data = ExtResource( 1 )
+fallback/0 = ExtResource( 6 )
+
+[sub_resource type="StyleBoxFlat" id=4]
+bg_color = Color( 0.0470588, 0.027451, 0.0196078, 0.96 )
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color( 0.611765, 0.384314, 0.231373, 1 )
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id=5]
+bg_color = Color( 0.133333, 0.0901961, 0.0588235, 0.94 )
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color( 0.486275, 0.309804, 0.227451, 0.9 )
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="MansionTaskInfoModule" type="Panel"]
 margin_right = 290.0
-margin_bottom = 252.0
-rect_min_size = Vector2( 0, 252 )
+margin_bottom = 424.0
+custom_styles/panel = SubResource( 4 )
 script = ExtResource( 2 )
 
-[node name="TextureRect" type="TextureRect" parent="."]
-visible = false
-show_behind_parent = true
-margin_top = 26.3158
-margin_right = 292.0
-margin_bottom = 78.3158
-texture = ExtResource( 7 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Button" type="TextureButton" parent="."]
-visible = false
-margin_left = 56.0
-margin_top = 26.3158
-margin_right = 236.0
-margin_bottom = 78.3158
-mouse_filter = 2
-texture_normal = ExtResource( 8 )
-texture_pressed = ExtResource( 9 )
-texture_hover = ExtResource( 6 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Label" type="Label" parent="Button"]
-margin_right = 180.0
-margin_bottom = 52.0
-custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
-custom_fonts/font = ExtResource( 1 )
-text = "TASKINFORESOURCES"
-align = 1
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="TextureRect" type="TextureRect" parent="Button"]
-margin_left = 134.0
-margin_top = 6.0
-margin_right = 174.0
+[node name="Header" type="TextureButton" parent="."]
+anchor_right = 1.0
 margin_bottom = 46.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
 
-[node name="TaskList" type="TextureRect" parent="."]
-margin_top = 11.0
-margin_right = 290.0
-margin_bottom = 251.0
-texture = ExtResource( 3 )
-expand = true
-flip_h = true
-
-[node name="TaskListBG" type="Panel" parent="TaskList"]
-self_modulate = Color( 0, 0, 0, 0.705882 )
-show_behind_parent = true
+[node name="Title" type="Label" parent="Header"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
+margin_left = 12.0
+margin_right = -156.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.976471, 0.823529, 0.486275, 1 )
+custom_fonts/font = SubResource( 1 )
+valign = 1
+clip_text = true
 
-[node name="ScrollContainer" type="ScrollContainer" parent="TaskList"]
-margin_left = 14.0
-margin_top = 6.0
-margin_right = 276.0
-margin_bottom = 226.0
+[node name="Rate" type="Label" parent="Header"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = -118.0
+margin_right = -45.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.513726, 0.909804, 0.74902, 1 )
+custom_fonts/font = SubResource( 3 )
+align = 1
+valign = 1
+clip_text = true
+
+[node name="Count" type="Label" parent="Header"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = -156.0
+margin_right = -118.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.811765, 0.713726, 0.556863, 1 )
+custom_fonts/font = SubResource( 3 )
+align = 1
+valign = 1
+
+[node name="Arrow" type="TextureRect" parent="Header"]
+anchor_left = 1.0
+anchor_right = 1.0
+margin_left = -43.0
+margin_top = 12.0
+margin_right = -13.0
+margin_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource( 7 )
+expand = true
+stretch_mode = 5
+flip_v = true
+
+[node name="Divider" type="ColorRect" parent="."]
+anchor_right = 1.0
+margin_left = 9.0
+margin_top = 44.0
+margin_right = -9.0
+margin_bottom = 46.0
+mouse_filter = 2
+color = Color( 0.611765, 0.384314, 0.231373, 0.8 )
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 8.0
+margin_top = 50.0
+margin_right = -8.0
+margin_bottom = -8.0
 theme = ExtResource( 11 )
 scroll_horizontal_enabled = false
 
-[node name="GridContainer" type="GridContainer" parent="TaskList/ScrollContainer"]
-margin_right = 262.0
-rect_min_size = Vector2( 262, 0 )
+[node name="Rows" type="GridContainer" parent="ScrollContainer"]
+margin_right = 274.0
 size_flags_horizontal = 3
-custom_constants/vseparation = 5
-custom_constants/hseparation = 5
-columns = 3
+custom_constants/hseparation = 4
+custom_constants/vseparation = 6
+columns = 2
 
-[node name="Button" type="TextureButton" parent="TaskList/ScrollContainer/GridContainer"]
+[node name="Button" type="Panel" parent="ScrollContainer/Rows"]
 visible = false
-margin_right = 84.0
-margin_bottom = 82.0
-rect_min_size = Vector2( 84, 82 )
-mouse_default_cursor_shape = 2
-
-[node name="Task" type="Label" parent="TaskList/ScrollContainer/GridContainer/Button"]
-margin_left = 14.0
-margin_right = 70.0
+margin_right = 135.0
 margin_bottom = 56.0
-custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
-custom_fonts/font = ExtResource( 1 )
-align = 1
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+rect_min_size = Vector2( 0, 56 )
+mouse_filter = 1
+size_flags_horizontal = 3
+custom_styles/panel = SubResource( 5 )
 
-[node name="TaskIcon" type="TextureRect" parent="TaskList/ScrollContainer/GridContainer/Button/Task"]
-margin_right = 56.0
-margin_bottom = 56.0
-texture = ExtResource( 12 )
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
-[node name="Label" type="Label" parent="TaskList/ScrollContainer/GridContainer/Button/Task/TaskIcon"]
-visible = false
-anchor_left = 0.45
-anchor_top = 0.65
-anchor_right = 1.0
-anchor_bottom = 1.0
-custom_colors/font_color_shadow = Color( 0, 0, 0, 1 )
-custom_constants/shadow_offset_x = 1
-custom_constants/shadow_offset_y = 1
-text = "5"
-align = 2
-valign = 2
-
-[node name="ProgressBar" type="ProgressBar" parent="TaskList/ScrollContainer/GridContainer/Button"]
-visible = false
-margin_left = 6.0
-margin_top = 54.0
-margin_right = 78.0
-margin_bottom = 58.0
-mouse_filter = 2
-custom_styles/fg = ExtResource( 4 )
-custom_styles/bg = ExtResource( 5 )
-value = 50.0
-percent_visible = false
-
-[node name="Stats" type="HBoxContainer" parent="TaskList/ScrollContainer/GridContainer/Button"]
+[node name="Icon" type="TextureRect" parent="ScrollContainer/Rows/Button"]
 margin_left = 3.0
-margin_top = 59.0
-margin_right = 81.0
-margin_bottom = 81.0
-custom_constants/separation = 4
-alignment = 1
+margin_top = 6.0
+margin_right = 47.0
+margin_bottom = 50.0
+mouse_filter = 2
+expand = true
+stretch_mode = 5
 
-[node name="WorkerStat" type="HBoxContainer" parent="TaskList/ScrollContainer/GridContainer/Button/Stats"]
-margin_right = 37.0
-margin_bottom = 22.0
-rect_min_size = Vector2( 37, 22 )
-custom_constants/separation = 1
-alignment = 1
+[node name="Workers" type="HBoxContainer" parent="ScrollContainer/Rows/Button"]
+anchor_left = 1.0
+anchor_right = 1.0
+margin_left = -40.0
+margin_top = 4.0
+margin_right = -5.0
+margin_bottom = 30.0
+mouse_filter = 2
+custom_constants/separation = 0
+alignment = 2
 
-[node name="Icon" type="TextureRect" parent="TaskList/ScrollContainer/GridContainer/Button/Stats/WorkerStat"]
-margin_right = 16.0
-margin_bottom = 22.0
-rect_min_size = Vector2( 16, 16 )
+[node name="Icon" type="TextureRect" parent="ScrollContainer/Rows/Button/Workers"]
+rect_min_size = Vector2( 14, 21 )
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource( 13 )
 expand = true
 stretch_mode = 5
 
-[node name="Workers" type="Label" parent="TaskList/ScrollContainer/GridContainer/Button/Stats/WorkerStat"]
-margin_left = 17.0
-margin_top = 3.0
-margin_right = 37.0
-margin_bottom = 19.0
-rect_min_size = Vector2( 20, 0 )
-custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
-custom_fonts/font = ExtResource( 10 )
-text = "2"
-align = 1
+[node name="Count" type="Label" parent="ScrollContainer/Rows/Button/Workers"]
+mouse_filter = 2
+custom_colors/font_color = Color( 0.976471, 0.858824, 0.556863, 1 )
+custom_fonts/font = SubResource( 3 )
 valign = 1
 
-[node name="Production" type="Label" parent="TaskList/ScrollContainer/GridContainer/Button/Stats"]
-margin_left = 41.0
-margin_top = 3.0
-margin_right = 78.0
-margin_bottom = 19.0
-rect_min_size = Vector2( 37, 0 )
-custom_colors/font_color = Color( 0.976471, 0.882353, 0.505882, 1 )
-custom_fonts/font = ExtResource( 10 )
-text = "+10"
-align = 1
-valign = 1
-
-[node name="NoResources" type="Label" parent="TaskList/ScrollContainer/GridContainer/Button"]
-visible = false
-margin_left = 5.0
+[node name="Stats" type="Control" parent="ScrollContainer/Rows/Button"]
+anchor_right = 1.0
+margin_left = 48.0
 margin_top = 2.0
-margin_right = 22.0
-margin_bottom = 24.0
-custom_colors/font_color = Color( 0.768627, 0.0588235, 0.0588235, 1 )
-custom_fonts/font = ExtResource( 10 )
-text = "!"
-align = 1
+margin_right = -4.0
+margin_bottom = 50.0
+mouse_filter = 2
+
+[node name="Bag" type="TextureRect" parent="ScrollContainer/Rows/Button/Stats"]
+visible = false
+margin_top = 5.0
+margin_right = 16.0
+margin_bottom = 22.0
+mouse_filter = 2
+texture = ExtResource( 8 )
+expand = true
+stretch_mode = 5
+
+[node name="Stock" type="Label" parent="ScrollContainer/Rows/Button/Stats"]
+visible = false
+margin_left = 17.0
+margin_right = 54.0
+margin_bottom = 26.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.905882, 0.835294, 0.698039, 1 )
+custom_fonts/font = SubResource( 3 )
 valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+
+[node name="Output" type="Label" parent="ScrollContainer/Rows/Button/Stats"]
+anchor_right = 1.0
+margin_top = 22.0
+margin_bottom = 49.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.513726, 0.909804, 0.74902, 1 )
+custom_fonts/font = SubResource( 2 )
+valign = 1
+clip_text = true
+
+[node name="ProgressBar" type="ProgressBar" parent="ScrollContainer/Rows/Button"]
+visible = false
+anchor_right = 1.0
+margin_left = 49.0
+margin_top = 47.0
+margin_right = -5.0
+margin_bottom = 53.0
+mouse_filter = 2
+custom_styles/fg = ExtResource( 4 )
+custom_styles/bg = ExtResource( 5 )
+percent_visible = false

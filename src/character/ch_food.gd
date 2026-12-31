@@ -117,9 +117,11 @@ func is_liked(code):
 	return Items.materiallist[code].tags.has(food_love)
 
 
-#slaves eat what they are given, and so does anyone training broke
+#slaves eat what they are given, and so does anyone training broke - or locked in a cell
 func ignores_demand():
-	return parent.get_ref().get_stat('slave_class') in ['slave', 'slave_trained'] or parent.get_ref().check_trait('broken')
+	var person = parent.get_ref()
+	return person.get_stat('slave_class') in ['slave', 'slave_trained'] or person.check_trait('broken') \
+		or person.is_imprisoned()
 
 
 #does this meal fall short of what the character expects? refreshes the demand first, so

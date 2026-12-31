@@ -4,6 +4,41 @@ extends Control
 onready var parser = ResourceScripts.scriptdict.sexinteraction_parser.new()
 onready var member = ResourceScripts.scriptdict.sexinteraction_member
 onready var sexdict = ResourceScripts.scriptdict.sexinteraction_sexdict.new()
+onready var pose_audio = preload("res://gui_modules/Interaction/Scripts/interaction_pose_audio.gd").new()
+
+const DOLL_POSE = preload("res://gui_modules/Interaction/Scripts/interaction_doll_pose.gd")
+const DOLL_CATALOGUE = preload("res://Character_generator/Doll2Spine/doll2_catalogue.gd")
+var doll_member = null #the member the doll shows, re-posed whenever the actions change
+var jiggle_seen = {} #members whose chest already swung on screen this scene
+var shown_member = null #whoever the portrait shows
+var portrait_pinned = false #the pin keeps shown_member there
+var last_applied_action = null #the newest action dict, continuous or not, until it is stopped
+var test_outfits = {}
+var doll_effect_by_character = {} # CharacterClass.id -> visual state, for this encounter
+var pending_doll_traces = {} # CharacterClass.id -> finishes they took while someone else was on the portrait
+var pending_cum_targets = {} # member id -> the Cum bonus target, for the orgasm it triggers
+# The Cum bonus targets the female doll can draw; the rest land out of sight.
+const CUM_TARGET_SLOTS = {
+	"INTERACTION_CUM_TARGET_FACE": ["semen_face"],
+	"INTERACTION_CUM_TARGET_HAIR": ["semen_face"],
+	"INTERACTION_CUM_TARGET_MOUTH": ["semen_lips"],
+	"INTERACTION_CUM_TARGET_CHEST": ["semen_body"],
+	"INTERACTION_CUM_TARGET_BELLY": ["semen_body"],
+	"INTERACTION_CUM_TARGET_PUBIS": ["semen_vhole"],
+	"INTERACTION_CUM_TARGET_PUSSY": ["semen_vhole"],
+	"INTERACTION_CUM_TARGET_ASS": ["semen_ahole"],
+}
+# A target where his penis already is: he finishes there the usual way.
+const CUM_TARGET_INSIDE_ROLES = {
+	"INTERACTION_CUM_TARGET_PUSSY": "vaginal",
+	"INTERACTION_CUM_TARGET_ASS": "anal",
+	"INTERACTION_CUM_TARGET_MOUTH": "mouth",
+	"INTERACTION_CUM_TARGET_CHEST": "tits",
+}
+const CUM_PULLOUT_ROLES = ["vaginal", "anal", "mouth", "tits"]
+const CUM_FACE_TARGETS = ["INTERACTION_CUM_TARGET_FACE", "INTERACTION_CUM_TARGET_HAIR"]
+var grip_offsets_by_pair = {} # shown character ID -> partner ID -> palm-local Vector2
+const GRIP_ROLES = ["hand_left", "hand_right"]
 
 var participants = [] #members
 var givers = [] #members
@@ -35,6 +70,7 @@ const ACTION_CATEGORY_TOOLTIPS = {
 	"SM": {name = "INTERACTION_CATEGORY_SM", description = "INTERACTION_CATEGORY_SM_TOOLTIP"},
 	"humiliation": {name = "INTERACTION_CATEGORY_HUMILIATION", description = "INTERACTION_CATEGORY_HUMILIATION_TOOLTIP"},
 	"other": {name = "INTERACTION_CATEGORY_OTHER", description = "INTERACTION_CATEGORY_OTHER_TOOLTIP"},
+	"test": {name = "INTERACTION_TEST_CATEGORY", description = "INTERACTION_TEST_CATEGORY_TOOLTIP"},
 }
 
 var secondactorcounter = {}
@@ -101,8 +137,15 @@ func _ready():
 	$Panel/stopbutton.text = tr("INTERACTION_STOP")
 	$Panel/blacklist.text = tr("INTERACTION_ACTION_VIS")
 	$Panel/aiallow.text = tr("INTERACTION_ONLY_WATCH")
-	$Panel/givetakepanel/Label.text = tr("INTERACTION_ACTORS")
-	$Panel/givetakepanel/Label2.text = tr("INTERACTION_RECEIVERS")
+	$Panel/RoleStrip/Givers/Label.text = tr("INTERACTION_ACTORS")
+	$Panel/RoleStrip/Takers/Label.text = tr("INTERACTION_RECEIVERS")
+	$Panel/RoleStrip/Divider/Swap.connect("pressed", self, "_on_swap_sides_pressed")
+	globals.connecttexttooltip($Panel/RoleStrip/Divider/Swap, tr("INTERACTION_SWAP_SIDES"))
+	$Panel/PinPortrait.connect("toggled", self, "_on_pin_portrait_toggled")
+	globals.connecttexttooltip($Panel/PinPortrait, tr("INTERACTION_PIN_PORTRAIT"))
+	$Panel/UsePaperdoll.text = tr("DOLL2_PREVIEW_DOLL")
+	$Panel/UsePaperdoll.connect("pressed", self, "_on_interaction_paperdoll_pressed")
+	globals.connecttexttooltip($Panel/UsePaperdoll, tr("INTERACTION_PAPERDOLL_TOOLTIP"))
 	$Control/Panel/finishbutton.text = tr("INTERACTION_FINISH")
 	$blacklist/closeblacklist.text = tr("DIALOGUECLOSE")
 	$blacklist/RichTextLabel.bbcode_text = tr("INTERACTION_HIDE_ACTIONS_HINT")
@@ -125,11 +168,35 @@ func _ready():
 	$OrgasmDenial/ScrollContainer/VBoxContainer/Deny.connect('pressed', self, "OrgasmDenialDeny")
 	$EnthusiasmSelect/MarkWrongButton.connect("pressed", self, "EnthusiasmMarkWrong")
 	$EnthusiasmSelect/AllCorrectButton.connect("pressed", self, "EnthusiasmAllCorrect")
-	
-	var i = 4
+	$Panel/BodyDisplay.add_child(pose_audio)
+	$Panel/BodyDisplay.connect("visibility_changed", pose_audio, "stop")
+	$Panel/BodyDisplay/AnimSpeed/Slider.connect("value_changed", self, "_on_anim_speed_changed")
+	globals.connecttexttooltip($Panel/BodyDisplay/AnimSpeed/Slider, tr("INTERACTION_ANIM_SPEED_TOOLTIP"))
+	_on_anim_speed_changed($Panel/BodyDisplay/AnimSpeed/Slider.value)
+	_setup_grip_controls()
+	$Panel/BodyDisplay/ragdoll.connect("undress_level_changed", self, "_on_doll_undress_level_changed")
+	$Panel/HBoxContainer/test.text = tr("INTERACTION_TEST_CATEGORY")
+	$Panel/TestControls/OutfitLabel.text = tr("DOLL2_PREVIEW_OUTFIT")
+	# Replace the scene's OptionButton with the complete scrollable picker.
+	var outfit = preload("res://gui_modules/Interaction/Modules/TestOutfitPicker.tscn").instance()
+	modding_core.replace_node($Panel/TestControls/Outfit, outfit)
+	outfit.icon = get_icon("arrow", "OptionButton")
+	outfit.connect("pressed", self, "_open_test_outfits")
+	outfit.get_node("Popup/Scroll/Rows/Button").add_stylebox_override("hover", get_stylebox("hover", "PopupMenu"))
+	$Panel/TestControls/Orgasm.text = tr("INTERACTION_TEST_TRIGGER_ORGASM")
+	$Panel/TestControls/Orgasm.connect("pressed", self, "_on_test_orgasm_pressed")
+	$Panel/TestControls/ClearSemen.text = tr("INTERACTION_TEST_CLEAR_SEMEN")
+	$Panel/TestControls/ClearSemen.connect("pressed", self, "_on_test_clear_semen_pressed")
+
+	var i = TEST_MALES + TEST_FUTAS + TEST_FEMALES
 	if input_handler.CurrentScene == null:
 		modding_core.handle_test_mode()
 		gui_controller.sex_panel = self
+		var story_button = $Panel/TestControls/StoryCharacters
+		story_button.text = tr("INTERACTION_TEST_STORY_CHARACTERS")
+		globals.connecttexttooltip(story_button, tr("INTERACTION_TEST_STORY_CHARACTERS_HINT"))
+		story_button.connect("pressed", self, "_on_test_story_characters_pressed")
+		story_button.show()
 		globals.AddItemToInventory(globals.CreateUsableItem("alcohol"))
 		globals.AddItemToInventory(globals.CreateUsableItem("aphrodisiac"))
 		globals.AddItemToInventory(globals.CreateUsableItem("strong_pheromones", 10))
@@ -137,12 +204,11 @@ func _ready():
 		while i > 0:
 			i -= 1
 			createtestdummy()
-		# createtestdummy('resist')
 		sex_minigame_points = 10
 		changecategory('caress')
 		clearstate()
-	
 		rebuildparticipantslist()
+	$Panel/HBoxContainer/test.visible = modding_core.test_mode_enabled
 	
 	# the old paperdoll was cropped by a Light2D mask over its own viewport; the new
 	# doll is a Control that clips itself, so there is nothing here to set
@@ -361,6 +427,8 @@ func _fire_bonus_action(action, fixed_member, fixed_is_giver, partner):
 		trigger_bonus_action(action, partner, fixed_member)
 
 func trigger_bonus_action(action, giver_member, taker_member):
+	if giver_member.id == taker_member.id:
+		return
 	givers = [giver_member]
 	takers = [taker_member]
 	startscene(action)
@@ -368,6 +436,7 @@ func trigger_bonus_action(action, giver_member, taker_member):
 func SelectCumTarget(part):
 	var orgasm_text = decoder(tr(part.text), [OrgasmDenyPlayer], [OrgasmDenyVictim])
 	OrgasmDenyPlayer.orgasm_on_hold = false
+	pending_cum_targets[OrgasmDenyPlayer.id] = part.name
 	OrgasmDenyPlayer.orgasm(orgasm_text)
 	$CumSelect.hide()
 	get_node("Panel/sceneeffects").bbcode_text += '\n' + pending_turn_text
@@ -485,7 +554,7 @@ func EnthusiasmChoose(choice_idx):
 		var charspeech = characterspeech(action_ref)
 		if charspeech.text != '':
 			$Panel/sceneeffects.bbcode_text += '\n' + charspeech.character.name + ': ' + decoder(charspeech.text, [charspeech.character], [charspeech.partner])
-		_record_late_enthusiasm_orgasm(orgasm_member, action_ref)
+		_record_out_of_turn_orgasm(orgasm_member, action_ref)
 		if $Panel/sceneeffects.bbcode_text.length() > 0 && !$Panel/sceneeffects.bbcode_text.ends_with("\n"):
 			$Panel/sceneeffects.bbcode_text += "\n"
 		for line in improvement_lines:
@@ -710,14 +779,14 @@ func _ensure_late_enthusiasm_impregnation(member):
 			if impregnationcheck(member.person, giver.person):
 				globals.impregnate(member.person, giver.person)
 
-func _record_late_enthusiasm_orgasm(member, action_ref):
-	if enthusiasm_pending_scene == null:
+func _record_out_of_turn_orgasm(member, action_ref):
+	_award_first_orgasm_points(member)
+	if action_ref == null or action_ref.scene == null:
 		return
 	var scenescript = action_ref.scene
 	var action_givers = action_ref.givers
 	var action_takers = action_ref.takers
 	var consents = action_ref.consents
-	_award_first_orgasm_points(member)
 	member.orgasm_actions.append(scenescript.code)
 	if member.effects.has("aphrodisiac") && !scenescript.code in member.aphrodisiac_orgasms:
 		member.aphrodisiac_orgasms.append(scenescript.code)
@@ -729,7 +798,7 @@ func _record_late_enthusiasm_orgasm(member, action_ref):
 			watcher.seen_orgasms.append(member)
 	if action_takers.has(member):
 		for giver in action_givers:
-			if giver.person.check_trait("undead") || giver.person.check_trait("animal"):
+			if giver.person.check_trait("undead") || giver.person.get_stat('unique') in ['dog','horse']:
 				member.deviant_orgasms += 1
 			if member.person.get_stat('body_shape') != giver.person.get_stat('body_shape'):
 				member.diff_body_orgasm += 1
@@ -760,7 +829,7 @@ func _record_late_enthusiasm_orgasm(member, action_ref):
 		for taker in action_takers:
 			if scenescript.givertags.has("dom"):
 				member.dominant += 1
-			if taker.person.check_trait("undead") || taker.person.check_trait("animal"):
+			if taker.person.check_trait("undead") || taker.person.get_stat('unique') in ['dog','horse']:
 				member.deviant_orgasms += 1
 			if member.person.get_stat('body_shape') != taker.person.get_stat('body_shape'):
 				member.diff_body_orgasm += 1
@@ -821,50 +890,174 @@ func _input(event):
 	if event.scancode in dict:
 		var key = dict[event.scancode]
 		if event.is_action_pressed(str(key)) == true && participants.size() >= key:
-			if !givers.has(participants[key-1]) && !takers.has(participants[key-1]):
-				$Panel/givetakepanel/givercontainer.get_child(key).emit_signal("pressed")
+			var picked = participants[key-1]
+			if !givers.has(picked) && !takers.has(picked):
+				_on_charlist_row_pressed(picked)
 			else:
-				$Panel/givetakepanel/receivercontainer.get_child(key).emit_signal("pressed")
+				switchsides(picked, 'take')
 	if event.is_action_pressed("F") && $Panel/passbutton.disabled == false && !$Control.is_visible():
 		_on_passbutton_pressed()
 
-# var dummycounter = 0
-
 var test_dummy_ids = []
+var test_story_cursor = 0
+const TEST_KEEP = 2
+# the standalone test scene: men first, then futas, then women, all at full consent
+const TEST_MALES = 2
+const TEST_FUTAS = 1
+const TEST_FEMALES = 3
+const TEST_CONSENT = 6
+# and every penis among them the middle size
+const TEST_PENIS_SIZE = 'average'
 
-func createtestdummy(type = 'normal'):
+func createtestdummy(story = null):
 	var person = ResourceScripts.scriptdict.class_slave.new("local_recruit")
-	
-	if participants.size() == 0:
-		person.create('random', 'male', 'random')
+	if story != null:
+		var data = story.duplicate(true)
+		# Apply the dummy override before generation tries to resolve the absent campaign master.
+		data.vaginal_virgin_lost = null
+		person.generate_predescribed_character(data)
+		# Use the animated doll without reshooting the story portrait on disk.
+		person.set_stat("use_paperdoll", true)
+		person.set_stat("use_interaction_paperdoll", true)
 	else:
-		person.create('random', 'female', 'random')
+		var sex = 'female'
+		if participants.size() < TEST_MALES:
+			sex = 'male'
+		elif participants.size() < TEST_MALES + TEST_FUTAS:
+			sex = 'futa'
+		person.create('random', sex, 'adult')
+		person.set_stat('vaginal_virgin_lost', null)
+	if person.get_stat('penis_size') != '':
+		person.set_stat('penis_size', TEST_PENIS_SIZE)
 	var newmember = member.new()
 	newmember.sceneref = self
-	#bad solution. need replacing
-	person.set_stat('vaginal_virgin_lost', null)
 	person.is_players_character = true
-	person.set_stat('consent', globals.rng.randi_range(2,5))
+	person.set_stat('consent', TEST_CONSENT)
 	for i in Statlist_init.sex_skills:
 		person.add_stat(i, 100)
 	_add_max_test_masteries(person)
-#	if type == 'resist':
-#		person.set_stat('consent', false)
-		#globals.connectrelatives(participants[0].person, person, 'father')
-
 	newmember.setup_person(person, true)
-	newmember.consent = round(rand_range(0,3))
-	#dummycounter += 1
-
-#	if person.consent == false && person.professions.has("master"):
-#		newmember.effects.append('forced')
-#	if person.obedience < 80 && person.professions.has("master"):
-#		newmember.effects.append('resist')
-
-	ResourceScripts.game_party.characters[person.id] = person
-	ResourceScripts.game_party.character_order.append(person.id)
+	newmember.consent = TEST_CONSENT
+	newmember.number = participants.size()
+	characters_pool.move_to_state(person.id)
 	test_dummy_ids.append(person.id)
 	participants.append(newmember)
+
+
+func _release_test_dummies(keep = 0):
+	if test_dummy_ids.size() <= keep:
+		return
+	var retired = test_dummy_ids.slice(keep, test_dummy_ids.size() - 1)
+	var effect_ids = {}
+	for effect in effects_pool.effects.values():
+		if effect.owner in retired:
+			effect_ids[effect.id] = true
+	for id in retired:
+		effects_pool.clean_effects_for_char(id)
+	effects_pool.remove_ids(effect_ids)
+	# Limit cleanup to these test actors. A global sweep also touches unrelated effects.
+	for stack in effects_pool.stacks.values():
+		if stack.owner in retired and stack.effects.empty():
+			stack.cleanup()
+			stack.buffs.clear()
+			effects_pool.stacks.erase(stack.id)
+	for id in retired:
+		ResourceScripts.game_party.clear_relations(id)
+		ResourceScripts.game_party.character_order.erase(id)
+		characters_pool.remove_id(id)
+	test_dummy_ids.resize(keep)
+
+
+func _test_action_uses(action, outgoing):
+	if action != null:
+		for actor in action.givers + action.takers:
+			if actor in outgoing:
+				return true
+	return false
+
+
+func _retire_test_participants(outgoing):
+	for action in ongoingactions.duplicate():
+		if _test_action_uses(action, outgoing):
+			stopongoingaction(action)
+	if _test_action_uses(last_applied_action, outgoing):
+		last_applied_action = null
+	_clear_pending_enthusiasm()
+	pending_turn_request_pool.clear()
+	pending_turn_scenescript = null
+	pending_turn_dict_consents = null
+	pending_bonus_action = null
+	pending_bonus_fixed = null
+	OrgasmDenyPlayer = null
+	OrgasmDenyVictim = null
+	itemusemember = null
+	for actor in outgoing:
+		test_outfits.erase(actor)
+		jiggle_seen.erase(actor)
+		doll_effect_by_character.erase(actor.id)
+		pending_doll_traces.erase(actor.id)
+		pending_cum_targets.erase(actor.id)
+		sex_minigame_orgasm_points_awarded.erase(actor.id)
+		grip_offsets_by_pair.erase(actor.id)
+		for offsets in grip_offsets_by_pair.values():
+			offsets.erase(actor.id)
+	for traces in pending_doll_traces.values():
+		for i in range(traces.size() - 1, -1, -1):
+			if traces[i].from in outgoing:
+				traces.remove(i)
+	# Members are References. Two departing partners can keep each other alive.
+	for actor in participants:
+		for history in [actor.seen_orgasms, actor.orgasm_partners, actor.diff_partners_orgasms, actor.satisfied_partners]:
+			for old in outgoing:
+				history.erase(old)
+	participants.resize(TEST_KEEP)
+	_release_test_dummies(TEST_KEEP)
+	for actor in participants:
+		var previous = actor.get_lastaction_id_dict()
+		if previous != null:
+			for id in previous.givers_ids + previous.takers_ids:
+				if !test_dummy_ids.has(id):
+					actor.set_lastaction(null)
+					break
+
+
+func _on_test_story_characters_pressed():
+	# Test mode can also be enabled in the mansion. Only rotate our own dummies.
+	if !modding_core.test_mode_enabled or !$Panel/TestControls/StoryCharacters.is_visible_in_tree():
+		return
+	if $Control.visible or $OrgasmDenial.visible or $CumSelect.visible or $EnthusiasmSelect.visible or $ItemSelectSex.visible:
+		return
+	if participants.size() <= TEST_KEEP or participants.size() != test_dummy_ids.size():
+		return
+	for i in range(participants.size()):
+		if participants[i].id != test_dummy_ids[i] or ResourceScripts.game_party.characters.get(test_dummy_ids[i]) != participants[i].person:
+			return
+	var stories = []
+	for data in worlddata.pregen_characters.values():
+		# The sprite table excludes tutorial actors and the second Anastasia.
+		if worlddata.pregen_character_sprites.has(data.get("unique")):
+			stories.append(data)
+	if stories.empty():
+		return
+
+	var shown_slot = participants.find(shown_member)
+	var outgoing = participants.slice(TEST_KEEP, participants.size() - 1)
+	if shown_slot >= TEST_KEEP:
+		hidebody()
+	_retire_test_participants(outgoing)
+	for old in outgoing:
+		createtestdummy(stories[test_story_cursor % stories.size()])
+		test_story_cursor = (test_story_cursor + 1) % stories.size()
+		var fresh = participants.back()
+		for side in [givers, takers, ai]:
+			var slot = side.find(old)
+			if slot >= 0:
+				side[slot] = fresh
+		fresh.role = old.role
+	if shown_slot < 0 or shown_slot >= TEST_KEEP:
+		showbody(participants[TEST_KEEP if shown_slot < 0 else shown_slot])
+	rebuildparticipantslist()
+
 
 func _add_max_test_masteries(person):
 	person.add_stat_bonuses({"enabled_masteries": Skilldata.masteries.keys()})
@@ -875,10 +1068,21 @@ func _add_max_test_masteries(person):
 	person.dyn_stats.generate_data(variables.DYN_STATS_FULL, true)
 
 func startsequence(actors):
+	$Panel/TestControls/StoryCharacters.hide()
 	set_process_input(true)
 	gui_controller.clock.visible = false
 	hidebody()
+	doll_effect_by_character.clear()
+	pending_doll_traces.clear()
+	pending_cum_targets.clear()
+	grip_offsets_by_pair.clear()
+	test_outfits.clear()
+	$Panel/HBoxContainer/test.visible = modding_core.test_mode_enabled
 	participants.clear()
+	last_applied_action = null
+	jiggle_seen.clear()
+	portrait_pinned = false
+	$Panel/PinPortrait.pressed = false
 	sex_minigame_points = 1
 	sex_minigame_orgasm_points_awarded.clear()
 	enthusiasm_all_options_correct = false
@@ -902,7 +1106,7 @@ func startsequence(actors):
 #					person.sexexp.watchers[i.id] = 1
 		newmember.setup_person(person)
 		participants.append(newmember)
-		if person.check_trait("Sex-crazed"):
+		if person.check_trait("nymphomania"):
 			newmember.effects.append("sexcrazed")
 	$Panel/aiallow.pressed = aiobserve
 	var temparray = []
@@ -936,11 +1140,254 @@ func clearstate():
 		givers.append(participants[0])
 
 func changecategory(name):
+	if name == "test" and !modding_core.test_mode_enabled:
+		return
 	selectedcategory = name
 	for i in get_node("Panel/HBoxContainer").get_children():
 		if i.get_name() != name: i.set_pressed(false)
 		else: i.set_pressed(true)
+	var testing = name == "test"
+	$Panel/GridContainer.visible = !testing
+	$Panel/TestControls.visible = testing
+	_refresh_test_controls()
 	rebuildparticipantslist()
+
+
+func _test_preview_model():
+	if !modding_core.test_mode_enabled or doll_member == null or !$Panel/BodyDisplay.visible:
+		return null
+	return $Panel/BodyDisplay/ragdoll.model
+
+
+func _refresh_test_controls():
+	$Panel/TestControls/Outfit/Popup.hide()
+	if !$Panel/TestControls.visible:
+		return
+	var model = _test_preview_model()
+	var outfit = $Panel/TestControls/Outfit
+	outfit.disabled = model == null
+	var preview = $Panel/BodyDisplay/ragdoll.preview_outfit
+	if model != null:
+		DOLL_CATALOGUE.use(model.doll_id)
+	outfit.text = _test_outfit_label(preview.part if model != null and preview != null else null)
+	_refresh_test_orgasm_control()
+
+
+func _test_outfit_label(part_id):
+	if part_id == null:
+		return tr("INTERACTION_TEST_EQUIPPED_OUTFIT")
+	if part_id == "":
+		return tr("DOLL2_PREVIEW_NONE")
+	return tr(DOLL_CATALOGUE.display(part_id))
+
+
+func _open_test_outfits():
+	# Build rows only on opening, since just hovering another character refreshes the controls.
+	var model = _test_preview_model()
+	if model == null:
+		return
+	var outfit = $Panel/TestControls/Outfit
+	var popup = outfit.get_node("Popup")
+	var rows = popup.get_node("Scroll/Rows")
+	input_handler.ClearContainer(rows)
+	var preview = $Panel/BodyDisplay/ragdoll.preview_outfit
+	var current = preview.part if preview != null else null
+	var group = ButtonGroup.new()
+	DOLL_CATALOGUE.use(model.doll_id)
+	var options = [null, ""] + DOLL_CATALOGUE.parts("outfit")
+	for part_id in options:
+		var row = input_handler.DuplicateContainerTemplate(rows)
+		row.text = _test_outfit_label(part_id)
+		row.group = group
+		row.pressed = part_id == current
+		row.connect("pressed", self, "_on_test_outfit_selected", [part_id])
+	var field = outfit.get_global_rect()
+	var height = min(12, options.size()) * rows.get_node("Button").get_combined_minimum_size().y
+	height += popup.get_stylebox("panel").get_minimum_size().y
+	height = min(height, get_viewport_rect().end.y - field.end.y - 8)
+	popup.popup(Rect2(field.position.x, field.end.y, field.size.x, height))
+	var selected = group.get_pressed_button()
+	if selected != null:
+		selected.call_deferred("grab_focus")
+
+
+func _refresh_test_orgasm_control():
+	if !$Panel/TestControls.visible:
+		return
+	var target = _test_orgasm_target()
+	$Panel/TestControls/Orgasm.disabled = target == null or target.orgasm_on_hold
+	var hint = ""
+	var model = _test_preview_model()
+	$Panel/TestControls/ClearSemen.disabled = model == null or !model.has_cum_animation()
+	if target == null:
+		hint = tr("INTERACTION_TEST_SELECT_PARTICIPANT")
+	elif target.orgasm_on_hold:
+		hint = tr("INTERACTION_TEST_ORGASM_ON_HOLD")
+	elif model == null:
+		hint = tr("INTERACTION_TEST_NO_DOLL")
+	elif !model.has_cum_animation():
+		hint = tr("INTERACTION_TEST_NO_ORGASM")
+	$Panel/TestControls/Hint.text = hint
+	$Panel/TestControls/Hint.visible = hint != ""
+
+
+func _test_orgasm_target():
+	if modding_core.test_mode_enabled and shown_member in participants:
+		return shown_member
+	return null
+
+
+func _on_test_outfit_selected(part_id):
+	$Panel/TestControls/Outfit/Popup.hide()
+	if !$Panel/TestControls.visible or _test_preview_model() == null:
+		return
+	var doll = $Panel/BodyDisplay/ragdoll
+	doll.set_preview_outfit(part_id)
+	$Panel/TestControls/Outfit.text = _test_outfit_label(part_id)
+	if doll.preview_outfit == null:
+		test_outfits.erase(doll_member)
+	else:
+		test_outfits[doll_member] = doll.preview_outfit
+
+
+func _on_test_orgasm_pressed():
+	var target = _test_orgasm_target()
+	if !$Panel/TestControls.visible or $Control.visible or target == null or target.orgasm_on_hold:
+		return
+	var action_ref = target.get_lastaction_ref_dict()
+	target.orgasm()
+	_record_out_of_turn_orgasm(target, action_ref)
+	rebuildparticipantslist()
+
+
+func _on_test_clear_semen_pressed():
+	if !$Panel/TestControls.visible:
+		return
+	var model = _test_preview_model()
+	if model != null:
+		model.clear_semen()
+		doll_effect_by_character.erase(doll_member.person.id)
+
+
+func _play_orgasm_animation(orgasming_member, action):
+	var target = pending_cum_targets.get(orgasming_member.id, null)
+	pending_cum_targets.erase(orgasming_member.id)
+	if !participants.has(orgasming_member):
+		return
+	var receivers = _finish_receivers(orgasming_member, action) if _emits_semen(orgasming_member) else []
+	for member in receivers:
+		if member != doll_member:
+			_queue_doll_trace(member, orgasming_member, action, target)
+	if !is_visible_in_tree() or $Control.visible:
+		return
+	if doll_member == null or !$Panel/BodyDisplay.visible or !participants.has(doll_member):
+		return
+	if doll_member != orgasming_member and !(doll_member in receivers):
+		return
+	var doll = $Panel/BodyDisplay/ragdoll
+	var model = doll.model
+	if model == null or !model.has_cum_animation():
+		return
+	var slots = null
+	var forced = false
+	var style = {}
+	var role = _doll_partner_role(orgasming_member)
+	if doll_member == orgasming_member:
+		slots = [] # her own climax moves the take and the face; semen is always a partner's
+	elif target != null and (role == "" or CUM_TARGET_INSIDE_ROLES.get(target, "") != role):
+		slots = CUM_TARGET_SLOTS.get(target, [])
+		forced = true
+		# his penis pulls out of her and shoots it; a face takes it with her eyes shut, a mouth opens for it
+		var partners = doll.sex_pose.get("partners", {}) if doll.sex_pose != null else {}
+		style = {
+			"roles": [role] if role != "" else [],
+			"pullout": role in CUM_PULLOUT_ROLES,
+			"blink": target in CUM_FACE_TARGETS,
+			"mouth": target == "INTERACTION_CUM_TARGET_MOUTH" and !partners.has("mouth"),
+		}
+	elif action.scene.get("taker_parts_by_giver") != null:
+		slots = DOLL_POSE.partner_finish_slots(doll.sex_pose, orgasming_member)
+	pose_audio.watch(model)
+	model.play_cum(slots, forced, style)
+
+
+# The part of the shown doll this member's penis is drawn in, if any.
+func _doll_partner_role(member):
+	var pose = $Panel/BodyDisplay/ragdoll.sex_pose
+	var partners = pose.get("partners", {}) if pose != null else {}
+	for role in partners:
+		if partners[role].id == member.person.id and !partners[role].strapon:
+			return role
+	return ""
+
+
+func _emits_semen(member):
+	return !(str(member.person.get_stat('penis_size')) in ['', 'none'])
+
+
+# Whoever the act puts on the other side of the one who came.
+func _finish_receivers(member, action):
+	if action == null:
+		return []
+	if member in action.givers:
+		return action.takers.duplicate()
+	if member in action.takers:
+		return action.givers.duplicate()
+	return []
+
+
+func _queue_doll_trace(member, from, action, target):
+	var id = member.person.id
+	if !pending_doll_traces.has(id):
+		pending_doll_traces[id] = []
+	var slots = null if target == null else CUM_TARGET_SLOTS.get(target, [])
+	pending_doll_traces[id].append({"from": from, "slots": slots, "group": action.scene.get("taker_parts_by_giver") != null})
+
+
+# A finish breathes on until a new animation of hers starts.
+func _stop_orgasm_animation():
+	var model = $Panel/BodyDisplay/ragdoll.model
+	if model != null:
+		if model.cum_enabled:
+			pose_audio.stop()
+		model.release_cum()
+
+
+# Key the effect by the character rather than the encounter's member wrapper.
+func _save_displayed_doll_effect():
+	pose_audio.watch(null)
+	var doll = $Panel/BodyDisplay/ragdoll
+	var model = doll.model
+	if model == null:
+		return
+	if doll_member != null and model.has_cum_animation():
+		var id = doll_member.person.id
+		var effect = model.capture_cum_effect()
+		if effect.empty():
+			doll_effect_by_character.erase(id)
+		else:
+			doll_effect_by_character[id] = {"effect": effect, "pose": var2str(doll.sex_pose)}
+	_stop_orgasm_animation()
+	model.semen_residue.clear()
+
+
+func _restore_displayed_doll_effect():
+	var doll = $Panel/BodyDisplay/ragdoll
+	if doll.model == null or doll_member == null:
+		return
+	var saved = doll_effect_by_character.get(doll_member.person.id, {})
+	if !saved.empty():
+		doll.model.restore_cum_effect(saved.effect, saved.pose == var2str(doll.sex_pose))
+	var traces = pending_doll_traces.get(doll_member.person.id, [])
+	pending_doll_traces.erase(doll_member.person.id)
+	for trace in traces:
+		if trace.slots != null:
+			doll.model.leave_semen(trace.slots, true)
+		elif trace.group:
+			doll.model.leave_semen(DOLL_POSE.partner_finish_slots(doll.sex_pose, trace.from))
+		else:
+			doll.model.leave_semen()
+
 
 func _update_character_resource_bars(node, member):
 	var container = node.get_node("Panel/HBoxContainer")
@@ -988,7 +1435,7 @@ func rebuildparticipantslist():
 			givers.erase(_m)
 	if selectmode == 'ai':
 		clearstate()
-	for i in get_node("Panel/CharList/ScrollContainer/VBoxContainer").get_children() + get_node("Panel/GridContainer/GridContainer").get_children() + get_node("Panel/givetakepanel/givercontainer").get_children() + get_node("Panel/givetakepanel/receivercontainer").get_children() + $Panel/GridContainer2/GridContainer.get_children():
+	for i in get_node("Panel/CharList/ScrollContainer/VBoxContainer").get_children() + get_node("Panel/GridContainer/GridContainer").get_children() + $Panel/GridContainer2/GridContainer.get_children():
 		if !i.get_name() in ['VBoxContainerMain', 'Button']:
 			i.visible = false
 			i.queue_free()
@@ -1011,7 +1458,11 @@ func rebuildparticipantslist():
 		_update_character_resource_bars(newnode, i)
 		newnode.get_node("arousal").value = i.sens
 		globals.connecttexttooltip(newnode.get_node("arousal"), i.person.translate(tr("TOOLTIPAROUSAL")))
-		newnode.get_node("Panel").connect("mouse_entered", self, 'showbody', [i])
+		newnode.get_node("Panel").connect("mouse_entered", self, '_on_member_hovered', [i])
+		newnode.get_node("Panel").pressed = givers.has(i) || takers.has(i)
+		newnode.get_node("Panel").connect("pressed", self, "_on_charlist_row_pressed", [i])
+		newnode.get_node("Panel/giver_mark").visible = givers.has(i)
+		newnode.get_node("Panel/taker_mark").visible = takers.has(i)
 		newnode.get_node("Panel/items").connect("pressed", self, "open_item_list", [i])
 
 		if i.request != null:
@@ -1047,24 +1498,7 @@ func rebuildparticipantslist():
 			train_btn.visible = true
 			globals.connecttexttooltip(train_btn, tr(enthusiasm_pending_data.btn_text))
 			train_btn.connect("pressed", self, "EnthusiasmInitiate")
-		newnode = get_node("Panel/givetakepanel/givercontainer/Button").duplicate()
-		get_node("Panel/givetakepanel/givercontainer").add_child(newnode)
-		if givers.find(i) >= 0:
-			newnode.set_pressed(true)
-		newnode.visible = true
-		newnode.get_node('icon').texture = i.person.get_icon_small()
-		newnode.get_node("Label").text = i.person.get_short_name()
-		newnode.set_meta("person", i)
-		newnode.connect("pressed",self,'switchsides',[newnode, 'give'])
-		newnode = get_node("Panel/givetakepanel/receivercontainer/Button").duplicate()
-		get_node("Panel/givetakepanel/receivercontainer").add_child(newnode)
-		if takers.find(i) >= 0:
-			newnode.set_pressed(true)
-		newnode.visible = true
-		newnode.get_node("Label").text = i.person.translate('[name]')
-		newnode.set_meta("person", i)
-		newnode.get_node('icon').texture = i.person.get_icon_small()
-		newnode.connect("pressed",self,'switchsides',[newnode, 'take'])
+	_rebuild_role_strip()
 
 	var text = ''
 
@@ -1234,7 +1668,8 @@ func rebuildparticipantslist():
 		text = text.substr(0, text.length() -2)+ '. '
 	text += "\n\n"
 	for i in ongoingactions:
-		text += decoder(i.scene.getongoingname(i.givers,i.takers), i.givers, i.takers) + ' [url='+str(ongoingactions.find(i))+']' + tr("INTERACTION_INTERRUPT") + '[/url]\n'
+		var ongoing_index = str(ongoingactions.find(i))
+		text += '[url=restore_' + ongoing_index + ']' + decoder(i.scene.getongoingname(i.givers,i.takers), i.givers, i.takers) + '[/url] [url=' + ongoing_index + ']' + tr("INTERACTION_INTERRUPT") + '[/url]\n'
 
 	if givers.size() == 0 && selectmode != 'ai':
 		get_node("Panel/passbutton").set_disabled(true)
@@ -1251,6 +1686,8 @@ func rebuildparticipantslist():
 	get_node("Panel/sceneeffects1").set_bbcode(text)
 
 	#globals.state.actionblacklist = filter
+	_refresh_doll_pose()
+	_refresh_test_orgasm_control()
 
 	var _all_exhausted = true
 	for _m in participants:
@@ -1540,7 +1977,22 @@ func use_item(item):
 	item.amount -= 1
 	call(effect, itemusemember)
 	open_item_list(itemusemember)
-	rebuildparticipantslist()
+	if !$Control.visible:
+		rebuildparticipantslist()
+
+
+func _pass_after_item(member):
+	if selectmode == 'ai' || (!givers.empty() && (member in givers || member in takers)):
+		_on_passbutton_pressed()
+		return
+	# Wait needs an actor. An unassigned item user can wait alone without changing the selection.
+	var selected_givers = givers
+	var selected_takers = takers
+	givers = [member]
+	takers = []
+	_on_passbutton_pressed()
+	givers = selected_givers
+	takers = selected_takers
 
 
 var categoriesorder = ['caress', 'fucking', 'tools', 'SM', 'humiliation']
@@ -1592,11 +2044,11 @@ func generaterequest(member):
 		rval.erase('fuckgive')
 	if member.person.get_stat('vagina') == '':
 		rval.erase('pussy')
-	if member.person.check_trait('Dominant'):
+	if member.person.check_trait('dominant'):
 		rval.erase('humiliate')
-	if !member.person.check_trait('Likes it rough') && !member.person.check_trait('Masochist'):
+	if !member.person.check_trait('masochist'):
 		rval.erase('punish')
-	if member.person.check_trait('Monogamous') || participants.size() == 2 || (!member.person.check_trait('Fickle') && member.lewd < 50):
+	if member.person.check_trait('monogamous') || participants.size() == 2 || (!member.person.check_trait('group') && member.lewd < 50):
 		rval.erase('group')
 
 
@@ -1698,7 +2150,17 @@ func doubledildocheck():
 			takercheck = false
 	return doubledildo
 
+func _roles_overlap():
+	for giver in givers:
+		for taker in takers:
+			if giver.id == taker.id:
+				return true
+	return false
+
+
 func checkaction(action, doubledildo):
+	if _roles_overlap():
+		return ['false']
 	action.givers = givers
 	action.takers = takers
 	var disabled = false
@@ -1731,7 +2193,7 @@ var nakedspritesdict = [] #globals.gallery.nakedsprites
 func get_unique_nude_body_image(person):
 	if person == null || !person.has_status('sexservice'):
 		return null
-	if person.uses_paperdoll(): #switched to the doll, so none of their own sprites apply
+	if person.uses_paperdoll(true):
 		return null
 	var unique = person.get_stat('unique')
 	if unique == null:
@@ -1745,40 +2207,226 @@ func get_unique_nude_body_image(person):
 		return null
 	return images.get_sprite(sprite_data.nude.path)
 
-func showbody(i):
-	var nude_image = get_unique_nude_body_image(i.person)
-	if nude_image != null:
-		$Panel/bodyimage.texture = nude_image
-		$Panel/bodyimage.visible = true
-		$Panel/BodyDisplay.visible = false
+func _on_interaction_paperdoll_pressed():
+	if shown_member == null or !shown_member.person.is_unique():
 		return
-	var stored_image = i.person.get_stored_body_image()
+	shown_member.person.set_stat("use_interaction_paperdoll", $Panel/UsePaperdoll.pressed)
+	showbody(shown_member)
+
+
+func showbody(i):
+	if portrait_pinned && shown_member != null && i != shown_member:
+		return
+	$Panel/UsePaperdoll.visible = i.person.is_unique()
+	$Panel/UsePaperdoll.disabled = input_handler.globalsettings.disable_paperdoll
+	$Panel/UsePaperdoll.pressed = i.person.get_stat("use_interaction_paperdoll")
+	var stored_image = get_unique_nude_body_image(i.person)
+	if stored_image == null:
+		stored_image = i.person.get_stored_body_image(true)
+	var use_doll = stored_image == null and !input_handler.globalsettings.disable_paperdoll
+	var same_doll = use_doll and doll_member == i
+	if !same_doll:
+		_save_displayed_doll_effect()
+	shown_member = i
+	doll_member = null
 	if stored_image != null:
 		$Panel/bodyimage.texture = stored_image
 		$Panel/bodyimage.visible = true
 		$Panel/BodyDisplay.visible = false
-	elif !input_handler.globalsettings.disable_paperdoll:
+	elif use_doll:
 		$Panel/bodyimage.visible = false
 		$Panel/BodyDisplay.visible = true
-		$Panel/BodyDisplay/ragdoll.test_mode = false
-		$Panel/BodyDisplay/ragdoll.rebuild(i.person)
-		$Panel/BodyDisplay/ragdoll.rebuild_cloth(false)
-#		$Panel/BodyDisplay/ragdoll.rebuild_underwear()
+		var doll = $Panel/BodyDisplay/ragdoll
+		doll.test_mode = false
+		doll.rebuild_jiggle = !jiggle_seen.has(i)
+		var outfit_override = test_outfits.get(i) if modding_core.test_mode_enabled else null
+		doll.rebuild(i.person, i.person.get_interaction_undress_level(), outfit_override, same_doll)
+		doll.rebuild_jiggle = true
+		if doll.is_chest_swinging():
+			jiggle_seen[i] = true
+		doll_member = i
+		_refresh_doll_pose()
+		if !same_doll:
+			_restore_displayed_doll_effect()
 	else:
 		$Panel/bodyimage.texture = i.person.get_body_image()
 		$Panel/bodyimage.visible = true
 		$Panel/BodyDisplay.visible = false
+	_refresh_test_controls()
 #	if i.person.get_body_image() != null:
 #		$Panel/bodyimage.visible = true
 #		$Panel/bodyimage.texture = i.person.get_body_image()
 
+# A hover rebuilt the whole doll, so it skips the one already shown and anyone while pinned.
+func _on_member_hovered(member):
+	if member == shown_member || (portrait_pinned && shown_member != null):
+		return
+	showbody(member)
+
+
 func hidebody():
+	_save_displayed_doll_effect()
+	$Panel/UsePaperdoll.hide()
 	$Panel/bodyimage.visible = false
 	$Panel/BodyDisplay.visible = false
+	doll_member = null
+	shown_member = null
+	_refresh_test_controls()
 
 
-func switchsides(panel, side):
-	var person = panel.get_meta('person') #member, not charclass!
+func _refresh_doll_pose():
+	if doll_member == null or !$Panel/BodyDisplay.visible or !participants.has(doll_member):
+		return
+	var doll = $Panel/BodyDisplay/ragdoll
+	var pose = DOLL_POSE.pose_for(doll_member, ongoingactions, last_applied_action)
+	if var2str(pose) != var2str(doll.sex_pose):
+		pose_audio.stop()
+		_stop_orgasm_animation()
+	doll.set_sex_pose(pose, _grip_offsets_for_pose(pose))
+	pose_audio.watch(null if $Control.visible else doll.model)
+	_refresh_grip_controls()
+
+
+func _setup_grip_controls():
+	var panel = $Panel/BodyDisplay/GripOffset
+	panel.get_node("Label").text = tr("INTERACTION_GRIP_OFFSET")
+	panel.get_node("Reset").text = tr("INTERACTION_GRIP_RESET")
+	globals.connecttexttooltip(panel.get_node("Axes/X"), tr("INTERACTION_GRIP_X"))
+	globals.connecttexttooltip(panel.get_node("Axes/Y"), tr("INTERACTION_GRIP_Y"))
+	panel.get_node("Partner").connect("item_selected", self, "_show_grip_offset")
+	panel.get_node("Axes/X").connect("value_changed", self, "_on_grip_offset_changed")
+	panel.get_node("Axes/Y").connect("value_changed", self, "_on_grip_offset_changed")
+	panel.get_node("Reset").connect("pressed", self, "_on_grip_offset_reset")
+
+
+func _grip_offsets_for_pose(pose):
+	var result = {}
+	if doll_member == null or pose == null:
+		return result
+	var saved = grip_offsets_by_pair.get(doll_member.person.id, {})
+	var partners = pose.get("partners", {})
+	for role in GRIP_ROLES:
+		var partner_id = partners.get(role, {}).get("id", null)
+		if saved.has(partner_id):
+			result[role] = saved[partner_id]
+	return result
+
+
+func _refresh_grip_controls():
+	var panel = $Panel/BodyDisplay/GripOffset
+	if !modding_core.test_mode_enabled:
+		panel.hide()
+		return
+	var doll = $Panel/BodyDisplay/ragdoll
+	var select = panel.get_node("Partner")
+	var selected_id = select.get_item_metadata(select.selected) if select.selected >= 0 else null
+	select.clear()
+	if doll_member != null and doll.model != null and doll.model.doll_id == "female" and doll.sex_pose != null:
+		var partners = doll.sex_pose.get("partners", {})
+		for role in GRIP_ROLES:
+			var id = partners.get(role, {}).get("id", null)
+			if id == null:
+				continue
+			for participant in participants:
+				if participant.person.id == id:
+					select.add_item(str(participant.name))
+					var index = select.get_item_count() - 1
+					select.set_item_metadata(index, id)
+					if id == selected_id:
+						select.select(index)
+					break
+	panel.visible = select.get_item_count() > 0
+	if panel.visible:
+		if select.selected < 0:
+			select.select(0)
+		_show_grip_offset(select.selected)
+
+
+func _show_grip_offset(index):
+	var panel = $Panel/BodyDisplay/GripOffset
+	if doll_member == null or index < 0:
+		return
+	var id = panel.get_node("Partner").get_item_metadata(index)
+	var saved = grip_offsets_by_pair.get(doll_member.person.id, {}).get(id, Vector2.ZERO)
+	for axis in ["X", "Y"]:
+		var control = panel.get_node("Axes/" + axis)
+		control.set_block_signals(true)
+		control.value = saved.x if axis == "X" else saved.y
+		control.set_block_signals(false)
+
+
+func _on_grip_offset_changed(_value):
+	var axes = $Panel/BodyDisplay/GripOffset/Axes
+	_save_grip_offset(Vector2(axes.get_node("X").value, axes.get_node("Y").value))
+
+
+func _on_grip_offset_reset():
+	_save_grip_offset(Vector2.ZERO)
+	_show_grip_offset($Panel/BodyDisplay/GripOffset/Partner.selected)
+
+
+func _save_grip_offset(offset):
+	var panel = $Panel/BodyDisplay/GripOffset
+	var select = panel.get_node("Partner")
+	if doll_member == null or !panel.visible or select.selected < 0:
+		return
+	var id = select.get_item_metadata(select.selected)
+	var owner = doll_member.person.id
+	var saved = grip_offsets_by_pair.get(owner, {})
+	if offset == Vector2.ZERO:
+		saved.erase(id)
+	else:
+		saved[id] = offset
+	if saved.empty():
+		grip_offsets_by_pair.erase(owner)
+	else:
+		grip_offsets_by_pair[owner] = saved
+	var doll = $Panel/BodyDisplay/ragdoll
+	doll.set_sex_grip_offsets(_grip_offsets_for_pose(doll.sex_pose))
+
+
+# The doll turns to whoever the action gives a new pose: a taker before a giver,
+# and anyone before a man, whose doll has no sex takes.
+func _show_new_pose_member(dict):
+	var others = []
+	for action in ongoingactions:
+		if action.id != dict.id:
+			others.append(action)
+	var preferred = null
+	var fallback = null
+	for member in dict.takers + dict.givers:
+		# Any action that animates her ends a held finish, even in the pose she is in.
+		if DOLL_POSE.pose_for(member, [], dict) != null:
+			if member == doll_member:
+				_stop_orgasm_animation()
+			else:
+				var saved = doll_effect_by_character.get(member.person.id, {})
+				if !saved.empty():
+					saved.effect = {"residue": saved.effect.get("residue", {})}
+		var pose = DOLL_POSE.pose_for(member, others, dict)
+		if pose == null or var2str(pose) == var2str(DOLL_POSE.pose_for(member, others)):
+			continue
+		if member.person.get_stat('sex') != 'male':
+			if preferred == null:
+				preferred = member
+		elif fallback == null:
+			fallback = member
+	var target = preferred if preferred != null else fallback
+	if target != null:
+		showbody(target)
+
+
+func _on_anim_speed_changed(value):
+	$Panel/BodyDisplay/AnimSpeed/Label.text = tr("INTERACTION_ANIM_SPEED") + " x%.2f" % value
+	$Panel/BodyDisplay/ragdoll.set_sex_pose_speed(value)
+
+
+func _on_doll_undress_level_changed(level):
+	if doll_member != null:
+		doll_member.person.interaction_undress_level = level
+
+
+func switchsides(person, side): #member, not charclass!
 	givers.erase(person)
 	takers.erase(person)
 	if person.role == side:
@@ -1798,9 +2446,115 @@ func switchsides(panel, side):
 		takers.append(person)
 	rebuildparticipantslist()
 
-func startscene(scenescript, cont = false, pretext = ''):
-	var textdict = {mainevent = pretext, repeats = '', orgasms = '', speech = ''}
-	var effects
+# First one in acts, the second receives, everyone after acts while someone receives.
+func _on_charlist_row_pressed(person):
+	if givers.has(person) || takers.has(person):
+		_remove_from_scene(person)
+		return
+	var side = 'take' if givers.size() > 0 && takers.empty() else 'give'
+	if side == 'give' && person.actions_remaining <= 0:
+		side = 'take'
+	switchsides(person, side)
+
+
+func _on_role_slot_pressed(person):
+	if givers.has(person):
+		switchsides(person, 'take')
+	elif person.actions_remaining <= 0:
+		$Panel/sceneeffects.bbcode_text += '\n[color=gray]' + person.name + ': ' + tr("INTERACTION_NO_ACTIONS_LEFT") + '[/color]'
+	else:
+		switchsides(person, 'give')
+
+
+func _on_role_slot_input(event, person):
+	if event is InputEventMouseButton && event.pressed && event.button_index == BUTTON_RIGHT:
+		_remove_from_scene(person)
+
+
+func _remove_from_scene(person):
+	givers.erase(person)
+	takers.erase(person)
+	person.role = 'none'
+	rebuildparticipantslist()
+
+
+# A receiver with no actions left stays a receiver.
+func _on_swap_sides_pressed():
+	var old_givers = givers.duplicate()
+	var old_takers = takers.duplicate()
+	givers.clear()
+	takers.clear()
+	for person in old_takers:
+		if person.actions_remaining > 0:
+			person.role = 'give'
+			givers.append(person)
+		else:
+			person.role = 'take'
+			takers.append(person)
+			$Panel/sceneeffects.bbcode_text += '\n[color=gray]' + person.name + ': ' + tr("INTERACTION_NO_ACTIONS_LEFT") + '[/color]'
+	for person in old_givers:
+		person.role = 'take'
+		takers.append(person)
+	rebuildparticipantslist()
+
+
+func _on_pin_portrait_toggled(pressed):
+	portrait_pinned = pressed
+
+
+func _rebuild_role_strip():
+	for side in [["Givers", givers], ["Takers", takers]]:
+		var box = get_node("Panel/RoleStrip/" + side[0] + "/Slots")
+		input_handler.ClearContainer(box, ['Button', 'Empty'])
+		box.get_node("Empty").visible = side[1].empty()
+		for person in side[1]:
+			var slot = input_handler.DuplicateContainerTemplate(box, 'Button')
+			slot.texture_normal = person.person.get_icon_small()
+			slot.connect("pressed", self, "_on_role_slot_pressed", [person])
+			slot.connect("mouse_entered", self, "_on_member_hovered", [person])
+			slot.connect("gui_input", self, "_on_role_slot_input", [person])
+			globals.connecttexttooltip(slot, person.person.get_short_name() + "\n" + tr("INTERACTION_STRIP_SLOT_HINT"))
+
+
+func _restore_ongoing_sides(index):
+	if index < 0 || index >= ongoingactions.size():
+		return
+	var action = ongoingactions[index]
+	givers.clear()
+	takers.clear()
+	for person in participants:
+		person.role = 'none'
+	for person in action.givers:
+		person.role = 'give'
+		givers.append(person)
+	for person in action.takers:
+		person.role = 'take'
+		takers.append(person)
+	if categories.has(action.scene.category):
+		changecategory(action.scene.category)
+	else:
+		rebuildparticipantslist()
+	if !action.takers.empty():
+		showbody(action.takers[0])
+
+
+func get_taker_parts(action):
+	var parts = action.get('taker_parts_by_giver')
+	if parts != null:
+		return parts
+	if action.get('takerpart2'):
+		return [action.takerpart, action.takerpart2]
+	return [] if action.takerpart == '' else [action.takerpart]
+
+
+func _occupy_part(member, part, action_ids):
+	var previous = member.get_part_ref_dict(part)
+	if previous != null:
+		stopongoingaction(previous)
+	member.set_part(part, action_ids)
+
+
+func _clear_pending_enthusiasm():
 	enthusiasm_pending_member = null
 	enthusiasm_pending_takers = []
 	enthusiasm_pending_action_givers = []
@@ -1811,6 +2565,13 @@ func startscene(scenescript, cont = false, pretext = ''):
 	enthusiasm_pending_action_ids = null
 	enthusiasm_pending_consents = {}
 
+
+func startscene(scenescript, cont = false, pretext = ''):
+	if _roles_overlap():
+		return
+	var textdict = {mainevent = pretext, repeats = '', orgasms = '', speech = ''}
+	var effects
+	_clear_pending_enthusiasm()
 	var mandatoryspeech = false
 	var mandatoryspeechdict
 	scenescript.givers = givers
@@ -1949,6 +2710,7 @@ func startscene(scenescript, cont = false, pretext = ''):
 	
 	
 	var virgin = {type = null, character = null}
+	var taker_parts = get_taker_parts(scenescript)
 
 	#remove virginity if relevant
 	if scenescript.virginloss == true:
@@ -1969,7 +2731,7 @@ func startscene(scenescript, cont = false, pretext = ''):
 #				if takers.size() == 1 && takers[0].person.has_profession('master'):
 #					i.person.add_stat('loyalty', 10)
 		for i in takers:
-			if scenescript.takerpart == 'vagina' && i.person.get_stat('vaginal_virgin') == true:
+			if 'vagina' in taker_parts && i.person.get_stat('vaginal_virgin') == true:
 				i.person.take_virginity("vaginal",givers[0].person.id, true)
 				_add_sex_minigame_points(1, decoder(tr("INTERACTION_CONNECTION_POINTS_REASON_VAGINAL_VIRGINITY"), [i], [i]))
 				virgin.type = 'vaginal'
@@ -1977,8 +2739,8 @@ func startscene(scenescript, cont = false, pretext = ''):
 				i.lack_consent += 5
 #				if givers.size() == 1 && givers[0].person.has_profession('master'):
 #					i.person.add_stat('loyalty', 20)
-			elif scenescript.takerpart == 'anus' && i.person.get_stat('anal_virgin') == true:
-				i.person.take_virginity("anal",givers[0].person.id, true)
+			if 'anus' in taker_parts && i.person.get_stat('anal_virgin') == true:
+				i.person.take_virginity("anal", givers[taker_parts.find('anus')].person.id, true)
 				_add_sex_minigame_points(1, decoder(tr("INTERACTION_CONNECTION_POINTS_REASON_ANAL_VIRGINITY"), [i], [i]))
 				virgin.type = 'anal'
 				virgin.character = i
@@ -1986,30 +2748,30 @@ func startscene(scenescript, cont = false, pretext = ''):
 #					i.person.add_stat('loyalty', 10)
 		if scenescript.giverpart == 'penis':
 			for i in givers:
+				if scenescript.get('taker_parts_by_giver') != null:
+					if taker_parts[givers.find(i)] in GRIP_ROLES || i.person.get_stat('penis_size') == '':
+						continue
 				i.person.take_virginity('penis', takers[0].person.id, true)
 		elif scenescript.takerpart == 'penis':
 			for i in takers:
 				i.person.take_virginity('penis', givers[0].person.id, true)
 
 	var id_dict = make_id_dict(dict)
+	# Separate handjobs can run side by side. A pose using both hands replaces them.
+	if 'hand_left' in taker_parts:
+		for receiver in takers:
+			for active in receiver.activeactions.duplicate():
+				if active.scene_code == 'handjob' && receiver.id in active.givers_ids:
+					stopongoingaction(make_ref_dict(active))
 	for i in givers:
+		if scenescript.code == 'handjob' && i.hand_left != null:
+			stopongoingaction(i.get_part_ref_dict('hand_left'))
 		if scenescript.giverpart != '':
-			if i.get_part_id_dict(scenescript.giverpart) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.giverpart))
-			i.set_part(scenescript.giverpart, id_dict)
+			_occupy_part(i, scenescript.giverpart, id_dict)
 
 	for i in takers:
-		if scenescript.takerpart != '':
-			if i.get_part_id_dict(scenescript.takerpart) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.takerpart))
-			i.set_part(scenescript.takerpart, id_dict)
-
-	if scenescript.get('takerpart2'):
-		givers[1].set_part(scenescript.giverpart, id_dict)
-		for i in takers:
-			if i.get_part_id_dict(scenescript.takerpart2) != null:
-				stopongoingaction(i.get_part_ref_dict(scenescript.takerpart2))
-			i.set_part(scenescript.takerpart2, id_dict)
+		for part in taker_parts:
+			_occupy_part(i, part, id_dict)
 
 	for i in givers:
 		if scenescript.has_method('givereffect'):
@@ -2194,8 +2956,10 @@ func startscene(scenescript, cont = false, pretext = ''):
 			if scenescript.giverpart != '':
 				i.set_part(scenescript.giverpart, null)
 		for i in takers:
-			if scenescript.takerpart != '':
-				i.set_part(scenescript.takerpart, null)
+			for part in taker_parts:
+				i.set_part(part, null)
+	last_applied_action = dict
+	_show_new_pose_member(dict)
 
 	var x = (givers.size()+takers.size())/2
 
@@ -2203,7 +2967,8 @@ func startscene(scenescript, cont = false, pretext = ''):
 		mandatoryspeech = true
 		mandatoryspeechdict = {character = virgin.character, line = "virgin_" + virgin.type}
 
-	while x > 0:
+	# Several actors can wait together without a partner to speak to.
+	while x > 0 && !takers.empty():
 		if mandatoryspeech == true:
 			var charspeech = forced_character_speech(dict, mandatoryspeechdict.character, mandatoryspeechdict.line)
 			if charspeech.text != '':
@@ -2348,7 +3113,7 @@ func characterspeech(scene):
 
 	if character.person.check_trait('Mute'):
 		dict.mute = [speechdict.mute, 1]
-	if character.person.check_trait('Sex-crazed'):
+	if character.person.check_trait('nymphomania'):
 		dict.sexcrazed = [speechdict.sexcrazed, 1]
 	if character.sex_traits.has('anal'):
 		dict.enjoysanal = [speechdict.enjoysanal, 1]
@@ -2392,11 +3157,11 @@ func characterspeech(scene):
 		dict.vagina = [speechdict.vagina, 1]
 	if scene.scene.code in ['missionaryanal', 'doggyanal', 'lotusanal','revlotusanal', 'inserttaila', 'insertinturnsass'] && partnerside == 'givers':
 		dict.anal = [speechdict.anal, 1]
-	if (!character.person.check_trait('Lesbian') && !character.sex_traits.has("bisexual")) && character.sex != 'male' && partner.sex != 'male' && partnerside == 'givers':
+	if !character.sex_traits.has("bisexual") && character.sex != 'male' && partner.sex != 'male' && partnerside == 'givers':
 		dict.nonlesbian = [speechdict.nonlesbian, 1]
-	if scene.scene.get("takertags") && scene.scene.takertags.has("pain") && partnerside == 'givers' && !character.person.check_trait('Likes it rough') && !character.person.check_trait("Masochist"):
+	if scene.scene.get("takertags") && scene.scene.takertags.has("pain") && partnerside == 'givers' && !character.person.check_trait("masochist"):
 		dict.pain = [speechdict.pain, 2.5]
-	if scene.scene.get("takertags") && scene.scene.takertags.has("pain") && partnerside == 'givers' && (character.person.check_trait('Likes it rough') || character.person.check_trait("Masochist")) && !character.effects.has('resist'):
+	if scene.scene.get("takertags") && scene.scene.takertags.has("pain") && partnerside == 'givers' && character.person.check_trait("masochist") && !character.effects.has('resist'):
 		dict.painlike = [speechdict.painlike, 2.5]
 
 	if character.person_sexexp.sexexp_actions.get(scene.scene.code, 0) == 1:
@@ -2419,7 +3184,7 @@ func characterspeech(scene):
 	return show_charcter_speech(character, partner, text)
 
 func show_charcter_speech(character, partner, text):
-	if partner.person.has_profession("master") || character.person.check_trait("Monogamous"):
+	if partner.person.has_profession("master") || character.person.check_trait("monogamous"):
 		text = text.replace('[name2]', character.person.get_stat('masternoun'))
 	else:
 		text = text.replace('[name2]', partner.name)
@@ -2493,7 +3258,7 @@ func output(scenescript, valid_lines, givers, takers):
 	var giver_tits_size = 'default'
 	if givers.size() > 0:
 		var _tail = givers[0].person.get_stat('tail')
-		if _tail in ['fox', 'cat', 'wolf', 'tanuki']:
+		if _tail in ['fox', 'fox_2', 'fox_3', 'cat', 'wolf', 'wolf_2', 'tanuki']:
 			giver_tail_type = 'furry'
 		elif _tail in ['dragon', 'demon', 'fish', 'lizard', 'kobold', 'rat']:
 			giver_tail_type = 'scaly'
@@ -2677,6 +3442,8 @@ func _has_matching_consent_lines(sections, checks):
 	return false
 
 func impregnationcheck(person1, person2):
+	if person1.id == person2.id:
+		return false
 	var valid = true
 	if person1.get_stat('unique') in ['dog','horse'] || person2.get_stat('unique') in ['dog','horse']:
 		valid = false
@@ -2705,6 +3472,9 @@ func decoder(text, tempgivers, temptakers):
 
 
 func _on_sceneeffects1_meta_clicked( meta ):
+	if str(meta).begins_with("restore_"):
+		_restore_ongoing_sides(int(str(meta).substr(8)))
+		return
 	stopongoingaction(meta, true)
 
 func stopongoingaction(meta, rebuild = false):
@@ -2717,10 +3487,8 @@ func stopongoingaction(meta, rebuild = false):
 		if action.scene.giverpart != '':
 			i.set_part(action.scene.giverpart, null)
 	for i in action.takers:
-		if action.scene.takerpart != '':
-			i.set_part(action.scene.takerpart, null)
-		if action.scene.get("takerpart2"):
-			i.set_part(action.scene.takerpart2, null)
+		for part in get_taker_parts(action.scene):
+			i.set_part(part, null)
 	if action.scene.code == 'rope':
 		for i in action.takers:
 			i.effects.erase('tied')
@@ -2740,6 +3508,8 @@ func stopongoingaction(meta, rebuild = false):
 	for act in ongoingactions:
 		if act.id == action.id:
 			ongoingactions.erase(act)
+	if last_applied_action != null && last_applied_action.id == action.id:
+		last_applied_action = null
 	if rebuild == true:
 		rebuildparticipantslist()
 
@@ -2763,10 +3533,20 @@ func _on_stopbutton_pressed():
 	endencounter()
 
 func endencounter():
-	for id in test_dummy_ids:
-		ResourceScripts.game_party.characters.erase(id)
-		ResourceScripts.game_party.character_order.erase(id)
-	test_dummy_ids.clear()
+	pose_audio.watch(null)
+	_stop_orgasm_animation()
+	var model = $Panel/BodyDisplay/ragdoll.model
+	if model != null and !model.semen_residue.empty():
+		model.clear_semen()
+	doll_effect_by_character.clear()
+	pending_doll_traces.clear()
+	pending_cum_targets.clear()
+	grip_offsets_by_pair.clear()
+	$Panel/BodyDisplay/ragdoll.set_sex_grip_offsets({})
+	if !test_outfits.empty():
+		test_outfits.clear()
+		$Panel/BodyDisplay/ragdoll.set_preview_outfit(null)
+		_refresh_test_controls()
 	#a cock grown for the encounter goes before anything below reads the body
 	for i in participants:
 		i.dismiss_cock()
@@ -2936,6 +3716,7 @@ func endencounter():
 
 	get_node("Control").show()
 	get_node("Control/Panel/RichTextLabel").set_bbcode(globals.TextEncoder(text))
+	_release_test_dummies()
 
 func mformula(gain, mana):
 	return mana + gain * max(0, mana/(mana-300)+1)
@@ -2962,11 +3743,11 @@ func askslaveforaction(chosen):
 				continue
 			debug += i.name
 			var value = 10
-			if chosen.person.check_trait("Monogamous") && !i.person.has_profession('master'):
+			if chosen.person.check_trait("monogamous") && !i.person.has_profession('master'):
 				value = 0
-			elif chosen.person.check_trait("Fickle") || chosen.person.check_trait('Slutty'):
+			elif chosen.person.check_trait("group"):
 				value = 25
-			if chosen.person.check_trait('Devoted') && i.person.has_profession("master"):
+			if chosen.person.check_trait('devoted') && i.person.has_profession("master"):
 				value += 50
 
 			if i.npc == true && chosen.npc == true:
@@ -2978,9 +3759,7 @@ func askslaveforaction(chosen):
 				value += (chosen.person_sexexp.sexexp_watchers[i.id]-1)*2
 			if chosen.person_sexexp.sexexp_partners.has(i.id):
 				value += chosen.person_sexexp.sexexp_partners[i.id]/0.2
-			if isencountersamesex([chosen], [i], chosen) && !chosen.person.check_trait('Bisexual') && !chosen.person.check_trait('Homosexual'):
-				value = max(value/5,1)
-			elif isencountersamesex([chosen], [i], chosen) == false && chosen.person.check_trait('Homosexual'):
+			if isencountersamesex([chosen], [i], chosen) && !chosen.person.check_trait('bisexual'):
 				value = max(value/5,1)
 			debug += " - " + str(value) + '\n'
 			value = min(value, 120)
@@ -2993,7 +3772,7 @@ func askslaveforaction(chosen):
 	debug += '\nChosing dom: \n'
 	var dom = [['giver',40],['taker', 10]]
 
-	if target.sex != chosen.sex && chosen.sex == 'female' && (chosen.person.get_stat('asser') < 75 || !chosen.person.check_trait("Dominant")):
+	if target.sex != chosen.sex && chosen.sex == 'female' && (chosen.person.get_stat('asser') < 75 || !chosen.person.check_trait("dominant")):
 		dom[0][1] = 0
 
 	if chosen.person.get_stat('asser') >= 75:
@@ -3009,7 +3788,7 @@ func askslaveforaction(chosen):
 	var grouptarget = [target]
 
 	if participants.size() >= 3:
-		if randf() >= 0.5 && !chosen.person.check_trait("Monogamous"):
+		if randf() >= 0.5 && !chosen.person.check_trait("monogamous"):
 			group = true
 	var freeparticipants = []
 
@@ -3025,12 +3804,10 @@ func askslaveforaction(chosen):
 			var targetgroup
 			var newparticipant = freeparticipants[randi()%freeparticipants.size()]
 			var samesex = isencountersamesex([newparticipant], [chosen], chosen)
-			if chosen.person.check_trait("Bisexual"):
+			if chosen.person.check_trait("bisexual"):
 				targetgroup = 'any'
-			elif (chosen.person.check_trait("Homosexual") && samesex) || !samesex:
+			elif !samesex:
 				targetgroup = 'target'
-			elif chosen.person.check_trait("Homosexual"):
-				targetgroup = 'any'
 			else:
 				targetgroup = 'chosen'
 			if (targetgroup == 'any' && randf() >= 0.5) || targetgroup == 'chosen':
@@ -3090,7 +3867,6 @@ func _ai_assign_sides(action, dom, groupchosen, grouptarget):
 #[[action, weight], ...] the chosen would start with these sides; red actions are left out, yellow ones weigh half
 func _ai_rate_actions(chosen, dom, groupchosen, grouptarget, desire_only = false):
 	var target = grouptarget[0]
-	var chosenpos = ''
 	var actions = []
 	for i in categories:
 		for j in categories[i]:
@@ -3117,19 +3893,18 @@ func _ai_rate_actions(chosen, dom, groupchosen, grouptarget, desire_only = false
 			if i in ['caress','fucking']:
 				value += 10
 
-			if !chosen.person.check_trait("Enjoys Anal") && j.code in analcategories:
-				if chosenpos == 'giver' && !takercategories.has(j.code):
-					value -= 5
-				elif chosenpos == 'taker' && takercategories.has(j.code):
-					value -= 5
+			#givers/takers are this action's real sides, the takercategories swap already applied
+			var own_tags = j.givertags if givers.has(chosen) else j.takertags
+			if !chosen.person.check_trait("anal") && own_tags.has('anal'):
+				value -= 5
 
-			if chosen.person.check_trait('Masochist') && j.code in punishcategories && chosenpos == 'taker':
+			if chosen.person.check_trait('masochist') && takers.has(chosen) && j.takertags.has('punish'):
 				value *= 2.5
-			if chosen.person.check_trait('Dominant') && j.code in punishcategories && chosenpos == 'giver':
+			if chosen.person.check_trait('sadist') && givers.has(chosen) && j.takertags.has('punish'):
 				value *= 2.5
 			if chosen.person.get_stat('penis_size') == 'none' && dom == 'giver' && j.code == 'strapon':
 				value *= 10
-			if chosen.person.check_trait("Pervert") && ((givers.has(chosen) && j.giverconsent == 'advanced') || (takers.has(chosen) && j.takerconsent == 'advanced')):
+			if chosen.person.check_trait("shameless") && ((givers.has(chosen) && j.giverconsent == 'advanced') || (takers.has(chosen) && j.takerconsent == 'advanced')):
 				value += 15
 
 			if chosen.person.get_stat('vaginal_virgin') == true && j.category == 'fucking' && !j.code in analcategories:
@@ -3356,8 +4131,7 @@ func alcohol(member):
 	else:
 		text += tr("INTERACTION_ITEM_ALREADY_DRUNK")
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	givers = [member]
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func beer(member):
 	var text = tr("INTERACTION_ITEM_BEER") % member.name
@@ -3370,7 +4144,7 @@ func beer(member):
 	else:
 		text += tr("INTERACTION_ITEM_ALREADY_DRUNK")
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func aphrodisiac(member):
 	member.horny += 100
@@ -3378,8 +4152,7 @@ func aphrodisiac(member):
 	member.effects.append("aphrodisiac")
 	input_handler.scene_characters = [member.person]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(globals.TextEncoder(text))
-	givers = [member]
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 
 func sensitivity_pot(member):
@@ -3389,7 +4162,7 @@ func sensitivity_pot(member):
 
 	input_handler.scene_characters = [member.person]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(globals.TextEncoder(text))
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 func pheromones(member):
 	var text = ''
@@ -3405,9 +4178,8 @@ func pheromones(member):
 		else:
 			text = tr("INTERACTION_ITEM_PHEROMONES_FAIL") % member.name
 
-	givers = [member]
 	$Panel/sceneeffects.bbcode_text += member.person.translate(text)
-	_on_passbutton_pressed()
+	_pass_after_item(member)
 
 
 func record_actions(scenescript, consents):
@@ -3420,18 +4192,19 @@ func record_actions(scenescript, consents):
 			p.orgasm_actions.append(scenescript.code)
 		if p.orgasm && !scenescript.code in p.aphrodisiac_orgasms && p.effects.has("aphrodisiac"):
 			p.aphrodisiac_orgasms.append(scenescript.code)
-		if p.role == null or p.role == 'none':
+		# Item waits and bonus actions can have different sides from the manual selection.
+		if !givers.has(p) && !takers.has(p):
 			for i in takers + givers:
 				if i.orgasm:
 					i.orgasm_with_watcher += 1
 				if i.orgasm && !i in p.seen_orgasms:
 					p.seen_orgasms.append(i)
-		if p.role == "give":
+		if givers.has(p):
 			if scenescript.takertags.has("punish"):
 				p.punish_actions.append(scenescript.code)
 			for t in takers:
 				if t.orgasm:
-					if p.person.check_trait("undead") || p.person.check_trait("animal"):
+					if p.person.check_trait("undead") || p.person.get_stat('unique') in ['dog','horse']:
 						t.deviant_orgasms += 1
 					if t.person.get_stat('body_shape') != p.person.get_stat('body_shape'):
 						t.diff_body_orgasm += 1
@@ -3459,12 +4232,12 @@ func record_actions(scenescript, consents):
 						p.single_partner_consents.append(scenescript.code)
 #					if p.person.get_stat('sexuals') >= 100 && !scenescript.code in t.bedroom_prodigy:
 #						t.bedroom_prodigy.append(scenescript.code)
-		if p.role == "take":
+		if takers.has(p):
 			for g in givers:
 				if g.orgasm:
 					if scenescript.givertags.has("dom"):
 						g.dominant += 1
-					if p.person.check_trait("undead") || p.person.check_trait("animal"):
+					if p.person.check_trait("undead") || p.person.get_stat('unique') in ['dog','horse']:
 						g.deviant_orgasms += 1
 					if g.person.get_stat('body_shape') != p.person.get_stat('body_shape'):
 						g.diff_body_orgasm += 1

@@ -56,35 +56,28 @@ func deserialize(savedict):
 	effects_temp_stored = savedict.effects_temp_stored.duplicate()
 	effects_temp_globals = savedict.effects_temp_globals.duplicate()
 
+func has_stored_effect(eff):
+	if eff is temp_e_global:
+		for rec in effects_temp_globals:
+			if rec is Dictionary and rec.get('id') == eff.id:
+				return true
+		return false
+	var code = eff.template.get('stack', 'default')
+	var stack = effects_pool.stacks.get(effects_temp_stored.get(code))
+	return stack != null and stack.has_effect(eff.id)
+
+
 func fix_serialize():
-	var effs = effects_pool.get_effects_for_char(parent.get_ref().id, true)
-	for eff in effs:
-		if eff is temp_e_global:
-			var f = false
-			for rec in effects_temp_globals:
-				if rec.id == eff.id:
-					f = true
-					break
-			if !f:
-				print("global effect %s / %s is removed as not applied to its owner" % [eff.id, str(eff.template_id)])
-				eff.is_applied = false
-		else:
-			var stid = 'default'
-			if eff.template.has('stack'): 
-				stid = eff.template.stack
-			var stack = null
-			if effects_temp_stored.has(stid):
-				stack = effects_pool.get_stack_by_id(effects_temp_stored[stid])
-				if stack == null:
-					#an id the pool cannot answer for is no better than no id at all, and leaving
-					#it in place would make every later reader of it throw
-					effects_temp_stored.erase(stid)
-			if stack == null:
-				print("stacked effect %s / %s is removed as not applied to its owner - no stack" % [eff.id, stid])
-				eff.is_applied = false
-			elif !stack.has_effect(eff.id):
-				print("stacked effect %s / %s / %s is removed as not applied to its owner - no effect" % [eff.id, stid, str(eff.template_id)])
-				eff.is_applied = false
+	# A retired template can leave a record even when there is no effect to validate.
+	var owner_id = parent.get_ref().id
+	for i in range(effects_temp_globals.size() - 1, -1, -1):
+		var rec = effects_temp_globals[i]
+		var eff = effects_pool.effects.get(rec.get('id')) if rec is Dictionary else null
+		if !(eff is temp_e_global) or !eff.is_applied or !eff.is_stored or eff.owner != owner_id:
+			effects_temp_globals.remove(i)
+	for code in effects_temp_stored.keys():
+		if !effects_pool.stacks.has(effects_temp_stored[code]):
+			effects_temp_stored.erase(code)
 
 
 func add_eff_to_stack(e_id, timestamp = null):
@@ -258,10 +251,20 @@ func has_status(status):
 		if eff.has_status(status):
 			return true
 	for st in effects_temp_real.values():
+		#get_active_effects checks every effect's conditions - ~90% of a call - and only a tagged effect can answer yes
+		if !stack_has_tag(st, status):
+			continue
 		for id in st.get_active_effects().keys():
 			var eff = effects_pool.get_effect_by_id(id)
 			if eff.has_status(status):
 				return true
+	return false
+
+
+func stack_has_tag(st, status):
+	for id in st.effects:
+		if effects_pool.get_effect_by_id(id).template.tags.has(status):
+			return true
 	return false
 
 
@@ -476,10 +479,12 @@ func apply_status(data):
 		remove_all_temp_effects_tag('flight')
 #		_:
 #			var effect = Effectdata.effect_table[Effectdata.get_effect_for_status(eff_id)]
-	
-	if check_status_immunity(eff_id):
+
+	#a tree copy of a status (a shorter curse, a confusion with turns) is resisted as the status it copies
+	var resist_id = Effectdata.effect_table.get(eff_id, {}).get('resist_as', eff_id)
+	if check_status_immunity(resist_id):
 		if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
-			input_handler.combat_node.combatlogadd(Effectdata.get_immune_message(parent.get_ref(), eff_id))
+			input_handler.combat_node.combatlogadd(Effectdata.get_immune_message(parent.get_ref(), resist_id))
 			parent.get_ref().play_sfx('resist')
 		return
 	if data.chance > 1.0:
@@ -487,9 +492,9 @@ func apply_status(data):
 #		if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
 #			input_handler.combat_node.combatlogadd("\n%s is affected by %s." % [parent.get_ref().get_short_name(), eff_id])
 	elif globals.rng.randf() <= data.chance:
-		if check_status_resist(eff_id):
+		if check_status_resist(resist_id):
 			if input_handler.combat_node != null and !Effectdata.effect_nolog.has(eff_id):
-				input_handler.combat_node.combatlogadd(Effectdata.get_resist_message(parent.get_ref(), eff_id))
+				input_handler.combat_node.combatlogadd(Effectdata.get_resist_message(parent.get_ref(), resist_id))
 				parent.get_ref().play_sfx('resist')
 			return
 		else:

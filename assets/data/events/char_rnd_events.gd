@@ -2544,6 +2544,24 @@ var data = {
 			},
 			{
 				code = "char_rnd_letter2",
+				text = "CHARRND_LETTER_OPT_GOLD",
+				active_char_translate = true,
+				dialogue_argument = 3,
+				type = "next_dialogue",
+				reqs = [{type = "has_money", value = "var_letter_money"}],
+				not_hide = true,
+				bonus_effects = [
+					{code = "money_change", operant = "-", value = "var_letter_money"},
+					{code = "real_affect_scene_characters", type = "stat", stat = "loyalty", value = "var_letter_loyalty"},
+					{code = "unique_character_changes", value = "master", args = [
+						{code = "base_exp", value = "var_letter_exp", operant = "+"}
+					]},
+					{code = "real_affect_scene_characters", type = "stat", stat = "affection", value = 20},
+					{code = "real_affect_scene_characters", type = "stat", stat = "respect", value = 20},
+				]
+			},
+			{
+				code = "char_rnd_letter2",
 				text = "CHARRND_LETTER_OPT_BURN",
 				dialogue_argument = 2,
 				type = "next_dialogue",
@@ -2571,6 +2589,18 @@ var data = {
 					{code = "real_affect_scene_characters", type = "stat", stat = "affection", value = -20},
 					{code = "real_affect_scene_characters", type = "stat", stat = "respect", value = -20},
 				]
+			},
+			{
+				code = "char_rnd_letter2",
+				text = "CHARRND_LETTER_OPT_IGNORE",
+				dialogue_argument = 4,
+				type = "next_dialogue",
+				reqs = [],
+				bonus_effects = [
+					{code = "unique_character_changes", value = "master", args = [
+						{code = "base_exp", value = "var_letter_ignore_exp", operant = "+"}
+					]}
+				]
 			}
 		],
 		image = "slave_letter"
@@ -2592,11 +2622,21 @@ var data = {
 				previous_dialogue_option = 1
 			},
 			{
+				text = "CHARRND_LETTER_REPLY_GOLD",
+				reqs = [],
+				previous_dialogue_option = 3
+			},
+			{
 				text = "CHARRND_LETTER_REPLY_BURN",
 				reqs = [
 
 				],
 				previous_dialogue_option = 2
+			},
+			{
+				text = "CHARRND_LETTER_REPLY_IGNORE",
+				reqs = [],
+				previous_dialogue_option = 4
 			}
 		],
 		options = [

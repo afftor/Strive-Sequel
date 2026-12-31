@@ -13,6 +13,14 @@ var effect_types = {
 }
 
 var atomic_types = {
+	#skill tree atomics (CharacterClass.affect_char)
+	"reset_skill_cooldown": true,
+	"refund_catalysts": true,
+	"tree_mark_jump": true,
+	"clear_side_status": true,
+	"tree_tremor": true,
+	"tree_mark_hit": true,
+	"heal_part": true,
 	"damage": true,
 	"damage_percent": true,
 	"heal": true,
@@ -66,6 +74,8 @@ var atomic_types = {
 }
 
 var req_codes = {
+	"tree_rank": true,
+	"tree_points": true,
 	"stat": true,
 	"trait": true,
 	"has_status": true,
@@ -1009,7 +1019,7 @@ func _build_known_stats():
 	]:
 		for key in source:
 			stats[key] = true
-	for key in ["value", "chance", "evade", "repeat", "follow_up", "target", "hit_res", "is_drain", "shield", "shieldtype", "src", "base", "mod", "mod_2", "amount", "index", "combatgroup", "combat_position", "id", "armor_p", "alt_form"]:
+	for key in ["value", "chance", "evade", "repeat", "follow_up", "target", "hit_res", "is_drain", "shield", "shieldtype", "src", "base", "mod", "mod_2", "amount", "index", "combatgroup", "combat_position", "id", "armor_p", "alt_form", "min_hit", "critchance"]:
 		stats[key] = true
 	return stats
 

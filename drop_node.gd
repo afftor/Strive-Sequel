@@ -5,7 +5,8 @@ var target_function
 var metadata
 
 func can_drop_data(position, data):
-	if data is ResourceScripts.scriptdict.class_slave:
+	#not "is class_slave": a mod rebuilds that class on a copy, and characters made before it fail "is"
+	if data is Object and data.has_method("is_master"):
 		return true
 	else:
 		return false

@@ -2840,6 +2840,67 @@ var dungeons = {
 		travel_time = [1,1],
 		scripteventdata = []
 	},
+	#act 5: the ruin with the First's sword, near Aliron
+	quest_act5_cult_ruin = {
+		code = 'quest_act5_cult_ruin',
+		type = 'encounter',
+		name = "ACT5_CULT_RUIN_NAME",
+		classname = '',
+		descript = "ACT5_CULT_RUIN_DESC",
+		difficulty = 'easy',
+		background = 'cave_1',
+		enemyarray = [],
+		eventarray = [],
+		levels = [1,1],
+		resources = '',
+		stages_per_level = [1,1],
+		bgm = "dungeon",
+		purchase_price = 0,
+		events = [],
+		options = [
+			{
+				text = "ACT5_CULT_RUIN_OPT_ENTER",
+				reqs = [{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_sword'}],
+				args = [{code = 'start_event', data = 'act5_ruin_1', args = []}]
+			}
+		],
+		tags = ['quest'],
+		area = 'plains',
+		travel_time = [1,1],
+		scripteventdata = []
+	},
+	#act 5: Savra's forest request, open until the siege of Eldewyn starts
+	quest_act5_blighted_grove = {
+		code = 'quest_act5_blighted_grove',
+		type = 'encounter',
+		name = "ACT5_GROVE_NAME",
+		classname = '',
+		descript = "ACT5_GROVE_DESC",
+		difficulty = 'easy',
+		background = 'forest3',
+		enemyarray = [],
+		eventarray = [],
+		levels = [1,1],
+		resources = '',
+		stages_per_level = [1,1],
+		bgm = "dungeon",
+		purchase_price = 0,
+		events = [],
+		options = [
+			{
+				text = "ACT5_GROVE_OPT_ENTER",
+				reqs = [
+					{type = 'active_quest_stage', value = 'act5_forest_quest', stage = 'find_rot'},
+					{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'}
+				],
+				args = [{code = 'start_event', data = 'act5_grove_1', args = []}]
+			}
+		],
+		tags = ['quest'],
+		area = 'forests',
+		travel_time = [1,1],
+		scripteventdata = []
+	},
 	quest_white_stag_location = {
 		code = 'quest_white_stag_location',
 		type = 'encounter',

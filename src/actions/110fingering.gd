@@ -23,17 +23,12 @@ const parallel = true
 const facing = true
 const linkset = "caress"
 
-const vaginal_codes = ['missionary', 'doggy', 'lotus', 'revlotus', 'ontop', 'doubledildo', 'inserttailv', 'tribadism', 'doublepen', 'spitroast', 'insertinturns', 'fisting', 'vibrator', 'mastshow']
-
 const initiate = ['start_fingering']
 const ongoing = ['ongoing_fingering']
 const reaction = ['react_fingering', 'react_2_sex', 'react_fingering_skill']
 
 func _vagina_occupied(member):
-	for act in member.activeactions:
-		if act.scene_code in vaginal_codes:
-			return true
-	return false
+	return member.get_part_id_dict(occupied_check_part) != null
 
 func getname(state = null):
 	if takers != null && takers.size() > 0:

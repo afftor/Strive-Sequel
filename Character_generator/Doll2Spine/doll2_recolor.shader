@@ -29,8 +29,16 @@ uniform vec4 recolor2 : hint_color = vec4(1.0, 1.0, 1.0, 1.0);
 // under neutral lightness came out black again.  A flat channel lays the picked
 // colour on as it is, and the art's own alpha alone gives the shape.
 uniform float paint_flat = 0.0;
+uniform bool erdyna_cheek_scales = false;
+uniform bool hara_earrings = false;
+uniform int grasha_detail = 0;
+uniform float skin_contrast = 0.0;
+uniform bool rouge_red_tail_tips = false;
+uniform float hair_midpoint = 0.0;
+uniform int hair_detail = 0;
 uniform float gradient_top = 0.0;
 uniform float gradient_span = 0.0;
+uniform float opening_clip_y = -100000.0;
 
 uniform vec3 zone_hues = vec3(0.83, 0.25, 0.43);
 uniform vec3 zone_distance = vec3(0.042, 0.042, 0.072);
@@ -65,6 +73,7 @@ const float NEUTRAL_LIGHTNESS = 0.5;
 
 varying vec4 modulate;
 varying float gradient_mix;
+varying float vertex_y;
 
 
 vec3 rgb_to_hsl(vec3 color) {
@@ -142,10 +151,14 @@ float hue_gap(float first, float second) {
 void vertex() {
 	modulate = COLOR;
 	gradient_mix = gradient_span > 0.0 ? clamp((VERTEX.y - gradient_top) / gradient_span, 0.0, 1.0) : 0.0;
+	vertex_y = VERTEX.y;
 }
 
 
 void fragment() {
+	if (vertex_y < opening_clip_y) {
+		discard;
+	}
 	vec4 texel = texture(TEXTURE, UV);
 	vec3 rgb = texel.rgb;
 	float applied = 0.0;
@@ -165,6 +178,34 @@ void fragment() {
 	} else if (strength > 0.0) {
 		target = rgb_to_hsl(mix(recolor.rgb, recolor2.rgb, gradient_mix));
 		applied = strength;
+		// Named hair was painted in colour. Rebase its lightness on the
+		// ordinary grey hair only while dyeing, preserving ink and highlights.
+		if (hair_midpoint > 0.0) {
+			// Very pale highlights and very dark shadows occupy only a few
+			// levels in the source. Bound their gain to avoid clipping them.
+			float span = source.z < hair_midpoint ? hair_midpoint : 1.0 - hair_midpoint;
+			source.z = clamp(0.5 + (source.z - hair_midpoint) * clamp(0.5 / span, 0.9, source.z < hair_midpoint ? 3.5 : 2.0), 0.0, 1.0);
+			// Keep flowers, ribbon and jewellery drawn on the strands.
+			vec2 art = vec2(dot(canvas_row0.xy, UV) + canvas_row0.z,
+				dot(canvas_row1.xy, UV) + canvas_row1.z) * vec2(872.0, 1514.0);
+			if (hair_detail == 1 || hair_detail == 4) {
+				applied *= 1.0 - smoothstep(-0.004, 0.012, rgb.b - rgb.r);
+				if (hair_detail == 4) {
+					// The pearl at the centre of the blue ribbon is cream.
+					applied *= smoothstep(4.5, 6.5, distance(art, vec2(364.0, 209.0)));
+				}
+			} else if (hair_detail == 2) {
+				// The orange highlights also contain yellow. Limit the mask
+				// to the three flowers in the original untrimmed canvas.
+				float petals = min(distance(art, vec2(373.0, 222.0)) / 41.0,
+					min(distance(art, vec2(340.0, 330.0)) / 32.0,
+						length((art - vec2(539.0, 291.0)) / vec2(18.0, 36.0))));
+				applied *= 1.0 - (1.0 - smoothstep(1.0, 1.07, petals))
+					* smoothstep(0.004, 0.033, rgb.g - 0.5 * (rgb.r + rgb.b));
+			} else if (hair_detail == 3) {
+				applied *= 1.0 - smoothstep(0.016, 0.044, rgb.g - rgb.b);
+			}
+		}
 	}
 
 	if (applied > 0.0) {
@@ -178,7 +219,15 @@ void fragment() {
 	// Fur goes on last, over whatever colour the body ended up with, so a pattern
 	// reads the same on any skin.  The mask's alpha is the blend weight, curved
 	// the way the old shader curved it so soft edges fade instead of cutting.
-	if (coverage_count > 0 || coverage_solid_on > 0.0) {
+	if (coverage_solid_on > 0.0) {
+		vec3 fur_hsl = rgb_to_hsl(coverage_solid_color.rgb);
+		// Treat the picker as the chest midtone, not as an exposure boost.
+		// Keep the mesh shading, but compress the bright bare-skin highlights
+		// so they read as the same fur as the adjacent belly mask.
+		float fur_light = clamp(fur_hsl.z + (source.z - 0.80) * 0.38, 0.0, 1.0);
+		rgb = hsl_to_rgb(vec3(fur_hsl.x, fur_hsl.y, fur_light));
+	}
+	if (coverage_count > 0) {
 		vec2 canvas_uv = vec2(
 			dot(canvas_row0.xy, UV) + canvas_row0.z,
 			dot(canvas_row1.xy, UV) + canvas_row1.z
@@ -193,12 +242,6 @@ void fragment() {
 				rgb = hsl_to_rgb(vec3(base_hsl.x, base_hsl.y, shift_lightness(base_lit.z, base_hsl.z)));
 			}
 			vec3 lit = rgb_to_hsl(rgb);
-			// Match the belly's skin -> coat base -> white sequence, without
-			// sampling a torso mask on the raised chest.
-			if (coverage_solid_on > 0.0) {
-				vec3 fur_hsl = rgb_to_hsl(coverage_solid_color.rgb);
-				rgb = hsl_to_rgb(vec3(fur_hsl.x, fur_hsl.y, shift_lightness(lit.z, fur_hsl.z)));
-			}
 			for (int i = 0; i < 3; i++) {
 				if (i >= coverage_count) {
 					break;
@@ -225,5 +268,54 @@ void fragment() {
 	// Some beastkin meshes carry an authored tint that was meant to match the
 	// purple body art.  Fade it out as the channel takes over, otherwise a
 	// recoloured part would keep a second colour multiplied on top of the pick.
-	COLOR = vec4(rgb, texel.a) * vec4(mix(modulate.rgb, vec3(1.0), applied), modulate.a);
+	rgb *= mix(modulate.rgb, vec3(1.0), applied);
+	if (abs(skin_contrast) > 0.001) {
+		vec3 lit = rgb_to_hsl(rgb);
+		// Use a midtone from the original skin art so the tint cannot put
+		// every texel on the same side of the contrast pivot.
+		float tone = source.z - 0.72;
+		lit.z = clamp(lit.z + tone * skin_contrast, 0.0, 1.0);
+		rgb = hsl_to_rgb(lit);
+	}
+	if (grasha_detail != 0) {
+		// Coordinates on the original 872 x 1514 Grasha sprite, not atlas coordinates.
+		vec2 art = vec2(dot(canvas_row0.xy, UV) + canvas_row0.z,
+			dot(canvas_row1.xy, UV) + canvas_row1.z) * vec2(872.0, 1514.0);
+		float preserve = 0.0;
+		if (grasha_detail == 1) {
+			preserve = 1.0 - smoothstep(0.88, 1.04, min(
+				min(length((art - vec2(368.0, 330.0)) / vec2(10.0, 13.0)),
+					length((art - vec2(384.0, 347.0)) / vec2(7.0, 17.0))),
+				min(length((art - vec2(525.0, 330.0)) / vec2(11.0, 13.0)),
+					length((art - vec2(507.0, 347.0)) / vec2(7.0, 17.0)))));
+		} else if (grasha_detail == 2) {
+			preserve = 1.0 - smoothstep(0.85, 1.05, min(length((art - vec2(427.0, 364.0)) / vec2(5.5, 6.0)),
+				length((art - vec2(458.5, 363.0)) / vec2(5.0, 7.0))));
+		} else if (grasha_detail == 3) {
+			preserve = 1.0 - smoothstep(2.0, 3.0, min(distance(art, vec2(403.0, 300.0)), distance(art, vec2(415.0, 290.5))));
+		} else {
+			preserve = 1.0 - smoothstep(2.0, 3.0, distance(art, vec2(448.5, 340.5)));
+		}
+		rgb = mix(rgb, texel.rgb, preserve);
+	}
+	if (hara_earrings) {
+		// Gold in the original ear sprite has a stronger yellow component
+		// than the neighboring warm skin. Keep it above the skin tint.
+		float gold = (texel.g - texel.b) - 0.85 * max(texel.r - texel.g, 0.0);
+		rgb = mix(rgb, texel.rgb, smoothstep(0.055, 0.14, gold));
+	}
+	if (erdyna_cheek_scales) {
+		// Composite the original green scales over the dyed skin. They are
+		// baked into both face textures, so reuse their own texels as the overlay.
+		float scale_mask = smoothstep(0.004, 0.024, texel.g - texel.r)
+			* smoothstep(0.008, 0.026, texel.g - texel.b);
+		rgb = mix(rgb, texel.rgb, scale_mask);
+	}
+	if (rouge_red_tail_tips) {
+		float source_y = dot(canvas_row1.xy, UV) + canvas_row1.z;
+		float tips = smoothstep(0.69, 0.73, source_y) * smoothstep(0.63, 0.73, source.z);
+		vec3 red = hsl_to_rgb(vec3(0.995, 0.84, mix(0.36, 0.57, smoothstep(0.63, 0.88, source.z))));
+		rgb = mix(rgb, red, tips);
+	}
+	COLOR = vec4(rgb, texel.a * modulate.a);
 }

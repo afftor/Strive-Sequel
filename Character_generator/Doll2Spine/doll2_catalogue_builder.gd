@@ -234,6 +234,10 @@ func _collect_records(attachments, slot_order, bone_names = []):
 		names.sort()
 		for name in names:
 			var entry = attachments[slot_name][name]
+			# Non-renderable Spine helpers have no texture or selectable body part.
+			# Keep them in the source skeleton, not in atlas/wardrobe validation.
+			if str(entry.get("type", "region")) in ["clipping", "path", "point", "boundingbox"]:
+				continue
 			var path = str(entry.get("path", name))
 			var folder = ""
 			var base = path
@@ -401,6 +405,7 @@ func _build_parts(records, slot_order):
 	_build_option_parts(option_records, parts)
 	_build_set_parts(set_records, parts)
 	_build_part_variants(parts)
+	_build_set_cuts(parts)
 	# Carried into the catalogue so the doll can see it without the overrides.
 	# The list is shared by both rigs and they do not hold the same sets - the
 	# maid dress is the male doll's `outfit_servant` - so a name this doll has
@@ -410,7 +415,6 @@ func _build_parts(records, slot_order):
 			parts[part_id]["unpainted"] = true
 		else:
 			_line("  UNPAINTED_PARTS: this doll has no `%s`" % part_id)
-	_build_set_cuts(parts)
 	_build_pose_parts(parts)
 
 	var groups = {}
@@ -618,6 +622,10 @@ func _is_excluded(record):
 
 
 func _route(record):
+	var route_key = record.slot + "/" + record.base
+	var attachment_group = str(_overrides.get("ATTACHMENT_ROUTES", {}).get(route_key, ""))
+	if !attachment_group.empty():
+		return attachment_group
 	if _overrides.SLOT_ROUTES.has(record.slot):
 		return str(_overrides.SLOT_ROUTES[record.slot])
 	var folder_entry = _overrides.FOLDER_MAP.get(record.folder, {})

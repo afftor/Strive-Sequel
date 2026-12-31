@@ -67,6 +67,8 @@ func _ready():
 	$TestButton.connect("pressed", self, "test")
 	$TestButton.visible = gui_controller.mansion.in_test_mode
 	$JournalButton.connect("pressed", self, "open_journal")
+	$SelectWorkers.connect("pressed", self, "select_workers")
+	$SelectWorkers.text = tr("SELECT_WORKERS_LABEL")
 	gui_controller.win_btn_connections_handler(true, $MansionJournalModule, $JournalButton)
 	gui_controller.windows_opened.clear()
 	#input_handler.connect("update_itemlist", $AreaShop, 'update_sell_list')
@@ -132,6 +134,7 @@ func open_city(city = null):
 		active_location = ResourceScripts.world_gen.get_location_from_code(selected_location)
 		selected_area = ResourceScripts.game_world.areas[ResourceScripts.game_world.location_links[selected_location].area]
 	self.current_pressed_area_btn = null
+	$SelectWorkers.show()
 	
 	if selected_area.has('capital_background_noise'):
 		input_handler.PlayBackgroundSound(selected_area.capital_background_noise)
@@ -296,6 +299,11 @@ func build_area_menu(area_actions):
 			newbutton.texture_pressed = load("res://assets/Textures_v2/CITY/Buttons/buttonviolet_pressed.png")
 			newbutton.toggle_mode = false
 
+#The city's work on the mansion screen, the same page the navigation strip opens for it.
+func select_workers():
+	nav.open_location_work(selected_location)
+
+
 var action_type
 var active_skill
 var previous_guild = ''
@@ -396,6 +404,7 @@ func enter_guild(guild):
 		market_mode = "guild_slaves"
 		input_handler.active_faction = guild
 		update_guild_actions(guild)
+		$SelectWorkers.hide()
 
 		# Visuals
 		$GuildBG.texture = images.get_background(guild.background)
@@ -840,11 +849,9 @@ func sell_slave():
 	$SlaveMarket/SellMode.visible = market_mode != "guild_slaves"
 	input_handler.ClearContainer($SlaveMarket/SlaveList/ScrollContainer/VBoxContainer)
 	var char_list = []
-	for i in ResourceScripts.game_party.characters:
-		var tchar = characters_pool.get_char_by_id(i)
-		if tchar.has_profession('master') || tchar.check_work_rule("lock"): # || tchar.valuecheck({code = 'is_free', check = true}) == false):
-			continue
-		char_list.append(tchar)
+	for tchar in ResourceScripts.game_party.characters.values():
+		if ResourceScripts.slave_quests.can_sell(tchar):
+			char_list.append(tchar)
 	sort_sell_list(char_list)
 	for tchar in char_list:
 		var newbutton = input_handler.DuplicateContainerTemplate($SlaveMarket/SlaveList/ScrollContainer/VBoxContainer)
@@ -1075,6 +1082,7 @@ func update_action_button():
 	elif button is Button:
 		button.text = text
 	button.disabled = (person_to_hire == null
+		or (hiremode == 'sell' and !ResourceScripts.slave_quests.can_sell(person_to_hire))
 		or (hiremode != 'sell' and ResourceScripts.game_res.money < person_to_hire.calculate_price(true)))
 
 

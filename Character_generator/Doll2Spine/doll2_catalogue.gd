@@ -11,6 +11,7 @@ extends Reference
 
 const DOLLS = preload("res://Character_generator/Doll2Spine/doll2_dolls.gd")
 const MODS = preload("res://Character_generator/Doll2Spine/doll2_mods.gd")
+const SOURCE = preload("res://Character_generator/Doll2Spine/doll2_source.gd")
 
 # Which doll every call below reads.  There is one generated catalogue per
 # skeleton and they are not interchangeable, so switching doll drops the merged
@@ -41,7 +42,8 @@ static func _gen():
 # without knowing they exist.  GDScript 3.5 has no static variables; a const
 # container is the usual stand-in, because `const` freezes the reference rather
 # than the contents.
-const _MERGED = {"ready": false, "parts": {}, "group_parts": {}, "textures": {}, "problems": [], "sources": []}
+const _MERGED = {"ready": false, "parts": {}, "group_parts": {}, "textures": {},
+	"problems": [], "sources": [], "character_presets": {}}
 
 
 static func _merge():
@@ -52,15 +54,19 @@ static func _merge():
 	_MERGED.group_parts = {}
 	for group_id in _gen().GROUPS.keys():
 		_MERGED.group_parts[group_id] = _gen().GROUPS[group_id].parts.duplicate()
+	_MERGED.character_presets = {}
+	_add_shared_collar()
+	if _ACTIVE.id == "male":
+		_register_character_parts(SOURCE.of("male"))
 
 	var collected = MODS.collect()
 	_MERGED.problems = collected.problems
 	_MERGED.sources = collected.sources
 	if collected.parts.empty():
 		return
-	var resolved = MODS.resolve(_gen().PARTS, collected.parts)
+	var resolved = MODS.resolve(_MERGED.parts, collected.parts)
 	_MERGED.problems += resolved.problems
-	MODS.validate(resolved.parts, resolved.textures, _gen().SLOT_ORDER, _MERGED.problems, _gen().GROUP_ORDER, _gen().PARTS.keys())
+	MODS.validate(resolved.parts, resolved.textures, _gen().SLOT_ORDER, _MERGED.problems, _gen().GROUP_ORDER, _MERGED.parts.keys())
 	_MERGED.textures = resolved.textures
 
 	var ids = resolved.parts.keys()
@@ -79,6 +85,18 @@ static func _merge():
 		_MERGED.group_parts[group_id].sort()
 	for problem in _MERGED.problems:
 		push_warning("Doll2 mods: " + problem)
+
+
+static func _add_shared_collar():
+	var part_id = SOURCE.PLAYBOY_COLLAR
+	if _ACTIVE.id != "male" or _MERGED.parts.has(part_id) or !_MERGED.group_parts.has("collar"):
+		return
+	var attachments = SOURCE.of("male").get("skin_map", {}).get("default", {}).get("attachments", {})
+	var part = DOLLS.doll("female").catalogue.PARTS.get(part_id, {})
+	if !part.empty() and attachments.get(SOURCE.COLLAR_SLOT, {}).has(part_id):
+		_MERGED.parts[part_id] = part
+		_MERGED.group_parts["collar"].append(part_id)
+		_MERGED.group_parts["collar"].sort()
 
 
 # Re-reads mod definitions, so a mod can be edited and picked up without
@@ -130,11 +148,16 @@ static func group(group_id):
 
 static func parts(group_id):
 	_merge()
+	if group_id in ["ears", "tails", "outfit"] and _ACTIVE.id == "female":
+		character_presets()
 	return _MERGED.group_parts.get(group_id, [])
 
 
 static func part(part_id):
 	_merge()
+	if !_MERGED.parts.has(part_id) and (str(part_id).begins_with("character_") or str(part_id).begins_with("ears_")
+			or str(part_id).begins_with("tail_") or part_id in [SOURCE.CHARACTERS.SANTA_OUTFIT, SOURCE.CHARACTERS.FROZEN_OUTFIT, SOURCE.CHARACTERS.ANA_OUTFIT, SOURCE.CHARACTERS.AIRE_OUTFIT, SOURCE.CHARACTERS.DAISY_OUTFIT, SOURCE.CHARACTERS.AMELIA_OUTFIT, SOURCE.CHARACTERS.CALI_OUTFIT, SOURCE.CHARACTERS.ERDYNA_OUTFIT, SOURCE.CHARACTERS.HARA_OUTFIT, SOURCE.CHARACTERS.HEL_OUTFIT, SOURCE.CHARACTERS.ROUGE_TAIL]):
+		character_presets()
 	return _MERGED.parts.get(part_id, {})
 
 
@@ -155,6 +178,30 @@ static func axes():
 
 static func presets():
 	return _gen().PRESETS
+
+
+static func character_presets():
+	if _ACTIVE.id != "female":
+		return {}
+	_merge()
+	if _MERGED.character_presets.empty():
+		var built = SOURCE.of("female", true)
+		_MERGED.character_presets = built.get("character_presets", {})
+		_register_character_parts(built)
+	return _MERGED.character_presets
+
+
+static func _register_character_parts(built):
+	var character_parts = built.get("character_parts", {})
+	for part_id in character_parts:
+		var selection_part = character_parts[part_id]
+		if _MERGED.group_parts.has(selection_part.group) and !_MERGED.parts.has(part_id):
+			_MERGED.parts[part_id] = selection_part
+			if !SOURCE.CHARACTERS.PRIVATE_EARS.has(part_id):
+				_MERGED.group_parts[selection_part.group].append(part_id)
+	for group in ["ears", "tails"]:
+		if _MERGED.group_parts.has(group):
+			_MERGED.group_parts[group].sort()
 
 
 static func color_channels():
@@ -241,6 +288,29 @@ static func _nearest_option(definition, options, wanted, slot_name):
 	return ""
 
 
+# Parts that replace a body region hide its slots even when an animation has
+# an attachment key there. Keep the setup and the renderer on the same list.
+static func hidden_by_parts(selections):
+	var result = {}
+	for group_id in _gen().GROUP_ORDER:
+		var part_id = str(selections.get(group_id, ""))
+		if part_id.empty():
+			continue
+		for slot_name in part(part_id).get("hides", []):
+			result[slot_name] = true
+	# The character export also dresses the split legs used in animated poses.
+	for slot_name in SOURCE.CHARACTERS.SANTA_LIMBS:
+		if result.has(SOURCE.CHARACTERS.SANTA_LIMBS[slot_name]):
+			result[slot_name] = true
+	# Maidu has a legacy full belly layer alongside its split maternity top.
+	# An animal lower body needs only the upper piece, never the full layer.
+	if str(selections.get("outfit", "")) == "outfit_maid":
+		var lower = part(str(selections.get("animal_body", "")))
+		if lower.get("hides", []).has("equip_pregnancy_low"):
+			result["equip_belly"] = true
+	return result
+
+
 # Selections plus axis values -> {slot name: attachment name}.
 # Groups are applied in GROUP_ORDER, so a later group (an outfit) may replace a
 # slot an earlier one (the body) filled.  A part that declares a slot but has no
@@ -268,6 +338,8 @@ static func compose(selections, axis_values, hidden_slots = []):
 		if group_id == "outfit_legs":
 			for lower_slot in _gen().GROUPS[group_id].slots:
 				result.erase(lower_slot)
+			for lower_slot in SOURCE.CHARACTERS.SANTA_LIMBS:
+				result.erase(lower_slot)
 			# Maternity outfits also carry the legacy unsplit belly mesh.  It is
 			# harmless while both halves come from one set, but in a mixed outfit it
 			# redraws the upper set across the lower seam.  Keep only the authored
@@ -287,6 +359,9 @@ static func compose(selections, axis_values, hidden_slots = []):
 			if !body_tag.empty():
 				var body_part = str(selections.get("body", ""))
 				axis_value = body_tag if has_tag(body_part, body_tag) else str(definition.get("default", ""))
+			var leg_gear = str(slot_name).begins_with("equip_leg_") or str(slot_name).begins_with("equip_shin_") or str(slot_name).begins_with("equip_hip_")
+			if leg_gear and axis_name == "body_fit" and selections.get("head", "") == "character_grasha_head" and value.options.has("beastkin"):
+				axis_value = "beastkin"
 			if value.options.has(axis_value):
 				result[slot_name] = value.options[axis_value]
 			else:
@@ -301,22 +376,27 @@ static func compose(selections, axis_values, hidden_slots = []):
 					result[slot_name] = stand_in
 		if slots.has("equip_breasts") and result.has("equip_breasts"):
 			chest_cover = part_id
+	# Cali's scarf is part of the outfit, not an independent collar choice.
+	if selections.get("outfit", "") == SOURCE.CHARACTERS.CALI_OUTFIT:
+		var scarf = part(SOURCE.CHARACTERS.CALI_OUTFIT).get("slots", {}).get("equip_collar", "")
+		if !scarf.empty():
+			result["equip_collar"] = scarf
 	# A part can replace another one rather than sit on top of it: an animal lower
 	# body takes the place of the legs, so those slots are cleared after everything
 	# has been composed - the old doll hid its `l_body` node group for exactly this.
-	for group_id in _gen().GROUP_ORDER:
-		var part_id = str(selections.get(group_id, ""))
-		if part_id.empty():
-			continue
-		for slot_name in part(part_id).get("hides", []):
-			result.erase(slot_name)
+	for slot_name in hidden_by_parts(selections):
+		result.erase(slot_name)
 	# Beastkin palms have their own silhouette and must stay visible as authored.
 	# Human gloves were cut around the human hands and otherwise cover or clip the
 	# Beastkin claws.  This rule lives after every outfit layer so neither a full
 	# set nor the independent hands selection can put them back on either sex.
 	if has_tag(str(selections.get("body", "")), "beastkin"):
-		result.erase("equip_hand_left")
-		result.erase("equip_hand_right")
+		for hand in ["equip_hand_left", "equip_hand_right"]:
+			var glove = str(result.get(hand, ""))
+			if glove.begins_with(SOURCE.CHARACTERS.ERDYNA_PATH) or glove.begins_with(SOURCE.CHARACTERS.HARA_PATH) or glove.begins_with(SOURCE.CHARACTERS.HEL_PATH):
+				result[hand] = glove + "_beastkin"
+			else:
+				result.erase(hand)
 	# What is worn but not shown goes before anything below asks what is drawn:
 	# the chest of a bare character's underwear covers no piercing.
 	for slot_name in hidden_slots:
@@ -344,8 +424,9 @@ static func unpainted_slots(selections):
 		if !bindings_met(part_id, selections):
 			continue
 		var unpainted = bool(chosen.get("unpainted", false))
+		var fixed_colours = chosen.get("unpainted_slots", [])
 		for slot_name in chosen.slots.keys():
-			if unpainted:
+			if unpainted or slot_name in fixed_colours:
 				result[slot_name] = true
 			else:
 				result.erase(slot_name)
@@ -376,7 +457,8 @@ static func compose_textures(selections):
 # ZONE_HUES.  Measured from the art by the build, so the UI can offer exactly the
 # colours a part can take instead of a picker per zone on every row.
 static func part_zones(part_id):
-	return part(part_id).get("zones", [])
+	var chosen = part(part_id)
+	return [] if bool(chosen.get("unpainted", false)) else chosen.get("zones", [])
 
 
 # The zones the whole selection can paint for one channel, so a channel's pickers

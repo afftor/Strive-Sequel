@@ -21,6 +21,7 @@ var is_active = true
 var is_players_character = false
 var is_known_to_player = false #for purpose of private parts
 var npc_reference = null
+var interaction_undress_level = ""
 # Optional metadata copied from an enemy template for dynamic combat impact sounds.
 # Supported values: body, body_wet, cloth, leather, armor, wood, and stone.
 # Null uses the body profile.
@@ -351,7 +352,13 @@ func add_stat(statname, value, force_store = false): #only oneshots
 			statname = statname.trim_suffix('_direct')
 		var st_data = statdata.statdata[statname]
 		if st_data.direct:
+			# Work grants fractional progress. Derived stats read the capped integer.
+			var previous = null
+			if statname in ['physics', 'wits', 'charm'] and st_data.tags.has('integer'):
+				previous = statlist.get_stat(statname)
 			statlist.update_stat(statname, value, 'add')
+			if previous != null and statlist.get_stat(statname) == previous:
+				return
 		else:
 #			print ("warning - direct setting of dynamic stat %s" % statname)
 			if force_store:
@@ -711,8 +718,8 @@ func get_racial_features(race):
 func fill_boosters():
 	xp_module.set_service_boost()
 
-func make_random_portrait():
-	statlist.make_random_portrait()
+func make_random_portrait(keep_if_no_match = false):
+	statlist.make_random_portrait(keep_if_no_match)
 
 func make_relative_of(person, relation, sync_surname = true, sync_age = true):
 	var target = person
@@ -889,6 +896,147 @@ func can_upgrade_mastery(school, force_universal = false):
 func upgrade_mastery_cost(school, force_universal = false):
 	return dyn_stats.upgrade_mastery_cost(school, force_universal)
 
+#skill trees. `own`: the node's rank decides its own skill - characters outside the player's roster
+#(enemies) use that skill at its top rank, while changes from other nodes never reach them
+func get_tree_rank(node_id, own = false):
+	#[node, rank] while a tooltip builds a skill as that rank would make it (kept in meta, so no save sees it)
+	if has_meta('tree_rank_preview') and get_meta('tree_rank_preview')[0] == node_id:
+		return get_meta('tree_rank_preview')[1]
+	if !is_players_character:
+		var node = Skilldata.get_tree_node(node_id)
+		return node.ranks if own and node != null else 0
+	return dyn_stats.get_tree_rank(node_id)
+
+#Skill tree once-a-fight flags (Second Wind, Undying). Effect removal is always deferred, so a second hit in
+#the same frame would find the flag again: a used flag's effect id is kept and skipped until it is gone.
+var tree_flags_used = []
+
+func take_tree_flag(tag):
+	for eid in find_temp_effect_tag(tag):
+		if tree_flags_used.has(eid):
+			continue
+		tree_flags_used.push_back(eid)
+		if tree_flags_used.size() > 8:
+			tree_flags_used.pop_front()
+		remove_temp_effect_tag(tag)
+		return true
+	return false
+
+#living fighters on this one's side of the field (enemy = true: the other side)
+func tree_side_fighters(with_self = true, enemy = false):
+	var res = []
+	var combat = input_handler.combat_node
+	if combat == null or position == null or position <= 0:
+		return res
+	var own = position in range(1, 7)
+	for pos in (range(1, 7) if own != enemy else range(7, 13)):
+		var fighter = combat.get_char_by_pos(pos)
+		if fighter == null or fighter.defeated or fighter.hp <= 0 or (!with_self and fighter == self):
+			continue
+		res.append(fighter)
+	return res
+
+#Focus Fire 2: the leader's mark on a fighter who just died moves to a random living fighter of that side
+func tree_mark_jump():
+	var options = tree_side_fighters(false)
+	if options.empty():
+		return
+	var next = input_handler.random_from_array(options)
+	next.apply_effect_code('e_s_hmark', {duration = 3})
+	next.apply_effect_code('e_s_focus_fire_2', {duration = 3})
+
+#Wildfire (Fire tree): a burning fighter the learner finished off hands its burn, every turn of it, to
+#1 / 2 / all others of its side. The killer is whoever hurt it last (tree_mark_hit).
+func tree_wildfire():
+	if input_handler.combat_node == null or !has_status('burn') or !has_meta('tree_last_hit'):
+		return
+	var learner = characters_pool.get_char_by_id(get_meta('tree_last_hit'))
+	if learner == null:
+		return
+	var rank = learner.get_tree_rank('wildfire')
+	if rank <= 0:
+		return
+	var turns = 0
+	for eid in find_temp_effect_tag('burn', true):
+		var eff = effects_pool.get_effect_by_id(eid)
+		if eff != null and eff.get('remains') != null and eff.remains > 0:
+			turns += eff.remains
+	var others = tree_side_fighters(false)
+	if turns <= 0:
+		return
+	while rank < 3 and others.size() > rank:
+		others.remove(globals.rng.randi_range(0, others.size() - 1))
+	for fighter in others:
+		fighter.apply_status('burn', {duration = turns, caster = learner, target = fighter})
+
+#who hurt this fighter last: a skill's hit, or a tick of a burn, poison or bleed by the one who put it on
+func tree_mark_hit(by_id):
+	if by_id != null:
+		set_meta('tree_last_hit', by_id)
+
+#Soul Siphon (Dark tree): 5% a rank of the dark damage the learner deals comes back as mana
+func tree_soul_siphon(damage_type, dealt):
+	if damage_type != 'dark' or dealt == null or dealt <= 0:
+		return
+	var rank = get_tree_rank('soul_siphon')
+	if rank > 0:
+		mana_update(dealt * 0.05 * rank)
+
+#Night Terror (Dark tree): is this fighter frightened by the fighter with this id
+func is_frightened_by(char_id):
+	for eid in find_temp_effect_tag('fear', true):
+		var eff = effects_pool.get_effect_by_id(eid)
+		if eff != null and eff.get_arg('caster_id') == char_id:
+			return true
+	return false
+
+#Overflow (Water tree): keep the largest max HP bonus from overhealing for the rest of the fight.
+func tree_overflow(caster, ability_type, excess):
+	if excess < 1 or input_handler.combat_node == null or ability_type != 'spell' or caster == null:
+		return
+	var rank = caster.get_tree_rank('overflow')
+	if rank <= 0:
+		return
+	var gain = round(excess * [0.1, 0.2, 0.3][rank - 1])
+	if gain < 1:
+		return
+	var increase = gain
+	var found = find_temp_effect_tag('tree_overflow')
+	if found.empty():
+		apply_effect_code('stree_s_overflow', {value = gain})
+	else:
+		var eff = effects_pool.get_effect_by_id(found[0])
+		var previous_gain = eff.args.get('value', 0)
+		if gain <= previous_gain:
+			return
+		increase -= previous_gain
+		eff.args.value = gain
+		#The stat resolver replaces the formula with a number on first use.
+		eff.template.statchanges.hpmax = gain
+	reset_rebuild()
+	self.hp = hp + increase
+
+func tree_learn_check(school, node_id):
+	return dyn_stats.tree_learn_check(school, node_id)
+
+func learn_tree_node(school, node_id):
+	return dyn_stats.learn_tree_node(school, node_id)
+
+func reset_tree(school):
+	dyn_stats.reset_tree(school)
+
+func tree_points_spent(school):
+	return dyn_stats.tree_points_spent(school)
+
+func tree_points_free(school):
+	return dyn_stats.tree_points_free(school)
+
+func can_invest_tree_point(school, pool):
+	return dyn_stats.can_invest_tree_point(school, pool)
+
+func invest_tree_point(school, pool):
+	return dyn_stats.invest_tree_point(school, pool)
+
 func unlock_class(prof, satisfy_progress_reqs = false):
 	dyn_stats.unlock_class(prof, satisfy_progress_reqs)
 
@@ -945,11 +1093,11 @@ func transfer_trait(tr_code, target, replace_code = ''):
 	target.add_trait(tr_code)
 	return true
 
-#Soul stone: who can take a trait from this character - everyone else at home and not away on a quest.
+#Soul stone: who can take a trait from this character - everyone else where they are (home or a dungeon party), not away on a quest.
 func get_transfer_recipients():
 	var res = []
 	for person in ResourceScripts.game_party.characters.values():
-		if person != self and person.is_free() and !person.is_unavaliable():
+		if person != self and !person.is_on_quest() and person.same_location_with(self) and !person.is_unavaliable():
 			res.push_back(person)
 	return res
 
@@ -1311,10 +1459,11 @@ func get_weapon_element():
 		return tmp
 	return get_stat('damagetype')
 
-func find_temp_effect_tag(eff_tag):
+#all_flag: also the effects a stack holds back (a stack_s status like burn runs them one after another)
+func find_temp_effect_tag(eff_tag, all_flag = false):
 	if dyn_stats.rebuild < variables.DYN_STATS_PREAREA:
 		dyn_stats.generate_data(variables.DYN_STATS_PREAREA)
-	return dyn_stats.find_temp_effect_tag(eff_tag)
+	return dyn_stats.find_temp_effect_tag(eff_tag, all_flag)
 
 
 func apply_effect_code(eff_code, args = {}):
@@ -1413,9 +1562,9 @@ func can_use_skill(skill):
 		return false
 	return true
 
-#no_combat_support (selfish, hybris vows) leaves support skills usable on the caster only
+#no_combat_support (selfish, hybris vows) leaves support skills usable on the caster only; enemy-targeted ones (devour magic, taunt) aren't support for allies
 func is_support_self_only(skill):
-	return has_status('no_combat_support') and skill.tags.has('support')
+	return has_status('no_combat_support') and skill.tags.has('support') and skill.target != 'enemy'
 
 func can_support_self(skill):
 	if skill.target == 'self':
@@ -1459,6 +1608,12 @@ func get_undress_level():
 
 func set_undress_level(level):
 	xp_module.set_undress_level(level)
+
+
+func get_interaction_undress_level():
+	if interaction_undress_level in xp_module.UNDRESS_LEVELS:
+		return interaction_undress_level
+	return get_undress_level()
 
 func has_work_rule(rule):
 	if !variables.work_rules.has(rule): return false
@@ -1582,6 +1737,10 @@ func is_free():
 	if is_on_quest(): return false
 	return check_location('mansion', true)
 
+#held in a cell of the mansion's dungeon - see game_res.is_imprisoned()
+func is_imprisoned():
+	return ResourceScripts.game_res.is_imprisoned(id)
+
 
 func assign_to_quest_and_make_unavalible(quest, work_time = -1):
 	xp_module.assign_to_quest_and_make_unavalible(quest, work_time)
@@ -1627,8 +1786,8 @@ func get_icon_small(): #obsolete
 func get_body_image():
 	return statlist.get_body_image()
 
-func get_stored_body_image():
-	return statlist.get_stored_body_image()
+func get_stored_body_image(in_interaction = false):
+	return statlist.get_stored_body_image(in_interaction)
 
 func get_stat_data():
 	var res = {}
@@ -2045,6 +2204,12 @@ func hp_set(value):
 			hp = value
 			return
 	hp = min(value, get_stat('hpmax'))
+	#skill tree: Undying turns a killing blow into Last Stand, Second Wind heals below 40% - each once a fight
+	if hp <= 0 and !has_status('last_stand') and take_tree_flag('tree_undying_ready'):
+		apply_effect_code('e_s_lasstand', {duration = 1})
+		hp = int(ceil(0.1 * get_stat('hpmax')))
+	if hp > 0 and hp < 0.4 * get_stat('hpmax') and take_tree_flag('tree_second_wind_ready'):
+		hp = min(hp + int(ceil(0.2 * get_stat('hpmax'))), get_stat('hpmax'))
 	if has_status('last_stand') and hp < 0.1 * get_stat('hpmax'):
 		hp = int(ceil(0.1 * get_stat('hpmax')))
 	if displaynode != null:
@@ -2071,6 +2236,7 @@ func mp_set(value):
 
 
 func death():
+	tree_wildfire()
 	process_event(variables.TR_DEATH)
 	effects_pool.process_event(variables.TR_DEATH, self)
 #	process_event(variables.TR_COMBAT_F)
@@ -2196,6 +2362,24 @@ func valuecheck(ch, ignore_npc_stats_gear = false): #additional flag is never us
 			if i.has('learned') and i.learned:
 				return skills.get_learned_skills('all').has(i.value) == i.check
 			return dyn_stats.has_skill(i.value) == i.check
+		'tree_rank':
+			check = input_handler.operate(i.operant, get_tree_rank(i.node, i.get('own', false)), i.value)
+		#points spent in a school's skill tree (skill books)
+		'tree_points':
+			check = input_handler.operate(i.operant, tree_points_spent(i.school), i.value)
+		#turns a status (by tag) still has to run, the longest of its effects; total = true sums them
+		#(a stack_s status like burn runs its effects one after another)
+		'status_turns':
+			var turns = 0
+			for eid in find_temp_effect_tag(i.status, i.get('total', false)):
+				var eff = effects_pool.get_effect_by_id(eid)
+				if eff != null and eff.get('remains') != null:
+					turns = turns + eff.remains if i.get('total', false) else max(turns, eff.remains)
+			check = input_handler.operate(i.operant, turns, i.value)
+		'stat_compare':
+			check = input_handler.operate(i.operant, get_stat(i.stat), get_stat(i.other))
+		'hp_below':
+			check = (hp < i.value * get_stat('hpmax')) == i.get('check', true)
 		'race_is_beast':
 			check = races.racelist[get_stat('race')].tags.has('beast') == i.check
 		'is_shortstack':#is in use?
@@ -2479,6 +2663,10 @@ func decipher_single(ch):
 					text2 += tr("REQMUSTHAVEGEARTYPE") + ' ' + tr("REQMUSTHAVEGEARTYPE_" + i.value.to_upper()) + "."
 			else:
 				text2 += Items.itemlist[i.value].name + "."
+		'tree_points':
+			text2 += globals._report_text("REQTREEPOINTS", [tr(Skilldata.masteries[i.school].name), i.value])
+			if i.operant == 'gte':
+				text2 += " " + tr("REQORHIGHER")
 		'has_skill':
 			var skill_name = Skilldata.get_template(i.value, self).name
 			if i.check:
@@ -2574,6 +2762,8 @@ func tick(): #work ticks are not here - as they are called in tasks order, not i
 	statlist.tick()
 	enthrall.tick()
 	skills.turn_tick()
+	if travel.location == 'travel':
+		xp_module.resume_stranded_travel()
 	if get_work() == 'travel':
 		#fatigue -= 1
 		travel.tick()
@@ -2799,6 +2989,13 @@ func affect_char(template, manifest = false):
 			#a fraction of max mana (0.4 is 40%), unlike damage_percent above, which takes percents
 			var tval = mana_update(-template.value * get_stat('mpmax'))
 			if manifest: globals.text_log_add('char', tr("LOG_MANA") % int(tval))
+		'heal_part':
+			#a fraction of max HP (0.1 is 10%)
+			var tval = heal(template.value * get_stat('hpmax'))
+			if input_handler.combat_node != null:
+				input_handler.combat_node.combatlogadd(tr('LOG_COMBAT_HEAL') % [get_short_name(), int(tval)])
+		'tree_mark_hit':
+			tree_mark_hit(template.value)
 		'stat', 'stat_add':
 			add_stat(template.stat, template.value)
 			if manifest:
@@ -2863,6 +3060,9 @@ func affect_char(template, manifest = false):
 			input_handler.combat_node.ActionQueue.add_end_turn()
 		'transform_into':
 			if input_handler.combat_node == null: 
+				return
+			#a fighter already replaced keeps its triggers; it must not transform whoever now holds its slot
+			if input_handler.combat_node.battlefield[position] != id:
 				return
 			input_handler.combat_node.transform_unit(position, template.unit)
 		'sfx':
@@ -2976,17 +3176,51 @@ func affect_char(template, manifest = false):
 			globals.impregnate(ResourceScripts.game_party.get_master(), self, true)
 		'reset_cooldowns':
 			skills.reset_cooldowns()
+		#skill tree atomics: value is the skill object (or code) from the trigger's args
+		'reset_skill_cooldown':
+			var code = template.value
+			if code is Object:
+				code = code.template.code
+			skills.combat_cooldowns.erase(code)
+		'refund_catalysts':
+			if template.value is Object and template.value.template.has('catalysts'):
+				var cats = template.value.template.catalysts
+				for mat in cats:
+					ResourceScripts.game_res.materials[mat] += cats[mat]
+		'tree_mark_jump':
+			tree_mark_jump()
+		#Tremor (Earth tree): value is the shake's skill instance; the first target it reaches rolls once
+		#for the whole shake and may stun a random fighter of its side
+		'tree_tremor':
+			var iteration = template.value.parent if template.value is Object else null
+			if iteration == null or iteration.has_meta('tree_tremor'):
+				return
+			iteration.set_meta('tree_tremor', true)
+			var side = tree_side_fighters()
+			if !side.empty() and globals.rng.randf() < template.chance:
+				input_handler.random_from_array(side).apply_status('stun', {duration = 1})
+		#a status taken off every fighter of this one's side (Death Trap: only the first marked enemy springs it)
+		'clear_side_status':
+			var combat = input_handler.combat_node
+			if combat != null and position != null and position > 0:
+				for pos in (range(1, 7) if position in range(1, 7) else range(7, 13)):
+					var fighter = combat.get_char_by_pos(pos)
+					if fighter != null:
+						fighter.remove_all_temp_effects_tag(template.value)
 		'dungeon_effect':
 			if gui_controller.exploration_dungeon != null and input_handler.exploration_node == gui_controller.exploration_dungeon:
 				match template.value:
 					'reveal_map':
 						gui_controller.exploration_dungeon.reveal_map(self)
+					'reveal_map_deep':
+						gui_controller.exploration_dungeon.reveal_map(self, true)
 #					'set_intimidate':
 #						gui_controller.exploration_dungeon.set_intimidate()
 		'location_effect':
 			match template.value:
 				'gather_res':
-					ResourceScripts.game_world.gather_res(get_location(), get_stat('matk') * 10)
+					#Fertile Ground (Earth tree) raises the MATK multiplier
+					ResourceScripts.game_world.gather_res(get_location(), get_stat('matk') * [10, 15, 25][get_tree_rank('fertile_ground')])
 				'pay_stamina':
 					var data = ResourceScripts.world_gen.get_location_from_code(get_location())
 					data.stamina -= template.cost
@@ -3334,7 +3568,9 @@ func portrait_gear(): #empty unless the portrait is the doll's shot - a hand pic
 
 
 func portrait_ready(path): #called back by the ragdoll, the image is in the cache by then
-	if uses_paperdoll(): #get_icon reads the shot off doll_portrait_path, icon_image is left alone
+	# The doll may have been switched off in the two frames the shot took.
+	# Static portraits always keep their artwork in icon_image.
+	if !get_stat('dynamic_portrait') or uses_paperdoll():
 		return
 	if get_stat('player_selected_icon'): #picked while this shot was still in flight
 		return
@@ -3362,15 +3598,14 @@ func doll_portrait_path():
 	return variables.portraits_folder + 'portrait_' + id + '.png'
 
 
-#The doll instead of the character's own artwork. Only the unique cast has artwork to
-#replace, and with paperdolls switched off in the options there is no doll to switch to,
-#so the drawing stays in both of those cases.
-func uses_paperdoll():
-	if !get_stat('use_paperdoll'):
-		return false
+# Only the large interaction portrait has its own preference. Card icons always
+# follow the normal one, including while an interaction is open.
+func uses_paperdoll(in_interaction = false):
 	if input_handler.globalsettings.disable_paperdoll:
 		return false
-	return true
+	if in_interaction and is_unique():
+		return get_stat('use_interaction_paperdoll')
+	return get_stat('use_paperdoll')
 
 
 func set_use_paperdoll(value):

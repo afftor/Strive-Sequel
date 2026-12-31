@@ -466,19 +466,23 @@ var tutorials = {
 			delay = 1.5
 		},{
 			#the tab switch is tweened, so the button rect settles a few frames later
-			buttons = ['mastery_leadership'],
+			#Warfare, so that the node learned here is the Draw Blood the combat lesson casts
+			buttons = ['mastery_warfare'],
 			text = "TUTORIAL_LEVELING11",
 			panel_pos = Vector2(1400,300),
 			delay = 0.5
 		},{
-			buttons = ['mastery_add_point', 'mastery_add_point2'],
-			highlight = ['mastery_add_point_highlight'],
-			text = "TUTORIAL_LEVELING12",
+			#a mastery point becomes the tree's points through the glowing footer button (its own pool
+			#first): without it the tree has nothing to spend
+			buttons = ['mastery_invest_point'],
+			text = "TUTORIAL_LEVELING12_0",
 			panel_pos = Vector2(1400,300)
 		},{
-			buttons = ['alert_panel_yes'],
-			text = "TUTORIAL_LEVELING13",
-			panel_pos = Vector2(1400,500)
+			#a skill tree is learned by clicking its nodes, at once: the step frames the node a point
+			#would go to, and there is no confirmation to answer afterwards
+			buttons = ['mastery_tree_node'],
+			text = "TUTORIAL_LEVELING12",
+			panel_pos = Vector2(1400,300)
 		}
 	],
 	quest_and_combat_intermedia = [
@@ -1214,7 +1218,8 @@ func prepare_mansion_for_tut():
 func prepare_combat_tut():
 	var character = ResourceScripts.game_party.get_unique_slave('tutorial_master')
 	character.unlock_class("fighter")
-	character.upgrade_mastery('leadership', true)
+	#what the leveling lesson has the player do: a combat point into Warfare, its points spent (Draw Blood first)
+	character.upgrade_mastery('warfare')
 
 func prepare_work_tut():
 	var master_ch = ResourceScripts.game_party.get_unique_slave('tutorial_master')

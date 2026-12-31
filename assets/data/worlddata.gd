@@ -1003,6 +1003,46 @@ var fixed_location_options = { #override serialized data
 	],
 	elf_capital = [
 		{
+			text = tr("ACT5_ELF_CAPITAL_OPT_TEMPLE"),
+			reqs = [{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'go_eldewyn'}],
+			args = [{code = 'start_event', data = 'act5_eldewyn_1', args = []}]
+		},
+		#act 5 allies: one visit to House Thalendir, its answer set by act 4 and the high priestess
+		{
+			text = tr("ACT5_ELF_CAPITAL_OPT_THALENDIR"),
+			reqs = [
+				{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'},
+				{type = 'decision', value = 'ThalendirTakenByForce', check = true},
+				{type = 'event_seen', value = 'act5_thalendir_force', check = false}
+			],
+			args = [{code = 'start_event', data = 'act5_thalendir_force', args = []}]
+		},
+		{
+			text = tr("ACT5_ELF_CAPITAL_OPT_THALENDIR"),
+			reqs = [
+				{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'},
+				{type = 'decision', value = 'ThalendirTakenByForce', check = false},
+				{type = 'decision', value = 'LiraPriestess', check = false},
+				{type = 'event_seen', value = 'act5_thalendir_heleviel', check = false}
+			],
+			args = [{code = 'start_event', data = 'act5_thalendir_heleviel', args = []}]
+		},
+		{
+			text = tr("ACT5_ELF_CAPITAL_OPT_THALENDIR"),
+			reqs = [
+				{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'},
+				{type = 'decision', value = 'ThalendirTakenByForce', check = false},
+				{type = 'decision', value = 'LiraPriestess', check = true},
+				{type = 'event_seen', value = 'act5_thalendir_lira', check = false}
+			],
+			args = [{code = 'start_event', data = 'act5_thalendir_lira', args = []}]
+		},
+		{
+			text = tr("ACT5_ELF_CAPITAL_OPT_GATE"),
+			reqs = [{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'}],
+			args = [{code = 'start_event', data = 'act5_siege_gate_0', args = []}]
+		},
+		{
 			text = tr("ACT4_ROAD_ELF_OPTION_ARROW"),
 			reqs = [{type = 'active_quest_stage', value = 'act4_road_project_quest', stage = 'imbue_arrow'}],
 			args = [{code = 'start_event', data = 'act4_road_priestess_arrow', args = []}]
@@ -1349,6 +1389,23 @@ var fixed_location_options = { #override serialized data
 		}
 	],
 	beastkin_capital = [
+		{
+			text = tr("ACT5_BEASTKIN_OPT_SAVRA"),
+			reqs = [
+				{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'},
+				{type = 'event_seen', value = 'act5_savra_1', check = false}
+			],
+			args = [{code = 'start_event', data = 'act5_savra_1', args = []}]
+		},
+		{
+			text = tr("ACT5_BEASTKIN_OPT_SAVRA"),
+			reqs = [
+				{type = 'active_quest_stage', value = 'act5_main_quest', stage = 'find_allies'},
+				{type = 'event_seen', value = 'act5_savra_1', check = true},
+				{type = 'decision', value = 'Act5BeastkinJoined', check = false}
+			],
+			args = [{code = 'start_event', data = 'act5_savra_return', args = []}]
+		},
 		{
 			text = tr("BEASTKIN_CAPITAL1"), 
 			reqs = [{type = 'active_quest_stage', value = 'sword_artifact_quest', stage = 'stage3', state = true}], 

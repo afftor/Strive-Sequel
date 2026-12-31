@@ -2680,6 +2680,19 @@ var data = {
 						value = "act4_road_project_quest",
 						stage = "story_end"
 					},
+					#act 5 entry, off until act 5 is finished
+#					{
+#						code = "add_timed_event",
+#						value = "act5_opening_1",
+#						skip_existing = true,
+#						args = [
+#							{
+#								type = "add_to_date",
+#								date = [1,1],
+#								hour = 1
+#							}
+#						]
+#					},
 					{
 						code = "update_city"
 					}

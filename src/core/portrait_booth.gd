@@ -25,6 +25,16 @@ var _busy = false
 var _forced = {} #ids to shoot again even though they already have a picture
 
 
+# A save can restore the same IDs from before their first visit to the market.
+func reset_session():
+	_queue.clear()
+	_forced.clear()
+	_attempted.clear()
+	if _doll != null:
+		# Cancel the pending shot. Leave _busy to the one worker using this viewport.
+		_doll.character = null
+
+
 func enqueue(person):
 	if person == null or !person.needs_portrait():
 		return

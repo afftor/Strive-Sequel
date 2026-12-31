@@ -385,6 +385,11 @@ var statdata = {
 		tags = ['custom_getter'],
 		default_bonus = 'set',
 	},
+	glasses = {
+		code = 'glasses',
+		tags = ['update_portrait'],
+		default_bonus = 'set',
+	},
 	#empty leaves the nipples the shade worked out from the skin - see doll2_view._apply_colours
 	body_color_nipples = {
 		code = 'body_color_nipples',
@@ -1279,6 +1284,11 @@ var statdata = {
 	},
 	use_paperdoll = {
 		code = 'use_paperdoll',
+		tags = ['bool'],
+		default_bonus = 'set',
+	},
+	use_interaction_paperdoll = {
+		code = 'use_interaction_paperdoll',
 		tags = ['bool'],
 		default_bonus = 'set',
 	},

@@ -24,6 +24,7 @@ var critchance
 var armor_p
 
 var hit_res
+var min_hit = 5 #hit chance floor; Headhunter (skill tree) raises it for physical attacks
 
 var pval_i
 var process_value
@@ -170,8 +171,8 @@ func hit_roll():#not implemented various chance stat rolls due to not having for
 		prop = 100 #target can not evade
 	if (caster != null) and (caster.combatgroup == target.combatgroup): 
 		prop = 100 #targeting ally
-	if prop < 5: 
-		prop = 5
+	if prop < min_hit:
+		prop = min_hit
 	if variables.anim_force_outcome != null:
 		match variables.anim_force_outcome:
 			'miss': hit_res = variables.RES_MISS

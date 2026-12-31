@@ -14,6 +14,18 @@ func get_recipe_workunits(recipe_id, selected_parts = {}):
 		return recipe.workunits
 	return ModularEconomy.work_units(get_modular_material_cost(recipe.resultitem, selected_parts))
 
+
+# Queued orders keep their unlocks, but a seasonal recipe can only run during its event.
+func recipe_in_season(recipe_id):
+	var recipe = recipes.get(recipe_id)
+	if recipe == null:
+		return true # Building and improvement orders also pass through the queue.
+	for req in recipe.unlockreqs:
+		if req.get('type') == 'real_date_range' and req.has('season') and !globals.valuecheck(req):
+			return false
+	return true
+
+
 func _init():
 	for i in partmaterials:
 		for k in partmaterials[i]:
@@ -1500,6 +1512,40 @@ var itemlist = {
 		effects = [],
 		tags = [],
 		basestats = {charm_bonus = 10, training_loyalty = 1, training_points_bonus = 1, mod_service = 0.1},
+	},
+	santa_outfit = {
+		code = 'santa_outfit',
+		name = "",
+		descript = "",
+		type = 'gear',
+		itemtype = 'armor',
+		geartype = 'costume',
+		crafttype = 'basic',
+		slots = ['chest','legs'],
+		price = 250,
+		icon = load("res://assets/images/iconsgear/santa_outfit.png"),
+		tier = 'medium',
+		reqs = [],
+		effects = [],
+		tags = ['no_random'],
+		basestats = {charm_bonus = 10},
+	},
+	frozen_outfit = {
+		code = 'frozen_outfit',
+		name = "",
+		descript = "",
+		type = 'gear',
+		itemtype = 'armor',
+		geartype = 'costume',
+		crafttype = 'basic',
+		slots = ['chest','legs'],
+		price = 250,
+		icon = load("res://assets/images/iconsgear/frozen_outfit.png"),
+		tier = 'medium',
+		reqs = [],
+		effects = [],
+		tags = ['no_random'],
+		basestats = {charm_bonus = 10},
 	},
 	worker_outfit = {
 		code = 'worker_outfit',
@@ -3888,8 +3934,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'hyperborea', check = false},
-			{code = 'stat', stat = 'mastery_water', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true},
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3911,8 +3957,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'holy_lance', check = false},
-			{code = 'stat', stat = 'mastery_warfare', value = 4, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_light', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'warfare', operant = 'gte', value = 12},
+			{code = 'tree_points', school = 'light', operant = 'gte', value = 9},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3934,8 +3980,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'poison_vapors', check = false},
-			{code = 'stat', stat = 'mastery_earth', value = 3, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_water', value = 1, operant = 'gte'},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 9},
+			{code = 'tree_points', school = 'water', operant = 'gte', value = 3},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3957,8 +4003,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'meteor', check = false},
-			{code = 'stat', stat = 'mastery_earth', value = 5, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_fire', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'earth', operant = 'gte', value = 15},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -3980,8 +4026,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'abyss_gaze', check = false},
-			{code = 'stat', stat = 'mastery_mind', value = 6, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 4, operant = 'gte'},
+			{code = 'tree_points', school = 'mind', operant = 'gte', value = 18},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 12},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -4003,8 +4049,8 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'dark_flame', check = false},
-			{code = 'stat', stat = 'mastery_fire', value = 5, operant = 'gte'},
-			{code = 'stat', stat = 'mastery_dark', value = 3, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 15},
+			{code = 'tree_points', school = 'dark', operant = 'gte', value = 9},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -4026,7 +4072,7 @@ var itemlist = {
 		tier = 'skillbook',
 		reqs = [
 			{code = 'has_skill', value = 'forbidden_sun', check = false},
-			{code = 'stat', stat = 'mastery_fire', value = 10, operant = 'gte'},
+			{code = 'tree_points', school = 'fire', operant = 'gte', value = 18},
 			{code = 'trait', trait = 'literacy', check = true}
 		],
 		reqs_fail_message = "ITEMREQSMASTERYLIT",
@@ -5350,6 +5396,30 @@ var recipes = {
 		resultamount = 1,
 		resultitemtype = 'item',
 		resultitem = 'maid_dress',
+		workunits = 6,
+		worktype = 'tailor'
+	},
+	santa_outfit = {
+		code = 'santa_outfit',
+		materials = {cloth = 10, clothsilk = 5},
+		items = {},
+		unlockreqs = [{type = 'real_date_range', season = 'christmas'}],
+		crafttype = 'basic',
+		resultamount = 1,
+		resultitemtype = 'item',
+		resultitem = 'santa_outfit',
+		workunits = 6,
+		worktype = 'tailor'
+	},
+	frozen_outfit = {
+		code = 'frozen_outfit',
+		materials = {cloth = 10, clothsilk = 5},
+		items = {},
+		unlockreqs = [{type = 'real_date_range', season = 'christmas'}],
+		crafttype = 'basic',
+		resultamount = 1,
+		resultitemtype = 'item',
+		resultitem = 'frozen_outfit',
 		workunits = 6,
 		worktype = 'tailor'
 	},

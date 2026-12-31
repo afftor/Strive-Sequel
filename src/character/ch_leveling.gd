@@ -362,6 +362,13 @@ func find_worktask(task = work):
 func assign_to_task(task):
 	if task == work:
 		return
+	#remove_from_task() will not take anybody off the road, so the new work would land on top of the
+	#journey - and only work == 'travel' moves a traveller along
+	if work == 'travel':
+		return
+	#nobody works from a cell
+	if parent.get_ref().is_imprisoned():
+		return
 	var tdata = find_worktask(task)
 	if tdata.has('max_workers') and tdata.max_workers <= tdata.workers.size():
 		return
@@ -390,6 +397,18 @@ func remove_from_task(travel = false):
 	else:
 		print("error - %s is not in it's worktask's workers" % parent.get_ref().id)
 	work = ''
+
+
+#Somebody on the road whose work was replaced on the way: nothing else moves them along, so put
+#them back on the road. Mends saves where it already happened.
+func resume_stranded_travel():
+	if work == 'travel' or work == 'disabled' or is_on_quest:
+		return
+	print("error - %s was on the road with work '%s', travel resumed" % [parent.get_ref().id, work])
+	var task = find_worktask()
+	if task != null:
+		task.workers.erase(parent.get_ref().id)
+	work = 'travel'
 
 
 func return_to_task():
@@ -459,8 +478,7 @@ func assign_to_quest_and_make_unavalible(quest, work_time):
 	# for  req in quest_taken.requirements:
 	# 	if req.has("work_time"):
 	quest_time_init = int(work_time)
-	gui_controller.mansion.TaskModule.show()
-	gui_controller.mansion.TaskModule.show_resources_info()
+	gui_controller.mansion.TaskModule.update_progresses()
 
 
 func assign_to_learning(learning_type):
@@ -482,6 +500,9 @@ func get_quest_time_remains():
 
 
 func get_unaval_string():
+	var expedition = ResourceScripts.expeditions.status_text(parent.get_ref())
+	if expedition != '':
+		return expedition
 	if unaval_time_remains <= 0:
 		return tr("CHAR_UNAVALIABLE")
 	
@@ -519,6 +540,7 @@ func remove_from_work_quest():
 
 func finish_learning():
 	is_on_quest = false
+	quest_time_remains = 0
 	globals.text_log_add("char", parent.get_ref().translate("[name] has returned from training"))
 	input_handler.PlaySound("ding")
 	quest_time_init = 0
@@ -743,7 +765,7 @@ func select_brothel_activity():
 
 		ResourceScripts.game_res.money += goldearned
 		if goldearned > 0:
-			globals.emit_signal("work_produced", parent.get_ref().id, "service", "res://assets/images/iconsitems/gold.png")
+			globals.emit_signal("work_produced", parent.get_ref().id, work, "res://assets/images/iconsitems/gold.png")
 
 
 		#TODO add decriptions and impregnation
@@ -781,7 +803,7 @@ func select_brothel_activity():
 		
 		ResourceScripts.game_res.money += goldearned
 		if goldearned > 0:
-			globals.emit_signal("work_produced", parent.get_ref().id, "service", "res://assets/images/iconsitems/gold.png")
+			globals.emit_signal("work_produced", parent.get_ref().id, work, "res://assets/images/iconsitems/gold.png")
 		update_brothel_log(parent.get_ref().get_stat('name'), goldearned, data)
 	else:
 		remove_from_task()

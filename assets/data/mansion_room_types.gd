@@ -90,16 +90,28 @@ const LIST = {
 			#to unlock afterwards, and no second level to buy.
 			stairs_repair = {
 				code = 'stairs_repair',
-				icon = 'rooms',
+				icon = 'stairs_repair',
+				floors = ['1F'],
 				levels = {
 					1: {cost = {woodmagic = 10, steel = 5}, progress = 15, effect = {}},
+				},
+			},
+			#Digging the flight down from the ground floor, which is what opens the dungeon (B1) -
+			#mansion_layout.dungeon_open() reads it. Only once the stairs themselves are sound.
+			dungeon_access = {
+				code = 'dungeon_access',
+				icon = 'dungeon_access',
+				floors = ['1F'],
+				requires = 'stairs_repair',
+				levels = {
+					1: {cost = {stone = 120, iron = 30, gold = 500}, progress = 25, effect = {}},
 				},
 			},
 		},
 		master_only = false,
 		fixed = true,
 		tags = ['stairs'],
-		icon = 'rooms',
+		icon = 'stairs',
 		color = '5a5142',
 	},
 
@@ -123,7 +135,7 @@ const LIST = {
 				levels = {
 					1: {cost = {wood = 100, cloth = 50, gold = 500}, progress = 20, effect = {sex_slots = 1}},
 					2: {cost = {woodmagic = 50, clothsilk = 30, gold = 2500}, progress = 35, effect = {sex_slots = 2}},
-					3: {cost = {woodiron = 25, clothethereal = 15, gold = 5000}, progress = 55, effect = {sex_slots = 3}},
+					3: {cost = {woodiron = 25, clothethereal = 15, gold = 5000}, progress = 55, effect = {sex_slots = 4}},
 				},
 			},
 			#Extra beds beside the master's own, which is never freed.
@@ -141,7 +153,7 @@ const LIST = {
 			#now: bought once, on the room it belongs to, and taking no slot. game_res.has_bath() reads it.
 			private_bath = {
 				code = 'private_bath',
-				icon = 'rooms',
+				icon = 'private_bath',
 				levels = {
 					1: {cost = {stone = 150, woodmagic = 50, gold = 1000}, progress = 30, effect = {}},
 				},
@@ -150,7 +162,7 @@ const LIST = {
 		master_only = true,
 		hidden = true,
 		tags = ['housing', 'master_bed'],
-		icon = 'rooms_lux',
+		icon = 'bedroom',
 		color = '6b6040',
 	},
 	bedrooms = {
@@ -171,7 +183,7 @@ const LIST = {
 		},
 		master_only = false,
 		tags = ['housing'],
-		icon = 'bedroom',
+		icon = 'bedrooms',
 		color = '3f6b4a',
 	},
 	#Residents here get the private-room bonus that used to be the 'luxury' work rule.
@@ -228,7 +240,7 @@ const LIST = {
 			},
 			craft_expansion = {
 				code = 'craft_expansion',
-				icon = 'rooms',
+				icon = 'forge_craft_expansion',
 				levels = {
 					1: {cost = {iron = 50, stone = 100, wood = 100, gold = 1000}, progress = 30, effect = {work_slots = 1}},
 					2: {cost = {mithril = 50, stone = 200, obsidian = 10, woodiron = 100, gold = 5000}, progress = 50, effect = {work_slots = 2}},
@@ -237,7 +249,7 @@ const LIST = {
 			#Only this room's workers get it - that is the whole point of it being per-instance.
 			craft_tools = {
 				code = 'craft_tools',
-				icon = 'forge',
+				icon = 'toolkit_set',
 				levels = {
 					1: {cost = {iron = 100, bone = 100}, progress = 30, effect = {craft_mod = 0.25}},
 					2: {cost = {mithril = 20, boneancient = 30}, progress = 55, effect = {craft_mod = 0.50}},
@@ -259,7 +271,7 @@ const LIST = {
 		upgrades = {
 			craft_expansion = {
 				code = 'craft_expansion',
-				icon = 'rooms',
+				icon = 'alchemy_room_craft_expansion',
 				levels = {
 					1: {cost = {obsidian = 20, woodmagic = 30, clothmagic = 30, gold = 1500}, progress = 30, effect = {work_slots = 1}},
 					2: {cost = {leathermythic = 20, woodancient = 10, boneancient = 30, gold = 4500}, progress = 50, effect = {work_slots = 2}},
@@ -268,7 +280,7 @@ const LIST = {
 			#Only this room's workers get it - that is the whole point of it being per-instance.
 			craft_tools = {
 				code = 'craft_tools',
-				icon = 'forge',
+				icon = 'alchemy_room_craft_tools',
 				levels = {
 					1: {cost = {iron = 100, bone = 100}, progress = 30, effect = {craft_mod = 0.25}},
 					2: {cost = {mithril = 20, boneancient = 30}, progress = 55, effect = {craft_mod = 0.50}},
@@ -290,7 +302,7 @@ const LIST = {
 		upgrades = {
 			craft_expansion = {
 				code = 'craft_expansion',
-				icon = 'rooms',
+				icon = 'tailor_workshop_craft_expansion',
 				levels = {
 					1: {cost = {woodiron = 50, stone = 50, clothsilk = 25, gold = 500}, progress = 30, effect = {work_slots = 1}},
 					2: {cost = {woodiron = 50, mithril = 25, clothmagic = 25, gold = 3500}, progress = 50, effect = {work_slots = 2}},
@@ -299,7 +311,7 @@ const LIST = {
 			#Only this room's workers get it - that is the whole point of it being per-instance.
 			craft_tools = {
 				code = 'craft_tools',
-				icon = 'forge',
+				icon = 'tailor_workshop_craft_tools',
 				levels = {
 					1: {cost = {iron = 100, bone = 100}, progress = 30, effect = {craft_mod = 0.25}},
 					2: {cost = {mithril = 20, boneancient = 30}, progress = 55, effect = {craft_mod = 0.50}},
@@ -321,7 +333,7 @@ const LIST = {
 		upgrades = {
 			craft_expansion = {
 				code = 'craft_expansion',
-				icon = 'rooms',
+				icon = 'kitchen_craft_expansion',
 				levels = {
 					1: {cost = {stone = 50, steel = 30, leather = 20}, progress = 30, effect = {work_slots = 1}},
 					2: {cost = {mithril = 30, boneancient = 25}, progress = 50, effect = {work_slots = 2}},
@@ -339,7 +351,7 @@ const LIST = {
 		},
 		master_only = false,
 		tags = ['craft'],
-		icon = 'wheat',
+		icon = 'kitchen',
 		color = '6b4a3f',
 	},
 	#Nobody works here and nobody sleeps here. The household eats together, and slaves take
@@ -356,7 +368,7 @@ const LIST = {
 		upgrades = {},
 		master_only = false,
 		tags = ['dining'],
-		icon = 'wheat',
+		icon = 'dining_room',
 		color = '6b5a2e',
 	},
 	#A workplace that makes nothing: whoever stands here trains the stat the room is set to,
@@ -376,7 +388,7 @@ const LIST = {
 			#tutoring_area, which is flagged special_slot and is not one of these.
 			training_space = {
 				code = 'training_space',
-				icon = 'rooms',
+				icon = 'training_space',
 				levels = {
 					1: {cost = {woodmagic = 25, steel = 50}, progress = 25, effect = {work_slots = 1}},
 					2: {cost = {woodiron = 30, stone = 100, mithril = 10}, progress = 40, effect = {work_slots = 2}},
@@ -387,7 +399,7 @@ const LIST = {
 			#see game_res.practice_trainer().
 			tutoring_area = {
 				code = 'tutoring_area',
-				icon = 'rooms',
+				icon = 'tutoring_area',
 				#The slot this adds is not another pair of hands at the same work - it is the one place
 				#in the room for somebody teaching rather than practising. The screen draws it in its
 				#own colour so it does not read as a fifth workbench.
@@ -399,7 +411,7 @@ const LIST = {
 		},
 		master_only = false,
 		tags = ['practice'],
-		icon = 'rooms',
+		icon = 'practice_room',
 		color = '3f5a6b',
 	},
 	#Somewhere to keep the books. Having one is enough for everybody on the estate to learn a
@@ -417,7 +429,7 @@ const LIST = {
 			#the three Slave Training courses: workforce, warrior and service
 			slave_curriculum = {
 				code = 'slave_curriculum',
-				icon = 'tortureroom',
+				icon = 'slave_curriculum',
 				levels = {
 					1: {cost = {cloth = 60, leather = 40, gold = 500}, progress = 25, effect = {}},
 				},
@@ -431,15 +443,25 @@ const LIST = {
 			},
 			heir_tutors = {
 				code = 'heir_tutors',
-				icon = 'rooms_lux',
+				icon = 'heir_tutors',
 				levels = {
 					1: {cost = {clothmagic = 60, woodancient = 5, gold = 5000}, progress = 50, effect = {}},
+				},
+			},
+			#each level is one more expedition party out at a time (src/core/expeditions.gd)
+			map_table = {
+				code = 'map_table',
+				icon = 'map_table',
+				levels = {
+					1: {cost = {wood = 60, cloth = 30, gold = 1000}, progress = 25, effect = {}},
+					2: {cost = {woodiron = 30, leatherthick = 20, gold = 3000}, progress = 40, effect = {}},
+					3: {cost = {woodmagic = 40, mithril = 10, gold = 6000}, progress = 55, effect = {}},
 				},
 			},
 		},
 		master_only = false,
 		tags = ['office'],
-		icon = 'rooms_lux',
+		icon = 'masters_office',
 		color = '4a3f6b',
 	},
 	#Circles, candles and a great deal of chalk. Having one is what lets the estate put
@@ -468,7 +490,7 @@ const LIST = {
 		upgrades = {
 			flesh_rites = {
 				code = 'flesh_rites',
-				icon = 'academy',
+				icon = 'flesh_rites',
 				levels = {
 					1: {cost = {bone = 60, woodmagic = 30, gold = 5000}, progress = 45, effect = {work_slots = 2}},
 					2: {cost = {boneancient = 30, woodiron = 30, gold = 10000}, progress = 65, effect = {work_slots = 2}},
@@ -477,7 +499,7 @@ const LIST = {
 		},
 		master_only = false,
 		tags = ['ritual'],
-		icon = 'academy',
+		icon = 'ritual_room',
 		color = '5a3f6b',
 	},
 	#Where everything the estate gathers is kept. Without one, or past what the shelves hold,
@@ -498,7 +520,7 @@ const LIST = {
 			#MansionLayout.storage_capacity(), which takes the larger of this and the room's base.
 			shelves = {
 				code = 'shelves',
-				icon = 'rooms',
+				icon = 'shelves',
 				levels = {
 					1: {cost = {wood = 25, stone = 200}, progress = 20, effect = {storage = 500}},
 					2: {cost = {woodiron = 20, obsidian = 10}, progress = 35, effect = {storage = 1000}},
@@ -510,7 +532,7 @@ const LIST = {
 			#off rather than tipped away - see game_res.gain_material().
 			accountant = {
 				code = 'accountant',
-				icon = 'rooms_lux',
+				icon = 'accountant',
 				levels = {
 					1: {cost = {mithril = 10, gold = 1000}, progress = 10, effect = {work_slots = 1}},
 				},
@@ -519,7 +541,7 @@ const LIST = {
 			#short of and buys it in every morning. See game_res.process_autobuy().
 			purchase_ledger = {
 				code = 'purchase_ledger',
-				icon = 'rooms',
+				icon = 'purchase_ledger',
 				levels = {
 					1: {cost = {woodiron = 25, gold = 1500}, progress = 20, effect = {}},
 				},
@@ -528,7 +550,7 @@ const LIST = {
 		max_count = 3,
 		master_only = false,
 		tags = ['storage'],
-		icon = 'rooms',
+		icon = 'store_room',
 		color = '5a5040',
 	},
 
@@ -560,7 +582,7 @@ const LIST = {
 			#not the acreage.
 			farm_hands = {
 				code = 'farm_hands',
-				icon = 'stables',
+				icon = 'farm_hands',
 				levels = {
 					1: {cost = {wood = 80, grain = 30}, progress = 25, effect = {work_slots = 1}},
 					2: {cost = {wood = 140, stone = 60, grain = 50}, progress = 40, effect = {work_slots = 2}},
@@ -569,7 +591,7 @@ const LIST = {
 		},
 		master_only = false,
 		tags = ['outdoor', 'farm'],
-		icon = 'stables',
+		icon = 'farm',
 		color = '4b5f3a',
 	},
 	fishing_hut = {
@@ -582,7 +604,7 @@ const LIST = {
 		upgrades = {
 			gather_hands = {
 				code = 'gather_hands',
-				icon = 'rooms',
+				icon = 'fishing_hut_gather_hands',
 				levels = {
 					1: {cost = {wood = 60, stone = 20}, progress = 20, effect = {work_slots = 1}},
 					2: {cost = {wood = 110, stone = 50}, progress = 35, effect = {work_slots = 2}},
@@ -606,7 +628,7 @@ const LIST = {
 		upgrades = {
 			gather_hands = {
 				code = 'gather_hands',
-				icon = 'rooms',
+				icon = 'garden_gather_hands',
 				levels = {
 					1: {cost = {wood = 60, stone = 20}, progress = 20, effect = {work_slots = 1}},
 					2: {cost = {wood = 110, stone = 50}, progress = 35, effect = {work_slots = 2}},
@@ -619,7 +641,7 @@ const LIST = {
 			#'has_room_upgrade' for exactly these codes.
 			rich_soil = {
 				code = 'rich_soil',
-				icon = 'cotton',
+				icon = 'rich_soil',
 				levels = {
 					1: {cost = {wood = 80, grain = 60}, progress = 30, effect = {}},
 				},
@@ -640,7 +662,7 @@ const LIST = {
 		upgrades = {
 			gather_hands = {
 				code = 'gather_hands',
-				icon = 'rooms',
+				icon = 'wheat_field_gather_hands',
 				levels = {
 					1: {cost = {wood = 60, stone = 20}, progress = 20, effect = {work_slots = 1}},
 					2: {cost = {wood = 110, stone = 50}, progress = 35, effect = {work_slots = 2}},
@@ -664,7 +686,7 @@ const LIST = {
 		upgrades = {
 			extended_shafts = {
 				code = 'extended_shafts',
-				icon = 'mining',
+				icon = 'extended_shafts',
 				levels = {
 					1: {cost = {wood = 60, stone = 20}, progress = 20, effect = {work_slots = 1}},
 					2: {cost = {wood = 110, stone = 50}, progress = 35, effect = {work_slots = 2}},
@@ -674,7 +696,7 @@ const LIST = {
 			},
 			deeper_veins = {
 				code = 'deeper_veins',
-				icon = 'mining',
+				icon = 'deeper_veins',
 				levels = {
 					1: {cost = {wood = 100, iron = 40}, progress = 40, effect = {}},
 					2: {cost = {steel = 60, woodiron = 40}, progress = 65, effect = {}},
@@ -706,7 +728,7 @@ const LIST = {
 			},
 			rare_woods = {
 				code = 'rare_woods',
-				icon = 'woodcutting',
+				icon = 'rare_woods',
 				levels = {
 					1: {cost = {wood = 120, iron = 30}, progress = 35, effect = {}},
 					2: {cost = {woodiron = 60, steel = 30}, progress = 60, effect = {}},
@@ -728,7 +750,7 @@ const LIST = {
 		upgrades = {
 			larger_cabin = {
 				code = 'larger_cabin',
-				icon = 'woodcutting',
+				icon = 'hunting_cabin_larger_cabin',
 				levels = {
 					1: {cost = {wood = 60, stone = 20}, progress = 20, effect = {work_slots = 1}},
 					2: {cost = {wood = 110, stone = 50}, progress = 35, effect = {work_slots = 2}},
@@ -775,6 +797,33 @@ const LIST = {
 		icon = 'tattoo',
 		color = '6b3f5c',
 	},
+
+	#The dungeon's only room, and only the dungeon's. A cell is somewhere to sleep, so whoever is
+	#put in one is housed; while there they cannot run away, take whatever food they are given, and
+	#are locked up - no work, no road, no expedition, no quest (game_res.is_imprisoned()).
+	#Nobody is ever put in one without being asked: autohouse passes them by.
+	prison_cells = {
+		code = 'prison_cells',
+		help = true,
+		slots = {sleep = 2},
+		work_job = null,
+		upkeep = 0,
+		build_cost = {stone = 80, iron = 40},
+		build_progress = 20,
+		upgrades = {
+			prison_cells_expansion = {
+				code = 'prison_cells_expansion',
+				icon = 'exotic_trader',
+				levels = {
+					1: {cost = {stone = 150, iron = 60, steel = 20, gold = 800}, progress = 35, effect = {sleep_slots = 2}},
+				},
+			},
+		},
+		master_only = false,
+		tags = ['prison'],
+		icon = 'exotic_trader',
+		color = '3b3f47',
+	},
 }
 
 
@@ -800,8 +849,8 @@ static func get_descript_key(code):
 
 #What may be put in a slot. "outdoor" says whether the slot is on the estate grounds: a barn
 #does not go in a bedroom corridor and a bedroom does not go in a field, so each list offers
-#only its own half.
-static func get_buildable_codes(outdoor = false):
+#only its own half. "underground" does the same for the dungeon, which takes cells and nothing else.
+static func get_buildable_codes(outdoor = false, underground = false):
 	var res = []
 	for code in LIST:
 		#structure is not on the list of things to put in a slot, and neither is anything the
@@ -809,6 +858,8 @@ static func get_buildable_codes(outdoor = false):
 		if is_fixed(code) or is_hidden(code):
 			continue
 		if has_tag(code, 'outdoor') != outdoor:
+			continue
+		if has_tag(code, 'prison') != underground:
 			continue
 		res.append(code)
 	return res
@@ -896,6 +947,22 @@ static func get_upgrade(code, room_code = null):
 
 static func has_upgrade(code):
 	return get_upgrade(code) != null
+
+
+#Whether a room of this kind offers the upgrade on this floor. Every staircase is one room type,
+#so 'floors' is what keeps the ground floor's repair and descent off the flights above and below.
+static func upgrade_offered_on(code, room_code, floor_code):
+	var data = get_upgrade(code, room_code)
+	if data == null:
+		return false
+	var floors = data.get('floors', null)
+	return !(floors is Array) or floors.has(str(floor_code))
+
+
+#The upgrade of the same room that has to be built first, or ''.
+static func upgrade_requires(code, room_code = null):
+	var data = get_upgrade(code, room_code)
+	return '' if data == null else str(data.get('requires', ''))
 
 
 static func get_upgrade_name_key(code):

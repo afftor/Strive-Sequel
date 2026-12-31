@@ -147,6 +147,13 @@ func decoder(text, tempgivers = null, temptakers = null):
 		'[anus2]' : 'anuses' if takers.size() >= 2 else anus(takers[0]),
 	}
 
+	#one giver by place, [name1_2] is the second: a group action lists its parts in giver order (taker_parts_by_giver)
+	for index in range(givers.size()):
+		var giver_is_master = givers[index].person.has_profession("master")
+		var number = str(index + 1)
+		replacements['[name1_' + number + ']'] = '[color=yellow]' + (tr("SEXDESC_PRONOUN_YOU") if giver_is_master else givers[index].name) + '[/color]'
+		replacements['[s/1_' + number + ']'] = '' if giver_is_master else 's'
+
 	#some tricks to make proper nouns easier
 	if text.find("[name1]") + text.find("[names1]") < -1:
 		replacements['[he1]'] = name(givers)

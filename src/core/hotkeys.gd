@@ -37,6 +37,7 @@ var action_data = {
 	mansion_inventory = {context = CTX_MANSION, default = KEY_I},
 	mansion_craft = {context = CTX_MANSION, default = KEY_C},
 	mansion_journal = {context = CTX_MANSION, default = KEY_J},
+	mansion_training = {context = CTX_MANSION, default = KEY_R},
 	mansion_menu = {context = CTX_MANSION, default = KEY_O},
 	mansion_char_info = {context = CTX_MANSION, default = KEY_P},
 	mansion_tutorial = {context = CTX_MANSION, default = KEY_F1},
@@ -301,7 +302,7 @@ func run_mansion_action(code):
 
 func advance_turn(amount):
 	var clock = gui_controller.clock
-	if clock == null or !is_instance_valid(clock) or !clock.is_visible_in_tree():
+	if clock == null or !is_instance_valid(clock) or !clock.is_visible_in_tree() or clock.is_covered():
 		return false
 	clock.advance_turn(amount)
 	return true

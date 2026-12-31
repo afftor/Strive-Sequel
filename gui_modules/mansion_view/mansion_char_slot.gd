@@ -40,6 +40,9 @@ const COLOR_PICKED = Color('f9e181')
 #answered on the faces before the drop rather than after it.
 const COLOR_SWAP = Color('a8552e')
 
+#placed by click or drop; the tutorial waits on it since a drop never emits "pressed"
+signal carried_in
+
 var view = null
 #'sleep' | 'work' | 'build' inside the mansion, 'task' for work at another location -
 #in which case "holder" is a task id rather than a slot code
@@ -228,6 +231,11 @@ func refusal_for(data):
 	#refusing those told him he sleeps elsewhere when he was being put to work.
 	if kind == 'sleep' and view.is_pinned(data.char_id):
 		return 'MANSIONVIEW_ERR_MASTERPINNED'
+	#a cell only takes somebody who is here and free to be locked up
+	if kind == 'sleep':
+		var refusal = view.cell_refusal_at(holder, data.char_id)
+		if refusal != '':
+			return refusal
 	#Every occupied place gives way: the two trade, and whoever was here takes the place the
 	#newcomer came from. Dropping somebody onto the person you mean to replace is the obvious
 	#gesture, and workplaces used to refuse it unless their holder was out of the house.
@@ -235,7 +243,10 @@ func refusal_for(data):
 
 
 func take_carried(data):
-	return view.place_character(kind, holder, data.char_id, char_id, holder_floor)
+	var placed = view.place_character(kind, holder, data.char_id, char_id, holder_floor)
+	if placed:
+		emit_signal("carried_in")
+	return placed
 
 
 func can_drop_data(_position, data):

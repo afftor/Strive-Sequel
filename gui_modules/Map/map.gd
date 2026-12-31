@@ -472,7 +472,10 @@ func build_locations_list():
 			character.travel.location = ResourceScripts.game_world.mansion_location
 		if loc == 'travel':
 			temp.heroes.push_back(ch_id)
-		elif character.is_on_quest(): 
+		elif character.is_on_quest():
+			continue
+		#locked in a cell of the mansion: not anybody who can be sent anywhere
+		elif character.is_imprisoned():
 			continue
 		elif !temp_locations.has(loc):
 			print("warning - populated location %s not found or not avail" % loc)
@@ -1269,6 +1272,11 @@ func confirm_travel(by_teleport = false):
 	if from_loc == to_loc:
 		return
 	var flocdata = ResourceScripts.world_gen.get_location_from_code(from_loc)
+	for chid in selected_chars.duplicate():
+		if characters_pool.get_char_by_id(chid).is_imprisoned():
+			selected_chars.erase(chid)
+	if selected_chars.empty():
+		return
 	ResourceScripts.game_party.split_leaving_travel_group(selected_chars)
 	for chid in selected_chars:
 		var person = characters_pool.get_char_by_id(chid)

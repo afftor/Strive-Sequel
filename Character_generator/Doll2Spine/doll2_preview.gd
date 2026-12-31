@@ -4,6 +4,8 @@ extends Node2D
 # Standalone viewer for the Spine 4.2 export.  It intentionally does not depend
 # on the game character generator or on a third-party Spine runtime.
 
+signal motion_advanced(pose, step, delta)
+
 const DOLLS = preload("res://Character_generator/Doll2Spine/doll2_dolls.gd")
 const SOURCE = preload("res://Character_generator/Doll2Spine/doll2_source.gd")
 const DISPLAY_SCALE = 0.52
@@ -16,8 +18,14 @@ var contract = DOLLS.doll(DOLLS.DEFAULT_DOLL).contract
 const MODIFIERS = preload("res://Character_generator/Doll2Spine/universal/doll_modifiers.gd")
 const COVERAGE = preload("res://Character_generator/Doll2Spine/universal/doll_coverage.gd")
 const PUSH = preload("res://Character_generator/Doll2Spine/universal/doll_push.gd")
+const BODY_FIT = preload("res://Character_generator/Doll2Spine/body_fit.gd")
+const OUTFIT = preload("res://Character_generator/Doll2Spine/outfit_fit/outfit_fit.gd")
+const NAMED_HEAD_SHIFT_X = BODY_FIT.NAMED_HEAD_SHIFT_X
 const GEAR = preload("res://Character_generator/Doll2Spine/universal/doll_gear_map.gd")
 const COLORS = preload("res://Character_generator/Doll2Spine/universal/doll_colors.gd")
+const CHARACTER_PRESET_STATS = preload("res://Character_generator/Doll2Spine/doll2_character_presets.gd")
+const CHARACTER_PRESET_FILE = "user://doll2_character_presets.cfg"
+const SKIN_CHANNELS = ["skin", "skin_alternate", "skin_alternate_2"]
 const RECOLOR_SHADER = preload("res://Character_generator/Doll2Spine/doll2_recolor.shader")
 const SKIN_NAME = "default"
 
@@ -30,6 +38,131 @@ const ANIMATION_LABELS = {
 const TITJUMP_ANIMATION = "titjump"
 const EARJUMP_ANIMATION = "earjump"
 const TAILMOVE_ANIMATION = "tailmove"
+const CUM_ANIMATION = "orgasm"
+const CUM_FACE_ANIMATION = "emote_orgasm"
+const MISSIONARY_CUM_RESIDUE = "00_semen/semen_hole2"
+const PERSISTENT_SEMEN_SLOTS = ["semen_ahole", "semen_vhole", "semen_body", "semen_face", "semen_lips"]
+const TITHAND_ANIMATIONS = ["tithand1", "tithand2"]
+const HAND_UP_ANIMATION = "hand_up"
+const HAND_UP_FINGERS = {"fingL": "00_body_nude_female/fingL", "fingR": "00_body_nude_female/fingR"}
+# Only the arm groups move in hand_up's draw-order key. Leave the base pose's
+# order for the hands, head, body, and other overlays intact.
+const HAND_UP_DRAW_ORDER = [
+	{"slot": "arm_left", "after": "equip_shoulder_left"},
+	{"slot": "race_arm_left", "after": "arm_left"},
+	{"slot": "equip_arm_left", "after": "race_arm_left"},
+	{"slot": "arm_right", "after": "equip_shoulder_right"},
+	{"slot": "race_arm_right", "after": "arm_right"},
+	{"slot": "equip_arm_right", "after": "race_arm_right"},
+]
+var hand_grip_offsets = {}
+const PARTNER_HAND_POSES = ["sex_fingers", "sex_fingers_anal"]
+const PARTNER_HAND_SLOTS = ["gg_hand", "gg_hand2", "gg_hand3"]
+# Spine lists the frontmost slot first. The renderer traverses back to front.
+const TITHAND_DRAW_ORDER = [
+	"gg_hand", "gg_hand2", "gg_hand3",
+	"hand_left", "fingL", "equip_hand_left", "arm_left", "race_arm_left", "equip_arm_left",
+	"hand_right", "fingR", "equip_hand_right", "arm_right", "race_arm_right", "equip_arm_right",
+]
+const OVERLAY_RULES = preload("res://Character_generator/Doll2Spine/doll2_overlay_rules.gd")
+var cum_enabled = false
+var cum_slot_filter = null
+var cum_visibility_by_animation = {}
+var cum_face_overlay = null
+var semen_residue = {}
+var cum_semen_cleared = false
+var tithand_hand_bones = {}
+# The orgasm on a sex take: the strokes speed up, drive into the deepest point (or
+# pull out) and hold it through the spurts, then breathe there until release_cum().
+const CUM_RAMP_DURATION = 1.2
+const CUM_PEAK_GAIN = 1.8
+# every thrusting take is deepest a quarter into its cycle and shallowest at its start
+const CUM_DEEP_PHASE = 0.25
+const CUM_DEEP_PHASES = {"deepthroat": 0.62}
+const CUM_SHALLOW_PHASE = 0.0
+const CUM_SHALLOW_PHASES = {"deepthroat": 0.12}
+const CUM_THRUST_DECEL = 0.2
+const CUM_MIN_FINAL_STROKE = 0.35
+# two loops of the spurt take: four spurts, a spasm on each
+const CUM_PEAK_HOLD = 4.0 / 3.0
+const CUM_PEAK_SPASMS = 4
+const CUM_SPASM_DEPTH = 0.07
+const CUM_PULL_SPASM_DEPTH = 0.04
+const CUM_BREATH_PERIOD = 2.7
+const CUM_BREATH_DEPTH = 0.11
+const CUM_PULL_BREATH_DEPTH = 0.06
+const CUM_BREATH_INHALE = 0.4
+# the breasts ride each breath on a soft spring, their tips on a looser one
+const CUM_SWAY_FREQ = 1.0
+const CUM_SWAY_DAMP = 0.2
+const CUM_SWAY_TIP_FREQ = 2.0
+const CUM_SWAY_TIP_DAMP = 0.15
+const CUM_SWAY_SPASM = 0.3
+const CUM_SWAY_LIFT = 16.0
+# the breath swings about her own shape: a little below it breathed out
+const CUM_SWAY_CENTRE = 0.4
+const CUM_SWAY_SPREAD = 3.0
+const CUM_SWAY_TIP = 120.0
+const CUM_SWAY_TURN = 50.0
+# held, the breasts settle into the rig's own shape instead of the thrust's bounce
+const CUM_BREAST_SETTLE = 0.6
+# the spurt each partner penis shoots, by the slot it is drawn in
+const CUM_PENIS_JETS = {"penis": "semen_p1", "penis2": "semen_p2", "penis3": "semen_p3", "penis_minet": "semen_pm2", "penis_minet2": "semen_pm1"}
+# a doll with no sex take has no strokes to build up
+const CUM_IDLE_LEAD = 0.3
+const CUM_RESUME_DURATION = 1.0
+var cum_pose_playback = {}
+var cum_forced = false
+# "roles": whose penis shoots the spurts; "pullout": it leaves her first; "blink": a flinch on each spurt; "mouth": open for it
+var cum_style = {}
+var cum_blinking = false
+var cum_mouth_open = false
+var cum_stage_seen = -1
+var cum_rebuild_needed = false
+var cum_sway_state = []
+# These authored full-body takes use their own anatomical layers. They share
+# the exclusive pose dropdown with idle poses and keep the selected worn gear.
+const ANATOMY_ANIMATIONS = ["sex_standing", "sex_missionary", "anal_missionary", "double_pen", "deepthroat", "blowjob", "titjob", "handjob2", "handjob1", "simult_handjob", "handjobside1", "handjobside2", "test_combo", "xray", "sex_fingers", "sex_fingers_anal"]
+# These lower-body takes use the rear body mesh and its matching clothing cut.
+const ASS_ANIMATIONS = ["anal_missionary", "double_pen", "sex_missionary", "test_combo", "sex_fingers", "sex_fingers_anal"]
+const ANATOMY_SLOTS = [
+	"ass", "ahole", "ahole1", "HipL", "HipL_muscle", "HipR", "HipR_muscle",
+	"HipL_up", "HipL_muscle_up", "HipR_up", "HipR_muscle_up",
+	"ShinL", "ShinL_muscle", "ShinR", "ShinR_muscle",
+	"vagina", "vagina2", "vagina2_muscle", "vhole", "penis", "penis2",
+	"penis_minet", "penis_minet2", "penis3", "fingL", "fingR",
+]
+# The export supplies only one shared version of these layers.
+# ahole1 is the second layer keyed by anal_missionary/double_pen for both bodies; the main
+# ahole slot still resolves to the selected body's own mesh.
+const SHARED_ANATOMY_SLOTS = ["ahole1", "vhole", "penis", "penis2", "penis_minet", "penis_minet2", "penis3"]
+# The two standalone previews not described by the gameplay composition table.
+# In test_combo the first slot is the chest cut; the other two are pelvic.
+const CENTAUR_LOWER_PREVIEW_SLOTS = {"test_combo": ["penis2", "penis3"], "xray": ["penis"]}
+const PARTNER_FRONT_EFFECT_SLOTS = {"penis": "semen_p1", "penis2": "semen_p2", "penis3": "semen_p3"}
+const BLOWJOB_MIXED_HAND_TAKES = ["handjobside1", "handjobside2", "simult_handjob"]
+const BLOWJOB_MOUTH_MASK = "minet2"
+const ANATOMY_ALTERNATIVES = {
+	"penis": "00_body_nude_female/falos",
+	"penis2": "00_body_nude_female/falos",
+	"penis3": "00_body_nude_female/falos",
+	"penis_minet": "00_body_nude_female/falos_minet",
+}
+# The right hand's penis has no strap-on art, only the plain and the animal one;
+# its plain attachment is named after the left hand's slot.
+const ANATOMY_FURRY_ONLY = {"penis_minet2": "00_body_nude_female/penis_minet"}
+var anatomy_alternatives = {}
+# Poses built from several takes (doll2_pose_composer.gd), registered into the
+# shared skeleton under a name derived from their recipe.
+const COMPOSER = preload("res://Character_generator/Doll2Spine/doll2_pose_composer.gd")
+const COMPOSED_PREFIX = "pose:"
+var pose_composer = null
+var composed_info = {}
+var posed_genitals = ""
+var vaginal_opening_mesh = null
+var vaginal_partner_material = null
+# slot -> the channel colour it had before a partner's was put on it
+var partner_colour_defaults = {}
 # A beastkin's extra rows under the chest are weighted to the smallest breast
 # size's bones, which the titjump take swings along with every other size's, so
 # the rows bounced with a chest they are not part of.  They are skinned from a
@@ -42,33 +175,6 @@ const JIGGLE_FREE_SLOTS = ["breasts_beastkin_many", "beastkin_torso_many_nipples
 const TITS_SLOTS = ["breasts", "breast_nipples", "equip_breasts",
 	"breasts_beastkin", "breasts_beastkin_pregnancy", "beastkin_pregnancy_nipple",
 	"breasts_beastkin_many"]
-
-# The export keeps every ear cut in one slot, but its two rig groups need
-# different layering. Cuts skinned to the upper ear_lt/ear_rt pair sit behind
-# the base hair; side ears on ear_l/ear_r retain the JSON order above it.
-# The split is identical in the female and male skeletons.
-const UPPER_EAR_PARTS = [
-	"ears_cat",
-	"ears_fox_n1", "ears_fox_n2", "ears_fox_n3", "ears_fox_n4",
-	"ears_mouse",
-	"ears_rabbit", "ears_rabbit2", "ears_rabbit3",
-	"ears_tanuk",
-	"ears_wolf",
-]
-const FRINGE_BACK_EAR_PARTS = ["ears_human"]
-# Base cuts with no fringe piece whose sides hang over the ear roots: the side
-# ears go behind the base hair instead of sitting on top of it.
-const EARS_BEHIND_HAIR_PARTS = ["hair_base_parting"]
-
-# These broad back-hair meshes do not gain enough visible length from their
-# authored bone weights alone.  The back-hair slider therefore scales their
-# already-skinned world geometry as well: its full +/-30% on Y and half of that
-# on X.  Scaling about the middle of the top edge keeps the roots planted while
-# the extra length grows downwards.
-const HAIR_BACK_MESH_SCALE_PARTS = [
-	"hair_back_wawe", "hair_back_straight", "hair_back_bobcut",
-]
-const HAIR_BACK_MESH_SLOT = "hairs_back"
 
 # `say` fades the closed and open mouth slots against one another.  The ordinary
 # open mouth is the setup attachment, while an orc needs the matching cut added
@@ -95,6 +201,8 @@ var skin_map = {}
 var selections = CATALOGUE.default_selections()
 var axis_values = CATALOGUE.default_axes()
 var composed = {}
+var part_hidden_slots = {}
+var mixed_blowjob_clipping = {}
 # Slots a mod paints with its own image instead of the atlas.  Empty without mods.
 var composed_textures = {}
 # Slots drawn by a part that is not recoloured - see UNPAINTED_PARTS.
@@ -127,12 +235,8 @@ var bone_parents = {}
 # removed before its child is placed so it cannot turn into length or shear.
 var post_ik_visual_scales = {}
 var applying_post_ik_visual_scales = false
-# The children that keep only part of their parent's basis in `_set_bone_world`,
-# by their name on this rig, each with the parent it applies under.  Found once
-# per rig in `_load_source`: worked out inline it was a dictionary lookup and up to
-# three `rig_bone` calls on every one of the thousand-odd bone writes of a frame.
-var butt_compensated_children = {}
-var shoulder_compensated_children = {}
+# Rig-specific rules for removing scale from a child basis after positioning.
+var basis_compensation = {}
 # Bone names by their index in the export: a skinning weight names its bone by index.
 var bone_names_by_index = []
 # The display scale of `display_scale_tier`, kept because the modifiers rebuild
@@ -146,6 +250,7 @@ var spine_colours = {}
 var setup_pose = {}
 var setup_pose_names = []
 var setup_pose_ready = false
+var flat_chest_edge_weights = {}
 var setup_pose_butt = 1.0
 var setup_pose_shoulders = 1.0
 # Walks of the skeleton that depend on it alone, kept by the bones they start from:
@@ -212,13 +317,25 @@ var asset_dir = ""
 var editor_strings = {}
 var rendered_meshes = 0
 var mesh_records = []
+var xray_enabled = false
+var xray_root = null
+var xray_records = []
+var xray_mask = {}
+var xray_pivot = Vector2.ZERO
 var animation_states = {}
 # What the running animations currently say about the slots: which attachment
 # each holds and in what order they draw.  Both change which meshes exist, so a
 # change here needs a rebuild rather than a re-pose.
 var animation_attachments = {}
 var animation_signature = 0
+var animation_attachment_signature = 0
 var animation_times = {}
+# how fast the sex takes play, against their authored speed (the sex scene's slider)
+var pose_speed = 1.0
+var pose_start_ramps = {}
+var pose_start_ramp_lengths = {}
+const POSE_START_RAMP_DURATION = 0.4
+const POSE_START_RAMP_RATE = 0.0
 var animation_durations = {}
 const POSE_TRANSITION_DURATION = 0.35
 const EMOTION_TRANSITION_DURATION = 0.3
@@ -232,6 +349,7 @@ const EMOTION_SETUP_SLOTS = {
 # the live sample of the new one. Missing keys mean setup values, which also
 # makes turning the last pose off fade smoothly back to the setup pose.
 var pose_transition_from = {}
+var pose_transition_head_shift = NAMED_HEAD_SHIFT_X
 var pose_transition_elapsed = POSE_TRANSITION_DURATION
 var pose_transition_sample = {}
 var pose_transition_sample_key = ""
@@ -249,6 +367,7 @@ var emotion_transition_sample = {}
 var emotion_transition_sample_key = ""
 var emotion_colour_from = {}
 var emotion_deform_from = {}
+var emotion_transition_bone_mask = null
 var emotion_setup_slots_from = []
 var emotion_setup_slots_to = []
 var bone_setup_sample = {}
@@ -280,6 +399,9 @@ var skipped_layers = {}
 # bones have ended up this frame and how big the art on them is drawn.  Listing
 # another part is a line in that file, not a change here.
 var _push_state = {}
+var _body_fit = BODY_FIT.new(self)
+var _ear_fit = _body_fit.ears
+var _outfit = OUTFIT.new()
 var _push_part = ""
 var _push_cursor = Vector2.ZERO
 
@@ -291,6 +413,12 @@ var blink_delay = 0.0
 const TAIL_MIN_DELAY = 3.0
 const TAIL_MAX_DELAY = 7.0
 var tail_animation_enabled = false
+var tail_scale = 1.0
+var wings_scale = 1.0
+var skin_contrast = 0.0
+var mae_chest_uses_fur = true
+var mae_chest_color = Color(0.76, 0.63, 0.52)
+var active_named_preset = ""
 var tail_animation_delay = 0.0
 # Bone offsets asked for by the artless parts - the shy glance - kept apart from
 # what the selections want so the eyes can travel between the two.  The pose is
@@ -332,8 +460,20 @@ func _ready():
 	set_process(true)
 
 func _reset_animation_states():
+	cum_enabled = false
+	cum_slot_filter = null
+	cum_semen_cleared = false
+	cum_pose_playback.clear()
+	cum_forced = false
+	cum_style = {}
+	cum_blinking = false
+	cum_mouth_open = false
+	cum_stage_seen = -1
+	cum_rebuild_needed = false
 	animation_states = {}
 	animation_times = {}
+	pose_start_ramps.clear()
+	pose_start_ramp_lengths.clear()
 	pose_transition_from = {}
 	pose_transition_elapsed = POSE_TRANSITION_DURATION
 	pose_transition_sample = {}
@@ -344,6 +484,7 @@ func _reset_animation_states():
 	emotion_transition_sample_key = ""
 	emotion_colour_from = {}
 	emotion_deform_from = {}
+	emotion_transition_bone_mask = null
 	emotion_setup_slots_from = []
 	emotion_setup_slots_to = []
 	var default_animation = str(DOLLS.doll(doll_id).get("default_animation", ""))
@@ -375,20 +516,450 @@ func _process(delta):
 	pose_changed = _advance_titjump(delta) or pose_changed
 	if _advance_pose_offsets(delta):
 		pose_changed = true
+	pose_changed = _advance_animation_times(delta) or pose_changed
+	if cum_rebuild_needed:
+		cum_rebuild_needed = false
+		_solve_pose()
+		_rebuild_model()
+		return
+	if pose_changed:
+		# An order-only key reuses meshes; attachment changes still rebuild them.
+		if _animation_signature().hash() != animation_signature:
+			if _animation_attachments().hash() == animation_attachment_signature:
+				_reorder_animated_slots()
+				_update_animated_pose()
+				animation_signature = _animation_signature().hash()
+			else:
+				# New slot state and geometry must sample the same animation time,
+				# including the first frame after wrapping around the loop.
+				_solve_pose()
+				_rebuild_model()
+		else:
+			_update_animated_pose()
+
+
+func _advance_animation_times(delta):
+	var changed = false
+	var cum_motion = false
+	var pose = ""
+	var pose_step = 0.0
+	if cum_enabled:
+		var clock = _cum_clock()
+		clock["elapsed"] = float(clock.get("elapsed", 0.0)) + max(0.0, delta)
+		cum_motion = !str(_cum_schedule().get("master", "")).empty()
 	for animation_name in animation_states.keys():
+		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
+			continue
 		if animation_name in [TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
 			continue
 		if animation_states[animation_name]:
 			var duration = float(animation_durations.get(animation_name, 0.0))
-			animation_times[animation_name] = fmod(float(animation_times.get(animation_name, 0.0)) + delta, duration) if duration > 0.0 else 0.0
-			pose_changed = true
-	if pose_changed:
-		# A pose can swap an attachment or reorder the slots part way through, and
-		# neither survives a plain re-pose.
-		if _animation_signature().hash() != animation_signature:
-			_rebuild_model()
+			var previous = float(animation_times.get(animation_name, 0.0))
+			var side = _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION
+			var rate = pose_speed if _is_anatomy_animation(animation_name) or side else 1.0
+			var step = _pose_start_delta(animation_name, delta) * rate
+			var next = fmod(previous + step, duration) if duration > 0.0 else 0.0
+			if cum_motion and (_cum_controls_pose(animation_name) or side) and duration > 0.0:
+				next = _cum_pose_time(animation_name, duration)
+			if composed_info.has(animation_name):
+				pose = animation_name
+				pose_step = step
+			animation_times[animation_name] = next
+			changed = next != previous or changed
+	if cum_enabled:
+		for animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
+			var duration = float(animation_durations.get(animation_name, 0.0))
+			if animation_name == CUM_ANIMATION and duration > 0.0:
+				animation_times[animation_name] = _cum_overlay_time(duration)
+			else:
+				animation_times[animation_name] = fmod(float(animation_times.get(animation_name, 0.0)) + delta, duration) if duration > 0.0 else 0.0
+		if bool(cum_style.get("blink", false)):
+			_cum_spurt_blink()
+		# the spurts starting, and the finish left behind, both change which semen slots are drawn
+		var stage = _cum_stage()
+		if stage != cum_stage_seen:
+			# kept from the first spurt: the spurt take fades its holes between pulses
+			if stage >= 1 and cum_stage_seen < 1:
+				_remember_finished_semen()
+			cum_stage_seen = stage
+			cum_mouth_open = bool(cum_style.get("mouth", false)) and stage == 1
+			bone_sample_key = ""
+			cum_rebuild_needed = true
+		changed = true
+	# One update for the composed body, never one per overlay or slot rebuild.
+	if !pose.empty() or cum_enabled:
+		emit_signal("motion_advanced", pose, pose_step, delta)
+	return changed
+
+
+func _pose_has_partner_attachment(animation_name):
+	var timelines = _animation_data(animation_name).get("slots", {})
+	for slot_name in timelines:
+		var is_hand = str(slot_name).begins_with("gg_hand")
+		if !is_hand and !str(slot_name).begins_with("penis"):
+			continue
+		var keys = timelines[slot_name].get("attachment", [])
+		for key in keys:
+			if key.get("name") != null and !str(key.name).empty():
+				return true
+		# A keyed slot can show its setup cut before the first attachment key.
+		var can_show_setup = (_is_sex_side_animation(animation_name) or _is_partner_hand_pose(animation_name)) if is_hand else _is_anatomy_animation(animation_name)
+		if can_show_setup and (keys.empty() or float(keys[0].get("time", 0.0)) > 0.0):
+			for slot in slot_data:
+				if slot.name == slot_name and !str(slot.get("attachment", "")).empty():
+					return true
+	return false
+
+
+func _pose_start_delta(animation_name, delta, advance = true):
+	if !pose_start_ramps.has(animation_name):
+		return delta
+	var length = float(pose_start_ramp_lengths.get(animation_name, POSE_START_RAMP_DURATION))
+	var elapsed = float(pose_start_ramps[animation_name])
+	var ramp_step = min(delta, length - elapsed)
+	var finish = elapsed + ramp_step
+	if advance:
+		if finish >= length:
+			pose_start_ramps.erase(animation_name)
+			pose_start_ramp_lengths.erase(animation_name)
 		else:
-			_update_animated_pose()
+			pose_start_ramps[animation_name] = finish
+	# Integrate the linear ramp over the part of the frame inside it.
+	# It runs once per activation, independently of frame rate or loops.
+	var midpoint = (elapsed + ramp_step * 0.5) / length
+	return delta - ramp_step * (1.0 - POSE_START_RAMP_RATE) * (1.0 - midpoint)
+
+
+# Only a sex take has strokes to speed up; an idle keeps breathing on its own.
+func _cum_controls_pose(animation_name):
+	return _is_anatomy_animation(animation_name) and _poses_the_skeleton(animation_name)
+
+
+func _cum_clock():
+	if !cum_pose_playback.has(CUM_ANIMATION):
+		cum_pose_playback[CUM_ANIMATION] = {"elapsed": 0.0}
+	return cum_pose_playback[CUM_ANIMATION]
+
+
+func _cum_master():
+	for animation_name in animation_states.keys():
+		if animation_states[animation_name] and _cum_controls_pose(animation_name) and float(animation_durations.get(animation_name, 0.0)) > 0.0:
+			return animation_name
+	return ""
+
+
+func _cum_take_of(animation_name):
+	var takes = composed_info.get(animation_name, {}).get("takes", [animation_name])
+	return str(takes[0]) if !takes.empty() else str(animation_name)
+
+
+# The slots of the partner penises that shoot this finish.
+func _cum_role_slots(pose_name):
+	var result = []
+	var roles = cum_style.get("roles", [])
+	var slot_roles = composed_info.get(pose_name, {}).get("slots", {})
+	for slot_name in slot_roles:
+		if slot_roles[slot_name] in roles:
+			result.append(slot_name)
+	return result
+
+
+# 0 while the strokes run, easing to 1 once the finish holds the take still.
+func _cum_breast_rest():
+	if !cum_enabled or !cum_pose_playback.has(CUM_ANIMATION):
+		return 0.0
+	var clock = _cum_schedule()
+	if str(clock.get("master", "")).empty():
+		return 0.0
+	var u = clamp((float(clock.elapsed) - float(clock.peak_start)) / CUM_BREAST_SETTLE, 0.0, 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+# A quick inhale and a slower exhale, 0..1.
+func _cum_breath_curve(breath):
+	if breath <= 0.0:
+		return 0.0
+	var f = fposmod(breath / CUM_BREATH_PERIOD, 1.0)
+	var u = f / CUM_BREATH_INHALE if f < CUM_BREATH_INHALE else 1.0 - (f - CUM_BREATH_INHALE) / (1.0 - CUM_BREATH_INHALE)
+	return u * u * (3.0 - 2.0 * u)
+
+
+func _cum_sway_drive(clock, at):
+	var tau = at - float(clock.peak_start)
+	if tau < 0.0:
+		return 0.0
+	if at < float(clock.release_start):
+		var spasm = sin(PI * tau * CUM_PEAK_SPASMS / CUM_PEAK_HOLD)
+		return CUM_SWAY_SPASM * spasm * spasm
+	return _cum_breath_curve(at - float(clock.breath_start))
+
+
+# [lift, tip lag]: two springs stepped up to the clock, kept between frames.
+func _cum_breast_sway(clock):
+	var elapsed = float(clock.elapsed)
+	var state = cum_sway_state
+	if state.empty() or elapsed < float(state[0]) or elapsed - float(state[0]) > 1.0:
+		var begin = max(float(clock.peak_start), elapsed - 3.0)
+		var still = _cum_sway_drive(clock, begin)
+		state = [begin, still, 0.0, still, 0.0]
+	var steps = int(ceil((elapsed - float(state[0])) * 120.0))
+	if steps > 0:
+		var w = TAU * CUM_SWAY_FREQ
+		var tip_w = TAU * CUM_SWAY_TIP_FREQ
+		var dt = (elapsed - float(state[0])) / steps
+		var at = float(state[0])
+		var root = float(state[1])
+		var root_v = float(state[2])
+		var tip = float(state[3])
+		var tip_v = float(state[4])
+		for _step in range(steps):
+			at += dt
+			root_v += (w * w * (_cum_sway_drive(clock, at) - root) - 2.0 * CUM_SWAY_DAMP * w * root_v) * dt
+			root += root_v * dt
+			tip_v += (tip_w * tip_w * (root - tip) - 2.0 * CUM_SWAY_TIP_DAMP * tip_w * tip_v) * dt
+			tip += tip_v * dt
+		state = [elapsed, root, root_v, tip, tip_v]
+	cum_sway_state = state
+	return [float(state[1]), float(state[3]) - float(state[1])]
+
+
+func _add_cum_breast_sway(sample, weight):
+	var sway = _cum_breast_sway(_cum_schedule())
+	var lift = (float(sway[0]) - CUM_SWAY_CENTRE) * weight
+	var lag = float(sway[1]) * weight
+	for side in ["l", "r"]:
+		var outward = 1.0 if side == "l" else -1.0
+		for size in [2, 3, 4, 5]:
+			var name = "nipple%d_%s" % [size, side]
+			if !bone_setup_sample.has(name):
+				continue
+			var gain = 0.6 if size == 2 else 1.0
+			var root = sample.get(name, bone_setup_sample[name]).duplicate()
+			root[0] += CUM_SWAY_LIFT * lift * gain
+			root[1] += CUM_SWAY_SPREAD * lift * gain * outward
+			root[2] -= CUM_SWAY_TURN * lag * gain * outward
+			sample[name] = root
+			var tip_name = name + "2"
+			if !bone_setup_sample.has(tip_name):
+				continue
+			var tip = sample.get(tip_name, bone_setup_sample[tip_name]).duplicate()
+			var trail = Vector2(CUM_SWAY_TIP * lag * gain, 0.0).rotated(-deg2rad(float(root[2])))
+			tip[0] += trail.x
+			tip[1] += trail.y
+			sample[tip_name] = tip
+
+
+# A penis pulled out of her mouth shoots past the mask that hides it in there.
+func _cum_jet_unclipped(slot_name):
+	if !cum_enabled or !cum_forced or !bool(cum_style.get("pullout", false)):
+		return false
+	for penis_slot in _cum_schedule().get("jet_slots", []):
+		if CUM_PENIS_JETS.get(penis_slot, "") == slot_name:
+			return true
+	return false
+
+
+# Lets the next pose's breast motion fade in from where the held finish left them.
+func _ease_breasts_out():
+	var mask = emotion_transition_bone_mask.duplicate() if emotion_transition_bone_mask != null else {}
+	for bone_name in bones.keys():
+		if str(bone_name).begins_with("nipple"):
+			mask[bone_name] = true
+	emotion_transition_bone_mask = mask
+
+
+# Laid out once, from where the stroke is when the orgasm begins, so the last
+# thrust lands on the deepest point whatever phase it started in.
+func _cum_schedule():
+	var clock = _cum_clock()
+	if clock.has("peak_start"):
+		return clock
+	var master = _cum_master()
+	clock["master"] = master
+	clock["pull_slots"] = []
+	clock["jet_slots"] = []
+	if master.empty():
+		clock["peak_start"] = CUM_IDLE_LEAD
+		clock["release_start"] = CUM_IDLE_LEAD + CUM_PEAK_HOLD
+		clock["breath_start"] = CUM_IDLE_LEAD + CUM_PEAK_HOLD
+		return clock
+	var length = float(animation_durations[master])
+	var start = float(animation_times.get(master, 0.0))
+	var rate = max(0.1, pose_speed)
+	var peak = rate * CUM_PEAK_GAIN
+	# a finish that follows another starts from the breathing, not at full stroke
+	var r0 = 0.0 if bool(clock.get("from_rest", false)) else rate
+	var ramp_end = start + CUM_RAMP_DURATION * (r0 + peak) * 0.5
+	var take = _cum_take_of(master)
+	var jet_slots = _cum_role_slots(master)
+	var pull_slots = jet_slots if bool(cum_style.get("pullout", false)) else []
+	var deep = float(CUM_DEEP_PHASES.get(take, CUM_DEEP_PHASE)) * length
+	if !pull_slots.empty():
+		deep = float(CUM_SHALLOW_PHASES.get(take, CUM_SHALLOW_PHASE)) * length
+	var gap = fposmod(deep - ramp_end, length)
+	if gap < CUM_MIN_FINAL_STROKE * length:
+		gap += length
+	var decel = min(gap, CUM_THRUST_DECEL * length)
+	var cruise = (gap - decel) / peak
+	clock["length"] = length
+	clock["start"] = start
+	clock["rate"] = r0
+	clock["peak"] = peak
+	clock["pull_slots"] = pull_slots
+	clock["jet_slots"] = jet_slots
+	clock["ramp_end"] = ramp_end
+	clock["deep"] = ramp_end + gap
+	clock["decel"] = decel
+	clock["cruise"] = cruise
+	clock["peak_start"] = CUM_RAMP_DURATION + cruise + 2.0 * decel / peak
+	clock["release_start"] = float(clock.peak_start) + CUM_PEAK_HOLD
+	clock["breath_start"] = float(clock.release_start)
+	return clock
+
+
+# Take time of the master take, unwrapped: every phase starts and ends at rest
+# speed of the one before it, so nothing snaps.
+func _cum_master_position(clock, elapsed):
+	var start = float(clock.start)
+	var length = float(clock.length)
+	var rate = float(clock.rate)
+	var peak = float(clock.peak)
+	if elapsed <= CUM_RAMP_DURATION:
+		var u = elapsed / CUM_RAMP_DURATION
+		return start + rate * elapsed + (peak - rate) * CUM_RAMP_DURATION * (u * u * u - u * u * u * u * 0.5)
+	if elapsed < float(clock.peak_start):
+		var t = elapsed - CUM_RAMP_DURATION
+		var cruise = float(clock.cruise)
+		if t <= cruise:
+			return float(clock.ramp_end) + peak * t
+		var d = t - cruise
+		var braking = peak * peak / (2.0 * float(clock.decel))
+		return float(clock.ramp_end) + peak * cruise + peak * d - 0.5 * braking * d * d
+	var deep = float(clock.deep)
+	# pulled out, she only shivers back along the slow withdrawal
+	var pulled = !clock.get("pull_slots", []).empty()
+	var way = -1.0 if pulled else 1.0
+	if elapsed < float(clock.release_start):
+		var tau = elapsed - float(clock.peak_start)
+		var spasm = sin(PI * tau * CUM_PEAK_SPASMS / CUM_PEAK_HOLD)
+		var depth = CUM_PULL_SPASM_DEPTH if pulled else CUM_SPASM_DEPTH
+		return deep + way * depth * length * spasm * spasm * (1.0 - 0.4 * tau / CUM_PEAK_HOLD)
+	var breath = _cum_breath_curve(elapsed - float(clock.breath_start))
+	return deep + way * (CUM_PULL_BREATH_DEPTH if pulled else CUM_BREATH_DEPTH) * length * breath
+
+
+func _cum_pose_time(animation_name, duration):
+	var clock = _cum_schedule()
+	if !cum_pose_playback.has(animation_name):
+		cum_pose_playback[animation_name] = {"start": float(animation_times.get(animation_name, 0.0))}
+	var travelled = _cum_master_position(clock, float(clock.elapsed)) - float(clock.start)
+	if animation_name == str(clock.master):
+		return fposmod(float(clock.start) + travelled, duration)
+	# the hand takes follow the master stroke for stroke
+	return fposmod(float(cum_pose_playback[animation_name].start) + travelled * duration / float(clock.length), duration)
+
+
+# The spurts begin with the peak and play out once; the finish stays behind as residue.
+func _cum_overlay_time(duration):
+	var tau = float(_cum_clock().elapsed) - float(_cum_schedule().peak_start)
+	if tau <= 0.0:
+		return 0.0
+	var end = ceil(CUM_PEAK_HOLD / duration - 0.001) * duration
+	return duration if tau >= end else fmod(tau, duration)
+
+
+# A moment of the spurt take where every hole and the lips are fully drawn.
+func _cum_capture_time(duration):
+	return duration * 0.25
+
+
+# Each spurt on her face makes her shut her eyes.
+func _cum_spurt_blink():
+	if !animation_states.has(BLINK_ANIMATION):
+		return
+	var clock = _cum_clock()
+	var tau = float(clock.elapsed) - float(_cum_schedule().peak_start)
+	if tau < 0.0 or tau >= CUM_PEAK_HOLD:
+		return
+	var spurt = int(tau / (CUM_PEAK_HOLD / CUM_PEAK_SPASMS))
+	if spurt < int(clock.get("blinks", 0)):
+		return
+	clock["blinks"] = spurt + 1
+	animation_states[BLINK_ANIMATION] = true
+	animation_times[BLINK_ANIMATION] = 0.0
+	cum_blinking = true
+
+
+func _cum_emitting():
+	var clock = _cum_clock()
+	return bool(clock.get("force_finished", false)) or float(clock.elapsed) >= float(_cum_schedule().peak_start)
+
+
+func _cum_has_finished():
+	if !cum_enabled or !cum_pose_playback.has(CUM_ANIMATION):
+		return false
+	var clock = _cum_clock()
+	return bool(clock.get("force_finished", false)) or float(clock.elapsed) >= float(_cum_schedule().release_start)
+
+
+func _cum_stage():
+	if !cum_enabled:
+		return -1
+	if _cum_has_finished():
+		return 2
+	return 1 if _cum_emitting() else 0
+
+
+# What a finish leaves, at full strength: also when it is cut short, or lands on a
+# partner who was not on the portrait.
+func _remember_finished_semen():
+	if !cum_enabled or cum_semen_cleared:
+		return
+	var clock = _cum_clock()
+	var was_forced = bool(clock.get("force_finished", false))
+	var time = float(animation_times.get(CUM_ANIMATION, 0.0))
+	var duration = float(animation_durations.get(CUM_ANIMATION, 0.0))
+	clock["force_finished"] = true
+	if duration > 0.0:
+		animation_times[CUM_ANIMATION] = _cum_capture_time(duration)
+	_remember_visible_semen(_has_missionary_lower_take())
+	clock["force_finished"] = was_forced
+	animation_times[CUM_ANIMATION] = time
+
+
+func leave_semen(slot_filter = null, forced = false):
+	if !has_cum_animation():
+		return
+	var kept = [cum_enabled, cum_slot_filter, cum_forced, cum_semen_cleared, cum_pose_playback, float(animation_times.get(CUM_ANIMATION, 0.0)), cum_style]
+	cum_enabled = true
+	cum_slot_filter = null if slot_filter == null else slot_filter.duplicate()
+	cum_forced = bool(forced)
+	cum_semen_cleared = false
+	cum_pose_playback = {}
+	cum_style = {}
+	_remember_finished_semen()
+	cum_enabled = kept[0]
+	cum_slot_filter = kept[1]
+	cum_forced = kept[2]
+	cum_semen_cleared = kept[3]
+	cum_pose_playback = kept[4]
+	animation_times[CUM_ANIMATION] = kept[5]
+	cum_style = kept[6]
+	_rebuild_model()
+
+
+# A new animation takes the doll out of its finish; the strokes come back gradually.
+func release_cum():
+	if !cum_enabled:
+		return
+	var resumed = []
+	for animation_name in animation_states.keys():
+		if animation_states[animation_name] and (_cum_controls_pose(animation_name) or _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION):
+			resumed.append(animation_name)
+	set_cum(false)
+	for animation_name in resumed:
+		pose_start_ramps[animation_name] = 0.0
+		pose_start_ramp_lengths[animation_name] = CUM_RESUME_DURATION
 
 
 # The authored breast take is an overlay and runs once. It is kept out of the
@@ -455,6 +1026,177 @@ func _advance_one_shot(animation_name, delta):
 # Whether this rig carries the named emotion at all.
 func has_emotion(emotion_name):
 	return animation_states.has(EMOTION_PREFIX + str(emotion_name))
+
+
+func has_cum_animation():
+	var animations = skeleton.get("animations", {})
+	return animations.has(CUM_ANIMATION) and animations.has(CUM_FACE_ANIMATION)
+
+
+# A null filter uses the partner's default slots. An empty one animates
+# only the displayed character's own body and face.
+func has_partner_finish():
+	return cum_enabled and !cum_semen_cleared and (cum_slot_filter == null or !cum_slot_filter.empty())
+
+
+func play_cum(slot_filter = null, forced = false, style = null):
+	# Both callbacks can arrive in the same frame. The partner's take already
+	# moves the receiver, so a simultaneous body-only callback must not erase it.
+	if slot_filter != null and slot_filter.empty() and has_partner_finish() and _cum_clock().elapsed == 0.0:
+		return
+	# Several partners can finish before the spurts begin: one orgasm carries them all.
+	if cum_enabled and !cum_forced and !forced and (style == null or style.empty()) and cum_style.empty() and cum_slot_filter != null and slot_filter != null and !_cum_emitting() and !cum_semen_cleared:
+		for slot_name in slot_filter:
+			if !cum_slot_filter.has(slot_name):
+				cum_slot_filter.append(slot_name)
+		_rebuild_model()
+		return
+	var from_rest = cum_enabled and _cum_has_finished()
+	var breasts_held = _cum_breast_rest() > 0.0
+	set_cum(false)
+	set_cum(true, slot_filter, forced, style)
+	if breasts_held:
+		_ease_breasts_out()
+	if cum_enabled and from_rest:
+		# laid out again: the rebuild above already planned it from full stroke
+		var clock = _cum_clock()
+		clock.erase("peak_start")
+		clock["from_rest"] = true
+
+
+# A separate overlay channel: neither the selected pose nor the ordinary
+# emotion is switched off, so both resume unchanged when Cum is disabled.
+# `forced` draws exactly the slots asked for, wherever the pose would put its own.
+func set_cum(value, slot_filter = null, forced = false, style = null):
+	var enabled = bool(value) and has_cum_animation()
+	if enabled == cum_enabled:
+		return
+	var breasts_held = _cum_breast_rest() > 0.0
+	if !enabled:
+		if _cum_has_finished():
+			_remember_visible_semen()
+		else:
+			_remember_finished_semen()
+	var previous_pose = _sampled_bone_timelines().duplicate(true)
+	var previous_colours = _capture_animated_slot_colours()
+	var previous_deforms = _capture_animated_attachment_deforms()
+	var previous_setup_slots = _active_emotion_setup_slots()
+	cum_enabled = enabled
+	cum_slot_filter = null if slot_filter == null else slot_filter.duplicate()
+	cum_forced = enabled and bool(forced)
+	cum_style = style.duplicate(true) if enabled and style != null else {}
+	cum_mouth_open = false
+	cum_stage_seen = 0 if enabled else -1
+	cum_semen_cleared = false
+	cum_pose_playback.clear()
+	cum_sway_state = []
+	for animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
+		animation_times[animation_name] = 0.0
+	_begin_emotion_transition(previous_pose, previous_colours, previous_deforms, previous_setup_slots, true)
+	if breasts_held:
+		_ease_breasts_out()
+	_rebuild_model()
+
+
+func clear_semen():
+	semen_residue.clear()
+	# Keep the running pose and emotion. Suppress the current emission until
+	# the next activation so it cannot repaint the slots immediately.
+	cum_semen_cleared = cum_enabled
+	_rebuild_model()
+
+
+# A game view can be reused for another character while this one is hidden.
+# Keep the emission clock separate from its residue: the clock only makes
+# sense if the character comes back in the same pose.
+func capture_cum_effect():
+	_remember_visible_semen()
+	var live = semen_residue.duplicate(true)
+	# without its playback the effect comes back as a finished one
+	if cum_enabled and !_cum_has_finished():
+		_remember_finished_semen()
+	var state = {}
+	if !semen_residue.empty():
+		state["residue"] = semen_residue.duplicate(true)
+	if cum_enabled:
+		state["live_residue"] = live
+		state["forced"] = cum_forced
+		state["style"] = cum_style.duplicate(true)
+		var times = {}
+		for name in cum_pose_playback:
+			times[name] = float(animation_times.get(name, 0.0))
+		times[CUM_FACE_ANIMATION] = float(animation_times.get(CUM_FACE_ANIMATION, 0.0))
+		state["playback"] = cum_pose_playback.duplicate(true)
+		state["times"] = times
+		state["cleared"] = cum_semen_cleared
+		state["slot_filter"] = null if cum_slot_filter == null else cum_slot_filter.duplicate()
+	return state
+
+
+func restore_cum_effect(state, same_pose):
+	if !has_cum_animation() or state.empty():
+		return
+	semen_residue = state.get("residue", {}).duplicate(true)
+	if same_pose and state.has("playback"):
+		semen_residue = state.get("live_residue", semen_residue).duplicate(true)
+		cum_enabled = true
+		cum_slot_filter = state.get("slot_filter", null)
+		cum_forced = bool(state.get("forced", false))
+		cum_style = state.get("style", {}).duplicate(true)
+		cum_semen_cleared = bool(state.get("cleared", false))
+		cum_pose_playback = state.playback.duplicate(true)
+		for name in state.times:
+			if name in [CUM_ANIMATION, CUM_FACE_ANIMATION] or bool(animation_states.get(name, false)):
+				animation_times[name] = state.times[name]
+		pose_transition_elapsed = POSE_TRANSITION_DURATION
+		bone_sample_key = ""
+		cum_stage_seen = _cum_stage()
+		cum_mouth_open = bool(cum_style.get("mouth", false)) and cum_stage_seen == 1
+	_rebuild_model()
+
+
+func _has_missionary_lower_take():
+	for animation_name in animation_states:
+		if animation_states[animation_name] and composed_info.get(animation_name, {}).get("owners", {}).get("lower", animation_name) == "sex_missionary":
+			return true
+	return false
+
+
+func _remember_visible_semen(missionary_finish = false):
+	var visible = _cum_visible_slots()
+	if visible.empty():
+		return
+	var current = _animation_attachments()
+	var active = _ordered_active_animations()
+	var skin = skin_map.get(SKIN_NAME, {}).get("attachments", {})
+	for slot in slot_data:
+		var slot_name = str(slot.name)
+		if !(slot_name in PERSISTENT_SEMEN_SLOTS) or !visible.has(slot_name) or part_hidden_slots.has(slot_name):
+			continue
+		var name = str(current.get(slot_name, ""))
+		var slot_attachments = skin.get(slot_name, {})
+		var replace_vhole = missionary_finish and slot_name == "semen_vhole" and slot_attachments.has(MISSIONARY_CUM_RESIDUE)
+		if replace_vhole:
+			name = MISSIONARY_CUM_RESIDUE
+		var attachment = slot_attachments.get(name, {})
+		if attachment.empty():
+			continue
+		var colour = _animated_slot_colour(slot_name, active)
+		if colour.a <= 0.0:
+			continue
+		var previous = semen_residue.get(slot_name, {})
+		if replace_vhole:
+			cum_pose_playback[CUM_ANIMATION]["missionary_residue"] = true
+		if !previous.empty() and previous.attachment == name and colour.a < previous.colour.a:
+			continue
+		attachment = attachment.duplicate()
+		attachment["_attachment_name"] = name
+		attachment["_skin_name"] = SKIN_NAME
+		semen_residue[slot_name] = {
+			"attachment": name,
+			"colour": colour,
+			"deform": _attachment_deform(slot, attachment, active),
+		}
 
 
 # The face the doll is making: an emotion by its name without the `emote_`
@@ -575,7 +1317,7 @@ func _schedule_blink():
 
 
 func _advance_blink(delta):
-	if !blink_enabled or !animation_states.has(BLINK_ANIMATION):
+	if !(blink_enabled or cum_blinking) or !animation_states.has(BLINK_ANIMATION):
 		return
 	if animation_states[BLINK_ANIMATION]:
 		# The take runs once rather than looping, so it is stopped a frame before
@@ -584,7 +1326,10 @@ func _advance_blink(delta):
 		if float(animation_times.get(BLINK_ANIMATION, 0.0)) + delta >= duration:
 			animation_states[BLINK_ANIMATION] = false
 			animation_times[BLINK_ANIMATION] = 0.0
+			cum_blinking = false
 			_schedule_blink()
+		return
+	if !blink_enabled:
 		return
 	blink_delay -= delta
 	if blink_delay <= 0.0:
@@ -680,6 +1425,7 @@ func _push_contact(bone_name, art, entry, cursor):
 	if !PUSH.touches(inside, nearest, art.size):
 		return null
 	var base = _world_point(bones[bone_name], Vector2.ZERO) + _display_origin()
+	base += _ear_fit.offsets.get(bone_name, Vector2.ZERO)
 	return PUSH.contact(base, art.middle, entry.angle, cursor)
 
 
@@ -801,13 +1547,19 @@ func _load_source():
 	asset_dir = get_script().resource_path.get_base_dir() + "/"
 	var source = DOLLS.doll(doll_id)
 	contract = source.contract
-	_find_compensated_bones()
+	basis_compensation = _body_fit.bind_rig()
 	# a new rig, or the same one read again: nothing kept from the last skeleton holds
 	setup_pose_ready = false
 	descendants_below = {}
 	subtree_under = {}
 	keyed_bones_of = {}
+	pose_composer = null
+	composed_info = {}
 	emotion_eased_bones = null
+	cum_visibility_by_animation.clear()
+	cum_face_overlay = null
+	semen_residue.clear()
+	cum_semen_cleared = false
 	bone_parents.clear()
 	handle_definitions = contract.HANDLES.duplicate(true)
 	CATALOGUE.use(doll_id)
@@ -817,10 +1569,15 @@ func _load_source():
 	# tenth of a second for a private copy of them.  Everything a doll *does* with
 	# those numbers - the solved pose, the selections, the meshes and their
 	# colours - stays on the instance, which is why the rest can be shared.
-	var shared = SOURCE.of(doll_id)
+	var shared = SOURCE.of(doll_id, true)
 	if shared.empty():
 		return
 	skeleton = shared.skeleton
+	tithand_hand_bones.clear()
+	for definition in skeleton.get("bones", []):
+		var name = str(definition.get("name", ""))
+		if name in ["bone37", "bone54"] or tithand_hand_bones.has(definition.get("parent", "")):
+			tithand_hand_bones[name] = true
 	bone_names_by_index = []
 	for definition in skeleton.get("bones", []):
 		bone_names_by_index.append(definition.get("name", ""))
@@ -864,6 +1621,7 @@ func _load_source():
 # runs before the first build has no records to consult at all, so an empty list
 # has to mean "solve them all" rather than "solve none".
 func _solve_pose():
+	_waist_neutral_poses.clear()
 	layer_poses.clear()
 	skipped_layers.clear()
 	var layers = MODIFIERS.layer_factors(proportions, _bone_parents(), contract.CONTRACT_ID, selections)
@@ -1045,8 +1803,28 @@ func _snapshot_pose():
 
 
 # The pose a slot is skinned from: its layer's, or the ordinary one.
+var _waist_neutral_poses = {}
+
+
 func _pose_for(slot):
-	return layer_poses.get(slot.get("name", ""), bones)
+	var name = str(slot.get("name", ""))
+	var pose = layer_poses.get(name, bones)
+	var height = float(proportions.get("waist_height", 0.0))
+	if is_zero_approx(height) or name in ["torso", "belly", "belly_muscle", "equip_torso", "equip_belly", "pregnancy_belly", "equip_pregnancy_up", "equip_pregnancy_low"]:
+		return pose
+	var key = name if layer_poses.has(name) else ""
+	if !_waist_neutral_poses.has(key):
+		var neutral = pose.duplicate()
+		for control in ["sternum_l", "sternum_r", "pelvisl_1", "pelvisr_1"]:
+			var parent = "spine3" if control.begins_with("sternum") else "spine1"
+			if !pose.has(control) or !pose.has(parent):
+				continue
+			var joint = pose[control].duplicate()
+			joint.x -= pose[parent].a * height
+			joint.y -= pose[parent].c * height
+			neutral[control] = joint
+		_waist_neutral_poses[key] = neutral
+	return _waist_neutral_poses[key]
 
 
 func _build_bone_transforms(layer_factors = {}, layer_turns = {}):
@@ -1059,7 +1837,7 @@ func _build_bone_transforms(layer_factors = {}, layer_turns = {}):
 	# The timelines and the modifiers write the bones' own values, and the modifier
 	# pass re-derives the skeleton from them once, after both.
 	var keyed = _apply_active_bone_timelines()
-	_apply_bone_modifiers(layer_factors, layer_turns, keyed)
+	var authored_grips = _body_fit.before_ik(layer_factors, layer_turns, keyed)
 	_apply_pushables()
 	_apply_native_handle_targets()
 	var constraints = skeleton.get("ik", []).duplicate()
@@ -1067,7 +1845,14 @@ func _build_bone_transforms(layer_factors = {}, layer_turns = {}):
 	for constraint in constraints:
 		_apply_ik_constraint(constraint)
 	_apply_hand_handles()
-	_apply_post_ik_visual_scales()
+	_body_fit.after_ik(authored_grips)
+
+
+func _tithand_take():
+	for take in TITHAND_ANIMATIONS:
+		if bool(animation_states.get(take, false)):
+			return take
+	return ""
 
 
 # Every bone at its setup values and solved: the pose every solve starts from.  It
@@ -1080,6 +1865,7 @@ func _setup_bones():
 	var shoulders = float(proportions.get("shoulders", 1.0))
 	if setup_pose_ready and setup_pose_butt == butt and setup_pose_shoulders == shoulders:
 		return
+	flat_chest_edge_weights.clear()
 	bones.clear()
 	post_ik_visual_scales.clear()
 	applying_post_ik_visual_scales = false
@@ -1106,91 +1892,6 @@ func _setup_bones():
 	setup_pose_butt = butt
 	setup_pose_shoulders = shoulders
 	setup_pose_ready = true
-
-
-# IK must never use a cosmetic thickness as reach.  Rebuild the final hierarchy
-# once after every native and synthetic IK solve.  Every segment receives the
-# slider in its own local Y; `_set_bone_world` strips the parent's copy from both
-# position and basis before composing the next segment.
-func _apply_post_ik_visual_scales():
-	post_ik_visual_scales = MODIFIERS.post_ik_visual_factors(proportions, contract.CONTRACT_ID)
-	if post_ik_visual_scales.empty():
-		return
-	applying_post_ik_visual_scales = true
-	for definition in skeleton.get("bones", []):
-		var name = str(definition.get("name", ""))
-		if !bones.has(name):
-			continue
-		var bone = bones[name]
-		var factor = post_ik_visual_scales.get(name, Vector2.ONE)
-		_set_bone_world(
-			name,
-			float(bone.local_x), float(bone.local_y), float(bone.local_rotation),
-			float(bone.local_scale_x) * factor.x,
-			float(bone.local_scale_y) * factor.y,
-			float(bone.local_shear_x), float(bone.local_shear_y)
-		)
-	applying_post_ik_visual_scales = false
-
-
-func _apply_bone_modifiers(layer_factors = {}, layer_turns = {}, resolve = false):
-	# Every active modifier contributes a multiplier and they compose, so no
-	# modifier can silently discard another one acting on the same bone.
-	var factors = MODIFIERS.bone_factors(proportions, height_tier, contract.CONTRACT_ID)
-	var offsets = MODIFIERS.bone_offsets(proportions, contract.CONTRACT_ID)
-	var world_offsets = MODIFIERS.bone_world_offsets(proportions, contract.CONTRACT_ID)
-	# A part with no art - the shy glance - moves bones instead of drawing, and
-	# adds to the face sliders rather than replacing them.  Read from where the
-	# glide has got to rather than from the selections, so the eyes travel.
-	for bone_name in pose_offsets.keys():
-		var rig_name = MODIFIERS.rig_bone(bone_name, contract.CONTRACT_ID)
-		if rig_name == "":
-			continue
-		offsets[rig_name] = offsets.get(rig_name, Vector2.ZERO) + pose_offsets[bone_name]
-	# A part may carry its own bone tweaks; they multiply into the tier's rather
-	# than replacing them, so height still reads correctly while it is worn.
-	var part_bones = CATALOGUE.compose_bones(selections)
-	for bone_name in part_bones.keys():
-		var current = factors.get(bone_name, Vector2.ONE)
-		factors[bone_name] = Vector2(current.x * part_bones[bone_name].x, current.y * part_bones[bone_name].y)
-	# A layer pose stretches the hair chains on top of all of that, for the one
-	# layer being solved.
-	for bone_name in layer_factors.keys():
-		var current = factors.get(bone_name, Vector2.ONE)
-		factors[bone_name] = Vector2(current.x * layer_factors[bone_name].x, current.y * layer_factors[bone_name].y)
-	var touched = {}
-	for bone_name in factors.keys():
-		touched[bone_name] = true
-	for bone_name in offsets.keys():
-		touched[bone_name] = true
-	for bone_name in layer_turns.keys():
-		touched[bone_name] = true
-	for bone_name in touched.keys():
-		if !bones.has(bone_name):
-			continue
-		var bone = bones[bone_name]
-		var factor = factors.get(bone_name, Vector2.ONE)
-		var offset = offsets.get(bone_name, Vector2.ZERO)
-		_set_bone_local(
-			bone_name,
-			float(bone.local_x) + offset.x, float(bone.local_y) + offset.y,
-			float(bone.local_rotation) + float(layer_turns.get(bone_name, 0.0)),
-			float(bone.local_scale_x) * factor.x,
-			float(bone.local_scale_y) * factor.y,
-			float(bone.local_shear_x), float(bone.local_shear_y)
-		)
-	# `resolve` is the timelines' re-derive, left to happen here along with this one.
-	if resolve or !touched.empty():
-		_resolve_bone_hierarchy()
-	if !world_offsets.empty():
-		for bone_name in world_offsets.keys():
-			if !bones.has(bone_name):
-				continue
-			var bone = bones[bone_name]
-			bone.x = float(bone.x) + world_offsets[bone_name].x
-			bone.y = float(bone.y) + world_offsets[bone_name].y
-			bones[bone_name] = bone
-		_update_ik_descendants(world_offsets.keys())
 
 
 # Recomputes every bone's world transform from its own local values, parents
@@ -1223,7 +1924,7 @@ func _display_scale():
 # given under the setup pose.  On the arm-swinging idles that left the wrist
 # 52-74 px from the hand it belongs to.  The IK pass and the modifier pass
 # already re-solve their descendants.  This one writes the keyed bones' own values
-# only and leaves the re-derive of the whole skeleton to `_apply_bone_modifiers`,
+# only and leaves the re-derive of the whole skeleton to `body_fit.before_ik`,
 # which does it once after its own writes.  Answers whether anything was sampled.
 func _apply_active_bone_timelines():
 	var sample = _sampled_bone_timelines()
@@ -1268,10 +1969,16 @@ func _sampled_bone_timelines():
 	# Smoothstep keeps both ends of the short transition from arriving with a
 	# visible jerk while retaining the requested quarter-second duration.
 	amount = amount * amount * (3.0 - 2.0 * amount)
+	var tithand_active = !_tithand_take().empty()
 	for name in names.keys():
 		var setup = bone_setup_sample.get(name, [0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0])
 		var first = pose_transition_from.get(name, setup)
 		var second = target.get(name, setup)
+		# The newly displayed hands start in the authored pose instead of
+		# sliding into view from their offstage setup position.
+		if tithand_active and tithand_hand_bones.has(name):
+			pose_transition_sample[name] = second
+			continue
 		pose_transition_sample[name] = [
 			lerp(float(first[0]), float(second[0]), amount),
 			lerp(float(first[1]), float(second[1]), amount),
@@ -1301,7 +2008,7 @@ func _emotion_bone_sample(target):
 		names[name] = true
 	var amount = clamp(emotion_transition_elapsed / EMOTION_TRANSITION_DURATION, 0.0, 1.0)
 	amount = amount * amount * (3.0 - 2.0 * amount)
-	var eased = _emotion_eased_bones()
+	var eased = emotion_transition_bone_mask if emotion_transition_bone_mask != null else _emotion_eased_bones()
 	for name in names.keys():
 		# a bone no emotion keys is nobody's to ease: it is the pose's own, and
 		# holding it back is what stalled the idle for the length of the fade
@@ -1335,7 +2042,7 @@ func _emotion_eased_bones():
 	for animation_name in animations.keys():
 		if !_is_emotion_animation(animation_name):
 			continue
-		for bone_name in animations[animation_name].get("bones", {}).keys():
+		for bone_name in _animation_data(animation_name).get("bones", {}).keys():
 			emotion_eased_bones[bone_name] = true
 	return emotion_eased_bones
 
@@ -1350,6 +2057,9 @@ func _sample_current_bone_timelines():
 	var key = ""
 	for animation_name in active:
 		key += "%s@%.6f|" % [animation_name, float(animation_times.get(animation_name, 0.0))]
+	var breast_rest = _cum_breast_rest()
+	if breast_rest > 0.0:
+		key += "rest%.4f@%.4f" % [breast_rest, float(_cum_schedule().elapsed)]
 	# An empty key is never a hit: `bone_sample_key = ""` is how callers throw the
 	# sample away, and it is also the key of "nothing is running".  Taken as a hit,
 	# the last animation to stop - a titjump with the idle off - stayed applied.
@@ -1360,9 +2070,10 @@ func _sample_current_bone_timelines():
 	if key == "":
 		return bone_sample
 	for animation_name in active:
-		var animation = skeleton.get("animations", {}).get(animation_name, {})
+		var animation = _animation_data(animation_name)
 		var bone_timelines = animation.get("bones", {})
 		var time = float(animation_times.get(animation_name, 0.0))
+		var held = breast_rest > 0.0 and _cum_controls_pose(animation_name)
 		for keyed in _keyed_bones(animation_name, bone_timelines):
 			var name = keyed[0]
 			var x = keyed[1]
@@ -1373,24 +2084,28 @@ func _sample_current_bone_timelines():
 			var shear_x = keyed[6]
 			var shear_y = keyed[7]
 			var channels = keyed[8]
+			# every take keys the breasts to their setup shape at its start
+			var amount = 1.0 - breast_rest if held and str(name).begins_with("nipple") else 1.0
 			if channels.has("translate"):
 				var translation = _sample_timeline(channels.translate, time, ["x", "y"])
-				x += float(translation.get("x", 0.0))
-				y += float(translation.get("y", 0.0))
+				x += float(translation.get("x", 0.0)) * amount
+				y += float(translation.get("y", 0.0)) * amount
 			if channels.has("rotate"):
 				var turn = _sample_timeline(channels.rotate, time, ["value"])
-				rotation += float(turn.get("value", 0.0))
+				rotation += float(turn.get("value", 0.0)) * amount
 			if channels.has("scale"):
 				var scale = _sample_timeline(channels.scale, time, ["x", "y"], 1.0)
-				scale_x *= float(scale.get("x", 1.0))
-				scale_y *= float(scale.get("y", 1.0))
+				scale_x *= lerp(1.0, float(scale.get("x", 1.0)), amount)
+				scale_y *= lerp(1.0, float(scale.get("y", 1.0)), amount)
 			if channels.has("shear"):
 				var shear = _sample_timeline(channels.shear, time, ["x", "y"])
-				shear_x += float(shear.get("x", 0.0))
-				shear_y += float(shear.get("y", 0.0))
+				shear_x += float(shear.get("x", 0.0)) * amount
+				shear_y += float(shear.get("y", 0.0)) * amount
 			# A bone two animations both key is written by the later one, which is
 			# what the pass this replaced did as well.
 			bone_sample[name] = [x, y, rotation, scale_x, scale_y, shear_x, shear_y]
+	if breast_rest > 0.0:
+		_add_cum_breast_sway(bone_sample, breast_rest)
 	return bone_sample
 
 
@@ -1544,24 +2259,17 @@ func _set_bone_world(name, x, y, rotation, scale_x, scale_y, shear_x, shear_y):
 			position_d = parent_d
 		bone["x"] = position_a * x + position_b * y + parent.x
 		bone["y"] = position_c * x + position_d * y + parent.y
-		# Butt size widens spine1 along its local Y.  The thigh positions must
-		# follow that wider pelvis, but their bases (and therefore every child)
-		# must remain at the world scale they had before it.  Remove only that
-		# inherited factor from the parent's basis; the position above deliberately
-		# keeps the real, widened parent transform.
-		if butt_compensated_children.get(name, "") == parent_name:
-			var butt_factor = float(proportions.get("butt", 1.0))
-			if butt_factor != 0.0:
-				parent_b /= butt_factor
-				parent_d /= butt_factor
-		# Shoulder width should move the arm root with the end of the collarbone,
-		# but must not scale or shear the arm basis.  Position above intentionally
-		# keeps the widened parent; only the basis loses its local-X factor.
-		if shoulder_compensated_children.get(name, "") == parent_name:
-			var shoulder_factor = float(proportions.get("shoulders", 1.0))
-			if shoulder_factor != 0.0:
-				parent_a /= shoulder_factor
-				parent_c /= shoulder_factor
+		# A width modifier may reposition a joint without stretching its limb.
+		var rule = basis_compensation.get(name)
+		if rule != null and rule.parent == parent_name:
+			var factor = float(proportions.get(rule.key, 1.0))
+			if factor != 0.0:
+				if rule.axis == "x":
+					parent_a /= factor
+					parent_c /= factor
+				else:
+					parent_b /= factor
+					parent_d /= factor
 		bone["a"] = parent_a * local_a + parent_b * local_c
 		bone["b"] = parent_a * local_b + parent_b * local_d
 		bone["c"] = parent_c * local_a + parent_d * local_c
@@ -1587,22 +2295,6 @@ func _set_bone_local(name, x, y, rotation, scale_x, scale_y, shear_x, shear_y):
 	bone["local_scale_y"] = scale_y
 	bone["local_shear_x"] = shear_x
 	bone["local_shear_y"] = shear_y
-
-
-# The pairs `_set_bone_world` compensates, on this rig's names - see
-# BUTT_SCALE_COMPENSATION_BONES and SHOULDER_WIDTH_BASIS_COMPENSATION.  A child the
-# rig has no counterpart for is left out; a parent it has none for is kept as "",
-# which no bone's parent is.
-func _find_compensated_bones():
-	butt_compensated_children = {}
-	shoulder_compensated_children = {}
-	var pelvis = MODIFIERS.rig_bone("spine1", contract.CONTRACT_ID)
-	for authored_name in MODIFIERS.BUTT_SCALE_COMPENSATION_BONES:
-		var child = MODIFIERS.rig_bone(authored_name, contract.CONTRACT_ID)
-		if child != "":
-			butt_compensated_children[child] = pelvis
-	for child in MODIFIERS.SHOULDER_WIDTH_BASIS_COMPENSATION.keys():
-		shoulder_compensated_children[child] = MODIFIERS.rig_bone(MODIFIERS.SHOULDER_WIDTH_BASIS_COMPENSATION[child], contract.CONTRACT_ID)
 
 
 func _restore_bone_world(name):
@@ -2061,18 +2753,20 @@ func _apply_model_origin():
 	var origin = _display_origin()
 	if is_instance_valid(bone_root):
 		bone_root.position = origin
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		if is_instance_valid(record.polygon):
 			record.polygon.position = origin
 	# The handles are projected through the same origin, so they move with it -
 	# without this the foot handles of a freshly switched doll sit off-screen.
 	_update_handle_buttons()
+	_update_xray_view()
 
 
 func _apply_view():
 	if is_instance_valid(model_root):
 		model_root.position = view_offset
 		model_root.scale = Vector2.ONE * view_zoom
+	_update_xray_view()
 	# The handles live on a CanvasLayer, which the model's transform does not
 	# reach, so they have to be projected through the same view by hand.
 	_update_handle_buttons()
@@ -2112,6 +2806,11 @@ func _switch_doll(new_doll_id):
 	height_tier = MODIFIERS.HEIGHT_DEFAULT
 	coverage_id = ""
 	coverage_colors = []
+	active_named_preset = ""
+	mae_chest_uses_fur = true
+	tail_scale = 1.0
+	wings_scale = 1.0
+	skin_contrast = 0.0
 	_load_source()
 	_reset_animation_states()
 	_build_channel_materials()
@@ -2174,14 +2873,29 @@ func _build_interface():
 	title.text = _text("DOLL2_PREVIEW_TITLE")
 	box.add_child(title)
 	_add_doll_select(box)
-	# Poses and emotions are two independent animation channels.  Each channel is
+	# Poses, sex_side and emotions are independent animation channels. Each is
 	# exclusive inside itself, so a dropdown describes it better than a row of
 	# checkboxes that can appear to allow impossible combinations.
 	_add_animation_select(box, "Poses", _pose_animations(), "pose", false)
+	_add_animation_select(box, "sex_side", _sex_side_animations(), "sex_side", true)
+	_add_animation_toggle(box, "", HAND_UP_ANIMATION)
 	_add_animation_select(box, "Emotions", _emotion_animations(), "emotion", true)
+	if skeleton.get("animations", {}).has(CUM_ANIMATION) and skeleton.get("animations", {}).has(CUM_FACE_ANIMATION):
+		var cum_toggle = CheckButton.new()
+		cum_toggle.text = "Cum"
+		cum_toggle.pressed = cum_enabled
+		cum_toggle.connect("toggled", self, "set_cum")
+		box.add_child(cum_toggle)
+		ui["cum"] = cum_toggle
+		var clear_semen_button = Button.new()
+		clear_semen_button.text = "Clear semen"
+		clear_semen_button.connect("pressed", self, "clear_semen")
+		box.add_child(clear_semen_button)
 	# Small overlays such as `say` remain toggles: they run on top of both
 	# channels and must not replace the selected pose.
 	for animation_name in _sorted_animations():
+		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION]:
+			continue
 		if animation_name in [BLINK_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
 			continue
 		if _is_emotion_animation(animation_name) or _poses_the_skeleton(animation_name):
@@ -2199,18 +2913,59 @@ func _build_interface():
 	tail_toggle.connect("toggled", self, "set_tail_animation")
 	box.add_child(tail_toggle)
 	ui["tail_animation"] = tail_toggle
+	var xray_toggle = CheckButton.new()
+	xray_toggle.text = "X-ray"
+	xray_toggle.pressed = xray_enabled
+	xray_toggle.disabled = !skin_map.get(SKIN_NAME, {}).get("attachments", {}).has("XRAY")
+	xray_toggle.connect("toggled", self, "set_xray")
+	box.add_child(xray_toggle)
+	ui["xray"] = xray_toggle
 	var handles_toggle = CheckButton.new()
 	handles_toggle.text = _text("DOLL2_PREVIEW_SHOW_HANDLES")
 	handles_toggle.pressed = handles_visible
 	handles_toggle.connect("toggled", self, "_on_handles_toggled")
 	box.add_child(handles_toggle)
+	_add_anatomy_options(box)
 	_add_preset_select(box)
+	_add_character_presets(box)
 	_add_undress_row(box)
 	for group_id in CATALOGUE.group_order():
 		var group = CATALOGUE.group(group_id)
-		if group.parts.empty():
+		var options = CATALOGUE.parts(group_id)
+		if options.empty():
 			continue
-		_add_select(box, group.label, group_id, group.parts, group.optional, CATALOGUE.channels_for_group(group_id))
+		var channels = CATALOGUE.channels_for_group(group_id).duplicate()
+		for channel in channels.duplicate():
+			if str(channel).begins_with("anatomy_"):
+				channels.erase(channel)
+		if group_id == "body":
+			var mae_chest = CheckBox.new()
+			mae_chest.text = "Mae: breast color from fur"
+			mae_chest.pressed = mae_chest_uses_fur
+			mae_chest.visible = false
+			mae_chest.connect("toggled", self, "_on_mae_chest_fur_toggled")
+			box.add_child(mae_chest)
+			ui["mae_chest_uses_fur"] = mae_chest
+			var mae_color_row = HBoxContainer.new()
+			var mae_color_label = Label.new()
+			mae_color_label.text = "Mae: breast color"
+			mae_color_row.add_child(mae_color_label)
+			var mae_color = ColorPickerButton.new()
+			mae_color.color = mae_chest_color
+			mae_color.rect_min_size.x = 48
+			mae_color.connect("color_changed", self, "_on_mae_chest_color_changed")
+			mae_color_row.add_child(mae_color)
+			mae_color_row.visible = false
+			box.add_child(mae_color_row)
+			ui["mae_chest_color_row"] = mae_color_row
+			ui["mae_chest_color"] = mae_color
+		_add_select(box, group.label, group_id, options, group.optional, channels)
+		if group_id == "tails":
+			_add_tail_size_slider(box)
+		elif group_id == "wings":
+			_add_character_adjustment(box, "Wings scale", "wings_scale", 0.5, 1.5, 0.01, wings_scale)
+		elif group_id == "body":
+			_add_character_adjustment(box, "Skin contrast", "skin_contrast", -100.0, 100.0, 1.0, skin_contrast)
 	for axis in _sorted_axes():
 		var definition = CATALOGUE.axes()[axis]
 		# an axis the body decides is not the player's to pick
@@ -2241,6 +2996,87 @@ func _build_interface():
 	_update_handle_buttons()
 
 
+func _add_anatomy_options(parent):
+	for slot_name in ANATOMY_ALTERNATIVES.keys():
+		var variants = _anatomy_variants(slot_name)
+		if variants.empty():
+			continue
+		var row = HBoxContainer.new()
+		var label = Label.new()
+		label.text = slot_name
+		row.add_child(label)
+		parent.add_child(row)
+		var select = OptionButton.new()
+		for variant in variants.keys():
+			select.add_item(variant)
+			select.set_item_metadata(select.get_item_count() - 1, variant)
+		select.select(variants.keys().find(_selected_anatomy_variant(slot_name)))
+		select.connect("item_selected", self, "_on_anatomy_alternative_selected", [slot_name])
+		row.add_child(select)
+		ui["anatomy_alternative/" + slot_name] = select
+		# Each slot and each variant keeps its own palette when switching back.
+		for variant in variants.keys():
+			var colours = HBoxContainer.new()
+			row.add_child(colours)
+			ui["anatomy_colours/%s/%s" % [slot_name, variant]] = colours
+			_add_channel_picker(colours, _anatomy_colour_channel(slot_name, variant))
+		_refresh_anatomy_colours(slot_name)
+
+
+func _anatomy_variants(slot_name):
+	var attachments = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot_name, {})
+	var result = {}
+	if ANATOMY_FURRY_ONLY.has(slot_name):
+		if attachments.has(ANATOMY_FURRY_ONLY[slot_name]):
+			result["penis"] = ANATOMY_FURRY_ONLY[slot_name]
+	elif !ANATOMY_ALTERNATIVES.has(slot_name) or !attachments.has(ANATOMY_ALTERNATIVES[slot_name]):
+		return result
+	else:
+		var original = "00_body_nude_female/" + str(slot_name)
+		if attachments.has(original):
+			result["penis"] = original
+		result["falos"] = ANATOMY_ALTERNATIVES[slot_name]
+	var names = attachments.keys()
+	names.sort()
+	for name in names:
+		if str(name).ends_with("_f"):
+			result[str(name).get_file()] = name
+	return result
+
+
+func _selected_anatomy_variant(slot_name):
+	var value = anatomy_alternatives.get(slot_name, "penis")
+	# Accept the former two-way state when an existing viewer is reused.
+	if typeof(value) == TYPE_BOOL:
+		value = "falos" if value else "penis"
+	var variants = _anatomy_variants(slot_name)
+	return str(value) if variants.has(str(value)) else "penis"
+
+
+func _anatomy_colour_channel(slot_name, variant):
+	var paint = "penis_f" if str(variant).ends_with("_f") else str(variant)
+	return "anatomy_%s/%s" % [paint, slot_name]
+
+
+func _refresh_anatomy_colours(slot_name):
+	var selected = _selected_anatomy_variant(slot_name)
+	for variant in _anatomy_variants(slot_name).keys():
+		var key = "anatomy_colours/%s/%s" % [slot_name, variant]
+		if ui.has(key):
+			ui[key].visible = selected == variant
+
+
+func _on_anatomy_alternative_selected(index, slot_name):
+	if !ANATOMY_ALTERNATIVES.has(slot_name):
+		return
+	var select = ui.get("anatomy_alternative/" + slot_name)
+	if select == null or index < 0 or index >= select.get_item_count():
+		return
+	anatomy_alternatives[slot_name] = str(select.get_item_metadata(index))
+	_refresh_anatomy_colours(slot_name)
+	_rebuild_model()
+
+
 func _sorted_axes():
 	var result = CATALOGUE.axes().keys()
 	result.sort()
@@ -2249,17 +3085,56 @@ func _sorted_axes():
 
 # Does this animation move bones, or is it only an overlay on top of a pose?
 func _poses_the_skeleton(animation_name):
-	return !skeleton.get("animations", {}).get(animation_name, {}).get("bones", {}).empty()
+	return !_animation_data(animation_name).get("bones", {}).empty()
+
+
+# All animation consumers see the same scoped face overlay: filtering only
+# attachments would still let lower-level colour/deform passes change the mouth.
+func _animation_data(animation_name):
+	var animation = skeleton.get("animations", {}).get(animation_name, {})
+	if animation_name != CUM_FACE_ANIMATION or cum_mouth_open:
+		return animation
+	if cum_face_overlay == null:
+		cum_face_overlay = OVERLAY_RULES.cum_face(animation)
+	return cum_face_overlay
 
 
 func _is_emotion_animation(animation_name):
 	return str(animation_name).begins_with(EMOTION_PREFIX)
 
 
+func _is_sex_side_animation(animation_name):
+	return animation_name in TITHAND_ANIMATIONS
+
+
+func _sex_side_animations():
+	var result = []
+	for animation_name in TITHAND_ANIMATIONS:
+		if !skeleton.get("animations", {}).get(animation_name, {}).empty():
+			result.append(animation_name)
+	return result
+
+
+func _partner_hands_active():
+	return !_tithand_take().empty() or _partner_hand_pose_active()
+
+
+func _partner_hand_pose_active():
+	for animation_name in animation_states:
+		if animation_states[animation_name] and _is_partner_hand_pose(animation_name):
+			return true
+	return false
+
+
+func _is_partner_hand_pose(animation_name):
+	var base = composed_info.get(animation_name, {}).get("owners", {}).get("torso", animation_name)
+	return base in PARTNER_HAND_POSES
+
+
 func _emotion_animations():
 	var result = []
 	for animation_name in _sorted_animations():
-		if _is_emotion_animation(animation_name):
+		if _is_emotion_animation(animation_name) and animation_name != CUM_FACE_ANIMATION:
 			result.append(animation_name)
 	return result
 
@@ -2267,7 +3142,9 @@ func _emotion_animations():
 func _pose_animations():
 	var result = []
 	for animation_name in _sorted_animations():
-		if animation_name in [TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
+		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, TITJUMP_ANIMATION, EARJUMP_ANIMATION, TAILMOVE_ANIMATION]:
+			continue
+		if _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION:
 			continue
 		if !_is_emotion_animation(animation_name) and _poses_the_skeleton(animation_name):
 			result.append(animation_name)
@@ -2280,15 +3157,34 @@ func _pose_animations():
 func _ordered_active_animations():
 	var ordinary = []
 	var emotions = []
+	var side = []
 	for animation_name in animation_states.keys():
+		if animation_name in [CUM_ANIMATION, CUM_FACE_ANIMATION, HAND_UP_ANIMATION]:
+			continue # reserved for the independent Cum channel
 		if !animation_states[animation_name]:
 			continue
 		if _is_emotion_animation(animation_name):
 			emotions.append(animation_name)
+		elif _is_sex_side_animation(animation_name):
+			side.append(animation_name)
 		else:
 			ordinary.append(animation_name)
 	ordinary.sort()
 	emotions.sort()
+	# Anatomy takes key the mouth and face, so `say` and `eyesmove` must not override them whatever the names sort to.
+	for animation_name in ordinary.duplicate():
+		if _is_anatomy_animation(animation_name):
+			ordinary.erase(animation_name)
+			ordinary.append(animation_name)
+	if cum_blinking and BLINK_ANIMATION in ordinary:
+		ordinary.erase(BLINK_ANIMATION)
+		ordinary.append(BLINK_ANIMATION)
+	# Independent sex_side channel owns its authored keys over the base pose.
+	# Emotions and the scoped Cum overlay retain their existing higher priority.
+	side.sort()
+	ordinary.append_array(side)
+	if _hand_up_active():
+		ordinary.append(HAND_UP_ANIMATION)
 	# Authored reactions are overlays on the pose. Apply them after the idle so
 	# its keys cannot overwrite a moving ear or tail; emotion remains the final
 	# channel wherever it deliberately addresses the same control.
@@ -2297,7 +3193,48 @@ func _ordered_active_animations():
 			ordinary.erase(overlay)
 			ordinary.append(overlay)
 	ordinary.append_array(emotions)
+	if cum_enabled:
+		ordinary.append(CUM_ANIMATION)
+		ordinary.append(CUM_FACE_ANIMATION)
 	return ordinary
+
+
+func _cum_visible_slots():
+	var result = {}
+	if !cum_enabled or cum_semen_cleared or !_cum_emitting():
+		return result
+	var finished = _cum_has_finished()
+	for animation_name in _ordered_active_animations():
+		# only a sex take puts a partner's semen anywhere; an idle's moving slots are not a finish
+		if cum_forced or !_is_anatomy_animation(animation_name):
+			continue
+		var pose = composed_info.get(animation_name, {})
+		var standing_anal = "anal" in pose.get("slots", {}).values()
+		for take in pose.get("takes", [animation_name]):
+			var effect_take = "anal_missionary" if take == "sex_standing" and standing_anal else take
+			if !cum_visibility_by_animation.has(effect_take):
+				cum_visibility_by_animation[effect_take] = OVERLAY_RULES.cum_slots(skeleton, effect_take)
+			for slot_name in cum_visibility_by_animation[effect_take].keys():
+				result[slot_name] = true
+			if finished:
+				for slot_name in OVERLAY_RULES.cum_finish_slots(effect_take):
+					result[slot_name] = true
+	# On the held frame, render the saved missionary cut rather than issuing
+	# the original emitter again. It then carries over through the usual residue path.
+	if cum_forced and cum_slot_filter != null:
+		for slot_name in cum_slot_filter:
+			result[slot_name] = true
+		# the penis that aims it shoots it, the way the titjob one does
+		for slot_name in _cum_schedule().get("jet_slots", []):
+			if CUM_PENIS_JETS.has(slot_name):
+				result[CUM_PENIS_JETS[slot_name]] = true
+	if bool(cum_pose_playback.get(CUM_ANIMATION, {}).get("missionary_residue", false)):
+		result.erase("semen_vhole")
+	if cum_slot_filter != null and !cum_forced:
+		for slot_name in result.keys():
+			if !(slot_name in cum_slot_filter):
+				result.erase(slot_name)
+	return result
 
 
 func _sorted_animations():
@@ -2350,6 +3287,8 @@ func _add_animation_select(parent, label_text, animation_names, channel, allow_n
 
 func _on_animation_selected(_item_index, channel, select):
 	var animation_names = _emotion_animations() if channel == "emotion" else _pose_animations()
+	if channel == "sex_side":
+		animation_names = _sex_side_animations()
 	var selected = str(select.get_item_metadata(select.selected))
 	var active = ""
 	for animation_name in animation_names:
@@ -2365,46 +3304,65 @@ func _on_animation_selected(_item_index, channel, select):
 		_on_animation_toggled(true, selected)
 
 
-# A pose is exclusive: two of them at once are two sets of keys on the same
+# A pose is exclusive inside its channel: two of them are two sets of keys on the same
 # bones, and the doll ends up in whichever the loop reached last rather than in
 # either.  Overlays are not - `eyesmove` only swaps attachments and has no bone
 # timeline of its own, so it rides along with any pose.
 func _on_animation_toggled(enabled, animation_name):
+	if enabled and animation_name == HAND_UP_ANIMATION and _handjob_active():
+		_sync_hand_up_toggle()
+		return
+	var previous_tithand = _tithand_take()
 	var is_emotion = _is_emotion_animation(animation_name)
+	var is_side = _is_sex_side_animation(animation_name)
+	var is_hand_up = animation_name == HAND_UP_ANIMATION
 	var transitions_pose = _poses_the_skeleton(animation_name) and !is_emotion
+	if _cum_controls_pose(animation_name) or is_side:
+		_remember_visible_semen()
 	var previous_pose = _sampled_bone_timelines().duplicate(true) if transitions_pose else {}
+	if transitions_pose and !active_named_preset.empty():
+		pose_transition_head_shift = _body_fit.head_shift()
 	var previous_emotion_pose = _sampled_bone_timelines().duplicate(true) if is_emotion else {}
 	var previous_emotion_colours = _capture_animated_slot_colours() if is_emotion else {}
 	var previous_emotion_deforms = _capture_animated_attachment_deforms() if is_emotion else {}
 	var previous_setup_slots = _active_emotion_setup_slots() if is_emotion else []
+	if enabled and _hand_up_active() and _uses_handjob(animation_name):
+		animation_states[HAND_UP_ANIMATION] = false
+		animation_times[HAND_UP_ANIMATION] = 0.0
+		cum_pose_playback.erase(HAND_UP_ANIMATION)
+	pose_start_ramp_lengths.erase(animation_name)
+	if !enabled:
+		pose_start_ramps.erase(animation_name)
+	elif !bool(animation_states.get(animation_name, false)) and _pose_has_partner_attachment(animation_name):
+		pose_start_ramps[animation_name] = 0.0
 	animation_states[animation_name] = enabled
+	if cum_enabled and _cum_controls_pose(animation_name):
+		cum_pose_playback.clear()
+	elif is_side or is_hand_up:
+		cum_pose_playback.erase(animation_name)
 	if !enabled:
 		animation_times[animation_name] = 0.0
-	elif is_emotion or _poses_the_skeleton(animation_name):
+	elif !is_hand_up and (is_emotion or _poses_the_skeleton(animation_name)):
 		for other_name in animation_states.keys():
-			if other_name == animation_name or !animation_states[other_name]:
+			if other_name in [animation_name, HAND_UP_ANIMATION] or !animation_states[other_name]:
 				continue
 			if is_emotion != _is_emotion_animation(other_name):
+				continue
+			if is_side != _is_sex_side_animation(other_name):
 				continue
 			if !is_emotion and !_poses_the_skeleton(other_name):
 				continue
 			animation_states[other_name] = false
 			animation_times[other_name] = 0.0
+			pose_start_ramps.erase(other_name)
+			cum_pose_playback.erase(other_name)
 			var toggle = ui.get("animation_" + other_name, null)
 			if is_instance_valid(toggle):
 				toggle.set_block_signals(true)
 				toggle.pressed = false
 				toggle.set_block_signals(false)
 	if is_emotion:
-		bone_sample_key = ""
-		emotion_transition_from = previous_emotion_pose
-		emotion_colour_from = previous_emotion_colours
-		emotion_deform_from = previous_emotion_deforms
-		emotion_setup_slots_from = previous_setup_slots
-		emotion_setup_slots_to = _active_emotion_setup_slots()
-		emotion_transition_elapsed = 0.0
-		emotion_transition_sample = {}
-		emotion_transition_sample_key = ""
+		_begin_emotion_transition(previous_emotion_pose, previous_emotion_colours, previous_emotion_deforms, previous_setup_slots)
 	elif transitions_pose:
 		bone_sample_key = ""
 		pose_transition_from = previous_pose
@@ -2413,7 +3371,34 @@ func _on_animation_toggled(enabled, animation_name):
 		pose_transition_sample_key = ""
 	# An authored pose brings its own hands and its own draw order, so turning one
 	# on or off is a rebuild, not a re-pose.
+	if previous_tithand != _tithand_take():
+		_solve_pose()
 	_rebuild_model()
+
+
+func _begin_emotion_transition(previous_pose, previous_colours, previous_deforms, previous_setup_slots, cum_only = false):
+	bone_sample_key = ""
+	emotion_transition_from = previous_pose
+	emotion_colour_from = previous_colours
+	emotion_deform_from = previous_deforms
+	emotion_transition_bone_mask = null
+	if cum_only:
+		# A Cum toggle must not even crossfade unrelated mouth channels: they
+		# continue sampling the live pose throughout the eyes/blush transition.
+		emotion_transition_bone_mask = _animation_data(CUM_FACE_ANIMATION).get("bones", {})
+		emotion_colour_from = {}
+		if previous_colours.has("blush"):
+			emotion_colour_from["blush"] = previous_colours.blush
+		emotion_deform_from = {}
+		for key in previous_deforms.keys():
+			var fields = str(key).split("|")
+			if fields.size() > 1 and fields[1] == "blush":
+				emotion_deform_from[key] = previous_deforms[key]
+	emotion_setup_slots_from = previous_setup_slots
+	emotion_setup_slots_to = _active_emotion_setup_slots()
+	emotion_transition_elapsed = 0.0
+	emotion_transition_sample = {}
+	emotion_transition_sample_key = ""
 
 
 func _on_handles_toggled(enabled):
@@ -2593,7 +3578,7 @@ func _refresh_coverage_pickers():
 # Coverage is a per-mesh uniform, so it is pushed straight to the live meshes
 # rather than rebuilding the model.
 func _apply_coverage_to_meshes():
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		if !is_instance_valid(record.polygon) or record.polygon.material == null:
 			continue
 		_apply_coverage(record.polygon.material, record.get("channel", ""), record.slot.get("name", ""))
@@ -2647,6 +3632,410 @@ func _add_preset_select(parent):
 		select.set_item_metadata(select.get_item_count() - 1, preset_id)
 	select.connect("item_selected", self, "_on_preset_selected", [select])
 	ui["preset"] = select
+
+
+func _add_character_presets(parent):
+	var ids = CATALOGUE.character_presets().keys()
+	if ids.empty():
+		return
+	ids.sort()
+	var select = _make_select(parent, "Characters")
+	select.add_item(_text("DOLL2_PREVIEW_NONE"))
+	select.set_item_metadata(0, "")
+	for id in ids:
+		select.add_item(id.capitalize())
+		select.set_item_metadata(select.get_item_count() - 1, id)
+	select.connect("item_selected", self, "_on_character_selected", [select])
+	ui["character_preset"] = select
+	var save = Button.new()
+	save.text = "Save character preset"
+	save.disabled = true
+	save.hint_tooltip = "Save the current appearance for the selected character on this computer."
+	select.get_parent().add_child(save)
+	save.connect("pressed", self, "_save_character_preset", [select, save])
+	ui["save_character_preset"] = save
+
+
+func _add_tail_size_slider(parent):
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var label = Label.new()
+	label.text = "Tail size"
+	row.add_child(label)
+	var slider = HSlider.new()
+	slider.min_value = 0.5
+	slider.max_value = 1.5
+	slider.step = 0.01
+	slider.value = tail_scale
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.connect("value_changed", self, "_on_tail_size_changed")
+	row.add_child(slider)
+	ui["tail_size_slider"] = row
+	ui["tail_size_value"] = slider
+	_refresh_tail_size_slider()
+
+
+func _refresh_tail_size_slider():
+	if ui.has("tail_size_slider"):
+		ui.tail_size_slider.visible = !str(selections.get("tails", "")).empty()
+
+
+func _on_tail_size_changed(value):
+	tail_scale = float(value)
+	_update_mesh_geometry()
+
+
+func _add_character_adjustment(parent, caption, key, minimum, maximum, step, value):
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var label = Label.new()
+	label.text = caption
+	label.rect_min_size.x = 105
+	row.add_child(label)
+	var slider = HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = value
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+	var readout = Label.new()
+	row.add_child(readout)
+	ui[key] = slider
+	ui[key + "_readout"] = readout
+	_show_character_adjustment(key, value)
+	slider.connect("value_changed", self, "_on_character_adjustment", [key])
+
+
+func _show_character_adjustment(key, value):
+	if ui.has(key + "_readout"):
+		ui[key + "_readout"].text = "%.0f%%" % (value * 100.0 if key == "wings_scale" else value)
+
+
+func _on_character_adjustment(value, key):
+	_show_character_adjustment(key, value)
+	if key == "wings_scale":
+		wings_scale = value
+		_update_mesh_geometry()
+	else:
+		skin_contrast = value
+		for record in mesh_records + xray_records:
+			if record.get("channel", "") in SKIN_CHANNELS and is_instance_valid(record.polygon) and record.polygon.material != null:
+				record.polygon.material.set_shader_param("skin_contrast", skin_contrast / 100.0)
+
+
+func _on_mae_chest_fur_toggled(enabled):
+	mae_chest_uses_fur = enabled
+	_refresh_mae_chest_color()
+	_apply_coverage_to_meshes()
+
+
+func _on_mae_chest_color_changed(value):
+	mae_chest_color = value
+	_apply_coverage_to_meshes()
+
+
+func _refresh_mae_chest_color():
+	if ui.has("mae_chest_color_row"):
+		ui.mae_chest_color_row.visible = ui.mae_chest_uses_fur.visible and !mae_chest_uses_fur
+		ui.mae_chest_color.color = mae_chest_color
+
+
+func _refresh_private_ears(id):
+	if !ui.has("ears"):
+		return
+	var select = ui.ears
+	var private = CHARACTER_PRESET_STATS.PRIVATE_EARS
+	for index in range(select.get_item_count() - 1, -1, -1):
+		if private.has(select.get_item_metadata(index)):
+			select.remove_item(index)
+	for part_id in private:
+		if private[part_id] == id and !CATALOGUE.part(part_id).empty():
+			select.add_item(CATALOGUE.display(part_id))
+			select.set_item_metadata(select.get_item_count() - 1, part_id)
+	if private.has(selections.get("ears", "")) and private[selections.ears] != id:
+		selections.ears = "ears_rabbit" if selections.ears == "character_daisy_ears" else "ears_cat"
+		_select_ui_value("ears", selections.ears)
+		_rebuild_model()
+
+
+func _on_character_selected(index, select):
+	var id = select.get_item_metadata(index)
+	active_named_preset = id
+	_refresh_private_ears(id)
+	if ui.has("mae_chest_uses_fur"):
+		ui.mae_chest_uses_fur.visible = id == "mae"
+		_refresh_mae_chest_color()
+	var picked = CATALOGUE.character_presets().get(id, {})
+	var game_appearance = {} if picked.empty() else CHARACTER_PRESET_STATS.game_appearance(id)
+	if ui.has("save_character_preset"):
+		ui.save_character_preset.disabled = picked.empty()
+		ui.save_character_preset.text = "Save character preset"
+	if picked.empty():
+		_reset_named_appearance()
+		return
+	for group in picked:
+		if group in GEAR.WORN_GROUPS and group != "mask":
+			continue
+		selections[group] = picked[group]
+		_select_ui_value(group, picked[group])
+	# No dye leaks from the last selection when there is no saved preset.
+	# An explicit preview save can still override both colours below.
+	for channel in CHARACTER_PRESET_STATS.HAIR_CHANNELS:
+		color_values[channel] = Color.white
+		color_values_secondary.erase(channel)
+		_apply_channel_colour(channel, false)
+		for suffix in ["", "/tips"]:
+			var key = "color/" + channel + suffix
+			if ui.has(key):
+				ui[key].color = Color.white
+	if id in ["cali", "rouge"]:
+		_on_channel_colour_changed(Color("7d7675") if id == "cali" else Color("9f3616"), "ears")
+		if ui.has("color/ears"):
+			ui["color/ears"].color = color_values.ears
+	if CHARACTER_PRESET_STATS.SAVED_SKIN.has(id) and color_values.has("skin"):
+		var skin = CHARACTER_PRESET_STATS.SAVED_SKIN[id]
+		_on_channel_colour_changed(skin, "skin")
+		if ui.has("color/skin"):
+			ui["color/skin"].color = skin
+	if id == "grasha" and color_values.has("skin"):
+		var orc_skin = COLORS.colour_of("body_color_skin", game_appearance.get("skin_code", "orc1"))
+		_on_channel_colour_changed(orc_skin, "skin")
+		if ui.has("color/skin"):
+			ui["color/skin"].color = orc_skin
+	if axis_values.has("legs"):
+		var leg_fit = game_appearance.get("axes", {}).get("legs", "default")
+		axis_values["legs"] = leg_fit
+		_select_ui_value("axis/legs", leg_fit)
+	var config = ConfigFile.new()
+	coverage_id = "fur_tanuki_belly" if id == "mae" else ""
+	mae_chest_uses_fur = true
+	coverage_colors = COVERAGE.default_colors(coverage_id)
+	if id == "mae":
+		mae_chest_color = coverage_colors[0]
+	skin_contrast = 20.0 if id == "hara" else 0.0
+	tail_scale = 1.0
+	_set_character_slider("tail_size_value", tail_scale)
+	wings_scale = 1.0
+	_apply_character_appearance({
+		"height": height_tier, "axes": {},
+		"proportions": {"head_size": MODIFIERS.modifier("head_size").range.default},
+	})
+	# Game stats are defaults on entry, not locks for the preview editor.
+	_apply_character_appearance(game_appearance)
+	if config.load(CHARACTER_PRESET_FILE) == OK:
+		var saved = config.get_value(id, "appearance", {})
+		if typeof(saved) == TYPE_DICTIONARY and typeof(saved.get("selections")) == TYPE_DICTIONARY:
+			for group in GEAR.WORN_GROUPS:
+				if group != "mask":
+					saved.selections.erase(group)
+		_restore_character_preset(saved, id)
+		if typeof(saved) == TYPE_DICTIONARY:
+			_apply_character_appearance(saved.get("preview_body", {}))
+	if ui.has("mae_chest_uses_fur"):
+		var toggle = ui.mae_chest_uses_fur
+		toggle.set_block_signals(true)
+		toggle.pressed = mae_chest_uses_fur
+		toggle.set_block_signals(false)
+		_refresh_mae_chest_color()
+	for key in ["wings_scale", "skin_contrast"]:
+		var value = wings_scale if key == "wings_scale" else skin_contrast
+		if ui.has(key):
+			_set_character_slider(key, value)
+		_show_character_adjustment(key, value)
+	_select_ui_value("preset", "")
+	_select_ui_value("coverage", coverage_id)
+	_refresh_coverage_pickers()
+	_refresh_all_bindings()
+	_refresh_zone_pickers()
+	_refresh_tail_size_slider()
+	_solve_pose()
+	_rebuild_model()
+
+
+func _reset_named_appearance():
+	var defaults = CATALOGUE.default_selections()
+	for group in defaults:
+		if group in GEAR.WORN_GROUPS:
+			continue
+		selections[group] = defaults[group]
+		_select_ui_value(group, selections[group])
+	coverage_id = ""
+	coverage_colors = []
+	mae_chest_uses_fur = true
+	skin_contrast = 0.0
+	tail_scale = 1.0
+	wings_scale = 1.0
+	_apply_character_appearance({"height": MODIFIERS.HEIGHT_DEFAULT, "axes": CATALOGUE.default_axes(), "proportions": MODIFIERS.defaults()})
+	for channel in CHARACTER_PRESET_STATS.HAIR_CHANNELS + ["skin", "ears"]:
+		if !color_values.has(channel):
+			continue
+		color_values[channel] = Color.white
+		color_values_secondary.erase(channel)
+		_apply_channel_colour(channel, false)
+		for suffix in ["", "/tips"]:
+			var key = "color/" + channel + suffix
+			if ui.has(key):
+				ui[key].color = Color.white
+	for key in ["skin_contrast", "wings_scale"]:
+		var value = 0.0 if key == "skin_contrast" else 1.0
+		if ui.has(key):
+			_set_character_slider(key, value)
+		_show_character_adjustment(key, value)
+	_select_ui_value("coverage", "")
+	_refresh_coverage_pickers()
+	_refresh_all_bindings()
+	_refresh_zone_pickers()
+	_refresh_tail_size_slider()
+	_solve_pose()
+	_rebuild_model()
+
+
+func _save_character_preset(select, button):
+	var id = str(select.get_item_metadata(select.selected))
+	if !CATALOGUE.character_presets().has(id):
+		return
+	var config = ConfigFile.new()
+	var result = config.load(CHARACTER_PRESET_FILE)
+	if result == OK or result == ERR_FILE_NOT_FOUND:
+		var game_appearance = CHARACTER_PRESET_STATS.game_appearance(id)
+		var custom_axes = axis_values.duplicate()
+		var custom_proportions = proportions.duplicate()
+		for key in game_appearance.get("axes", {}):
+			custom_axes.erase(key)
+		for key in game_appearance.get("proportions", {}):
+			custom_proportions.erase(key)
+		config.set_value(id, "appearance", {
+			"selections": selections, "axes": custom_axes,
+			"proportions": custom_proportions, "colors": color_values, "tips": color_values_secondary,
+			# Editor-only overrides. The interaction scene reads the filtered
+			# fields above and retains the actual character's gameplay stats.
+			"preview_body": {"height": height_tier, "axes": axis_values.duplicate(), "proportions": proportions.duplicate()},
+			"zones": zone_values, "coverage": coverage_id, "coverage_colors": coverage_colors,
+			"coverage_configured": true,
+			"mae_chest_uses_fur": mae_chest_uses_fur,
+			"mae_chest_color": mae_chest_color,
+			"named_assets_version": 2,
+			"tail_scale": tail_scale, "nipples_follow": nipples_follow_rule,
+			"lips_follow": lips_follow_rule,
+			"wings_scale": wings_scale, "skin_contrast": skin_contrast,
+		})
+		result = config.save(CHARACTER_PRESET_FILE)
+	button.text = "Saved" if result == OK else "Save failed"
+	if result != OK:
+		push_warning("Could not save character preset: error %s" % result)
+
+
+func _restore_character_preset(saved, id):
+	if typeof(saved) != TYPE_DICTIONARY or saved.empty():
+		return
+	for group in saved.get("selections", {}):
+		if group == "face" and id in ["zephyra", "cali"]:
+			continue
+		var part = saved.selections[group]
+		# Legacy preview saves used named IDs, or the same fox tail for all three.
+		# Keep explicit selections made after the new cuts became available.
+		if int(saved.get("named_assets_version", 0)) < 2 and group in ["ears", "tails"]:
+			var owner = ""
+			if group == "tails" and id in ["cali", "kuro", "zephyra"] and part in ["tail_fox_3", "tail_wolf", ""]:
+				owner = id
+			elif str(part).begins_with("character_") and str(part).ends_with("_" + group):
+				owner = str(part).get_slice("_", 1)
+			if owner != "":
+				part = CATALOGUE.character_presets().get(owner, {}).get(group, part)
+		if id == "kuro" and group == "lips" and part in ["", "lips1"]:
+			continue
+		if !saved.has("named_assets_version"):
+			if group == "tails" and id == "rouge" and part in ["tail_wolf", "tail_wolf_rouge", ""]:
+				continue
+			if id == "lilith" and group == "face":
+				continue
+			if id in ["lilith", "rouge"] and group == "tattoo" and part == "":
+				continue
+		if group == "ears" and CHARACTER_PRESET_STATS.PRIVATE_EARS.has(part):
+			if CHARACTER_PRESET_STATS.PRIVATE_EARS[part] != id:
+				continue
+		elif !CATALOGUE.group_order().has(group) or (part != "" and !CATALOGUE.parts(group).has(part)):
+			continue
+		selections[group] = part
+		_select_ui_value(group, part)
+	_apply_character_appearance({
+		"height": height_tier,
+		"axes": saved.get("axes", {}),
+		"proportions": saved.get("proportions", {}),
+	})
+	tail_scale = clamp(float(saved.get("tail_scale", 1.0)), 0.5, 1.5)
+	wings_scale = clamp(float(saved.get("wings_scale", wings_scale)), 0.5, 1.5)
+	skin_contrast = clamp(float(saved.get("skin_contrast", skin_contrast)), -100.0, 100.0)
+	if id == "mae":
+		mae_chest_uses_fur = bool(saved.get("mae_chest_uses_fur", true))
+		mae_chest_color = saved.get("mae_chest_color", mae_chest_color)
+	if ui.has("tail_size_value"):
+		_set_character_slider("tail_size_value", tail_scale)
+	# Older Mae saves recorded an empty row because the belly option did not exist.
+	if id != "mae" or saved.get("coverage_configured", false) or !str(saved.get("coverage", "")).empty():
+		coverage_id = saved.get("coverage", coverage_id)
+		coverage_colors = saved.get("coverage_colors", COVERAGE.default_colors(coverage_id))
+	_select_ui_value("coverage", coverage_id)
+	nipples_follow_rule = saved.get("nipples_follow", true)
+	lips_follow_rule = saved.get("lips_follow", true)
+	color_values_secondary = saved.get("tips", {}).duplicate()
+	for channel in color_values:
+		if saved.get("colors", {}).has(channel):
+			if channel == "ears" and id in ["cali", "rouge"] and int(saved.get("named_assets_version", 0)) < 2 and saved.colors[channel] == Color.white:
+				color_values[channel] = saved.colors.get("tail", color_values[channel])
+			else:
+				color_values[channel] = saved.colors[channel]
+		if ui.has("color/" + channel):
+			ui["color/" + channel].color = color_values[channel]
+		if ui.has("color/" + channel + "/tips"):
+			ui["color/" + channel + "/tips"].color = color_values_secondary.get(channel, Color.white)
+		_apply_channel_colour(channel, false)
+	if color_values.has("skin"):
+		# Older saves can contain stale paint values for the alternate channels.
+		_apply_channel_colour("skin", false)
+	for channel in zone_values:
+		var colors = saved.get("zones", {}).get(channel, [])
+		if colors.size() != zone_values[channel].size():
+			continue
+		zone_values[channel] = colors
+		for i in range(colors.size()):
+			var key = "color/%s/zone%d" % [channel, i]
+			if ui.has(key):
+				ui[key].color = colors[i]
+		_apply_zone_colours(channel, false)
+
+
+func _apply_character_appearance(appearance):
+	if appearance.empty():
+		return
+	height_tier = appearance.height
+	if ui.has("height"):
+		_set_character_slider("height", MODIFIERS.HEIGHT_ORDER.find(height_tier))
+		ui["height_label"].text = height_tier
+	for axis in appearance.axes:
+		if axis_values.has(axis):
+			axis_values[axis] = appearance.axes[axis]
+			_select_ui_value("axis/" + axis, axis_values[axis])
+	for key in appearance.proportions:
+		if !proportions.has(key):
+			continue
+		proportions[key] = appearance.proportions[key]
+		if ui.has(key):
+			_set_character_slider(key, proportions[key])
+			_update_proportion_label(key)
+		if ui.has("proportion/" + key):
+			var steps = MODIFIERS.modifier(key).steps
+			_select_ui_value("proportion/" + key, _proportion_step(key, steps))
+
+
+func _set_character_slider(key, value):
+	var slider = ui.get(key)
+	if !(slider is Range):
+		return
+	slider.set_block_signals(true)
+	slider.value = value
+	slider.set_block_signals(false)
 
 
 func _make_select(parent, label_text, channels = []):
@@ -2744,7 +4133,7 @@ func _add_picker_button(parent, channel_id, secondary):
 # palette the game paints from is offered directly; the names go in the tooltip
 # because a preset is only a square.
 func _add_swatches(picker, channel_id):
-	var swatches = COLORS.swatches(channel_id)
+	var swatches = COLORS.swatches("skin" if str(channel_id).begins_with("anatomy_penis") else channel_id)
 	if swatches.empty():
 		return
 	var names = []
@@ -2814,7 +4203,7 @@ func _on_zone_colour_changed(colour, channel_id, zone_index):
 	_apply_zone_colours(channel_id)
 
 
-func _apply_zone_colours(channel_id):
+func _apply_zone_colours(channel_id, propagate = true):
 	var material = channel_materials.get(channel_id)
 	if material == null:
 		return
@@ -2824,13 +4213,18 @@ func _apply_zone_colours(channel_id):
 		# White means the band keeps the art's own colour and falls through to
 		# the plain colour, the same convention the other pickers use.
 		material.set_shader_param("zone%d_on" % (i + 1), 0.0 if _is_neutral(colour) else 1.0)
-	_propagate_channel(channel_id)
+	if propagate:
+		_propagate_channel(channel_id)
 
 
 # Shows only the zone pickers the worn parts can actually use.
 func _refresh_zone_pickers():
 	for channel_id in CATALOGUE.color_channels().keys():
 		var zones = CATALOGUE.channel_zones(channel_id, selections)
+		# Alternatives are outside wardrobe composition. Keep the clothing
+		# shader's three hue-zone controls available for their own palette.
+		if str(channel_id).begins_with("anatomy_falos/"):
+			zones = range(CATALOGUE.zone_hues().size())
 		for i in range(CATALOGUE.zone_hues().size()):
 			var key = "color/%s/zone%d" % [channel_id, i]
 			if ui.has(key):
@@ -2838,10 +4232,10 @@ func _refresh_zone_pickers():
 
 
 # skin_alternate channels take the body's colour too: the split is only for fur masks.
-const CHANNEL_MIRRORS = {"skin": "skin_alternate"}
+const CHANNEL_MIRRORS = {"skin": "skin_alternate", "skin_alternate": "skin_alternate_2"}
 
 
-func _apply_channel_colour(channel_id):
+func _apply_channel_colour(channel_id, propagate = true):
 	var material = channel_materials.get(channel_id)
 	if material == null:
 		return
@@ -2858,7 +4252,8 @@ func _apply_channel_colour(channel_id):
 	material.set_shader_param("recolor", primary)
 	material.set_shader_param("recolor2", secondary)
 	material.set_shader_param("strength", 0.0 if !has_primary and !has_secondary else 1.0)
-	_propagate_channel(channel_id)
+	if propagate:
+		_propagate_channel(channel_id)
 	var mirror = str(CHANNEL_MIRRORS.get(channel_id, ""))
 	if mirror != "" and channel_materials.has(mirror):
 		color_values[mirror] = color_values[channel_id]
@@ -2866,7 +4261,7 @@ func _apply_channel_colour(channel_id):
 			color_values_secondary[mirror] = color_values_secondary[channel_id]
 		else:
 			color_values_secondary.erase(mirror)
-		_apply_channel_colour(mirror)
+		_apply_channel_colour(mirror, propagate)
 
 
 # A mesh's own material: the channel's colours plus the map from atlas UV back to
@@ -2920,7 +4315,16 @@ func _apply_coverage(material, channel_id, slot_name = ""):
 	if channel.get("coverage_alternate_2", false):
 		alternate = 2
 	var layers = COVERAGE.layers(coverage_id, alternate)
-	if coverage_id.empty() or layers.empty() or !channel.get("coverage", false) or !_coverage_available():
+	var pattern = COVERAGE.pattern(coverage_id)
+	var pattern_slots = pattern.get("slots", [])
+	var color = _body_fit.solid_coverage(channel, pattern, slot_name)
+	if color != null:
+		material.set_shader_param("coverage_count", 0)
+		material.set_shader_param("coverage_base_on", 0.0)
+		material.set_shader_param("coverage_solid_color", color)
+		material.set_shader_param("coverage_solid_on", 1.0)
+		return
+	if coverage_id.empty() or layers.empty() or !channel.get("coverage", false) or !_coverage_available() or (!pattern_slots.empty() and !(slot_name in pattern_slots)):
 		material.set_shader_param("coverage_count", 0)
 		return
 	material.set_shader_param("coverage_count", min(layers.size(), COVERAGE.MAX_LAYERS))
@@ -2953,7 +4357,7 @@ func _propagate_channel(channel_id):
 	var template = channel_materials.get(channel_id)
 	if template == null:
 		return
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		if record.get("channel", "") != channel_id or !is_instance_valid(record.polygon):
 			continue
 		var material = record.polygon.material
@@ -3022,9 +4426,7 @@ func _sorted_modifiers():
 	for modifier_id in MODIFIERS.BREAST_MODIFIER_ORDER:
 		result.erase(modifier_id)
 	result.sort()
-	# The hair lengths sit apart from the build sliders: they are per layer rather
-	# than per bone, and reading them next to each other is what makes them
-	# legible as four independent lengths.
+	# Keep the controls for individual mesh layers together.
 	var ordered = (
 		MODIFIERS.LAYER_MODIFIERS.keys()
 		+ result
@@ -3129,6 +4531,8 @@ func _text(key):
 
 func _on_select_changed(_item_index, group_id, select):
 	selections[group_id] = select.get_item_metadata(select.selected)
+	if group_id == "tails":
+		_refresh_tail_size_slider()
 	if group_id == "body":
 		_follow_body_tag()
 		_refresh_coverage_pickers()
@@ -3278,9 +4682,18 @@ func _on_preset_selected(_item_index, select):
 	if preset_id.empty():
 		return
 	selections = CATALOGUE.apply_preset(selections, preset_id)
+	if ui.has("character_preset") and !active_named_preset.empty():
+		# OptionButton.select() does not emit item_selected.
+		_select_ui_value("character_preset", "")
+		_on_character_selected(ui.character_preset.selected, ui.character_preset)
+	# Match the race-driven leg selection used by Doll2View in the game.
+	if axis_values.has("legs"):
+		axis_values["legs"] = "orc" if preset_id in ["orc", "goblin"] else "default"
+		_select_ui_value("axis/legs", axis_values["legs"])
 	_follow_body_tag()
 	for group_id in selections.keys():
 		_select_ui_value(group_id, selections[group_id])
+	_refresh_tail_size_slider()
 	_solve_pose()
 	_rebuild_model()
 
@@ -3294,13 +4707,20 @@ func _select_ui_value(key, value):
 func _rebuild_model():
 	if !skeleton:
 		return
+	_sync_hand_up_toggle()
 	_sync_pose_offsets()
 	var authored_animation_attachments = _animation_attachments()
 	animation_signature = _animation_signature().hash()
-	var worn = _worn_selections()
+	animation_attachment_signature = authored_animation_attachments.hash()
+	var worn = _worn_selections(_shows_posed_genitals(authored_animation_attachments))
+	part_hidden_slots = CATALOGUE.hidden_by_parts(worn)
+	if str(worn.get("animal_body", "")) == "kentaur_body":
+		_hide_centaur_lower_partner_slots()
 	composed = CATALOGUE.compose(worn, axis_values, hidden_slots)
 	_apply_say_lips(worn)
 	animation_attachments = _match_animated_hands(authored_animation_attachments, worn)
+	animation_attachments = _match_animated_body(animation_attachments)
+	mixed_blowjob_clipping = _mixed_blowjob_clips()
 	composed_textures = CATALOGUE.compose_textures(worn)
 	composed_unpainted = CATALOGUE.unpainted_slots(worn)
 	# A stripped character keeps the pieces of the set that are not there for
@@ -3331,6 +4751,7 @@ func _rebuild_model():
 		composed.erase("breasts_beastkin_many")
 		composed_textures.erase("breasts_beastkin_many")
 	if model_root != null:
+		model_root.hide()
 		model_root.queue_free()
 	mesh_records.clear()
 	gradient_bounds.clear()
@@ -3340,18 +4761,32 @@ func _rebuild_model():
 	_bake_bone_hierarchy()
 	rendered_meshes = 0
 	var rows = {}
+	var clipping = {}
 	for slot in _draw_ordered_slots():
 		var attachment = _resolve_attachment(slot)
-		if attachment.empty():
+		if attachment.get("type", "") == "clipping":
+			# Spine does not nest masks. An end equal to the start slot means
+			# clip through the rest of the draw order, not an empty interval.
+			if clipping.empty():
+				clipping = {"slot": slot, "attachment": attachment}
 			continue
-		_add_attachment(slot, attachment, rows)
+		if !attachment.empty():
+			_add_attachment(slot, attachment, rows, clipping)
+		# The end slot is inclusive, even when it has no visible attachment.
+		if !clipping.empty() and str(slot.name) == str(clipping.attachment.get("end", "")):
+			clipping = {}
+	_ear_fit.bind(mesh_records, selections.get("ears", ""))
+	_body_fit.fit_ears()
+	_bind_vaginal_opening_clip()
+	_rebuild_xray(rows)
 	# The screens all re-pose straight after a rebuild and would have caught this
 	# on that call; the preview's own rebuilds do not, so a layer that has only
 	# just been put on is solved here rather than left a frame behind.  Costs a
 	# whole frame's worth of solving, which is why it waits to be needed.
 	if _drawn_layer_was_skipped():
 		_solve_pose()
-		_update_mesh_geometry()
+		# The old outfit bindings still point at the previous model_root.
+		_update_mesh_geometry(false)
 		_recompute_gradient_bounds()
 	_apply_gradient_bounds()
 	# The model node is new, so the view has to be put back onto it.
@@ -3359,30 +4794,231 @@ func _rebuild_model():
 	# Only ever measured on the first build of a doll; afterwards the offset is
 	# held so a change of outfit or pose cannot slide the doll around.
 	_measure_model_offset()
+	if _outfit != null:
+		_outfit.bind(self)
+		_outfit.apply(self)
 	# print("Doll2Preview: created %d mesh slots from %d Spine slots." % [rendered_meshes, slot_data.size()])
+
+
+# The legs-up takes key the rear mesh. The standing take exposes the lower
+# body with the ordinary pelvis, including when composed with other takes.
+func _shows_posed_genitals(authored_attachments):
+	if posed_genitals.empty():
+		return false
+	if !str(authored_attachments.get("ass", "")).empty():
+		return true
+	for animation_name in animation_states:
+		if !animation_states[animation_name]:
+			continue
+		var owners = composed_info.get(animation_name, {}).get("owners", {})
+		if owners.get("lower", animation_name) == "sex_standing":
+			return true
+	return false
 
 
 # What the doll actually has on, once the undress buttons have had their say.
 # The dropdowns go on showing what was picked - stripping a character is not the
 # same as choosing nothing - so the level is applied on the way to the model.
-func _worn_selections():
+func _worn_selections(show_posed_genitals):
 	var level = GEAR.normalise(undress_level)
-	if level == GEAR.DRESSED:
+	if level == GEAR.DRESSED and !show_posed_genitals:
 		return selections
 	var result = selections.duplicate()
-	if level == GEAR.NAKED:
-		for group_id in GEAR.WORN_GROUPS:
-			result[group_id] = ""
-		return result
-	if level == GEAR.UNDERWEAR:
-		# what a character with an empty underwear slot is given
-		result["outfit"] = GEAR.default_underwear(doll_id)
-		return result
-	# `bare` keeps the set that is picked instead of the character's underwear, so
-	# any set can be looked at with its covering pieces taken off - which is the
-	# question this level is here to answer.  The weapons go with the clothes.
-	result["weapon_belt"] = ""
-	result["weapon_back"] = ""
+	if show_posed_genitals:
+		result["genitals"] = posed_genitals
+	match level:
+		GEAR.NAKED:
+			for group_id in GEAR.WORN_GROUPS:
+				result[group_id] = ""
+		GEAR.UNDERWEAR:
+			result["outfit"] = GEAR.default_underwear(doll_id)
+		GEAR.BARE:
+			# The selected cut stays on, with its covering slots hidden.
+			result["weapon_belt"] = ""
+			result["weapon_back"] = ""
+	return result
+
+
+func _hide_centaur_lower_partner_slots():
+	for animation_name in _ordered_active_animations():
+		var lower_slots = []
+		if composed_info.has(animation_name):
+			# A mixed pose may move a partner to a different free front slot.
+			var roles = composed_info[animation_name].get("slots", {})
+			for slot_name in roles:
+				if roles[slot_name] in ["vaginal", "anal"]:
+					lower_slots.append(slot_name)
+		else:
+			lower_slots = CENTAUR_LOWER_PREVIEW_SLOTS.get(animation_name, []).duplicate()
+			var authored = COMPOSER.TAKE_PENISES.get(animation_name, {})
+			for slot_name in authored:
+				if authored[slot_name][1] == "lower":
+					lower_slots.append(slot_name)
+		for slot_name in lower_slots:
+			part_hidden_slots[slot_name] = true
+			if PARTNER_FRONT_EFFECT_SLOTS.has(slot_name):
+				part_hidden_slots[PARTNER_FRONT_EFFECT_SLOTS[slot_name]] = true
+
+
+func _is_anatomy_animation(animation_name):
+	return animation_name in ANATOMY_ANIMATIONS or str(animation_name).begins_with(COMPOSED_PREFIX)
+
+
+func _anatomy_animation_active():
+	if doll_id != "female":
+		return false
+	for animation_name in animation_states.keys():
+		if _is_anatomy_animation(animation_name) and bool(animation_states[animation_name]):
+			return true
+	return false
+
+
+func _ass_animation_active():
+	if doll_id != "female":
+		return false
+	for animation_name in animation_states:
+		if animation_states[animation_name]:
+			var lower_take = composed_info.get(animation_name, {}).get("owners", {}).get("lower", animation_name)
+			if lower_take in ASS_ANIMATIONS:
+				return true
+	return false
+
+
+# Registers the pose a recipe describes (see doll2_pose_composer.gd) and returns
+# its animation name, or "" when this rig has no such takes.
+func compose_pose(recipe):
+	if skeleton.empty():
+		return ""
+	var name = COMPOSED_PREFIX + str(hash(var2str(recipe)))
+	var animations = skeleton.get("animations", {})
+	if composed_info.has(name) and animations.has(name):
+		return name
+	if pose_composer == null:
+		pose_composer = COMPOSER.new(skeleton)
+	var built = pose_composer.compose(recipe)
+	if built == null:
+		return ""
+	animations[name] = built.animation
+	animation_durations[name] = built.duration
+	composed_info[name] = built
+	return name
+
+
+# Plays a pose in place of whatever pose was running; overlays carry on.
+func play_pose(animation_name):
+	if !skeleton.get("animations", {}).has(animation_name) or bool(animation_states.get(animation_name, false)):
+		return
+	animation_times[animation_name] = 0.0
+	_on_animation_toggled(true, animation_name)
+
+
+func _uses_handjob(animation_name):
+	for take in composed_info.get(animation_name, {}).get("takes", [animation_name]):
+		# The standalone combo also contains both handjob tracks.
+		if "handjob" in str(take) or take == "test_combo":
+			return true
+	return false
+
+
+func _handjob_active():
+	for take in animation_states:
+		if animation_states[take] and _uses_handjob(take):
+			return true
+	return false
+
+
+func _hand_up_active():
+	return bool(animation_states.get(HAND_UP_ANIMATION, false))
+
+
+func can_play_hand_up_with(take):
+	return !str(take).empty() and animation_states.has(HAND_UP_ANIMATION) and !_uses_handjob(take)
+
+
+func set_hand_up(enabled):
+	if !animation_states.has(HAND_UP_ANIMATION) or _hand_up_active() == bool(enabled):
+		return
+	if enabled:
+		play_pose(HAND_UP_ANIMATION)
+	else:
+		_on_animation_toggled(false, HAND_UP_ANIMATION)
+
+
+func _sync_hand_up_toggle():
+	var toggle = ui.get("animation_" + HAND_UP_ANIMATION, null)
+	if !is_instance_valid(toggle):
+		return
+	toggle.set_block_signals(true)
+	toggle.pressed = _hand_up_active()
+	toggle.disabled = _handjob_active()
+	toggle.set_block_signals(false)
+
+
+func set_chest_touch(enabled):
+	if enabled:
+		play_pose("tithand2")
+	else:
+		var active = _tithand_take()
+		if !active.empty():
+			_on_animation_toggled(false, active)
+
+
+func stop_poses(include_side = false):
+	var stopped = false
+	for animation_name in animation_states.keys():
+		if !animation_states[animation_name]:
+			continue
+		if str(animation_name).begins_with(COMPOSED_PREFIX) or (include_side and (_is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION)):
+			animation_states[animation_name] = false
+			animation_times[animation_name] = 0.0
+			pose_start_ramps.erase(animation_name)
+			stopped = true
+	return stopped
+
+
+# How each partner penis is drawn: slot -> {kind = "penis" | "falos" | "furry",
+# colour = Color or null}.  A slot left out goes back to the plain art in its own
+# colour.  True when an attachment changed, which needs a rebuild; a colour does not.
+func set_partner_penises(styles):
+	var changed = false
+	for slot_name in ANATOMY_ALTERNATIVES.keys() + ANATOMY_FURRY_ONLY.keys():
+		var style = styles.get(slot_name, {})
+		var variants = _anatomy_variants(slot_name)
+		var wanted = "penis"
+		if str(style.get("kind", "")) == "falos" and variants.has("falos"):
+			wanted = "falos"
+		elif str(style.get("kind", "")) == "furry":
+			for key in variants.keys():
+				if str(key).ends_with("_f"):
+					wanted = key
+		if _selected_anatomy_variant(slot_name) != wanted:
+			changed = true
+		anatomy_alternatives[slot_name] = wanted
+		var channel = _anatomy_colour_channel(slot_name, "penis")
+		if color_values.has(channel):
+			if !partner_colour_defaults.has(channel):
+				partner_colour_defaults[channel] = color_values[channel]
+			var colour = style.get("colour", null)
+			color_values[channel] = colour if colour != null else partner_colour_defaults[channel]
+			_apply_channel_colour(channel)
+	return changed
+
+
+# Use the selected body's counterpart, including attachment names that do not
+# contain a beastkin suffix. The catalogue routes them by their source folder.
+func _match_animated_body(authored):
+	var anatomy_active = _anatomy_animation_active()
+	if !anatomy_active and !_hand_up_active():
+		return authored
+	var result = authored.duplicate()
+	for slot_name in ANATOMY_SLOTS:
+		if !anatomy_active and !HAND_UP_FINGERS.has(slot_name):
+			continue
+		if !result.has(slot_name) or str(result[slot_name]).empty():
+			continue
+		if slot_name in SHARED_ANATOMY_SLOTS:
+			continue
+		result[slot_name] = str(composed.get(slot_name, ""))
 	return result
 
 
@@ -3399,19 +5035,6 @@ func _draw_ordered_slots():
 	return result
 
 
-# A flat chest draws no breasts, so the nipples a piercing goes through are the
-# torso's own, drawn under the torso's clothing.  The piercing goes down there
-# with them: at its export place above the breasts it would sit on top of a top
-# the nipples are under, and clear of the sheer one they are seen through.
-const FLAT_CHEST_DRAW_ORDER_FIXES = [{"slot": "piercing_nipple_1_0", "before": "equip_torso"}]
-
-# A belly that size pushes what hangs under it forward instead of hiding it.
-const PREGNANT_DRAW_ORDER_FIXES = [
-	{"slot": "dick", "after": "pregnancy_belly"},
-	{"slot": "testicle", "after": "pregnancy_belly"},
-]
-
-
 # The order to draw in: the catalogue's, unless a running animation reorders the
 # slots itself.  An authored pose does that - the doll folds its arms in front of
 # the body in `idle2` and behind it everywhere else, which is a draw order change
@@ -3419,36 +5042,100 @@ const PREGNANT_DRAW_ORDER_FIXES = [
 func _current_draw_order():
 	var animated = _animation_draw_order()
 	var order = animated if !animated.empty() else CATALOGUE.draw_order()
-	order = _apply_selected_ear_draw_order(order.duplicate())
-	if chest_is_flat():
-		# on a copy: the catalogue's order is the one every doll on the rig reads
-		order = _apply_draw_order_fixes(order.duplicate(), FLAT_CHEST_DRAW_ORDER_FIXES)
-	if composed.has("pregnancy_belly"):
-		order = _apply_draw_order_fixes(order.duplicate(), PREGNANT_DRAW_ORDER_FIXES)
+	order = _body_fit.body_order(order.duplicate())
+	_insert_named_leg_layers(order)
+	if !_tithand_take().empty() and _front_handjob_active() and order.has("semen_pm2"):
+		for slot_name in TITHAND_DRAW_ORDER:
+			order.erase(slot_name)
+		var insertion = order.find("semen_pm2") + 1
+		for slot_name in TITHAND_DRAW_ORDER:
+			order.insert(insertion, slot_name)
+			insertion += 1
+	if doll_id == "female" and !animated.empty() and !_uses_character_order():
+		OUTFIT.LAYERS.keep_sleeves_above_arms(self, order)
+	order = _body_fit.animal_back_order(order)
+	if _hand_up_active():
+		order = _apply_draw_order_fixes(order, HAND_UP_DRAW_ORDER)
+	order = _body_fit.detail_order(order)
+	OUTFIT.LAYERS.keep_winter_gear_above_skin(self, order)
+	_body_fit.finish_leg_order(order)
+	_fix_raised_outfit_layers(order)
+	_match_race_leg_layers(order)
+	# The final animated order can move torso scales above the collar.
+	var collar = order.find("equip_collar")
+	if collar >= 0:
+		for scale_slot in ["race_torso_lower", "race_torso"]:
+			if order.find(scale_slot) > order.find("equip_collar"):
+				_apply_draw_order_fixes(order, [{"slot": scale_slot, "before": "equip_collar"}])
 	return order
 
 
-func _apply_selected_ear_draw_order(order):
-	var ear_part = str(selections.get("ears", ""))
-	var anchor = ""
-	if UPPER_EAR_PARTS.has(ear_part):
-		anchor = "hairs_base"
-	elif EARS_BEHIND_HAIR_PARTS.has(str(selections.get("hair", ""))):
-		anchor = "hairs_base"
-	elif FRINGE_BACK_EAR_PARTS.has(ear_part):
-		# Human ears stay between the base hair and its fringe. Enforce this on
-		# animated draw orders too, where the export may move the ears forward.
-		anchor = "hairs_fringe"
-	else:
-		return order
-	var from = order.find("ears")
-	var hair = order.find(anchor)
-	if from < 0 or hair < 0:
-		return order
-	order.remove(from)
-	hair = order.find(anchor)
-	order.insert(hair, "ears")
-	return order
+func _match_race_leg_layers(order):
+	if doll_id != "female":
+		return
+	for side in ["left", "right"]:
+		var race = "race_leg_" + side
+		if !composed.has(race) or !order.has(race):
+			continue
+		var cap = side.substr(0, 1).to_upper()
+		var anchor = "leg_" + side
+		for name in ["leg" + cap.to_lower() + "_muscle", "Hip" + cap, "Hip" + cap + "_up",
+				"Hip" + cap + "_muscle", "Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle"]:
+			if order.find(name) > order.find(anchor) and _body_slot_visible(name):
+				anchor = name
+		if order.find(race) < order.find(anchor):
+			_apply_draw_order_fixes(order, [{"slot":race, "after":anchor}])
+		for gear in ["equip_hip_" + side, "equip_shin_" + side, "equip_leg_" + side]:
+			if composed.has(gear) and order.has(gear) and order.find(gear) < order.find(race):
+				_apply_draw_order_fixes(order, [{"slot":gear, "after":race}])
+
+
+func _fix_raised_outfit_layers(order):
+	if doll_id != "female" or !_alternate_hips_active():
+		return
+	var belt = str(composed.get("equip_pelvis", ""))
+	if belt.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or belt.begins_with(CHARACTER_PRESET_STATS.HEL_PATH):
+		return
+	var ana = belt.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+	if !ana and active_named_preset.empty() and !str(selections.get("head", "")).begins_with("character_"):
+		return
+	if !belt.empty():
+		var anchor = "pelvis"
+		for name in ["pelvis_muscle", "race_pelvis", "vagina2", "vagina2_muscle"]:
+			if order.find(name) > order.find(anchor):
+				anchor = name
+		if ana:
+			var first = order.size()
+			for name in ["HipL_up", "HipR_up", "ShinL", "ShinR"]:
+				if order.has(name):
+					first = min(first, order.find(name))
+			if first < order.size():
+				_apply_draw_order_fixes(order, [{"slot":"equip_pelvis", "before":order[first]}])
+		elif order.find("equip_pelvis") < order.find(anchor):
+			_apply_draw_order_fixes(order, [{"slot":"equip_pelvis", "after":anchor}])
+	for side in ["left", "right"]:
+		var cap = side.substr(0, 1).to_upper()
+		var front = "Hip" + cap + "_up"
+		for name in ["Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle", "race_leg_" + side]:
+			if order.find(name) > order.find(front):
+				front = name
+		for limb in ["hip", "shin", "leg"]:
+			var gear = "equip_" + limb + "_" + side
+			if !composed.has(gear) or !order.has(gear):
+				continue
+			if order.find(gear) < order.find(front):
+				_apply_draw_order_fixes(order, [{"slot":gear, "after":front}])
+			front = gear
+
+
+func _front_handjob_active():
+	for animation_name in animation_states:
+		if !animation_states[animation_name]:
+			continue
+		var takes = composed_info.get(animation_name, {}).get("takes", [animation_name])
+		if "handjob1" in takes or "handjob2" in takes:
+			return true
+	return false
 
 
 # Spine's DrawOrderTimeline, worked out over the export's own slot order because
@@ -3456,55 +5143,97 @@ func _apply_selected_ear_draw_order(order):
 # corrections are rules rather than positions, so they are re-applied afterwards
 # instead of being carried through the shuffle - the arms cross the tattoo slot
 # on their way forward, and an index would land one slot out.
+func _uses_character_order():
+	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT, CHARACTER_PRESET_STATS.HARA_OUTFIT, CHARACTER_PRESET_STATS.HEL_OUTFIT]
+
+
+func _draw_order_timeline(animation_name):
+	# Keep the base take's draw order. The tithand/handjob rule above moves
+	# just the hand and arm slots that need to cross in that combination.
+	if _is_sex_side_animation(animation_name) or animation_name == HAND_UP_ANIMATION:
+		return []
+	var data = _animation_data(animation_name)
+	var timeline = data.get("drawOrder", [])
+	if _uses_character_order() and data.has("cali_order"):
+		timeline = data.cali_order
+	# Small/flat chests keep titjob's endpoint order throughout the take
+	# (test_combo and a composed pose with titjob's chest carry its keys). Filter
+	# at runtime so changing size restores the authored keys immediately.
+	var titjob_keys = animation_name in ["titjob", "test_combo"] or "titjob" in composed_info.get(animation_name, {}).get("takes", [])
+	if doll_id == "female" and titjob_keys and str(axis_values.get("tits_size", "")) in ["small", "flat"] and timeline.size() > 2:
+		return [timeline[0], timeline[timeline.size() - 1]]
+	return timeline
+
+
 func _animation_draw_order():
 	var entry = []
+	var source_order = []
 	for animation_name in _ordered_active_animations():
-		var timeline = skeleton.get("animations", {}).get(animation_name, {}).get("drawOrder", [])
+		var timeline = _draw_order_timeline(animation_name)
+		var data = _animation_data(animation_name)
+		if selections.get("outfit", "") == CHARACTER_PRESET_STATS.ERDYNA_OUTFIT and !data.has("cali_order") and animation_name in ["idle1", "idle3"]:
+			entry = []
+			source_order = skeleton.get("cali_order_slots", [])
+			continue
+		var cali = _uses_character_order() and data.has("cali_order")
 		if timeline.empty():
+			if cali and !_is_sex_side_animation(animation_name) and animation_name != HAND_UP_ANIMATION:
+				entry = []
+				source_order = skeleton.get("cali_order_slots", [])
 			continue
 		var time = float(animation_times.get(animation_name, 0.0))
 		for frame in timeline:
 			if float(frame.get("time", 0.0)) <= time:
 				entry = frame.get("offsets", [])
-	if entry.empty():
+				source_order = skeleton.get("cali_order_slots", []) if cali else data.get("draw_order_source_slots", [])
+	if entry.empty() and source_order.empty():
 		return []
 	var order = CATALOGUE.slot_order()
-	var count = order.size()
-	var offsets = []
-	for offset in entry:
-		var index = order.find(str(offset.get("slot", "")))
-		if index >= 0:
-			offsets.append({"index": index, "offset": int(offset.get("offset", 0))})
-	offsets.sort_custom(self, "_sort_draw_offsets")
-	var placed = []
-	placed.resize(count)
-	for i in range(count):
-		placed[i] = -1
-	var unchanged = []
-	var original = 0
-	for offset in offsets:
-		while original != offset.index:
-			unchanged.append(original)
-			original += 1
-		var destination = original + offset.offset
-		if destination >= 0 and destination < count:
-			placed[destination] = original
-		else:
-			unchanged.append(original)
-		original += 1
-	while original < count:
-		unchanged.append(original)
-		original += 1
-	var result = []
-	result.resize(count)
-	var cursor = unchanged.size()
-	for i in range(count - 1, -1, -1):
-		if placed[i] >= 0:
-			result[i] = order[placed[i]]
-		else:
-			cursor -= 1
-			result[i] = order[unchanged[cursor]] if cursor >= 0 else order[i]
-	return _apply_draw_order_fixes(result)
+	if source_order.empty():
+		return _decode_draw_order(order, entry)
+	# Slots absent from the artist export keep their engine positions.
+	var authored = []
+	var missing = []
+	for name in _decode_draw_order(source_order, entry, !_uses_character_order()):
+		if name in order:
+			authored.append(name)
+		elif CHARACTER_PRESET_STATS.SANTA_LIMBS.has(name) and _is_named_leg_layer(name):
+			missing.append([authored.size(), name])
+	var result = order.duplicate()
+	var cursor = 0
+	for i in range(result.size()):
+		if result[i] in source_order:
+			result[i] = authored[cursor]
+			cursor += 1
+	for layer in missing:
+		var before = result.find(authored[layer[0]]) if layer[0] < authored.size() else result.size()
+		result.insert(before, layer[1])
+	return result
+
+
+func _is_named_leg_layer(slot_name):
+	var piece = str(composed.get(slot_name, ""))
+	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+
+
+func _insert_named_leg_layers(order):
+	# Non-donor poses have no split clothing slots in the baked catalogue.
+	# Leave the authored order alone when the timeline already placed them.
+	for side in ["left", "right"]:
+		var cap = side.substr(0, 1).to_upper()
+		var after = -1
+		for anchor in ["Hip" + cap, "Hip" + cap + "_up", "Hip" + cap + "_muscle",
+				"Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle", "equip_leg_" + side]:
+			after = max(after, order.find(anchor))
+		for layer in ["equip_hip_" + side, "equip_shin_" + side]:
+			if _is_named_leg_layer(layer) and !order.has(layer):
+				after += 1
+				order.insert(after, layer)
+
+
+func _decode_draw_order(order, entry, apply_catalogue_fixes = true):
+	var result = COMPOSER.decode_draw_order(order, entry)
+	return _apply_draw_order_fixes(result) if apply_catalogue_fixes else result
 
 
 # Small enough to compute every frame: what the animations say about the slots
@@ -3512,7 +5241,7 @@ func _animation_draw_order():
 func _animation_signature():
 	var result = [_animation_attachments()]
 	for animation_name in _ordered_active_animations():
-		var timeline = skeleton.get("animations", {}).get(animation_name, {}).get("drawOrder", [])
+		var timeline = _draw_order_timeline(animation_name)
 		if timeline.empty():
 			continue
 		var time = float(animation_times.get(animation_name, 0.0))
@@ -3522,10 +5251,6 @@ func _animation_signature():
 				index = i
 		result.append([animation_name, index])
 	return result
-
-
-func _sort_draw_offsets(first, second):
-	return int(first.index) < int(second.index)
 
 
 # `{"slot": x, "before": y}` / `{"slot": x, "after": y}`: x is lifted
@@ -3556,10 +5281,28 @@ func _apply_draw_order_fixes(order, fixes = null):
 # one pose's hands on another pose's arms.
 func _animation_attachments():
 	var result = {}
+	var cum_slots = _cum_visible_slots()
+	var fingers_active = _partner_hand_pose_active()
 	for animation_name in _ordered_active_animations():
-		var timelines = skeleton.get("animations", {}).get(animation_name, {}).get("slots", {})
+		var tithand_overlay = _is_sex_side_animation(animation_name)
+		# The tithand take hides gg_hand when played alone. In a combination,
+		# the main pose owns that hand and the overlay adds gg_hand2/gg_hand3.
+		var preserve_fingers_hand = tithand_overlay and fingers_active
+		if tithand_overlay or _is_partner_hand_pose(animation_name):
+			# Alpha-only hand tracks use this take's setup cut, not a hand
+			# attachment left behind by the independently running base pose.
+			for slot in slot_data:
+				var slot_name = str(slot.name)
+				if slot_name in PARTNER_HAND_SLOTS and !(preserve_fingers_hand and slot_name == "gg_hand"):
+					result[slot_name] = str(slot.get("attachment", ""))
+		var timelines = _animation_data(animation_name).get("slots", {})
 		var time = float(animation_times.get(animation_name, 0.0))
 		for slot_name in timelines.keys():
+			if preserve_fingers_hand and slot_name == "gg_hand":
+				continue
+			if str(slot_name).begins_with("semen_") and !cum_slots.has(slot_name):
+				result[slot_name] = ""
+				continue
 			var keys = timelines[slot_name].get("attachment", [])
 			var value = null
 			var found = false
@@ -3567,8 +5310,15 @@ func _animation_attachments():
 				if float(key.get("time", 0.0)) <= time:
 					value = key.get("name", null)
 					found = true
-			if found and value != null:
-				result[slot_name] = str(value)
+			if found:
+				# These takes hide setup leg gear in Spine, but the selected outfit
+				# owns it here. Ignore only hide keys, preserving explicit swaps.
+				if animation_name in ["anal_missionary", "double_pen", "sex_missionary", "test_combo"] and slot_name in ["equip_leg_left", "equip_leg_right"] and (value == null or str(value).empty()):
+					continue
+				# A missing/null name is an explicit hide key, not an absent track.
+				result[slot_name] = str(value) if value != null else ""
+		if selections.get("outfit", "") == CHARACTER_PRESET_STATS.FROZEN_OUTFIT:
+			OUTFIT.PARTS.sample_frozen_keys(self, result, animation_name, time)
 	return result
 
 
@@ -3602,9 +5352,25 @@ func _match_animated_hands(authored, worn):
 		"hand_right": "equip_hand_right",
 	}
 	for body_slot in paired_slots.keys():
+		var attachment_name = str(authored.get(body_slot, ""))
 		if !authored.has(body_slot):
-			continue
-		var pose_value = _hand_pose_for_attachment(body_slot, str(authored[body_slot]))
+			# Before a hand timeline's first key, Spine uses the setup attachment,
+			# not the wardrobe's default hand pose. handjob2 keys its right palm only
+			# at the end, so its setup handr2 must be race-matched for the full take.
+			var has_hand_timeline = false
+			for animation_name in _ordered_active_animations():
+				var frames = _animation_data(animation_name).get("slots", {}).get(body_slot, {}).get("attachment", [])
+				if !frames.empty():
+					has_hand_timeline = true
+					break
+			if !has_hand_timeline:
+				continue
+			for slot in slot_data:
+				if str(slot.name) == body_slot:
+					attachment_name = str(slot.get("attachment", ""))
+					break
+		# An explicit null/hide key stays empty; only absent keys use setup.
+		var pose_value = _hand_pose_for_attachment(body_slot, attachment_name)
 		if pose_value.empty():
 			continue
 		var posed_axes = axis_values.duplicate()
@@ -3671,11 +5437,131 @@ func _update_bone_nodes():
 		node.scale = Vector2(float(solved.local_scale_x), float(solved.local_scale_y))
 
 
+# In a mixed pose the arms take can move the setup minet mask beyond its end
+# slot. Bind the mouth mask to the mouth partner instead of letting either
+# Spine range clip unrelated slots in the composed draw order.
+func _mixed_blowjob_clips():
+	for animation_name in animation_states:
+		if !animation_states[animation_name] or !composed_info.has(animation_name):
+			continue
+		var recipe = composed_info[animation_name]
+		var owners = recipe.get("owners", {})
+		if owners.get("head", "") != "blowjob" or !(owners.get("arms", "") in BLOWJOB_MIXED_HAND_TAKES):
+			continue
+		var roles = recipe.get("slots", {})
+		for target in roles:
+			if roles[target] != "mouth":
+				continue
+			for slot in slot_data:
+				if slot.name != BLOWJOB_MOUTH_MASK:
+					continue
+				var attachment = _mask_attachment(slot.name, BLOWJOB_MOUTH_MASK)
+				if attachment.empty():
+					return {}
+				var clip = {"slot": slot, "attachment": attachment}
+				var result = {target: clip}
+				if PARTNER_FRONT_EFFECT_SLOTS.has(target):
+					result[PARTNER_FRONT_EFFECT_SLOTS[target]] = clip
+				return result
+	return {}
+
+
+func _mask_attachment(slot_name, name):
+	var attachments = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot_name, {})
+	var source = attachments.get(name, {})
+	if source.get("type", "") != "clipping":
+		return {}
+	var result = source.duplicate()
+	result["_attachment_name"] = name
+	result["_skin_name"] = SKIN_NAME
+	return result
+
+
 # The export is a single flattened skin, so there is no skin stack to search:
 # the catalogue already decided which attachment every slot holds.
+func _alternate_hips_active():
+	for hip_slot in slot_data:
+		if hip_slot.name in ["HipL_up", "HipR_up"] and !_resolve_attachment(hip_slot).empty():
+			return true
+	return false
+
+
+func _body_slot_visible(slot_name):
+	for body_slot in slot_data:
+		if body_slot.name == slot_name:
+			return !_resolve_attachment(body_slot).empty()
+	return false
+
+
 func _resolve_attachment(slot):
 	var slot_name = slot.get("name", "")
+	# Enforce visibility before setup, animation or overlay attachments resolve.
+	if part_hidden_slots.has(slot_name):
+		return {}
+	if slot_name == "ears" and _body_fit.hide_human_ears():
+		return {}
+	if slot_name in ["tatoo_hipL", "tatoo_hipR"] and _alternate_hips_active():
+		return {}
+	if !mixed_blowjob_clipping.empty() and slot_name in ["minet", BLOWJOB_MOUTH_MASK]:
+		return {}
+	if slot_name in ["ass", "ass_eq"] and !_ass_animation_active():
+		return {}
+	var is_semen = str(slot_name).begins_with("semen_")
+	var retained_semen = {}
+	if is_semen and !_cum_visible_slots().has(slot_name):
+		retained_semen = semen_residue.get(slot_name, {})
+		if retained_semen.empty():
+			return {}
+	# These are exclusive to the inset, never wardrobe items on the main doll.
+	if slot_name in ["XRAY", "xray"]:
+		return {}
 	var attachment_name = str(composed.get(slot_name, ""))
+	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
+	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
+	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	if ana or aire:
+		attachment_name = _ana_attachment(slot_name, attachment_name)
+		if attachment_name.empty():
+			return {}
+	elif winter_gear:
+		attachment_name = OUTFIT.PARTS.resolve(self, slot_name, attachment_name)
+		if attachment_name.empty():
+			return {}
+	if slot_name in PARTNER_HAND_SLOTS:
+		if !_partner_hands_active():
+			return {}
+		# Some takes key only alpha and intentionally use the setup hand;
+		# others swap or hide it explicitly. These are not wardrobe selections.
+		attachment_name = str(animation_attachments.get(slot_name, slot.get("attachment", "")))
+	if is_semen:
+		attachment_name = str(retained_semen.get("attachment", animation_attachments.get(slot_name, "")))
+	# Clipping is skeleton state, not a selectable wardrobe/catalogue part.
+	# Resolve setup and attachment keys even though it has no atlas texture.
+	var helper_name = str(animation_attachments.get(slot_name, slot.get("attachment", "")))
+	var helper = _mask_attachment(slot_name, helper_name)
+	if !helper.empty():
+		return helper
+	var anatomy_active = _anatomy_animation_active()
+	var hand_up_fingers = HAND_UP_FINGERS.has(slot_name) and _hand_up_active()
+	# The rear clothing cut belongs only to the alternate ass mesh. Keep the
+	# selected outfit (not the export's setup item), and never leave it floating
+	# in ordinary poses or after an attachment key hides the body underneath.
+	if slot_name == "ass_eq" and !_body_slot_visible("ass"):
+		return {}
+	# This pose omits the lower-leg layers for every selected body.
+	if anatomy_active and bool(animation_states.get("deepthroat", false)) and slot_name in ["ShinL", "ShinR", "ShinL_muscle", "ShinR_muscle"]:
+		return {}
+	if slot_name in ANATOMY_SLOTS:
+		if !anatomy_active and !hand_up_fingers:
+			return {}
+		# Honour setup visibility and delayed keys instead of showing every
+		# catalogue body part. A setup attachment needs the selected race too.
+		attachment_name = str(slot.get("attachment", ""))
+		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
+			attachment_name = str(composed.get(slot_name, ""))
+	if slot_name != "ass_eq" and !slot_name.begins_with("race_leg_") and !winter_gear and !ana and !aire and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
 	# selection.  Blush is a setup attachment animated only through RGBA, while
@@ -3692,25 +5578,160 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if !attachment_name.empty() and animation_attachments.has(slot_name):
+	if slot_name != "ass_eq" and !slot_name.begins_with("race_leg_") and !winter_gear and !ana and !aire and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
+	# The waitress piece in the cape slot is the back of the skirt.
+	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _body_fit.has_animal_lower_body():
+		return {}
 	if attachment_name.empty():
 		return {}
 	var attachments = skin_map.get(SKIN_NAME, {}).get("attachments", {})
+	# Apply only after animation visibility and authored attachment keys. A
+	# replacement must not materialise a hidden slot or be reset by every key.
+	if ANATOMY_ALTERNATIVES.has(slot_name) or ANATOMY_FURRY_ONLY.has(slot_name):
+		# The dropdown owns the variant, while the animation owns visibility.
+		var chosen = str(_anatomy_variants(slot_name).get(_selected_anatomy_variant(slot_name), ""))
+		if attachments.get(slot_name, {}).has(chosen):
+			attachment_name = chosen
+	if slot_name.begins_with("equip_leg_") or slot_name.begins_with("equip_hip_") or slot_name.begins_with("equip_shin_"):
+		if !active_named_preset.empty() or str(selections.get("head", "")).begins_with("character_"):
+			if _alternate_hips_active():
+				var cuts = attachments.get(slot_name, {})
+				var human = attachment_name.replace("_beastkin", "")
+				if cuts.has(human):
+					attachment_name = human
 	if !attachments.has(slot_name) or !attachments[slot_name].has(attachment_name):
 		push_warning("Doll2Preview: composed attachment `%s/%s` is not in the export" % [slot_name, attachment_name])
 		return {}
 	var result = attachments[slot_name][attachment_name].duplicate()
 	result["_attachment_name"] = attachment_name
 	result["_skin_name"] = SKIN_NAME
+	if slot_name == "equip_pelvis":
+		OUTFIT.WAIST.prepare(self, result)
+	if slot_name in ["tatoo_hipL", "tatoo_hipR"]:
+		_body_fit.fit_hip_tattoo(result, slot_name)
+	if slot_name == "semen_vhole" and attachment_name == MISSIONARY_CUM_RESIDUE:
+		_bind_missionary_residue_to_spine(result)
+	if semen_residue.has(slot_name) and semen_residue[slot_name].attachment == attachment_name:
+		result["_semen_residue"] = semen_residue[slot_name]
+		result["_semen_residue_only"] = !retained_semen.empty()
 	return result
+
+
+func _ana_attachment(slot, setup):
+	var choices = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(slot, {})
+	var side = "left" if slot.ends_with("_left") else "right"
+	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
+	var selected = setup
+	if slot.begins_with("equip_hand_"):
+		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HEL_PATH):
+			var palm = "hand_" + side
+			if animation_attachments.has(palm) and str(animation_attachments[palm]).empty():
+				return ""
+			var glove = str(animation_attachments.get(slot, setup))
+			return glove if choices.has(glove) else setup
+		return _ana_glove_attachment(side, setup, choices)
+	elif slot.begins_with("equip_leg_") or slot.begins_with("equip_shin_") or slot.begins_with("equip_hip_"):
+		var cap = side.substr(0, 1).to_upper()
+		var raised = _body_slot_visible("Hip" + cap + "_up")
+		var whole = !raised and _body_slot_visible("leg_" + side)
+		# A standing take may split the skin while the garment uses a
+		# dedicated full-length cut. Hara has no such cut and stays split.
+		var leg_slot = "equip_leg_" + side
+		var leg = str(composed.get(leg_slot, ""))
+		var legs = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(leg_slot, {})
+		if !raised and !leg.empty() and OUTFIT.PARTS.whole_stockings(self) and legs.has(leg + "_down"):
+			whole = true
+		if slot.begins_with("equip_leg_"):
+			if !whole:
+				return ""
+			if OUTFIT.PARTS.whole_stockings(self) and choices.has(setup + "_down"):
+				selected = setup + "_down"
+		elif whole:
+			return ""
+		elif slot.begins_with("equip_shin_"):
+			if !_body_slot_visible("Shin" + cap):
+				return ""
+			if raised and setup.begins_with(CHARACTER_PRESET_STATS.CALI_PATH):
+				# Only one of the two cuts carries the authored correction
+				# on each side. Never apply its offsets to another topology.
+				for take in _ordered_active_animations():
+					var tracks = _animation_data(take).get("attachments", {}).get(SKIN_NAME, {}).get(slot, {})
+					for cut in tracks:
+						if str(cut).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) and choices.has(cut) and !tracks[cut].get("deform", []).empty():
+							selected = cut
+		elif !raised and !_body_slot_visible("Hip" + cap):
+			return ""
+	elif slot == "equip_pelvis" and setup.begins_with(prefix):
+		var pregnancy = str(axis_values.get("pregnancy", "none"))
+		var suffix = "_" + pregnancy if pregnancy in ["mid", "big"] else ""
+		if bool(animation_states.get("idle4", false)):
+			selected = prefix + "pelvis_anastasia_idle4" + suffix
+		elif _anatomy_animation_active() and !OUTFIT.PARTS.whole_stockings(self):
+			selected = prefix + "pelvis_anastasia_up"
+	return selected if choices.has(selected) else setup
+
+
+# Match the palm that actually renders, after layers and race variants have
+# resolved. An explicit hide or a replaced palm must not leave a loose glove.
+func _ana_glove_attachment(side, _setup, choices):
+	if _hand_up_active() and _setup.begins_with(CHARACTER_PRESET_STATS.ANA_PATH):
+		return ""
+	for animation_name in _ordered_active_animations():
+		var owner = str(composed_info.get(animation_name, {}).get("owners", {}).get("arms", animation_name))
+		if "handjob" in owner.to_lower() or "handjob" in str(animation_name).to_lower():
+			return ""
+	var palm_slot = "hand_" + side
+	for slot in slot_data:
+		if slot.name != palm_slot:
+			continue
+		var palm = _resolve_attachment(slot)
+		if palm.empty():
+			return ""
+		var attachment = str(palm.get("_attachment_name", ""))
+		var stem = "hand" + side.substr(0, 1)
+		var palm_name = attachment.get_file().to_lower()
+		var pose = _hand_pose_for_attachment(palm_slot, attachment)
+		if pose.empty():
+			var start = palm_name.find(stem)
+			if start >= 0:
+				pose = palm_name.substr(start + stem.length(), 1)
+		if !pose in ["1", "2", "3"]:
+			return ""
+		var base = CHARACTER_PRESET_STATS.ANA_PATH + stem + pose + "_anastasia"
+		var keyed = str(animation_attachments.get("equip_" + palm_slot, ""))
+		if keyed.begins_with(base) and choices.has(keyed):
+			return keyed
+		if pose == "2":
+			for variant in ["full", "grip"]:
+				if palm_name.ends_with("_" + variant) and choices.has(base + "_" + variant):
+					return base + "_" + variant
+		return base if choices.has(base) else ""
+	return ""
+
+
+func _bind_missionary_residue_to_spine(attachment):
+	var vertices = attachment.get("vertices", [])
+	# Respect future exports that already supply bone weights.
+	if vertices.empty() or vertices.size() != attachment.get("uvs", []).size():
+		return
+	if !setup_pose.has("root") or !setup_pose.has("spine1"):
+		return
+	# Keep the exported setup position, but let spine1 move all ten vertices.
+	var spine = setup_pose["spine1"]
+	var root_to_spine = _bone_transform(spine).affine_inverse() * _bone_transform(setup_pose["root"])
+	var weighted = []
+	for i in range(0, vertices.size(), 2):
+		var point = root_to_spine.xform(Vector2(float(vertices[i]), float(vertices[i + 1])))
+		weighted.append_array([1, spine.index, point.x, point.y, 1.0])
+	attachment["vertices"] = weighted
 
 
 func _active_emotion_animates_slot(slot_name):
 	for animation_name in _ordered_active_animations():
 		if !_is_emotion_animation(animation_name):
 			continue
-		if skeleton.get("animations", {}).get(animation_name, {}).get("slots", {}).has(slot_name):
+		if _animation_data(animation_name).get("slots", {}).has(slot_name):
 			return true
 		if slot_name in EMOTION_SETUP_SLOTS.get(animation_name, []):
 			return true
@@ -3730,7 +5751,7 @@ func _active_emotion_setup_slots():
 			if !(slot_name in result):
 				result.append(slot_name)
 		# An emotion's own RGBA key for the slot counts as on (embarrassment and shy fade the blush in).
-		for slot_name in skeleton.get("animations", {}).get(animation_name, {}).get("slots", {}).keys():
+		for slot_name in _animation_data(animation_name).get("slots", {}).keys():
 			if _is_emotion_setup_slot(slot_name) and !(slot_name in result) and _emotion_slot_shows(animation_name, slot_name):
 				result.append(slot_name)
 	return result
@@ -3738,7 +5759,7 @@ func _active_emotion_setup_slots():
 
 # Keys that only hide the slot (joy, angry, surprise) do not count as showing it.
 func _emotion_slot_shows(animation_name, slot_name):
-	var timelines = skeleton.get("animations", {}).get(animation_name, {}).get("slots", {}).get(slot_name, {})
+	var timelines = _animation_data(animation_name).get("slots", {}).get(slot_name, {})
 	var frames = timelines.get("rgba", [])
 	if frames.empty():
 		return true
@@ -3752,7 +5773,7 @@ func _active_emotion_keys_slot(slot_name):
 	for animation_name in _ordered_active_animations():
 		if !_is_emotion_animation(animation_name):
 			continue
-		if skeleton.get("animations", {}).get(animation_name, {}).get("slots", {}).has(slot_name):
+		if _animation_data(animation_name).get("slots", {}).has(slot_name):
 			return true
 	return false
 
@@ -3767,6 +5788,10 @@ func _is_emotion_setup_slot(slot_name):
 func _emotion_setup_slot_alpha(slot_name):
 	if !_is_emotion_setup_slot(slot_name):
 		return 1.0
+	# Full-body poses can introduce blush themselves. An active emotion still
+	# owns its own keyed colour and transition when both channels address it.
+	if _anatomy_animation_active() and !_active_emotion_animates_slot(slot_name) and animation_attachments.has(slot_name):
+		return 0.0 if str(animation_attachments[slot_name]).empty() else 1.0
 	if emotion_transition_elapsed >= EMOTION_TRANSITION_DURATION:
 		return 1.0 if slot_name in _active_emotion_setup_slots() else 0.0
 	var first = 1.0 if slot_name in emotion_setup_slots_from else 0.0
@@ -3776,10 +5801,15 @@ func _emotion_setup_slot_alpha(slot_name):
 	return lerp(first, second, amount)
 
 
-func _add_attachment(slot, attachment, rows = {}):
+func _add_attachment(slot, attachment, rows = {}, clipping = {}, inset = false):
+	clipping = mixed_blowjob_clipping.get(slot.name, clipping)
+	if !clipping.empty() and _cum_jet_unclipped(slot.name):
+		clipping = {}
 	var attachment_type = attachment.get("type", "region")
 	if attachment_type == "clipping" or attachment_type == "path" or attachment_type == "point":
 		return
+	if slot.name in CHARACTER_PRESET_STATS.TAIL_SLOTS:
+		attachment["_tail_pivot"] = _body_fit.tail_scale_anchor(attachment)
 	# Spine 4.2 writes the atlas region into `name` for most meshes. `path` is
 	# used by some older exports. Falling straight back to the attachment key
 	# made clothes, ears and tails resolve logically but fail before rendering.
@@ -3797,7 +5827,7 @@ func _add_attachment(slot, attachment, rows = {}):
 	# A mod can repaint a part: its image replaces the atlas page while the mesh,
 	# its weights and its UVs stay exactly as the export authored them.
 	var mod_texture = _mod_texture(slot.get("name", ""), region)
-	var data = _attachment_geometry(slot, attachment, region, page.size, _attachment_deform(slot, attachment), mod_texture, _pose_for(slot), false, _skinning_rows(slot, rows))
+	var data = _attachment_geometry(slot, attachment, region, page.size, _attachment_deform(slot, attachment), mod_texture, _pose_for(slot), false, _skinning_rows(slot, rows), rows)
 	if data.empty():
 		return
 	var polygon = Polygon2D.new()
@@ -3810,16 +5840,30 @@ func _add_attachment(slot, attachment, rows = {}):
 	# shader never runs on it and the art reaches the screen untouched.
 	if composed_unpainted.has(slot.get("name", "")):
 		channel = ""
+	channel = _body_fit.colour_channel(slot, path, channel)
+	if ANATOMY_ALTERNATIVES.has(str(slot.get("name", ""))) or ANATOMY_FURRY_ONLY.has(str(slot.get("name", ""))):
+		var variant = "falos" if str(attachment.get("_attachment_name", "")) == str(ANATOMY_ALTERNATIVES.get(str(slot.name), "")) else "penis"
+		if str(attachment.get("_attachment_name", "")).ends_with("_f"):
+			variant = "penis_f"
+		channel = _anatomy_colour_channel(str(slot.name), variant)
 	# Coverage needs the mesh's own place on the art canvas, so those meshes get
 	# their own material instead of sharing the channel's.
 	polygon.material = _mesh_material(channel, region, page.size, slot.get("name", ""))
-	var points = _scale_back_hair_mesh(data.points, slot)
+	if polygon.material != null and channel in SKIN_CHANNELS:
+		polygon.material.set_shader_param("skin_contrast", skin_contrast / 100.0)
+	_body_fit.apply_details(polygon.material, slot, path)
+	var points = _apply_mesh_size_modifiers(data.points, slot, attachment)
 	_track_gradient_bounds(channel, points)
-	polygon.polygon = points
-	polygon.uv = data.uvs
-	polygon.polygons = data.triangles
-	model_root.add_child(polygon)
-	mesh_records.append({"polygon": polygon, "slot": slot, "attachment": attachment, "region": region, "page_size": page.size, "mod_texture": mod_texture, "channel": channel})
+	var displayed = {"points": points, "uvs": data.uvs, "triangles": data.triangles}
+	if !clipping.empty():
+		displayed = _clip_mesh_geometry(displayed, _clipping_points(clipping, rows))
+	if inset:
+		displayed = _clip_mesh_geometry(displayed, _clipping_points(xray_mask, rows))
+	_set_polygon_geometry(polygon, displayed)
+	var target = xray_root if inset else model_root
+	target.add_child(polygon)
+	var records = xray_records if inset else mesh_records
+	records.append({"polygon": polygon, "slot": slot, "attachment": attachment, "region": region, "page_size": page.size, "mod_texture": mod_texture, "channel": channel, "clipping": clipping, "uvs": data.uvs, "triangles": data.triangles, "inset": inset})
 	rendered_meshes += 1
 
 
@@ -3852,51 +5896,297 @@ func _load_texture(path):
 	return texture
 
 
-func _update_mesh_geometry():
+func _update_mesh_geometry(fit_pairs = true):
 	# One list of what is running for the whole pass: nothing in it starts or stops an
 	# animation, and every mesh used to build and sort it twice.
 	var active = _ordered_active_animations()
 	var rows = {}
-	for record in mesh_records:
+	var clip_points = {}
+	var aperture = _clipping_points(xray_mask, rows, active) if !xray_mask.empty() else PoolVector2Array()
+	for record in mesh_records + xray_records:
 		if !is_instance_valid(record.polygon):
 			continue
 		var deform = _attachment_deform(record.slot, record.attachment, active)
-		var data = _attachment_geometry(record.slot, record.attachment, record.region, record.page_size, deform, null, _pose_for(record.slot), true, _skinning_rows(record.slot, rows))
+		var data = _attachment_geometry(record.slot, record.attachment, record.region, record.page_size, deform, null, _pose_for(record.slot), true, _skinning_rows(record.slot, rows), rows)
 		if !data.empty():
-			record.polygon.polygon = _scale_back_hair_mesh(data.points, record.slot)
+			var points = _apply_mesh_size_modifiers(data.points, record.slot, record.attachment)
+			var displayed = {"points": points, "uvs": record.uvs, "triangles": record.triangles}
+			if !record.clipping.empty():
+				var key = str(record.clipping.slot.name)
+				if !clip_points.has(key):
+					clip_points[key] = _clipping_points(record.clipping, rows, active)
+				displayed = _clip_mesh_geometry(displayed, clip_points[key])
+			if record.get("inset", false):
+				displayed = _clip_mesh_geometry(displayed, aperture)
+			if !record.clipping.empty() or record.get("inset", false) or record.get("clipping_changed", false):
+				_set_polygon_geometry(record.polygon, displayed)
+				record.erase("clipping_changed")
+			else:
+				record.polygon.polygon = points
 		record.polygon.color = _attachment_colour(record.slot, record.attachment, active)
+	_body_fit.fit_ears()
+	_update_vaginal_opening_clip()
+	_update_xray_pivot(aperture)
+	_update_xray_view()
+	if fit_pairs and _outfit != null:
+		_outfit.apply(self)
 
 
-# Extra world-axis scale for the three broad back-hair meshes.  Bone length is
-# deliberately left in place, so this transform compounds with the skinned pose
-# instead of replacing it.  The top edge is the pivot on Y; expressing the
-# result around it is the same scale-plus-downward-offset operation without
-# depending on where the export placed the mesh origin.
-func _scale_back_hair_mesh(points, slot):
-	if str(slot.get("name", "")) != HAIR_BACK_MESH_SLOT:
-		return points
-	if !(str(selections.get("hair_back", "")) in HAIR_BACK_MESH_SCALE_PARTS):
-		return points
-	var scale_y = float(proportions.get("hair_back_length", 1.0))
-	if is_equal_approx(scale_y, 1.0) or points.empty():
-		return points
-	var scale_x = 1.0 + (scale_y - 1.0) * 0.5
-	var minimum = Vector2(1e9, 1e9)
-	var maximum = Vector2(-1e9, -1e9)
+# The vaginal partner is drawn over the shadow and under the foreground mesh.
+# Clip at the top of the animated opening to keep the tip under the body above it.
+func _bind_vaginal_opening_clip():
+	vaginal_opening_mesh = null
+	vaginal_partner_material = null
+	if str(animation_attachments.get("vhole", "")).empty():
+		return
+	var partner_slot = _vaginal_partner_slot()
+	if partner_slot.empty():
+		return
+	for record in mesh_records:
+		if record.slot.name == "vhole":
+			vaginal_opening_mesh = record.polygon
+		elif record.slot.name == partner_slot:
+			vaginal_partner_material = record.polygon.material
+	_update_vaginal_opening_clip()
+
+
+func _vaginal_partner_slot():
+	for animation_name in animation_states:
+		if !animation_states[animation_name]:
+			continue
+		var composed_slots = composed_info.get(animation_name, {}).get("slots", {})
+		for slot_name in composed_slots:
+			if composed_slots[slot_name] == "vaginal":
+				return slot_name
+		var authored_slots = COMPOSER.TAKE_PENISES.get(animation_name, {})
+		for slot_name in authored_slots:
+			if authored_slots[slot_name][0] == "vaginal":
+				return slot_name
+	return ""
+
+
+func _update_vaginal_opening_clip():
+	if vaginal_opening_mesh == null or vaginal_partner_material == null:
+		return
+	var top = INF
+	for point in vaginal_opening_mesh.polygon:
+		top = min(top, point.y)
+	if top < INF:
+		vaginal_partner_material.set_shader_param("opening_clip_y", top)
+
+
+func set_xray(enabled):
+	xray_enabled = bool(enabled)
+	if !skeleton.empty():
+		_rebuild_model()
+
+
+func _xray_attachment(slot):
+	var name = str(slot.get("name", ""))
+	var attachments = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(name, {})
+	var key = "XRAY" if name == "XRAY" else str(slot.get("attachment", ""))
+	if key.empty() and attachments.size() == 1:
+		key = str(attachments.keys()[0])
+	if !attachments.has(key):
+		return {}
+	var result = attachments[key].duplicate()
+	result["_attachment_name"] = key
+	result["_skin_name"] = SKIN_NAME
+	return result
+
+
+func _reorder_animated_slots():
+	_reorder_mesh_records(mesh_records, model_root, _draw_ordered_slots())
+	if is_instance_valid(xray_root):
+		_reorder_mesh_records(xray_records, xray_root, _xray_draw_ordered_slots(), true)
+
+
+# Reassign clipping too: moving a slot across a mask boundary changes which
+# mask applies, even though its attachment and Polygon2D stay the same.
+func _reorder_mesh_records(records, root, ordered, inset = false):
+	var by_slot = {}
+	for record in records:
+		by_slot[str(record.slot.name)] = record
+	var clipping = {}
+	var reordered = []
+	for slot in ordered:
+		var name = str(slot.name)
+		if inset and name == "XRAY":
+			continue
+		var attachment = _xray_attachment(slot) if inset and name == "xray" else _resolve_attachment(slot)
+		if attachment.get("type", "") == "clipping":
+			if clipping.empty():
+				clipping = {"slot": slot, "attachment": attachment}
+			continue
+		if by_slot.has(name):
+			var record = by_slot[name]
+			record.clipping = mixed_blowjob_clipping.get(name, clipping)
+			if _cum_jet_unclipped(name):
+				record.clipping = {}
+			record["clipping_changed"] = true
+			root.move_child(record.polygon, root.get_child_count() - 1)
+			reordered.append(record)
+		if !clipping.empty() and name == str(clipping.attachment.get("end", "")):
+			clipping = {}
+	records.clear()
+	records.append_array(reordered)
+
+
+func _xray_draw_ordered_slots():
+	# Keep the inset's authored override on top of animated slot ordering.
+	var ordered = _draw_ordered_slots()
+	var front = {}
+	for slot in ordered.duplicate():
+		if str(slot.name) in ["xray", "penis"]:
+			front[str(slot.name)] = slot
+			ordered.erase(slot)
+	var insertion = ordered.size()
+	for i in range(ordered.size()):
+		if str(ordered[i].name) == "vagina2_muscle":
+			insertion = i + 1
+	for name in ["xray", "penis"]:
+		if front.has(name):
+			ordered.insert(insertion, front[name])
+			insertion += 1
+	return ordered
+
+
+func _rebuild_xray(rows):
+	if is_instance_valid(xray_root):
+		xray_root.hide()
+		xray_root.queue_free()
+	xray_root = null
+	xray_records.clear()
+	xray_mask = {}
+	if !xray_enabled or part_hidden_slots.has("xray"):
+		return
+	for slot in slot_data:
+		if str(slot.name) == "XRAY":
+			var attachment = _xray_attachment(slot)
+			if attachment.get("type", "") == "clipping":
+				xray_mask = {"slot": slot, "attachment": attachment}
+	if xray_mask.empty():
+		return
+	xray_root = Node2D.new()
+	xray_root.name = "XRayModel"
+	add_child(xray_root)
+	# Spine's tree lists the frontmost slots first. Keep all other ordering,
+	# but draw these three back-to-front as vagina2_muscle, xray, penis.
+	var ordered = _xray_draw_ordered_slots()
+	var clipping = {}
+	for slot in ordered:
+		if str(slot.name) == "XRAY":
+			continue # applied independently, in addition to authored local masks
+		var attachment = _xray_attachment(slot) if str(slot.name) == "xray" else _resolve_attachment(slot)
+		if attachment.get("type", "") == "clipping":
+			if clipping.empty():
+				clipping = {"slot": slot, "attachment": attachment}
+			continue
+		if !attachment.empty():
+			_add_attachment(slot, attachment, rows, clipping, true)
+		if !clipping.empty() and str(slot.name) == str(clipping.attachment.get("end", "")):
+			clipping = {}
+	_update_xray_pivot(_clipping_points(xray_mask, rows))
+	_update_xray_view()
+
+
+func _update_xray_pivot(points):
+	if points.empty():
+		return
+	var bounds = Rect2(points[0], Vector2.ZERO)
 	for point in points:
-		minimum.x = min(minimum.x, point.x)
-		minimum.y = min(minimum.y, point.y)
-		maximum.x = max(maximum.x, point.x)
-	var pivot = Vector2((minimum.x + maximum.x) * 0.5, minimum.y)
-	var scaled = PoolVector2Array()
-	scaled.resize(points.size())
-	for i in range(points.size()):
-		var relative = points[i] - pivot
-		scaled[i] = pivot + Vector2(relative.x * scale_x, relative.y * scale_y)
-	return scaled
+		bounds = bounds.expand(point)
+	xray_pivot = bounds.position + bounds.size * 0.5
+
+
+func _update_xray_view():
+	if !is_instance_valid(xray_root):
+		return
+	# Enlarge about the aperture centre, so the inset stays beside the source
+	# rather than jumping upwards when the model is zoomed to 200%.
+	var pivot = _display_origin() + xray_pivot
+	xray_root.scale = Vector2.ONE * view_zoom * 2.0
+	xray_root.position = view_offset + Vector2(250.0, -250.0) - pivot * view_zoom
+
+
+func _clipping_points(clipping, rows, active = null):
+	var slot = clipping.slot
+	var attachment = clipping.attachment
+	var vertices = attachment.get("vertices", [])
+	var coordinate_count = int(attachment.get("vertexCount", 0)) * 2
+	var deform = _attachment_deform(slot, attachment, active)
+	var pose = _pose_for(slot)
+	if vertices.size() != coordinate_count:
+		return _body_fit.offset_mouth_clip(_mesh_points(vertices, coordinate_count, deform, pose, _skinning_rows(slot, rows)), slot)
+	# Unlike weighted vertices, plain clipping vertices are local to the slot bone.
+	var points = PoolVector2Array()
+	for i in range(0, coordinate_count, 2):
+		var offset = Vector2(float(deform[i]), float(deform[i + 1])) if i + 1 < deform.size() else Vector2.ZERO
+		points.append(_world_point(pose[slot.get("bone", "root")], Vector2(float(vertices[i]), float(vertices[i + 1])) + offset))
+	return _body_fit.offset_mouth_clip(points, slot)
+
+
+# Clip each textured triangle independently. Barycentric UV interpolation keeps
+# the atlas mapping intact at newly introduced edge vertices, including concave
+# masks which can split one triangle into multiple disjoint polygons.
+func _clip_mesh_geometry(data, mask):
+	var points = PoolVector2Array()
+	var uvs = PoolVector2Array()
+	var triangles = []
+	if mask.size() < 3:
+		return {"points": points, "uvs": uvs, "triangles": triangles}
+	for triangle in data.triangles:
+		var a = data.points[triangle[0]]
+		var b = data.points[triangle[1]]
+		var c = data.points[triangle[2]]
+		var determinant = (b - a).cross(c - a)
+		if abs(determinant) < 0.000001:
+			continue
+		for piece in Geometry.intersect_polygons_2d(PoolVector2Array([a, b, c]), mask):
+			var indices = Geometry.triangulate_polygon(piece)
+			if indices.empty():
+				continue
+			var start = points.size()
+			for point in piece:
+				var wb = (point - a).cross(c - a) / determinant
+				var wc = (b - a).cross(point - a) / determinant
+				points.append(point)
+				uvs.append(data.uvs[triangle[0]] * (1.0 - wb - wc) + data.uvs[triangle[1]] * wb + data.uvs[triangle[2]] * wc)
+			for i in range(0, indices.size(), 3):
+				triangles.append(PoolIntArray([start + indices[i], start + indices[i + 1], start + indices[i + 2]]))
+	return {"points": points, "uvs": uvs, "triangles": triangles}
+
+
+func _set_polygon_geometry(polygon, data):
+	# Empty `polygons` means automatic triangulation in Godot: hide a fully
+	# clipped mesh explicitly so it cannot fall back to drawing the original.
+	polygon.polygons = []
+	polygon.uv = PoolVector2Array()
+	polygon.polygon = data.points
+	polygon.uv = data.uvs
+	polygon.polygons = data.triangles
+	polygon.visible = !data.triangles.empty()
+
+
+func _apply_mesh_size_modifiers(points, slot, attachment):
+	var named_path = str(attachment.get("path", ""))
+	var slot_name = str(slot.name)
+	# The Cali skirt is already fitted in Spine. Do not run the generic
+	# waist and stretch solver on the authored hem after skinning.
+	if slot_name == "equip_pelvis" and (named_path.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH)):
+		return points
+	if slot_name.begins_with("equip_"):
+		points = OUTFIT.PROFILES.adjust_cut(self, points, slot_name, named_path)
+		if _outfit != null and slot_name in ["equip_pelvis", "equip_arm_left", "equip_arm_right"]:
+			return _outfit.fit(self, points, slot, attachment)
+	return _body_fit.fit_mesh(points, slot, attachment, named_path)
 
 
 func _attachment_deform(slot, attachment, active = null):
+	if attachment.has("_semen_residue"):
+		var residue = attachment["_semen_residue"]
+		if bool(attachment.get("_semen_residue_only", false)) or _animated_slot_colour(str(slot.name), active).a < residue.colour.a:
+			return residue.deform
 	if active == null:
 		active = _ordered_active_animations()
 	var result = []
@@ -3905,14 +6195,23 @@ func _attachment_deform(slot, attachment, active = null):
 	var slot_name = slot.get("name", "")
 	var attachment_name = attachment.get("_attachment_name", "")
 	for animation_name in active:
-		var attachment_timelines = skeleton.get("animations", {}).get(animation_name, {}).get("attachments", {})
+		var attachment_timelines = _animation_data(animation_name).get("attachments", {})
 		if !attachment_timelines.has(skin_name):
 			continue
 		var skin_timelines = attachment_timelines[skin_name]
-		if !skin_timelines.has(slot_name) or !skin_timelines[slot_name].has(attachment_name):
+		if !skin_timelines.has(slot_name):
 			continue
-		var timeline = skin_timelines[slot_name][attachment_name].get("deform", [])
-		var sampled = _sample_deform_timeline(timeline, float(animation_times.get(animation_name, 0.0)), _deform_length(attachment))
+		var cuts = skin_timelines[slot_name]
+		var time = float(animation_times.get(animation_name, 0.0))
+		var sampled = []
+		if cuts.has(attachment_name):
+			sampled = _sample_deform_timeline(cuts[attachment_name].get("deform", []), time, _deform_length(attachment))
+		elif animation_name == HAND_UP_ANIMATION and HAND_UP_FINGERS.has(slot_name):
+			sampled = _hand_up_finger_offset(skin_name, slot_name, cuts, time, attachment)
+		if sampled.empty():
+			continue
+		if slot_name == "equip_leg_right":
+			OUTFIT.LEGS.match_stocking_motion(self, sampled, animation_name, skin_name, attachment_name, time)
 		# `emote_horny` is now an authored static face-mesh deformation rather
 		# than a bone pose. `eyesmove` addresses the same meshes, so applying the
 		# emotion last used to erase the blink completely. Keep the blink aside
@@ -3921,7 +6220,7 @@ func _attachment_deform(slot, attachment, active = null):
 		if animation_name == BLINK_ANIMATION:
 			blink_overlay = sampled
 			continue
-		if result.empty() or _is_emotion_animation(animation_name):
+		if result.empty() or _is_emotion_animation(animation_name) or _is_sex_side_animation(animation_name) or animation_name in [CUM_ANIMATION, HAND_UP_ANIMATION]:
 			result = sampled
 		else:
 			for i in range(min(result.size(), sampled.size())):
@@ -3952,6 +6251,27 @@ func _attachment_deform(slot, attachment, active = null):
 	return result
 
 
+# hand_up's human finger keys are a uniform local translation. Only that
+# translation can be copied to the other skin, whose triangle layout differs.
+func _hand_up_finger_offset(skin_name, slot_name, cuts, time, target):
+	var source_name = HAND_UP_FINGERS[slot_name]
+	var source = skin_map.get(skin_name, {}).get("attachments", {}).get(slot_name, {}).get(source_name, {})
+	var frames = cuts.get(source_name, {}).get("deform", [])
+	if source.empty() or frames.empty():
+		return []
+	var sample = _sample_deform_timeline(frames, time, _deform_length(source))
+	if sample.size() < 2:
+		return []
+	for i in range(2, sample.size(), 2):
+		if !is_equal_approx(sample[i], sample[0]) or !is_equal_approx(sample[i + 1], sample[1]):
+			return []
+	var offset = []
+	for i in range(0, _deform_length(target), 2):
+		offset.append(sample[0])
+		offset.append(sample[1])
+	return offset
+
+
 func _attachment_deform_key(slot, attachment):
 	return "%s|%s|%s" % [
 		str(attachment.get("_skin_name", "")),
@@ -3963,7 +6283,7 @@ func _attachment_deform_key(slot, attachment):
 func _capture_animated_attachment_deforms():
 	var result = {}
 	var active = _ordered_active_animations()
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		result[_attachment_deform_key(record.slot, record.attachment)] = _attachment_deform(record.slot, record.attachment, active).duplicate()
 	return result
 
@@ -3971,6 +6291,8 @@ func _capture_animated_attachment_deforms():
 func _deform_length(attachment):
 	var vertices = attachment.get("vertices", [])
 	var uv_size = attachment.get("uvs", []).size()
+	if attachment.get("type", "") == "clipping":
+		uv_size = int(attachment.get("vertexCount", 0)) * 2
 	if vertices.size() == uv_size:
 		return vertices.size()
 	var cursor = 0
@@ -4042,15 +6364,24 @@ func _expanded_deform_frame(frame, length):
 # breasts blue against a purple torso, which is the mismatch the previous preview
 # tried to patch over.  The art underneath already matches, and player colour now
 # comes from the channel material, so the stale tint has no job left.
-func _attachment_colour(slot, _attachment, active = null):
+func _attachment_colour(slot, attachment, active = null):
 	var colour = _spine_colour(slot.get("color", "FFFFFFFF"))
 	var slot_name = str(slot.get("name", ""))
-	colour *= _animated_slot_colour(slot_name, active)
+	var animated = _animated_slot_colour(slot_name, active)
+	if attachment.has("_semen_residue"):
+		var residue = attachment["_semen_residue"]
+		if bool(attachment.get("_semen_residue_only", false)) or animated.a < residue.colour.a:
+			animated = residue.colour
+	colour *= animated
+	if slot_name == "ass_eq":
+		colour.a *= _animated_slot_colour("ass", active).a
 	colour.a *= _emotion_setup_slot_alpha(slot_name)
-	if slot_name.ends_with("_muscle"):
+	if _is_muscle_slot(slot_name):
 		colour.a *= clamp(float(proportions.get("muscle_alpha", 30.0)) / 100.0, 0.0, 1.0)
 	if slot_name == "freckles":
 		colour.a *= clamp(float(proportions.get("freckles_alpha", 100.0)) / 100.0, 0.0, 1.0)
+	if slot_name in CHARACTER_PRESET_STATS.TAIL_SLOTS and str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.ATTACHMENT_PREFIX):
+		return Color(1.0, 1.0, 1.0, colour.a)
 	return colour
 
 
@@ -4062,12 +6393,17 @@ func _animated_slot_colour(slot_name, active = null):
 		active = _ordered_active_animations()
 	var result = Color(1, 1, 1, 1)
 	for animation_name in active:
-		var slot_timelines = skeleton.get("animations", {}).get(animation_name, {}).get("slots", {})
+		var slot_timelines = _animation_data(animation_name).get("slots", {})
 		if !slot_timelines.has(slot_name):
 			continue
 		var frames = slot_timelines[slot_name].get("rgba", [])
 		if !frames.empty():
 			result = _sample_rgba_timeline(frames, float(animation_times.get(animation_name, 0.0)))
+		elif animation_name == CUM_FACE_ANIMATION and slot_timelines[slot_name].has("attachment"):
+			# This face authors attachment keys, not RGBA. Lower-channel hide
+			# keys (say, a pose, or another emotion) must not erase its mouth
+			# and blush even though the higher channel uses setup-white alpha.
+			result = Color(1, 1, 1, 1)
 	if emotion_transition_elapsed < EMOTION_TRANSITION_DURATION and emotion_colour_from.has(slot_name):
 		var amount = clamp(emotion_transition_elapsed / EMOTION_TRANSITION_DURATION, 0.0, 1.0)
 		amount = amount * amount * (3.0 - 2.0 * amount)
@@ -4078,7 +6414,7 @@ func _animated_slot_colour(slot_name, active = null):
 func _capture_animated_slot_colours():
 	var result = {}
 	var drawn_slots = {}
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		drawn_slots[str(record.slot.get("name", ""))] = true
 	for slot in skeleton.get("slots", []):
 		var slot_name = str(slot.get("name", ""))
@@ -4117,16 +6453,20 @@ func _sample_rgba_timeline(frames, time):
 
 
 func _apply_muscle_alpha():
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		if !is_instance_valid(record.polygon):
 			continue
-		if !str(record.slot.get("name", "")).ends_with("_muscle"):
+		if !_is_muscle_slot(str(record.slot.get("name", ""))):
 			continue
 		record.polygon.color = _attachment_colour(record.slot, record.attachment)
 
 
+func _is_muscle_slot(slot_name):
+	return slot_name.ends_with("_muscle") or slot_name.ends_with("_muscle_up")
+
+
 func _apply_freckles_alpha():
-	for record in mesh_records:
+	for record in mesh_records + xray_records:
 		if !is_instance_valid(record.polygon):
 			continue
 		if str(record.slot.get("name", "")) != "freckles":
@@ -4157,7 +6497,7 @@ func _spine_colour(hex_value):
 # and nothing else, while the UV projection and the triangle list are fixed by
 # the art.  Building them anyway and throwing them away - which is what an
 # animated frame did - cost 3.2 ms a doll.
-func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_texture = null, pose = null, points_only = false, rows = null):
+func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_texture = null, pose = null, points_only = false, rows = null, geometry_cache = null):
 	if pose == null:
 		pose = bones
 	var raw_vertices = attachment.get("vertices", [])
@@ -4166,6 +6506,12 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 		if raw_vertices.empty():
 			return {}
 		var points = _mesh_points(raw_vertices, attachment.get("uvs", []).size(), deform, pose, rows)
+		points = _body_fit.align_shin_knee(points, slot, attachment, deform, pose, geometry_cache)
+		var is_ana = str(attachment.get("_attachment_name", "")).begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
+		if is_ana and slot.name == "equip_breasts" and doll_id == "female" and !chest_is_flat():
+			points = _fit_ana_breast_motion(points, attachment, geometry_cache)
+		elif slot.name.begins_with("equip_") and !(is_ana and slot.name.begins_with("equip_leg_")):
+			points = OUTFIT.fit_geometry(self, points, slot, attachment, deform, pose, rows, geometry_cache)
 		if points_only:
 			return {"points": points}
 		var uv_points = PoolVector2Array()
@@ -4189,6 +6535,17 @@ func _attachment_geometry(slot, attachment, region, page_size, deform = [], mod_
 	var rotation = deg2rad(float(attachment.get("rotation", 0.0)))
 	var sx = float(attachment.get("scaleX", 1.0))
 	var sy = float(attachment.get("scaleY", 1.0))
+	# Region attachments use the untrimmed canvas for their transform,
+	# but only the packed rectangle for the rendered quad.
+	if (str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or str(attachment.get("path", "")).begins_with(CHARACTER_PRESET_STATS.HARA_PATH)) and region.source_size.x > 0 and region.source_size.y > 0:
+		var packed = region.bounds.size
+		var ratio = Vector2(width / region.source_size.x, height / region.source_size.y)
+		var delta = (region.offset + packed * 0.5 - region.source_size * 0.5) * ratio * Vector2(sx, sy)
+		var centre = Vector2(x, y) + delta.rotated(rotation)
+		x = centre.x
+		y = centre.y
+		width = packed.x * ratio.x
+		height = packed.y * ratio.y
 	var local = [Vector2(-width * 0.5 * sx, -height * 0.5 * sy), Vector2(-width * 0.5 * sx, height * 0.5 * sy), Vector2(width * 0.5 * sx, height * 0.5 * sy), Vector2(width * 0.5 * sx, -height * 0.5 * sy)]
 	var points = PoolVector2Array()
 	var bone = pose[slot.get("bone", "root")]
@@ -4247,10 +6604,88 @@ func _pose_table(pose):
 # the ordinary pose's under "", a layer pose's under its slot.
 func _skinning_rows(slot, rows):
 	var pose = _pose_for(slot)
-	var key = "" if pose == bones else str(slot.get("name", ""))
+	var slot_name = str(slot.get("name", ""))
+	var key = "" if pose == bones else slot_name
 	if !rows.has(key):
 		rows[key] = _pose_table(pose)
-	return rows[key]
+	return _body_fit.skinning_rows(slot_name, rows, key)
+
+
+func _fit_ana_breast_motion(points, attachment, cache):
+	if cache == null:
+		cache = {}
+	var key = "ana_breast_motion"
+	if !cache.has(key):
+		var surface = {}
+		for slot in slot_data:
+			if slot.name != "breasts":
+				continue
+			var body = _resolve_attachment(slot)
+			if !body.get("vertices", []).empty() and !body.get("triangles", []).empty():
+				var uv_size = body.get("uvs", []).size()
+				surface = {
+					"neutral": _mesh_points(body.vertices, uv_size, [], setup_pose),
+					"drawn": _mesh_points(body.vertices, uv_size, _attachment_deform(slot, body), _pose_for(slot)),
+					"triangles": body.triangles,
+				}
+			break
+		cache[key] = surface
+	var field = cache[key]
+	if field.empty() or field.neutral.size() != field.drawn.size():
+		return points
+	if !field.has("bounds"):
+		var bounds = []
+		for i in range(0, field.triangles.size(), 3):
+			var a = field.neutral[int(field.triangles[i])]
+			var b = field.neutral[int(field.triangles[i + 1])]
+			var c = field.neutral[int(field.triangles[i + 2])]
+			bounds.append(Rect2(a, Vector2.ZERO).expand(b).expand(c))
+		field["bounds"] = bounds
+	var rest = _mesh_points(attachment.vertices, attachment.uvs.size(), [], setup_pose)
+	var result = PoolVector2Array()
+	for pt in rest:
+		result.append(pt + _body_fit._nearest_mesh_motion(pt, field))
+	return _limit_mesh_folds(result, points, attachment.triangles)
+
+
+
+
+func _bone_transform(bone):
+	return Transform2D(Vector2(bone.a, bone.c), Vector2(bone.b, bone.d), Vector2(bone.x, bone.y))
+
+
+func _limit_mesh_folds(points, baseline, triangles):
+	# At thin seams, neighbouring vertices may move in different directions.
+	# Shorten only the corrections involved in a newly folded triangle.
+	for _pass in range(3):
+		var adjusted = false
+		for i in range(0, triangles.size(), 3):
+			var a = int(triangles[i])
+			var b = int(triangles[i + 1])
+			var c = int(triangles[i + 2])
+			var first = (baseline[b] - baseline[a]).cross(baseline[c] - baseline[a])
+			if abs(first) < 0.5:
+				continue
+			var last = (points[b] - points[a]).cross(points[c] - points[a])
+			if last * first >= 0.0:
+				continue
+			var low = 0.0
+			var high = 1.0
+			for _step in range(7):
+				var middle = (low + high) * 0.5
+				var start = baseline[a].linear_interpolate(points[a], middle)
+				var edge_b = baseline[b].linear_interpolate(points[b], middle) - start
+				var edge_c = baseline[c].linear_interpolate(points[c], middle) - start
+				if edge_b.cross(edge_c) * first >= first * first * 0.08:
+					low = middle
+				else:
+					high = middle
+			for vertex in [a, b, c]:
+				points[vertex] = baseline[vertex].linear_interpolate(points[vertex], low)
+			adjusted = true
+		if !adjusted:
+			break
+	return points
 
 
 func _mesh_points(vertices, uv_size, deform = [], pose = null, rows = null):

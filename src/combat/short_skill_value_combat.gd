@@ -144,11 +144,13 @@ func calculate_dmg():
 #	cap += parent.armor_p * 0.5
 	var ap = parent.armor_p
 	var reduction = 0
+	#a skill's mdef_ignore (Psychobaric Explosion) is the part of the target's magic defense it passes by
+	var mdef = parent.target.get_stat('mdef') * (1.0 - parent.template.get('mdef_ignore', 0.0))
 	if parent.target.is_players_character:
 		if parent.ability_type == 'skill':
 			reduction = max(0, parent.target.get_stat('armor') - ap)
 		else:
-			reduction = max(0, parent.target.get_stat('mdef'))
+			reduction = max(0, mdef)
 		if !template.nodef and !template.nomod and !parent.tags.has('nodef'):
 			value -= reduction
 	else:
@@ -156,7 +158,7 @@ func calculate_dmg():
 			ap = clamp(ap, 0.0, 100.0)
 			reduction = calculate_reduction(parent.target.get_stat('armor') * (1.0 - 0.01 * ap))
 		else:
-			reduction = calculate_reduction(parent.target.get_stat('mdef'))
+			reduction = calculate_reduction(mdef)
 		if !template.nodef and !template.nomod and !parent.tags.has('nodef'):
 			value *= (1.0 - reduction)
 	
@@ -227,6 +229,7 @@ func execute():
 	if damagestat == 'damage_hp' and dmgf == 0: #drain, damage, damage no log, drain no log
 		var rval
 		var resist_cap = parent.template.get('resist_cap')
+		parent.target.tree_mark_hit(parent.caster.id)
 		if is_drain > 0.0 && parent.get_tags().has('no_log'):
 			rval = parent.target.deal_damage(value, damage_type, resist_cap)
 			var rval2 = parent.caster.heal(rval * is_drain)
@@ -239,6 +242,7 @@ func execute():
 		else:
 			rval = parent.target.deal_damage(value, damage_type, resist_cap)
 			text += tr("LOG_COMBAT_HIT_DAMAGE") % [parent.target.get_short_name(), rval, get_ability_type(), get_damage_type_name()]#, s_skill2.value[i]]
+		parent.caster.tree_soul_siphon(damage_type, rval)
 		if (rval > 0
 				and !input_handler.globalsettings.no_damage_shake
 				and input_handler.combat_node != null
@@ -248,11 +252,10 @@ func execute():
 			ResourceScripts.core_animations.ShakeAnimation(input_handler.combat_node, params.time, params.magnitude,
 				input_handler.combat_node.get('rest_position'))
 	elif damagestat == 'damage_hp' and dmgf == 1: #heal, heal no log
-		if parent.get_tags().has('no_log'):
-			var rval = parent.target.heal(value)
-		else:
-			var rval = parent.target.heal(value)
+		var rval = parent.target.heal(value)
+		if !parent.get_tags().has('no_log'):
 			text += tr("LOG_COMBAT_HEAL_HEALTH") % [parent.target.get_short_name(), rval]
+		parent.target.tree_overflow(parent.caster, parent.ability_type, round(value) - rval)
 	elif damagestat == 'restore_mana' and dmgf == 0: #heal, heal no log
 		if !parent.get_tags().has('no log'):
 			var rval = parent.target.mana_update(value)

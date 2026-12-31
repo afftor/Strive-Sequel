@@ -2735,8 +2735,8 @@ var data = {
 						]
 					},
 					{
-						code = "kuro_recruit_wrong",
-						dialogue_argument = 5,
+						code = "kuro_recruit_q_trust",
+						dialogue_argument = 0,
 						text = "KURO_RECRUIT_OPT_QUIZ",
 						reqs = [
 
@@ -3212,13 +3212,6 @@ var data = {
 
 				],
 				previous_dialogue_option = 4
-			},
-			{
-				text = "KURO_RECRUIT_REPLY_QUIZ",
-				reqs = [
-
-				],
-				previous_dialogue_option = 5
 			}
 		],
 		options = [

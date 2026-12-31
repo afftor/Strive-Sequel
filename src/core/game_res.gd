@@ -254,7 +254,7 @@ func unlock_floors():
 #old-save conversion turn them into rooms, which is a strange road to take in a new game and
 #took the rubble's finds with it. Raised directly instead, and sparing the derelict rooms
 #that are hiding something.
-const TEST_ROOMS = ['forge', 'alchemy_room', 'ritual_room', 'practice_room', 'beauty_parlor']
+const TEST_ROOMS = ['forge', 'alchemy_room', 'ritual_room', 'practice_room', 'beauty_parlor', 'masters_office']
 
 #Rooms test mode raises plain, with nothing bought on top of them. The forge is here because
 #its own upgrade row - the salvage bench above all, which waits on the workers' guild - is
@@ -481,9 +481,11 @@ func mark_slept_rough():
 	#effect condition, and conditions are only re-read when a character is told to rebuild
 	var touched = {}
 	for char_id in before:
-		touched[char_id] = true
+		if !slept_rough_ids.has(char_id):
+			touched[char_id] = true
 	for char_id in slept_rough_ids:
-		touched[char_id] = true
+		if !before.has(char_id):
+			touched[char_id] = true
 	for char_id in touched:
 		var person = ResourceScripts.game_party.characters.get(char_id)
 		if person is Object and person.has_method('reset_rebuild'):
@@ -495,8 +497,8 @@ func slept_rough(char_id):
 	return slept_rough_ids.has(char_id)
 
 
-#One line for the whole household rather than one per sleeper: a player who is twelve beds short
-#does not need twelve lines saying the same thing.
+#One row for the whole household rather than one per sleeper: a player who is twelve beds short
+#does not need twelve lines saying the same thing. Two or more fold their names behind the row.
 func announce_slept_rough():
 	if slept_rough_ids.empty():
 		return
@@ -507,8 +509,12 @@ func announce_slept_rough():
 			names.append(person.get_short_name())
 	if names.empty():
 		return
-	globals.mansion_activity_log_add('population', tr("MANSION_ACTIVITY_SLEPTROUGH") % [
-		PoolStringArray(names).join(", ")])
+	if names.size() == 1:
+		globals.mansion_activity_log_add('population', tr("MANSION_ACTIVITY_SLEPTROUGH") % [names[0]])
+		return
+	globals.mansion_activity_log_add('population',
+		globals._report_text("MANSION_ACTIVITY_SLEPTROUGH_REPORT", [names.size()]),
+		{details = names})
 
 
 #Every bedless night may come to a breakdown or an escape (variables.unhoused_night_*). Asked afresh,
@@ -542,7 +548,7 @@ func unhoused_night_outcome(person):
 
 
 func can_run_away(person):
-	return !person.is_master() and !person.is_unique()
+	return !person.is_master() and !person.is_unique() and !is_imprisoned(person.id)
 
 
 #gone for good, as after a sale; the popup text is filled in while they are still in the household
@@ -618,7 +624,60 @@ func rooms_changed():
 		var person = ResourceScripts.game_party.characters[char_id]
 		if person is Object and person.has_method('reset_rebuild'):
 			person.reset_rebuild()
+	settle_prisoners()
 	globals.emit_signal("rooms_changed")
+
+
+#### the dungeon ####
+
+#Whether somebody is held in a cell of the dungeon. While they are they cannot run away, take
+#whatever they are fed, and are locked up: no work, no road, no expedition, no quest.
+func is_imprisoned(char_id):
+	if !(mansion_layout is Dictionary) or mansion_layout.empty():
+		return false
+	return MansionLayout.is_imprisoned(mansion_layout, char_id)
+
+
+#Why this character cannot be put in a cell, as a text key, or '' when they can. Only somebody at
+#the estate and free of other business goes down: a cell holds a body, not a name on a list.
+func imprison_refusal(person):
+	if !(person is Object):
+		return 'MANSIONVIEW_ERR_VOID'
+	if person.is_master():
+		return 'MANSIONVIEW_ERR_MASTERPINNED'
+	if person.is_on_quest():
+		return 'ONQUESTLABEL'
+	if person.get_work() == 'travel' or !person.check_location(ResourceScripts.game_world.mansion_location, true):
+		return 'MANSIONVIEW_ERR_AWAY'
+	return ''
+
+
+#Whoever is in a cell is off whatever they were doing. Run on every change of rooms, which is the
+#one door every way of moving somebody into a cell goes through.
+func settle_prisoners():
+	if !(mansion_layout is Dictionary) or !(mansion_layout.get('floors') is Array):
+		return
+	var held = []
+	for entry in MansionLayout.each_room(mansion_layout):
+		if RoomTypes.has_tag(entry.room.type, 'prison'):
+			held += entry.room.occupants
+	if held.empty():
+		return
+	for entry in MansionLayout.each_room(mansion_layout):
+		var practice = entry.room.get('practice', null)
+		if practice is Dictionary and held.has(practice.get('trainer', null)):
+			practice.trainer = null
+	for char_id in held:
+		var person = ResourceScripts.game_party.characters.get(char_id)
+		if !(person is Object):
+			continue
+		#a meal that fell short before the cell is not held against them inside it
+		if person.food != null:
+			person.food.last_meal_poor = false
+		if person.is_on_quest():
+			continue
+		if !(person.get_work() in ['', null, 'travel', 'disabled']):
+			person.remove_from_task()
 
 
 #May this character be put in the master's bed? Slaves are not asked - the same distinction
@@ -1509,6 +1568,8 @@ func _add_upgrade_task(upgrade_id):
 
 
 func add_recipe_task(recipe_id, parts = {}, amount = {fixed = 1}):
+	if !Items.recipe_in_season(recipe_id):
+		return null
 	var id = _get_new_task_id()
 	var rdata = Items.recipes[recipe_id]
 	var tdata = tasks.tasklist[rdata.worktype]
@@ -2070,16 +2131,27 @@ func crafted_amount(pdata):
 		return int(materials.get(product, 0))
 	return get_item_amount(product)
 
+
+#A stocked order starts again once the store is down to its lower number, not under it: a bottom
+#of 0 never restarted once the stock was used up. Below the top as well, or an old order with
+#equal limits would restart the moment it stopped.
+func keep_order_restarts(pdata):
+	var have = crafted_amount(pdata)
+	return have <= pdata.cap_low and have < pdata.cap_up
+
+
 func _active_task_find(list):
 	for id in list:
 		if tasks_progresses.has(id):
 			var pdata = tasks_progresses[id]
+			# Leave paid materials and progress intact until the next season.
+			if !Items.recipe_in_season(pdata.id):
+				continue
 			if pdata.status == 'active' and pdata.has('cap_up'):
 				if crafted_amount(pdata) >= pdata.cap_up:
 					pdata.status = 'stopped'
-			if pdata.status == 'stopped':
-				if crafted_amount(pdata) < pdata.cap_low:
-					pdata.status = 'init'
+			if pdata.status == 'stopped' and keep_order_restarts(pdata):
+				pdata.status = 'init'
 			if pdata.status in ['init', 'no_resources']:
 				if check_recipe_amount(pdata) > 0:
 					spend_resources(id)
@@ -2682,6 +2754,13 @@ func flesh_rites_level():
 	return MansionLayout.upgrade_level(circle, 'flesh_rites')
 
 
+func map_table_level():
+	var office = MansionLayout.first_room_of_type(mansion_layout, 'masters_office')
+	if office == null:
+		return 0
+	return MansionLayout.upgrade_level(office, 'map_table')
+
+
 #The ritual room's preparation for the next flesh rite, kept on the room as 'preparation': its workers
 #raise it a turn at a time (prepare_rites), the body rites need it full, and any rite performed spends
 #all of it (src/core/body_rites.gd).
@@ -2947,7 +3026,8 @@ func _add_farming_value(res, value, character):
 		var record = loot_processor.get_production_record(tasks.find_farm_production_loot(res), res)
 		#the farm has never counted towards a worker's earning metrics, and a table does not
 		#change that - only what comes out of the batches it already produced
-		_grant_production(loot_processor.roll_production(record, produced), "farming", character, false)
+		#Distinct event IDs keep products with the same icon separate on their way to the shared farm card.
+		_grant_production(loot_processor.roll_production(record, produced), 'farming_' + res, character, false)
 
 
 #Hands out what a batch of work rolled. Materials go into the household's stock exactly where
@@ -3036,6 +3116,8 @@ func materials_set(value):
 				#logupdate(text)
 	materials = value
 	oldmaterials = materials.duplicate()
+	#outside writes (materials[x] -= n) land here; the mansion task panel prints stock counts
+	globals.emit_signal("update_clock")
 
 
 func remove_item(itemcode, number):
@@ -3072,6 +3154,7 @@ func set_material(material, operant, value):
 			materials[material] /= value
 		'=':
 			materials[material] = value
+	globals.emit_signal("update_clock")
 
 
 func get_food():

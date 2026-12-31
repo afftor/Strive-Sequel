@@ -11,7 +11,6 @@ onready var MenuModule = $MansionBottomLeftModule
 #onready var UpgradesModule = $MansionUpgradesModule
 #onready var NavModule = $NavigationModule
 onready var CraftModule = $MansionCraftModule
-onready var JobModule = $MansionJobModule2
 onready var SexSelect = $SexSelectMenu
 onready var Journal = $MansionJournalModule
 onready var TurnProductionOverlay = $TurnProductionOverlay
@@ -220,6 +219,7 @@ func _ready():
 	mode_tab("ModeBeds").connect('pressed', self, 'set_rooms_mode', ['sleep'])
 	RoomsModule.connect('mode_changed', self, 'sync_view_mode_buttons')
 	RoomsModule.connect('place_changed', self, 'on_place_changed')
+	RoomsModule.connect('people_refreshed', TaskModule, 'update_progresses')
 	SlaveListModule.connect('fold_changed', self, 'on_list_fold_changed')
 	sync_view_mode_buttons(RoomsModule.mode)
 	sync_local_tasks_button(RoomsModule.place)
@@ -446,9 +446,7 @@ func loading_screen_finished():
 func add_season_events():
 #	if test_mode == true:
 #		return
-	var date = OS.get_date().day + OS.get_date().month * 30
-	if OS.get_date().month == 1:
-		date = OS.get_date().day + 13 * 30
+	var date = OS.get_date()
 	for i in scenedata.season_events_range.values():
 		
 		# removing all season events from timed_events
@@ -459,7 +457,7 @@ func add_season_events():
 		for r in to_rem:
 			ResourceScripts.game_progress.stored_events.timed_events.erase(r)
 		
-		if !ResourceScripts.game_progress.seen_events.has(i.event) && date >= i.start[0] + i.start[1]*30 && date <= i.end[0] + i.end[1]*30:
+		if !ResourceScripts.game_progress.seen_events.has(i.event) && globals.real_date_in_range(i, date):
 			globals.common_effects([{code = 'add_timed_event', value = i.event, args = [{type = 'add_to_date', date = [1,1], hour = 1}]}])
 
 func build_tutorial_tooltip():
@@ -556,6 +554,7 @@ func match_state():
 	#the rail is built once and the craft icon depends on what stands on the plan, so it is
 	#asked again whenever the screen is looked at rather than only when a room goes up
 	MenuModule.refresh_craft_button()
+	MenuModule.refresh_training_button()
 	match mansion_state:
 		"default":
 			reset_vars()
@@ -569,9 +568,8 @@ func match_state():
 				if show_legacy_character_panels:
 					ResourceScripts.core_animations.UnfadeAnimation($MansionSkillsModule, 0.3)
 				ResourceScripts.core_animations.UnfadeAnimation($MansionSlaveListModule, 0.3)
-				$MansionJobModule2.close_job_pannel()
-				
-				
+
+
 		"skill":
 			$MansionSlaveListModule.show()
 			$MansionSlaveListModule.rebuild()
@@ -579,17 +577,8 @@ func match_state():
 				if show_legacy_character_panels:
 					ResourceScripts.core_animations.UnfadeAnimation($MansionSkillsModule, 0.3)
 				ResourceScripts.core_animations.UnfadeAnimation($MansionSlaveListModule, 0.3)
-				$MansionJobModule2.close_job_pannel()
 		"travels":
 			$map.open()
-		"occupation":
-			$MansionSlaveListModule.rebuild()
-			if mansion_state != mansion_prev_state:
-				$MansionJobModule2.show()
-				$MansionJobModule2.rebuild()
-				ResourceScripts.core_animations.UnfadeAnimation($MansionJobModule2, 0.3)
-				gui_controller.clock.hide()
-				ResourceScripts.core_animations.FadeAnimation(gui_controller.clock, 0.3)
 		"char_info":
 			open_char_info()
 		"craft":
@@ -896,7 +885,7 @@ func capture_turn_production_layout():
 	layout.targets = TaskModule.get_turn_animation_targets()
 	for person_id in ResourceScripts.game_party.character_order:
 		var source = SlaveListModule.get_turn_animation_source(person_id)
-		if source != null:
+		if source != null and source.is_visible_in_tree():
 			layout.sources[str(person_id)] = source.get_global_rect().get_center()
 	return layout
 
@@ -956,7 +945,9 @@ func play_turn_production_animations(layout, production_events):
 		index += 1
 	if index == 0:
 		return
+	TurnProductionOverlay.show()
 	yield(get_tree().create_timer(max_delay + TURN_PRODUCT_FLY_TIME + 0.02), "timeout")
+	TurnProductionOverlay.hide()
 	input_handler.ClearContainer(TurnProductionOverlay)
 
 func try_rebuild_slave_list():
@@ -980,30 +971,11 @@ func try_refresh_rooms():
 	RoomsModule.queue_refresh()
 
 func rebuild_task_info():
-	var char_on_quest = false
-	for ch in ResourceScripts.game_party.characters.values():
-		if ch.is_on_quest():
-			char_on_quest = true
-			break
-	if ResourceScripts.game_res.tasks_progresses.empty() && !char_on_quest:
-		TaskModule.visible = false
-		if TaskModule.is_visible():
-			ResourceScripts.core_animations.FadeAnimation(TaskModule, 0.3)
-		return
-	for id in ResourceScripts.game_res.tasks_progresses:
-		var i = ResourceScripts.game_res.tasks_progresses[id]
-		if !i.has('workers'):
-			continue
-		if !i.workers.empty() || char_on_quest:
-			if !TaskModule.is_visible():
-				ResourceScripts.core_animations.UnfadeAnimation(TaskModule, 0.3)
-			TaskModule.visible = true
-			break
-		else:
-			TaskModule.visible = false
-			if TaskModule.is_visible():
-				ResourceScripts.core_animations.FadeAnimation(TaskModule, 0.3)
-	TaskModule.show_task_info()
+	#Training and other room assignments can have workers without producing a row.
+	var has_work = TaskModule.show_task_info()
+	if has_work and !TaskModule.visible:
+		ResourceScripts.core_animations.UnfadeAnimation(TaskModule, 0.3)
+	TaskModule.visible = has_work
 
 ### State Managers ###
 # Action Handlers for Modules
@@ -1067,10 +1039,6 @@ func slave_list_manager():
 				chars_for_upgrades.append(active_person)
 			SlaveListModule.rebuild()
 			#UpgradesModule.open_queue()
-		'occupation':
-			pass
-			#$MansionSlaveListModule.rebuild()
-#			$MansionJobModule.open_jobs_window()
 		'sex':
 			if !sex_participants.has(active_person) && active_person != null:
 				sex_participants.append(active_person)
@@ -1539,6 +1507,8 @@ func test_mode():
 				{code = 'make_story_character', value = 'Kuro'},
 				{code = 'make_story_character', value = 'Lilia'},
 				{code = 'make_story_character', value = 'Amelia'},
+				{code = 'make_story_character', value = 'Rouge'},
+				{code = 'make_story_character', value = 'Erdyna'},
 				{code = 'affect_unique_character', name = 'mae', type = 'add_trait', trait = 'spirit_owl'},
 				{code = 'affect_unique_character', name = 'lilia', type = 'turn_into_unique', value = 'Lilith'},
 			]
@@ -1567,6 +1537,8 @@ func test_mode():
 		globals.AddItemToInventory(globals.CreateGearItem("handcuffs", {}))
 		globals.AddItemToInventory(globals.CreateUsableItem("corruptive_essence"))
 		globals.AddItemToInventory(globals.CreateUsableItem("map_bandit_fort", 4))
+		globals.AddItemToInventory(globals.CreateUsableItem("map_goblin_cave", 2))
+		globals.AddItemToInventory(globals.CreateUsableItem("map_fire_depths", 1))
 		globals.AddItemToInventory(globals.CreateUsableItem("writ_of_exemption", 3))
 		globals.AddItemToInventory(globals.CreateUsableItem("soul_stone", 3))
 		globals.AddItemToInventory(globals.CreateUsableItem("sparklingpowder", 5))

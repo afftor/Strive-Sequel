@@ -45,6 +45,7 @@ const ROOM_ART = {
 	masters_office = 'masters office',
 	ritual_room = 'ritual room',
 	beauty_parlor = 'beauty parlor',
+	prison_cells = 'prison cell',
 }
 
 var art_cache = {}
@@ -133,10 +134,19 @@ func update_slot():
 		'built':
 			draw_room(room_data())
 	build_people()
+	place_stairs_row()
 	update_fill()
 	update_craft()
 	update_progress()
 	apply_mode_highlight()
+
+
+#Builder places on the staircase stand where its way-buttons appear on hover, so the buttons step below them.
+func place_stairs_row():
+	var top = 8.0
+	if $People.visible:
+		top = $People.rect_position.y + $People.get_combined_minimum_size().y + 4.0
+	$Stairs.margin_top = top
 
 
 #A mended staircase is not a room, it is two buttons on a wall. Left as a button of its own it
@@ -147,7 +157,7 @@ func update_slot():
 #While rooms are being carried it stays pressable too, so refusing to move it can be said out
 #loud rather than by nothing happening.
 func update_pressability():
-	var quiet = is_stairs() and view.mode != 'rearrange' and view.stairs_repaired()
+	var quiet = is_stairs() and view.mode != 'rearrange' and view.stairs_settled()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if quiet else Control.MOUSE_FILTER_STOP
 
 
@@ -621,6 +631,10 @@ func refusal_for(data):
 	var free_kind = first_free_kind()
 	if free_kind == 'sleep' and view.is_pinned(data.char_id):
 		return 'MANSIONVIEW_ERR_MASTERPINNED'
+	if free_kind == 'sleep':
+		var refusal = view.cell_refusal_at(slot_code, data.char_id)
+		if refusal != '':
+			return refusal
 	if free_kind != null:
 		return ''
 	if !takes_people_in_mode():

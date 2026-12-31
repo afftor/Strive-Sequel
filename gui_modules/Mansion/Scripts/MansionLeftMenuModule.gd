@@ -10,6 +10,7 @@ const BUTTON_TOOLTIPS = {
 	SexButton = ['LMMDATE', 'mansion_sex'],
 	Journal = ['LMMJOURNAL', 'mansion_journal'],
 	options = ['LMMOPTIONS', 'mansion_menu'],
+	TrainingButton = ['LMMTRAINING', 'mansion_training'],
 }
 
 #These frames have no disabled art of their own, so a button that cannot be pressed is greyed
@@ -25,6 +26,7 @@ func _ready():
 	buttons.get_node("SexButton").connect("pressed", self, "activate_category", ["sex"])
 	buttons.get_node("Journal").connect("toggled", self, "open_journal")
 	buttons.get_node("options").connect("pressed", self, "open_menu")
+	buttons.get_node("TrainingButton").connect("pressed", self, "activate_category", ["training"])
 	input_handler.register_btn_source('journal_button', self, 'tut_get_Journal')
 	input_handler.register_btn_source('inventory_button', self, 'tut_get_InventoryButton')
 	input_handler.register_btn_source('craft_button', self, 'tut_get_CraftButton')
@@ -32,6 +34,8 @@ func _ready():
 	globals.connect("rooms_changed", self, "refresh_craft_button")
 	build_tooltips()
 	refresh_craft_button()
+	#the training window is a later sibling, not ready yet
+	call_deferred("refresh_training_button")
 
 
 func build_tooltips():
@@ -40,6 +44,8 @@ func build_tooltips():
 		var text = hotkeys.get_tooltip_text(data[0], data[1])
 		if button_name == 'CraftButton' and !craft_available():
 			text += "\n" + tr("LMMCRAFTNOROOM")
+		if button_name == 'TrainingButton' and buttons.get_node(button_name).disabled:
+			text += "\n" + tr("LMMTRAININGNONE")
 		globals.connecttexttooltip(buttons.get_node(button_name), text)
 
 
@@ -57,6 +63,39 @@ func refresh_craft_button():
 	button.disabled = !available
 	button.material = null if available else DISABLED_MATERIAL
 	build_tooltips()
+
+
+#The training window over whoever its trainee rail would put first, so the household's slaves in
+#training are one click away instead of a hunt through the list for their cards.
+func training_popup():
+	return get_parent().get_node_or_null("CharacterTrainingPopup")
+
+
+func refresh_training_button():
+	var popup = training_popup()
+	var available = popup != null and popup.first_roster_member() != null
+	var button = buttons.get_node("TrainingButton")
+	if button.disabled != available:
+		return
+	button.disabled = !available
+	button.material = null if available else DISABLED_MATERIAL
+	build_tooltips()
+
+
+func open_training():
+	var popup = training_popup()
+	if popup == null:
+		return false
+	if popup.visible:
+		popup.close()
+		return true
+	var person = popup.first_roster_member()
+	if person == null:
+		refresh_training_button()
+		return false
+	get_parent().remove_hovered_person()
+	popup.open(person, "trainings")
+	return true
 
 
 func tut_get_Journal():
@@ -90,6 +129,8 @@ func activate_category(code):
 		'inventory':
 			open_inventory()
 			return true
+		'training':
+			return open_training()
 		'journal':
 			if buttons.get_node("Journal").disabled: return false
 			buttons.get_node("Journal").pressed = !buttons.get_node("Journal").pressed
@@ -162,3 +203,4 @@ func open_journal(pressed):
 
 func update():
 	buttons.get_node("Journal").pressed = get_parent().Journal.is_visible()
+	refresh_training_button()

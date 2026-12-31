@@ -292,13 +292,24 @@ func build_trainer_list():
 			panel.disabled = true
 			panel.get_node('icon').material = load("res://assets/sfx/bw_shader.tres")
 			text += "\n" + vow_ban
+		#a trainer lets a slave work, so the first-turn block covers it too (the roster rail reaches this page)
+		if trainer_blocked():
+			panel.disabled = true
+			panel.get_node('icon').material = load("res://assets/sfx/bw_shader.tres")
+			text += "\n" + tr('ACTIONREBELBLOCKED')
 		panel.get_node('desc').text = text
 
 	Picker.get_node('empty').visible = PickerList.get_child_count() <= 1
 	Picker.get_node('empty').text = person.translate(tr('TRAINNOTRAINER'))
 
 
+func trainer_blocked():
+	return !in_test_mode() and person.training.is_rebel_blocked()
+
+
 func assign_trainer(id):
+	if trainer_blocked():
+		return
 	var tchar = characters_pool.get_char_by_id(id)
 	tchar.add_trainee(person.id)
 	root.match_state()
@@ -474,7 +485,7 @@ func build_action_button(grid, code, cat_data, trainer):
 	panel.get_node('icon').material = null
 	panel.get_node('icon').texture = load_icon(cat_data.icon)
 	panel.get_node('name').text = tr(trdata.name)
-	panel.get_node('cost').text = cost_text(trdata)
+	panel.get_node('cost').text = cost_text(trdata, trainer)
 	panel.connect('pressed', self, 'activate_training', [code])
 	var text = tr(trdata.name) + "\n" + tr("CATEGORYKEYWORD") + ": {color=yellow|" + tr("ACTIONCATEGORY" + trdata.type.to_upper()) + "}\n" + person.translate(tr(trdata.descript))
 	#with no trainer the whole list is dimmed anyway, so it only has to read as unavailable
@@ -518,7 +529,7 @@ func build_action_button(grid, code, cat_data, trainer):
 				'gold':
 					f = f and (ResourceScripts.game_res.money >= trdata.cost[stat])
 				'mana':
-					f = f and (trainer.mp >= trdata.cost[stat])
+					f = f and (trainer.mp >= action_cost(trdata, stat, trainer))
 		if !f:
 			panel.disabled = true
 			grey_out(panel)
@@ -530,15 +541,23 @@ func build_action_button(grid, code, cat_data, trainer):
 				panel.get_node('name').set("custom_colors/font_color", Color(disposition_color(person.training.dispositions[trdata.type])))
 
 
-func cost_text(trdata):
+func cost_text(trdata, trainer = null):
 	var parts = []
 	for stat in trdata.cost:
 		match stat:
 			'gold':
 				parts.push_back("%d %s" % [trdata.cost[stat], tr("UPGRADELIST_UNLOCK_GOLD")])
 			'mana':
-				parts.push_back("%d %s" % [trdata.cost[stat], tr("STATMP")])
+				parts.push_back("%d %s" % [action_cost(trdata, stat, trainer), tr("STATMP")])
 	return PoolStringArray(parts).join(", ")
+
+
+#Silver Tongue (Mind tree) takes 15% a rank off the trainer's mana costs
+func action_cost(trdata, stat, trainer):
+	var value = trdata.cost[stat]
+	if stat == 'mana' and trainer != null:
+		value = int(round(value * (1.0 - 0.15 * trainer.get_tree_rank('silver_tongue'))))
+	return value
 
 
 #test mode lifts the daily cooldown and the rebel block. The mansion owns that flag, and this
@@ -588,7 +607,7 @@ func activate_training(tr_code):
 			'gold':
 				ResourceScripts.game_res.money -= trdata.cost[stat]
 			'mana':
-				trainer.mp -= trdata.cost[stat]
+				trainer.mp -= action_cost(trdata, stat, trainer)
 	person.apply_training(tr_code)
 	root.update()
 	match_state()

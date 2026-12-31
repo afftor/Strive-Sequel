@@ -649,7 +649,7 @@ var traits = {
 		name = '',
 		descript = '',
 		visible = false,
-		icon = "res://assets/images/iconsskills/Authority.png",#fix
+		icon = "res://assets/images/iconsskills/mastery_meditation.png",
 		show_in_parent_stats = true,
 		effects = [],
 		tags = ['simple_icon', 'positive'],
@@ -682,7 +682,7 @@ var traits = {
 		name = "TRAITREFRESHING_PULSE",
 		descript = "TRAITREFRESHING_PULSEDESCRIPT",
 		visible = false,
-		icon = "res://assets/images/iconsskills/lesserheal.png",
+		icon = "res://assets/images/iconsskills/mastery_refreshing_pulse.png",
 		show_in_parent_stats = true,
 		effects = [],
 		tags = ['simple_icon', 'positive', 'sex_action_unlock', 'exclusive'],
@@ -2625,7 +2625,7 @@ var sex_traits = { #only for interaction tab
 		random_generation = true,
 		acquire_reqs = [],
 		negative = true,
-		reqs = [{code = "action_type", value = ["doublepen",'spitroast','spitroastass','insertinturns','insertinturnsass']}],
+		reqs = [{code = "action_type", value = ["doublepen",'triplepen','quintuplepen','spitroast','spitroastass','insertinturns','insertinturnsass']}],
 		effects = [{effect = 'consent', operant = '*', value = 1, trigger = 'consent_check'},{effect = 'horny_bonus', operant = "-", value = 0.33, trigger = 'action_self'}]
 	},
 	dislike_bdsm = {
@@ -2943,6 +2943,9 @@ func get_sex_trait_conflicts(code):
 		if sex_traits[code].get('conflicts', []).has(other) or sex_traits[other].get('conflicts', []).has(code):
 			res.append(other)
 	return res
+
+func traits_conflict(a, b):
+	return traits[a].get('conflicts', []).has(b) or traits[b].get('conflicts', []).has(a)
 
 var catalogue
 

@@ -33,6 +33,8 @@ export(int) var variety_seed = 7 setget set_variety_seed
 const PROFILE = preload("res://gui_modules/mansion_view/backdrop/sun_shaft_profile.tres")
 
 var level = 1.0
+#Set by the backdrop: 1 in the house, 0 down in the dungeon, where no sun reaches - see mansion_backdrop.apply().
+var depth_fade = 1.0
 #Set by the backdrop when the shafts are drawn over the rooms by GlowsOverRooms: this node then draws
 #nothing itself and only keeps its beams moving for that to copy.
 var drawn_elsewhere = false setget set_drawn_elsewhere
@@ -112,7 +114,7 @@ func lay_out():
 #The backdrop's hour, fractional while the clock turns - see mansion_backdrop.hour_blend.
 func set_sky_hour(hour_blend):
 	var from = int(floor(hour_blend))
-	level = lerp(stop(from), stop(from + 1), hour_blend - from)
+	level = lerp(stop(from), stop(from + 1), hour_blend - from) * clamp(depth_fade, 0.0, 1.0)
 	update()
 
 

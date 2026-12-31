@@ -1335,6 +1335,7 @@ var effects = {
 		req_skill = false,
 		duration = 3,
 		tick_event = variables.TR_TICK,
+		duration_only_tick = true,
 		rem_event = [variables.TR_DEATH],
 		statchanges = {atk = 4, hitrate = 5, resist_normal = 2},
 		buffs = [],
@@ -1498,7 +1499,7 @@ var effects = {
 				target = 'owner',
 				args = {value = {obj = 'owner', func = 'stat', stat = 'mpmax'}},
 				atomic = [
-					{type = 'mana', value = [['parent_args', 'value'], '*', 0.1]},
+					{type = 'mana', value = [['parent_args', 'value'], '*', 0.06]},
 					],
 			},
 		]

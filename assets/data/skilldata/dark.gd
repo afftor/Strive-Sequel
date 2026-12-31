@@ -27,13 +27,7 @@ var skills = {
 			{code = 'cast_dark', target = 'caster', period = 'windup', is_cast = true}], 
 		sounddata = {initiate = null, strike = 'spell_dark', hit = null, hittype = 'static'},
 		value = 0.75,
-		variations = [
-			{
-				reqs = [{code = 'stat', stat = 'mastery_dark', value = 3, operant = 'gte'}],
-				set = {effects = [Effectdata.rebuild_template({effect = 'blind', duration = 2})]},
-				add = {descript = '_1'}
-			},
-		]
+		#the longer blind it had at Dark 3 is now a rank of the Dark tree (skill_tree_effects.gd)
 	},
 	black_tendrils = {
 		code = 'black_tendrils',

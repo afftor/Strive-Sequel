@@ -62,6 +62,8 @@ var penis
 var clit
 var breast
 var feet
+var hand_left
+var hand_right
 var acc1
 var acc2
 var acc3
@@ -303,6 +305,8 @@ func orgasm(custom_text = null, show_text = true):
 	var vaginatext = ''
 	var anustext = ''
 	orgasms += 1
+	# Let the interaction commit its new pose before the portrait plays the effect.
+	sceneref.call_deferred("_play_orgasm_animation", self, lastaction)
 	
 	
 #	if sceneref.participants.size() == 2 && person.has_profession("master"):
@@ -386,22 +390,23 @@ func orgasm(custom_text = null, show_text = true):
 					penistext = tr("INTERACTION_ORGASM_PENIS_GIVER_FEEL")
 				else:
 					penistext = tr("INTERACTION_ORGASM_PENIS_GIVER_THRUST")
-				if scene.scene.takerpart == '':
+				var parts = sceneref.get_taker_parts(scene.scene)
+				var taker_part = '' if parts.empty() else parts[min(scene.givers.find(self), parts.size() - 1)]
+				if taker_part == '':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_FLOOR")
-				elif ['anus','vagina','mouth'].has(scene.scene.takerpart):
-					if scene.scene.get('takerpart2') && scene.scene.givers[1] == self:
-						temptext = scene.scene.takerpart2.replace('anus', '[anus2]').replace('vagina','[pussy2]')
-					else:
-						temptext = scene.scene.takerpart.replace('anus', '[anus2]').replace('vagina','[pussy2]')
+				elif taker_part in ['anus','vagina','mouth']:
+					temptext = taker_part.replace('anus', '[anus2]').replace('vagina','[pussy2]')
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_INTO") % temptext
-					if scene.scene.takerpart == 'vagina':
+					if taker_part == 'vagina':
 						for i in scene.takers:
 							if sceneref.impregnationcheck(person,i.person) == true:
 								globals.impregnate(person, i.person)
 								penistext += impregnation_text(i, false)
-				elif scene.scene.takerpart == 'nipples':
+				elif taker_part in ['hand_left', 'hand_right']:
+					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_HAND")
+				elif taker_part == 'nipples':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_NIPPLES")
-				elif scene.scene.takerpart == 'penis':
+				elif taker_part == 'penis':
 					penistext += tr("INTERACTION_ORGASM_PENIS_GIVER_ON_PENIS")
 				penistext = sceneref.decoder(penistext, [self], scene.takers)
 			#penis in taker slot
@@ -434,7 +439,7 @@ func orgasm(custom_text = null, show_text = true):
 			else:
 				penistext = tr("INTERACTION_ORGASM_PENIS_SECONDARY_LIMIT")
 			penistext += tr("INTERACTION_ORGASM_PENIS_SECONDARY_RELEASE")
-			penistext = sceneref.decoder(penistext, null, [self])
+			penistext = sceneref.decoder(penistext, [self], [self])
 #	if vaginatext != '' || anustext != '' || penistext != '':
 #		text += vaginatext + " " + anustext + " " + penistext
 	if vaginatext != '':
@@ -455,7 +460,7 @@ func orgasm(custom_text = null, show_text = true):
 		else:
 			temptext = tr("INTERACTION_ORGASM_TAKER_NAME")
 		temptext += tr("INTERACTION_ORGASM_BODY_RELEASE")
-		text += sceneref.decoder(temptext, null, [self])
+		text += sceneref.decoder(temptext, [self], [self])
 
 	if lastaction.scene.code in sceneref.punishcategories && lastaction.takers.has(self):
 		if randf() >= 0.85 || effects.has("entranced"):
@@ -530,7 +535,7 @@ func actioneffect(values, scenedict_ids):
 			consented_actions[scenedict.scene.code] = 1
 
 	for i in scenedict[seek_group+'s']:
-		if i.person.check_trait("undead") && sex_traits.has('omnisexual') == false:
+		if i.person.check_trait("undead") && sex_traits.has('deviant') == false:
 			sens_mod -= 0.5
 			horny_mod -= 0.5
 		for k in i.sex_traits:
@@ -547,7 +552,7 @@ func actioneffect(values, scenedict_ids):
 
 	if values.has('tags'):
 		if values.tags.has('punish'):
-			if (!person.check_trait('Masochist') && !person.check_trait('Likes it rough') && !person.check_trait('Sex-crazed')):
+			if (!person.check_trait('masochist') && !person.check_trait('nymphomania')):
 				for i in scenedict.givers:
 					ResourceScripts.game_party.add_relationship_value(person.id, i.person.id, -1)
 					#globals.addrelations(person, i.person, -rand_range(5,10))
@@ -558,7 +563,7 @@ func actioneffect(values, scenedict_ids):
 			else:
 				if person.get_stat('asser') < 35 && randf() < 0.1:
 					actionshad.addtraits.append('Likes it rough')
-				if !person.check_trait('Masochist') && !person.check_trait('Sex-crazed'):
+				if !person.check_trait('masochist') && !person.check_trait('nymphomania'):
 					pass #leftover checks, to fill in later
 #						if values.has('stress') == false:
 #							values.stress = rand_range(2,6)

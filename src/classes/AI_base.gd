@@ -111,6 +111,9 @@ func _calculate_target_value(app_obj, prop_target, skill):
 					res *= 0.5
 	if app_obj.has_status('imperial_squad') and r_target.has_status('leaders_mark'):
 		res *= 3.0
+	#Night Terror (Dark tree): a fighter frightened by the learner turns on someone else while it can
+	if r_target.get_tree_rank('night_terror') > 0 and app_obj.is_frightened_by(r_target.id):
+		res *= 0.05
 	#taunt
 	if app_obj.has_status('taunt_soft') and !skill.tags.has('ignore_taunt'):
 		if app_obj.get_stat('taunt') == r_target.id:

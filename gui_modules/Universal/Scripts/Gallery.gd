@@ -7,7 +7,6 @@ var close_state : bool
 var scenes_per_page = 12
 
 var Collection : String
-var imagename
 
 export var test_mode:bool
 
@@ -61,7 +60,7 @@ func build_gallery(page):
 			src_unlock = input_handler.progress_data.story_scenes
 		"scenes":
 			src = Gallery.scenes_order
-			src_unlock = input_handler.progress_data.gallery_seq
+			src_unlock = Gallery.unlocked_replays()
 		"mono":
 			src = Gallery.mono_scenes
 			src_unlock = input_handler.progress_data.monochrome
@@ -85,7 +84,13 @@ func build_gallery(page):
 	for i in range(page * scenes_per_page, (page + 1) * scenes_per_page):
 		if i >= src.size(): break
 		var node = input_handler.DuplicateContainerTemplate($ImageContainer)
-		if !src_unlock.has(src[i]):
+		var image_id = src[i]
+		# A different branch can award a later CG without awarding the first one.
+		if state == "ero" and !src_unlock.has(image_id):
+			var unlocked = Gallery.unlocked_cgs(image_id)
+			if !unlocked.empty():
+				image_id = unlocked[0]
+		if !src_unlock.has(image_id):
 			node.disabled = true
 			node.get_node("Image").texture = load("res://assets/Textures_v2/Travel/placer_travel_question.png")
 			if state == 'ero':
@@ -93,15 +98,15 @@ func build_gallery(page):
 					node.get_node("QuestionMark").visible = true
 					globals.connectgallerytooltip(node.get_node("QuestionMark"), Gallery.scene_tooltips[src[i]])
 		else:
-			node.get_node("Image").texture = get_texture_by_name(src[i])
+			node.get_node("Image").texture = get_texture_by_name(image_id)
 			if state == "scenes":
 				node.connect("pressed", Gallery, "play_scene", [src[i]])
 			else:
-				node.connect("pressed", self, "show_fullscreen", [src[i]])
+				node.connect("pressed", self, "show_fullscreen", [image_id])
 
 func get_texture_by_name(image_name):
 	if state == "scenes":
-		return images.get_background(Gallery.get_image_for_seq(image_name))
+		return Gallery.get_replay_thumbnail(image_name)
 	elif state == "ero" or state == "story":
 		return images.get_background(image_name)
 	elif state == "mono":
@@ -193,34 +198,12 @@ func _on_FullScreenImage_gui_input(event):
 					pass
 	
 func FindNextImagesInPlayer():
-	#делим Collection 
-	imagename = Collection
-	Collection = Collection.rstrip("1234567890")
-	#
-	if !Gallery.ero_scenes_collection.has(str(Collection)):
+	var content = Gallery.unlocked_cgs(Collection)
+	if content.size() < 2:
 		$FullScreenImage.hide()
 		return
-	var content : Array = Gallery.ero_scenes_collection[str(Collection)]
-	var count = content.size()
-	var currentCount = 0
-	
-	for i in content:
-		if i == imagename:
-			break
-		currentCount += 1
-	if currentCount >= content.size() - 1:
-		$FullScreenImage.hide()
-		return
-	
-	var progress : Array = input_handler.progress_data.ero_scenes
-	var newimagename = content[currentCount + 1]
-	if !progress.has(content[currentCount + 1]):
-		$FullScreenImage.texture = load("res://assets/Textures_v2/back_charinfo.png")
-		Collection = newimagename
-		return
-	#
-	$FullScreenImage.texture = images.get_background(newimagename)
-	Collection = newimagename
+	Collection = content[1]
+	$FullScreenImage.texture = images.get_background(Collection)
 
 
 func _on_ResetProgress_pressed():
