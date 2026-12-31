@@ -5060,6 +5060,7 @@ func _current_draw_order():
 	OUTFIT.LAYERS.keep_winter_gear_above_skin(self, order)
 	_body_fit.finish_leg_order(order)
 	_fix_raised_outfit_layers(order)
+	_match_race_leg_layers(order)
 	# The final animated order can move torso scales above the collar.
 	var collar = order.find("equip_collar")
 	if collar >= 0:
@@ -5069,11 +5070,31 @@ func _current_draw_order():
 	return order
 
 
+func _match_race_leg_layers(order):
+	if doll_id != "female":
+		return
+	for side in ["left", "right"]:
+		var race = "race_leg_" + side
+		if !composed.has(race) or !order.has(race):
+			continue
+		var cap = side.substr(0, 1).to_upper()
+		var anchor = "leg_" + side
+		for name in ["leg" + cap.to_lower() + "_muscle", "Hip" + cap, "Hip" + cap + "_up",
+				"Hip" + cap + "_muscle", "Hip" + cap + "_muscle_up", "Shin" + cap, "Shin" + cap + "_muscle"]:
+			if order.find(name) > order.find(anchor) and _body_slot_visible(name):
+				anchor = name
+		if order.find(race) < order.find(anchor):
+			_apply_draw_order_fixes(order, [{"slot":race, "after":anchor}])
+		for gear in ["equip_hip_" + side, "equip_shin_" + side, "equip_leg_" + side]:
+			if composed.has(gear) and order.has(gear) and order.find(gear) < order.find(race):
+				_apply_draw_order_fixes(order, [{"slot":gear, "after":race}])
+
+
 func _fix_raised_outfit_layers(order):
 	if doll_id != "female" or !_alternate_hips_active():
 		return
 	var belt = str(composed.get("equip_pelvis", ""))
-	if belt.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH):
+	if belt.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or belt.begins_with(CHARACTER_PRESET_STATS.HEL_PATH):
 		return
 	var ana = belt.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
 	if !ana and active_named_preset.empty() and !str(selections.get("head", "")).begins_with("character_"):
@@ -5123,7 +5144,7 @@ func _front_handjob_active():
 # instead of being carried through the shuffle - the arms cross the tattoo slot
 # on their way forward, and an index would land one slot out.
 func _uses_character_order():
-	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT, CHARACTER_PRESET_STATS.HARA_OUTFIT]
+	return selections.get("outfit", "") in [CHARACTER_PRESET_STATS.CALI_OUTFIT, CHARACTER_PRESET_STATS.ERDYNA_OUTFIT, CHARACTER_PRESET_STATS.HARA_OUTFIT, CHARACTER_PRESET_STATS.HEL_OUTFIT]
 
 
 func _draw_order_timeline(animation_name):
@@ -5192,7 +5213,7 @@ func _animation_draw_order():
 
 func _is_named_leg_layer(slot_name):
 	var piece = str(composed.get(slot_name, ""))
-	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	return piece.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.ANA_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or piece.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or str(composed.get(slot_name, "")).begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 
 
 func _insert_named_leg_layers(order):
@@ -5498,7 +5519,7 @@ func _resolve_attachment(slot):
 	# These cuts resolve their own swaps. Do not apply a generic slot key twice.
 	var winter_gear = OUTFIT.PARTS.owns_keys(attachment_name)
 	var ana = attachment_name.begins_with(CHARACTER_PRESET_STATS.ANA_PATH)
-	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
+	var aire = attachment_name.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AIRE_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.DAISY_PATH) or attachment_name.begins_with(CHARACTER_PRESET_STATS.AMELIA_PATH)
 	if ana or aire:
 		attachment_name = _ana_attachment(slot_name, attachment_name)
 		if attachment_name.empty():
@@ -5539,7 +5560,7 @@ func _resolve_attachment(slot):
 		attachment_name = str(slot.get("attachment", ""))
 		if !attachment_name.empty() and !(slot_name in SHARED_ANATOMY_SLOTS):
 			attachment_name = str(composed.get(slot_name, ""))
-	if slot_name != "ass_eq" and !winter_gear and !ana and !aire and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
+	if slot_name != "ass_eq" and !slot_name.begins_with("race_leg_") and !winter_gear and !ana and !aire and (anatomy_active or hand_up_fingers) and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	var emotion_slot = _active_emotion_animates_slot(slot_name)
 	# Emotion art is intentionally absent from the ordinary appearance
@@ -5557,7 +5578,7 @@ func _resolve_attachment(slot):
 				attachment_name = str(slot_attachments.keys()[0])
 	# Only for a slot the doll is already showing: the timeline says which hand to
 	# use, not whether the character has one.
-	if slot_name != "ass_eq" and !winter_gear and !ana and !aire and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
+	if slot_name != "ass_eq" and !slot_name.begins_with("race_leg_") and !winter_gear and !ana and !aire and !attachment_name.empty() and retained_semen.empty() and animation_attachments.has(slot_name):
 		attachment_name = str(animation_attachments[slot_name])
 	# The waitress piece in the cape slot is the back of the skirt.
 	if slot_name == "equip_back" and attachment_name.get_file() == "waitress_back" and _body_fit.has_animal_lower_body():
@@ -5603,7 +5624,7 @@ func _ana_attachment(slot, setup):
 	var prefix = CHARACTER_PRESET_STATS.ANA_PATH
 	var selected = setup
 	if slot.begins_with("equip_hand_"):
-		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HARA_PATH):
+		if setup.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HARA_PATH) or setup.begins_with(CHARACTER_PRESET_STATS.HEL_PATH):
 			var palm = "hand_" + side
 			if animation_attachments.has(palm) and str(animation_attachments[palm]).empty():
 				return ""
@@ -5614,6 +5635,13 @@ func _ana_attachment(slot, setup):
 		var cap = side.substr(0, 1).to_upper()
 		var raised = _body_slot_visible("Hip" + cap + "_up")
 		var whole = !raised and _body_slot_visible("leg_" + side)
+		# A standing take may split the skin while the garment uses a
+		# dedicated full-length cut. Hara has no such cut and stays split.
+		var leg_slot = "equip_leg_" + side
+		var leg = str(composed.get(leg_slot, ""))
+		var legs = skin_map.get(SKIN_NAME, {}).get("attachments", {}).get(leg_slot, {})
+		if !raised and !leg.empty() and OUTFIT.PARTS.whole_stockings(self) and legs.has(leg + "_down"):
+			whole = true
 		if slot.begins_with("equip_leg_"):
 			if !whole:
 				return ""
@@ -6145,7 +6173,7 @@ func _apply_mesh_size_modifiers(points, slot, attachment):
 	var slot_name = str(slot.name)
 	# The Cali skirt is already fitted in Spine. Do not run the generic
 	# waist and stretch solver on the authored hem after skinning.
-	if slot_name == "equip_pelvis" and (named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH)):
+	if slot_name == "equip_pelvis" and (named_path.begins_with(CHARACTER_PRESET_STATS.HEL_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.CALI_PATH) or named_path.begins_with(CHARACTER_PRESET_STATS.ERDYNA_PATH)):
 		return points
 	if slot_name.begins_with("equip_"):
 		points = OUTFIT.PROFILES.adjust_cut(self, points, slot_name, named_path)
