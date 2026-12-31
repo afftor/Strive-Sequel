@@ -5,6 +5,8 @@ const SaveSanitizer = preload("res://src/core/save_sanitizer.gd")
 #same rule as the sanitizer
 const ItemMigrations = preload("res://src/core/item_migrations.gd")
 
+const CENSORMODE = false
+
 #time
 signal hour_tick
 signal task_added
@@ -96,6 +98,8 @@ func _ready():
 	#init scenedata
 	for i in input_handler.dir_contents("res://assets/data/events"):
 		if i.find('.gd') < 0:
+			continue
+		if i.find('_.gd') != -1 and variables.in_censor_mode:
 			continue
 		var newscript  = load(i).new()
 		for k in newscript.data:
@@ -3762,36 +3766,40 @@ func common_effects(effects, from_event = false):
 							if !ResourceScripts.game_progress.decisions.has(recruited_decision):
 								ResourceScripts.game_progress.decisions.append(recruited_decision)
 			'add_timed_event':
-				if !(i.has('skip_existing') and i.skip_existing and ResourceScripts.game_progress.timed_event_exists(i.value)):
-					var newevent = {reqs = [], code = i.value}
-					for k in i.args:
-						match k.type:
-							'add_to_date':
-								var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
-								newevent.reqs += newreq
-							'fixed_date':
-								var newreq = [{type = 'date', operant = 'eq', value = k.date}, {type = 'hour', operant = 'eq', value = k.hour}]
-								newevent.reqs += newreq
-							'add_to_hour':
-								#the day used to roll over when the CURRENT hour was the last of the
-								#day rather than when the sum actually ran past it. Anything landing
-								#more than one turn ahead was therefore dated to an hour of today
-								#that had already gone by - a schedule the tick could never match.
-								#Every use in the data today asks for a single hour, which is the one
-								#case the old arithmetic got right, so this only ever mattered to
-								#whoever wrote the next one
-								var date = ResourceScripts.game_globals.date
-								var hour = int(ResourceScripts.game_globals.hour) + int(round(rand_range(k.hour[0], k.hour[1])))
-								while hour > variables.HoursPerDay:
-									hour -= variables.HoursPerDay
-									date += 1
-								var newreq = [{type = 'date', operant = 'eq', value = date}, {type = 'hour', operant = 'eq', value = hour}]
-								newevent.reqs += newreq
-							'action_to_date':
-								var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
-								newevent.action = k.action
-								newevent.reqs += newreq
-					ResourceScripts.game_progress.stored_events.timed_events.append(newevent)
+				if scenedata.scenedict.has(i.value):
+					if i.has('skip_existing') and i.skip_existing and ResourceScripts.game_progress.timed_event_exists(i.value):
+						pass #to get rid of unsafe continue inside match
+					else:
+						var newevent = {reqs = [], code = i.value}
+						for k in i.args:
+							match k.type:
+								'add_to_date':
+									var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
+									newevent.reqs += newreq
+								'fixed_date':
+									var newreq = [{type = 'date', operant = 'eq', value = k.date}, {type = 'hour', operant = 'eq', value = k.hour}]
+									newevent.reqs += newreq
+								'add_to_hour':
+									#the day used to roll over when the CURRENT hour was the last of the
+									#day rather than when the sum actually ran past it. Anything landing
+									#more than one turn ahead was therefore dated to an hour of today
+									#that had already gone by - a schedule the tick could never match.
+									#Every use in the data today asks for a single hour, which is the one
+									#case the old arithmetic got right, so this only ever mattered to
+									#whoever wrote the next one
+									var date = ResourceScripts.game_globals.date
+									var hour = int(ResourceScripts.game_globals.hour) + int(round(rand_range(k.hour[0], k.hour[1])))
+									while hour > variables.HoursPerDay:
+										hour -= variables.HoursPerDay
+										date += 1
+									var newreq = [{type = 'date', operant = 'eq', value = date}, {type = 'hour', operant = 'eq', value = hour}]
+									newevent.reqs += newreq
+								'action_to_date':
+									var newreq = [{type = 'date', operant = 'eq', value = ResourceScripts.game_globals.date + round(rand_range(k.date[0], k.date[1]))}, {type = 'hour', operant = 'eq', value = k.hour}]
+									newevent.action = k.action
+									newevent.reqs += newreq
+						ResourceScripts.game_progress.stored_events.timed_events.append(newevent)
+
 			'remove_timed_events':
 				var array = []
 				for k in ResourceScripts.game_progress.stored_events.timed_events:
@@ -4282,10 +4290,12 @@ func common_effects(effects, from_event = false):
 			'hide_dialogue':
 				gui_controller.dialogue.hide_dialogue()
 			'plan_mansion_event':
-				if !ResourceScripts.game_progress.planned_mansion_events.has(i.value):
-					ResourceScripts.game_progress.planned_mansion_events.append(i.value)
+				if scenedata.scenedict.has(i.value):
+					if !ResourceScripts.game_progress.planned_mansion_events.has(i.value):
+						ResourceScripts.game_progress.planned_mansion_events.append(i.value)
 			'plan_loc_event':
-				ResourceScripts.game_progress.plan_loc_event(i.loc, i.event)
+				if scenedata.scenedict.has(i.event):
+					ResourceScripts.game_progress.plan_loc_event(i.loc, i.event)
 			'add_special_task_for_location':
 				#the story wants the place again, so it stops waiting to be removed
 				ResourceScripts.game_world.revive_location(
@@ -4467,6 +4477,8 @@ func valuecheck(dict):
 			return true
 		'false':
 			return false
+		'censor_mode':
+			return CENSORMODE == dict.check
 		"has_money":
 			if dict.has('check'):
 				return ResourceScripts.game_res.if_has_money(dict['value']) == dict.check
@@ -4841,115 +4853,131 @@ func scan_localization_line(line: String, in_multiline: bool) -> Dictionary:
 
 #MIND! This func writes file to "res://", so it wouldn't (and shouldn't) work in exported version
 func update_localization_file(update_loc: String, primary_loc = "en"):
-	# find all main.gd files
 	var TranslationData = {}
 	for i in input_handler.scanfolder(variables.LocalizationFolder):
-		TranslationData[i.replace(variables.LocalizationFolder, '')] = {data = (i + "/main.gd"), info = i + "/info.gd"}
+		var loc_code = i.replace(variables.LocalizationFolder, '')
+		TranslationData[loc_code] = {data = [i + "/main.gd"], info = i + "/info.gd"}
+		for j in input_handler.dir_contents(i):
+			if j.ends_with("main.gd") or j.ends_with("info.gd"):
+				continue
+			TranslationData[loc_code].data.push_back(j)
 	if !TranslationData.has(primary_loc):
 		return
 	if !TranslationData.has(update_loc):
 		return
 	
-	# load english translation from file
-	var primary_dict = load(TranslationData[primary_loc].data).new().TranslationDict
-	var update_dict = load(TranslationData[update_loc].data).new().TranslationDict
+	for path in TranslationData[primary_loc].data:
+		var target_path = path.replace("/%s/" % primary_loc, "/%s/" % update_loc)
+		var temp_path = target_path + '_'
+		
+		var primary_dict = load(path).new().TranslationDict
+		var update_dict = {}
+		var target_file = File.new()
+		if target_file.file_exists(target_path) and target_file.open(target_path, File.READ) == OK:
+			var has_content = target_file.get_len() > 0
+			target_file.close()
+			if has_content: #load() of an empty .gd fails, so only load non-empty files
+				update_dict = load(target_path).new().TranslationDict
+		if update_dict.empty():
+			# no target file or it has no translations yet: take the whole primary file as-is
+			var dir = Directory.new()
+			dir.copy(path, target_path)
+			continue
 	
-	# if size of dicts isn't equal then compare
-	if primary_dict.size() != update_dict.size():
-		# Dictionary.keys() allocates a fresh array. Rebuilding it for every
-		# entry made startup quadratic for large translations, blocking even
-		# standalone scenes before their _ready() could run.
-		var primary_keys = primary_dict.keys()
-		var missing_keys = {} # a pair of previous key and arrays of missing keys after it. Needed to save order
-		var previous_pos = 1
-		var consecutive_key = false
-		for i in primary_keys.size():
-			var primary_key = primary_keys[i]
-			if not update_dict.has(primary_key) and i > 0:
-				if consecutive_key:
-					previous_pos += 1
-					missing_keys[primary_keys[i-previous_pos]].append({"key": primary_key, "text": primary_dict[primary_key]})
+		# if size of dicts isn't equal then compare
+		if primary_dict.size() != update_dict.size():
+			# Dictionary.keys() allocates a fresh array. Rebuilding it for every
+			# entry made startup quadratic for large translations, blocking even
+			# standalone scenes before their _ready() could run.
+			var primary_keys = primary_dict.keys()
+			var missing_keys = {} # a pair of previous key and arrays of missing keys after it. Needed to save order
+			var previous_pos = 1
+			var consecutive_key = false
+			for i in primary_keys.size():
+				var primary_key = primary_keys[i]
+				if not update_dict.has(primary_key) and i > 0:
+					if consecutive_key:
+						previous_pos += 1
+						missing_keys[primary_keys[i-previous_pos]].append({"key": primary_key, "text": primary_dict[primary_key]})
+					else:
+						missing_keys[primary_keys[i-previous_pos]] = [{"key": primary_key, "text": primary_dict[primary_key]}]
+					consecutive_key = true
 				else:
-					missing_keys[primary_keys[i-previous_pos]] = [{"key": primary_key, "text": primary_dict[primary_key]}]
-				consecutive_key = true
-			else:
-				previous_pos = 1
-				consecutive_key = false
-		if missing_keys.size() == 0:
-			return
-
-		# open localization file to add keys into it
-		var loc_file = File.new()
-		var open_result = loc_file.open(TranslationData[update_loc].data, File.READ)
-		if open_result != OK:
-			return
-		
-		# look for keys in text lines (full word that's followed by = symbol)
-		var regex = RegEx.new()
-		regex.compile("([A-Z_0-9]+(?=\\s*=))")
-		
-		# create new temporary file named main2.gd
-		var tmp_file = File.new()
-		var tmp_path = TranslationData[update_loc].data.replace("main.gd", "main2.gd")
-		var tmp_open_result = tmp_file.open(tmp_path, File.WRITE)
-		if tmp_open_result != OK:
-			loc_file.close()
-			return
-		
-		# iterate through main.gd file
-		var key = ""
-		var inserted_anchors = {}
-		var in_multiline = false #inside a """ value that spans several lines
-		while loc_file.get_position() < loc_file.get_len():
-			var line = loc_file.get_line()
-			var was_in_multiline = in_multiline
-			var scanned = scan_localization_line(line, in_multiline)
-			in_multiline = scanned.in_multiline
-
-			# a line in the middle of a multi-line value is plain text, copy it untouched
-			if was_in_multiline and in_multiline:
-				tmp_file.store_line(line)
+					previous_pos = 1
+					consecutive_key = false
+			if missing_keys.size() == 0:
 				continue
 
-			var code = scanned.code
-			if !was_in_multiline:
-				# a key can only be declared on a line that starts outside a string.
-				# search the code part so a word in a trailing comment is never taken for a key
-				var regex_result = regex.search(code)
-				if regex_result:
-					key = regex_result.get_string()
-				# the line only opens the value - its entry ends on the closing line below
-				if in_multiline:
-					tmp_file.store_line(line)
-					continue
+			# open localization file to add keys into it
+			var loc_file = File.new()
+			var open_result = loc_file.open(target_path, File.READ)
+			if open_result != OK:
+				continue
+			
+			# look for keys in text lines (full word that's followed by = symbol)
+			var regex = RegEx.new()
+			regex.compile("([A-Z_0-9]+(?=\\s*=))")
+			
+			# create new temporary file named main2.gd
+			var tmp_file = File.new()
+			var tmp_open_result = tmp_file.open(temp_path, File.WRITE)
+			if tmp_open_result != OK:
+				loc_file.close()
+				continue
+			
+			# iterate through main.gd file
+			var key = ""
+			var inserted_anchors = {}
+			var in_multiline = false #inside a """ value that spans several lines
+			while loc_file.get_position() < loc_file.get_len():
+				var line = loc_file.get_line()
+				var was_in_multiline = in_multiline
+				var scanned = scan_localization_line(line, in_multiline)
+				in_multiline = scanned.in_multiline
 
-			# here `line` holds the last line of a complete entry: comments, blank lines and the
-			# closing brace all reduce to code that ends in neither a quote nor a comma
-			if missing_keys.has(key) and !inserted_anchors.has(key):
-				var check_line = code.strip_edges()
-				# last entry of a file may have no trailing comma, add it or nothing gets inserted after it
-				if check_line.ends_with('"') or check_line.ends_with("'"):
-					line = code + "," + line.substr(code.length())
-					check_line += ","
-				if check_line.ends_with(","):
+				# a line in the middle of a multi-line value is plain text, copy it untouched
+				if was_in_multiline and in_multiline:
 					tmp_file.store_line(line)
-					inserted_anchors[key] = true
-					for i in missing_keys[key].size():
-						var insert_line = "	%s = \"\"\"%s\"\"\", # MISSING TRANSLATION"
-						tmp_file.store_line(insert_line % [missing_keys[key][i].key, missing_keys[key][i].text])
 					continue
-			tmp_file.store_line(line)
-		tmp_file.close()
-		loc_file.close()
-		
-		# remove old localization and rename our temporary main2.gd into main.gd
-		var dir = Directory.new()
-		var remove_result = dir.remove(TranslationData[update_loc].data)
-		if remove_result != OK:
-			return
-		var rename_result = dir.rename(tmp_path, TranslationData[update_loc].data)
-		if rename_result != OK:
-			return
+				var code = scanned.code
+				if !was_in_multiline:
+					# a key can only be declared on a line that starts outside a string.
+					# search the code part so a word in a trailing comment is never taken for a key
+					var regex_result = regex.search(code)
+					if regex_result:
+						key = regex_result.get_string()
+					# the line only opens the value - its entry ends on the closing line below
+					if in_multiline:
+						tmp_file.store_line(line)
+						continue
+
+				# here `line` holds the last line of a complete entry: comments, blank lines and the
+				# closing brace all reduce to code that ends in neither a quote nor a comma
+				if missing_keys.has(key) and !inserted_anchors.has(key):
+					var check_line = code.strip_edges()
+					# last entry of a file may have no trailing comma, add it or nothing gets inserted after it
+					if check_line.ends_with('"') or check_line.ends_with("'"):
+						line = code + "," + line.substr(code.length())
+						check_line += ","
+					if check_line.ends_with(","):
+						tmp_file.store_line(line)
+						inserted_anchors[key] = true
+						for i in missing_keys[key].size():
+							var insert_line = "	%s = \"\"\"%s\"\"\", # MISSING TRANSLATION"
+							tmp_file.store_line(insert_line % [missing_keys[key][i].key, missing_keys[key][i].text])
+						continue
+				tmp_file.store_line(line)
+			tmp_file.close()
+			loc_file.close()
+			
+			# remove old localization and rename our temporary main2.gd into main.gd
+			var dir = Directory.new()
+			var remove_result = dir.remove(target_path)
+			if remove_result != OK:
+				continue
+			var rename_result = dir.rename(temp_path, target_path)
+			if rename_result != OK:
+				continue
 
 
 func get_sex_action(code):

@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/splash_pure_act1.png-6e158ffe0e49455ea9e1b27833208c1d.stex"
+path="res://.import/splash_act1.png-b294de8ff91cc4ca30b33eeb9cea58d2.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/splash_pure_act1.png"
-dest_files=[ "res://.import/splash_pure_act1.png-6e158ffe0e49455ea9e1b27833208c1d.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/splash_act1.png"
+dest_files=[ "res://.import/splash_act1.png-b294de8ff91cc4ca30b33eeb9cea58d2.stex" ]
 
 [params]
 

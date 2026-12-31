@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/beach_day.png-8dd3ef3f9adb55d345f43202e390fc32.stex"
+path="res://.import/beach_evening.png-fc8dfc4460cbdeff912fed67d9b600f8.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/seasonal/beach_day.png"
-dest_files=[ "res://.import/beach_day.png-8dd3ef3f9adb55d345f43202e390fc32.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/seasonal/beach_evening.png"
+dest_files=[ "res://.import/beach_evening.png-fc8dfc4460cbdeff912fed67d9b600f8.stex" ]
 
 [params]
 

@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/Scene_Elven_Temple.png-3df6e43aa8244960746cc276e1c110f8.stex"
+path="res://.import/beach_day.png-717217595ac6f742b73f3bcb4cf2423a.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/Scene_Elven_Temple.png"
-dest_files=[ "res://.import/Scene_Elven_Temple.png-3df6e43aa8244960746cc276e1c110f8.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/seasonal/beach_day.png"
+dest_files=[ "res://.import/beach_day.png-717217595ac6f742b73f3bcb4cf2423a.stex" ]
 
 [params]
 

@@ -274,39 +274,9 @@ var data = {
 			{code = 'close', text = "XARIENCOUNTER5REPLY3", reqs = [], bonus_effects = [{code = 'progress_quest', value = 'mages_election_quest', stage = 'stage1'}]},
 		]
 	},
-	
-	xari_ecnounter_apprentice = {
-		image = null,
-		character = 'xari',
-		tags = ['master_translate'],
-		text = [
-			{text = "XARI_ENCOUNTER_APPRENTICE", reqs = [], bonus_effects = [{code = 'progress_quest', value = 'mages_election_quest', stage = 'stage2'}]}
-		],
-		options = [
-			{code = 'close', text = tr("DIALOGUECLOSE"), reqs = []}
-		]
-	},
-	
+
 	xari_encounter7 = {
 		variations = [
-			{image = null,
-			character = 'xari',
-			tags = ['dialogue_scene'],
-			text = [{text = "XARIENCOUNTER7_1", reqs = []}],
-			reqs = [{type = 'master_check', value = [{code = 'one_of_races', value = ['Elf', 'TribalElf', 'DarkElf']}, {code = 'sex', operant = 'neq', value = 'female'}]}],
-			options = [
-				{code = 'xari_encounter8', text = tr("DIALOGUECONTINUE"), reqs = [], type = 'next_dialogue', dialogue_argument = 1, change_dialogue_type = 2},
-			]
-		},
-			{image = null,
-			character = 'xari',
-			tags = ['dialogue_scene'],
-			text = [{text = "XARIENCOUNTER7_2", reqs = []}], 
-			reqs = [{type = 'master_check', value = [{code = 'sexuals_factor', operant = 'gte', value = 4}, {code = 'sex', operant = 'neq', value = 'female'}]}],
-			options = [
-				{code = 'xari_encounter8', text = tr("DIALOGUECONTINUE"), reqs = [], type = 'next_dialogue', dialogue_argument = 1, change_dialogue_type = 2},
-			]
-		},
 			{image = null,
 			character = 'xari',
 			tags = [],
@@ -327,25 +297,19 @@ var data = {
 		},
 	],
 	},
-
-	xari_encounter8 = {
+	
+	xari_ecnounter_apprentice = {
 		image = null,
-		custom_background = "xari_encounter8",
-		scene_type = "ero_scene",
-		save_scene_to_gallery = true,
-#		dialogue_type = 2,
-#		character = 'xari',
-		tags = ['dialogue_scene'],
+		character = 'xari',
+		tags = ['master_translate'],
 		text = [
-			{text = "XARIENCOUNTER8_1", reqs = [{type = 'master_check', value = [{code = 'stat', stat = 'sexuals_factor', operant = 'gte', value = 3}]}]},
-			{text = "XARIENCOUNTER8_2", reqs = [{type = 'master_check', value = [{code = 'stat', stat = 'sexuals_factor', operant = 'lt', value = 3}]}]},
-			{text = "XARIENCOUNTER8_3", reqs = []},
+			{text = "XARI_ENCOUNTER_APPRENTICE", reqs = [], bonus_effects = [{code = 'progress_quest', value = 'mages_election_quest', stage = 'stage2'}]}
 		],
 		options = [
-			{code = 'close' , text = tr("DIALOGUECLOSE"), reqs = [], bonus_effects = [{code = 'progress_quest', value = 'mages_election_quest', stage = 'stage2'}, {code = 'screen_black_transition', value = 1}, {code = 'decision', value = 'slept_with_xari'}]}
+			{code = 'close', text = tr("DIALOGUECLOSE"), reqs = []}
 		]
 	},
-
+	
 	xari_encounter9 = {
 		image = null,
 		character = 'xari',

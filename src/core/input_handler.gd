@@ -622,8 +622,11 @@ func _init():
 	#Storing available translations
 	for i in scanfolder(variables.LocalizationFolder):
 		var loc_code = i.replace(variables.LocalizationFolder, '')
-		TranslationData[i.replace(variables.LocalizationFolder, '')] = {data = (i + "/main.gd"), info = i + "/info.gd"}
-		
+		TranslationData[loc_code] = {data = [i + "/main.gd"], info = i + "/info.gd"}
+		for j in dir_contents(i):
+			if j.ends_with("main.gd") or j.ends_with("info.gd"):
+				continue
+			TranslationData[loc_code].data.push_back(j)
 #			file.open(ifile, File.READ)
 #			var data = file.get_as_text()
 #	for i in dir_contents(LocalizationFolder):
@@ -635,10 +638,13 @@ func _init():
 		globalsettings.ActiveLocalization = 'zh'
 	if TranslationData.has(globalsettings.ActiveLocalization) == false:
 		globalsettings.ActiveLocalization = 'en'
-	var translationscript = load(TranslationData[globalsettings.ActiveLocalization].data).new()
 	activetranslation.set_locale(globalsettings.ActiveLocalization)
-	for i in translationscript.TranslationDict:
-		activetranslation.add_message(i, translationscript.TranslationDict[i])
+	for path in TranslationData[globalsettings.ActiveLocalization].data:
+		if path.find('_.gd') != -1 and variables.in_censor_mode:
+			continue
+		var translationscript = load(path).new()
+		for i in translationscript.TranslationDict:
+			activetranslation.add_message(i, translationscript.TranslationDict[i])
 	TranslationServer.add_translation(activetranslation)
 	change_locale()
 
@@ -650,8 +656,12 @@ func _ready():
 	GUISoundManagerInit()
 	#Storing available translations
 	for i in scanfolder(variables.LocalizationFolder):
-		for ifile in dir_contents(i):
-			TranslationData[i.replace(variables.LocalizationFolder, '')] = ifile
+		var loc_code = i.replace(variables.LocalizationFolder, '')
+		TranslationData[loc_code] = {data = [i + "/main.gd"], info = i + "/info.gd"}
+		for j in dir_contents(i):
+			if j.ends_with("main.gd") or j.ends_with("info.gd"):
+				continue
+			TranslationData[loc_code].data.push_back(j)
 	
 	connect("UpgradeUnlocked", self, "upgrade_unlocked")
 	connect("animation_finished", self, "animation_queue_start_force")
@@ -2001,13 +2011,27 @@ func scanfolder(path): #makes an array of all folders in modfolder
 		dir.make_dir(path)
 	if dir.open(path) == OK:
 		dir.list_dir_begin()
-
 		var file_name = dir.get_next()
 		while file_name != "":
 			if dir.current_is_dir() && !file_name in ['.','..',null]:
 				array.append(path + file_name)
 			file_name = dir.get_next()
 		return array
+
+
+func scanfolder_files(path): #makes an array of all files in a folder
+	var dir = Directory.new()
+	var array = []
+	if dir.open(path) != OK:
+		return array
+	dir.list_dir_begin()
+	var file_name = dir.get_next()
+	while file_name != "":
+		if !dir.current_is_dir() && file_name.ends_with(".gd"):
+			array.append(path + "/" + file_name)
+		file_name = dir.get_next()
+	array.sort()
+	return array
 
 
 func CenterNode(node):

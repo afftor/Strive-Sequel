@@ -392,6 +392,10 @@ func _quest_tooltip(hint_key, quest_name_key):
 
 
 func _ready():
+	if globals.CENSORMODE:
+		return
+	for list in scenes.values():
+		process_scene_seq(list)
 	for id in cg_replays:
 		scenes[id] = cg_replays[id].scenes
 		scenes_order.append(id)

@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/splash_act1.png-b9ae2ea2c13138c3cc15b7b2486ee4b0.stex"
+path="res://.import/AnastasiaCG010.png-2b114d8ee210f8a92c10da989e0b07e6.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/splash_act1.png"
-dest_files=[ "res://.import/splash_act1.png-b9ae2ea2c13138c3cc15b7b2486ee4b0.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/AnastasiaCG010.png"
+dest_files=[ "res://.import/AnastasiaCG010.png-2b114d8ee210f8a92c10da989e0b07e6.stex" ]
 
 [params]
 

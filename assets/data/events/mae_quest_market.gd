@@ -24,6 +24,7 @@ var data = {
 			}
 		]
 	},
+
 	mae_initiate_start_followup = {
 		image = null,
 		tags = ["dialogue_scene"],
@@ -52,6 +53,7 @@ var data = {
 			}
 		]
 	},
+
 	mae_initiate_request = {
 		image = null,
 		tags = ["dialogue_scene"],
@@ -75,6 +77,7 @@ var data = {
 			}
 		]
 	},
+
 	mae_initiate_close = {
 		image = null,
 		tags = ["dialogue_scene"],
@@ -92,7 +95,6 @@ var data = {
 			}
 		]
 	},
-	
 	mae_market_start = {
 		image = 'mae_market',
 		tags = ["dialogue_scene"],

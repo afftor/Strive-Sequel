@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/splash_pure_ac4.png-f9664bf4e922a010d3e1ea69d2278733.stex"
+path="res://.import/Scene_Elven_Temple.png-fd5ab11c4bea624fb7a4edcc3da36fef.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/splash_pure_ac4.png"
-dest_files=[ "res://.import/splash_pure_ac4.png-f9664bf4e922a010d3e1ea69d2278733.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/Scene_Elven_Temple.png"
+dest_files=[ "res://.import/Scene_Elven_Temple.png-fd5ab11c4bea624fb7a4edcc3da36fef.stex" ]
 
 [params]
 

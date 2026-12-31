@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/splash_act3_1.png-49c0e8809292bc6d1afa611d5efb9e4d.stex"
+path="res://.import/Christmass 2025.png-1b7389d6af86047489942886349cfab4.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/fullscreen scenes/splash_act3_1.png"
-dest_files=[ "res://.import/splash_act3_1.png-49c0e8809292bc6d1afa611d5efb9e4d.stex" ]
+source_file="res://assets/images/fullscreen scenes safe/seasonal/Christmass 2025.png"
+dest_files=[ "res://.import/Christmass 2025.png-1b7389d6af86047489942886349cfab4.stex" ]
 
 [params]
 
