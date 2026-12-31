@@ -622,7 +622,7 @@ var data = {
 		music = "intimate",
 		custom_background = "mae_wedding_1",
 		save_scene_to_gallery = true,
-		unlocked_gallery_seq = "mae_wed",
+		unlocked_gallery_seq = "mae_wedding",
 		reqs = [], 
 		text = [{text = "MAE_WEDDING_1", reqs = [], }], 
 		options = [ 
@@ -675,7 +675,7 @@ var data = {
 		music = "intimate",
 		character = 'jean_wed',
 		save_scene_to_gallery = true,
-		unlocked_gallery_seq = "jean_wed",
+		unlocked_gallery_seq = "jean_wedding",
 		reqs = [], 
 		text = [{text = "JEAN_WED_1", reqs = [], }], 
 		options = [ 

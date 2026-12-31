@@ -802,7 +802,7 @@ The princess nodded as they both lowered to their knees before you. Aire strippe
 
 Aire positions herself in front of Anastasia, embracing her across your hips with your fully erect dick between them. Aire strokes your shaft and presses it between Anastasia's firm breasts, pressing her own tits against the princess's to keep it there.
 
-{color=aqua|Aire: — s this to your liking, [Master]}?
+{color=aqua|Aire: — Is this to your liking, [Master]?}
 	
 You grunt in approval as the two girls obediently squeeze their breasts together around your cock.
 	

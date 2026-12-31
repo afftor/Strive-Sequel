@@ -86,6 +86,12 @@ var data = {
 							}
 						]
 					}
+				],
+				bonus_effects = [
+					{
+						code = "decision",
+						value = "maePregnant"
+					}
 				]
 			}
 		],
